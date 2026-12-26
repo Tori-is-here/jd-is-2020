@@ -686,12 +686,15 @@ config.libs = [
             Object(Matching, "revolution/wud/WUDHidHost.c"),
         ],
     ),
-    RevolutionLib(
-        "bte",
-        [
-            Object(NonMatching, "revolution/bte/gki_buffer.c"),
-            Object(NonMatching, "revolution/bte/gki_time.c"),
-            Object(NonMatching, "revolution/bte/gki_ppc.c"),
+    {
+        "lib": "bte",
+        "mw_version": "Wii/1.0",
+        "cflags": [*cflags_revolution, "-i include/revolution/bte"],
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "revolution/bte/gki_buffer.c"),
+            Object(Matching, "revolution/bte/gki_time.c"),
+            Object(Matching, "revolution/bte/gki_ppc.c"),
             Object(NonMatching, "revolution/bte/hcisu_h2.c"),
             Object(NonMatching, "revolution/bte/uusb_ppc.c"),
             Object(NonMatching, "revolution/bte/bta_dm_cfg.c"),
@@ -758,7 +761,7 @@ config.libs = [
             Object(NonMatching, "revolution/bte/sdp_server.c"),
             Object(NonMatching, "revolution/bte/sdp_utils.c"),
         ],
-    ),
+    },
     {
         "lib": "NdevExi2A",
         "mw_version": "GC/3.0a3",
