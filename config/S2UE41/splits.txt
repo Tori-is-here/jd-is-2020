@@ -329,6 +329,10 @@ revolution/os/OSStateTM.c:
 	.sbss       start:0x8072C480 end:0x8072C4A0
 	.bss        start:0x80735920 end:0x807359E0
 
+revolution/os/__start.c:
+	.init       start:0x80004000 end:0x80004360 align:16
+	.sbss       start:0x8072C4A0 end:0x8072C4A8
+
 revolution/os/OSPlayRecord.c:
 	.text       start:0x80047AE0 end:0x80048200 align:16
 	.data       start:0x806E8F78 end:0x806E8FC0
@@ -364,7 +368,8 @@ revolution/os/OSLaunch.c:
 	.text       start:0x800498D0 end:0x80049AD4 align:16
 
 revolution/os/__ppc_eabi_init.cpp:
-	.text       start:0x8004A1B0 end:0x8004A250 align:16
+	.init       start:0x80004360 end:0x800043C4 align:16
+	.text       start:0x8004A190 end:0x8004A250 align:16
 
 revolution/mtx/mtx.c:
 	.text       start:0x8004A250 end:0x8004A680 align:16
@@ -783,7 +788,7 @@ Runtime.PPCEABI.H/global_destructor_chain.c:
 PowerPC_EABI_Support/Runtime/Src/NMWException.cp:
 	extab       start:0x80006728 end:0x80006770
 	extabindex  start:0x8000854C end:0x80008588
-	.text       start:0x803AF890 end:0x803AFE80
+	.text       start:0x803AF87C end:0x803AFE80
 	.sdata      start:0x8072B758 end:0x8072B760
 
 PowerPC_EABI_Support/Runtime/Src/runtime.c:
@@ -874,7 +879,7 @@ PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/wprintf.c:
 	.sdata2     start:0x8072F8E8 end:0x8072F8F0
 
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/wstring.c:
-	.text       start:0x803BEE78 end:0x803BEF28
+	.text       start:0x803BEE78 end:0x803BEF54
 
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/wchar_io.c:
 	.text       start:0x803BEF54 end:0x803BEFCC
@@ -1139,8 +1144,5 @@ zlib/zutil.c:
 	.rodata     start:0x806D6ED8 end:0x806D6F7B
 	.sbss       start:0x8072D8A8 end:0x8072D8BC
 
-revolution/os/__start.c:
-	.init       start:0x80004000 end:0x800042A0
-
 PowerPC_EABI_Support/Runtime/Src/__mem.c:
-	.init       start:0x80006594 end:0x80006678
+	.init       start:0x800062F8 end:0x80006678

@@ -11,6 +11,16 @@ size_t wcslen(const wchar_t* str) {
     return len;
 }
 
+wchar_t* wcscpy(wchar_t* dest, const wchar_t* src) {
+    const wchar_t* p = (const wchar_t*)src - 1;
+    wchar_t* q = (wchar_t*)dest - 1;
+
+    while (*++q = *++p)
+        ;
+
+    return dest;
+}
+
 wchar_t* wcsncpy(wchar_t* dest, const wchar_t* src, size_t num) {
     const wchar_t* p = (const wchar_t*)src - 1;
     wchar_t* q = (wchar_t*)dest - 1;
@@ -41,4 +51,17 @@ int wcscmp(const wchar_t* str1, const wchar_t* str2) {
             return 0;
 
     return c1 - c2;
+}
+
+wchar_t* wcschr(const wchar_t* str, wchar_t chr) {
+    const wchar_t* p = str - 1;
+    wchar_t c;
+
+    while (c = *++p) {
+        if (c == chr) {
+            return (wchar_t*)p;
+        }
+    }
+
+    return chr ? NULL : (wchar_t*)p;
 }

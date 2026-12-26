@@ -7,7 +7,6 @@ extern void exit(int);
 extern int main(int argc, char* argv[]);
 extern void __init_user(void);
 extern void InitMetroTRK_BBA(void);
-extern void DBInit();
 
 __declspec(section ".init") extern void __check_pad3(void);
 __declspec(section ".init") extern void __set_debug_bba(void);
@@ -18,7 +17,7 @@ __declspec(section ".init") extern void __init_data(void);
 __declspec(section ".init") extern void __init_hardware(void);
 __declspec(section ".init") extern void __flush_cache(void* addr, u32 size);
 
-extern u8 Debug_BBA;
+static u8 Debug_BBA;
 
 __declspec(section ".init") void __check_pad3(void) {
     if ((*(u16*)0x800030E4 & 0xEEF) == 0xEEF) {
@@ -36,6 +35,8 @@ __declspec(section ".init") __declspec(weak) asm void __start(void) {
 
     // Setup hardware
     bl __init_registers
+    // Setup ROM/BSS
+    bl __init_data
     bl __init_hardware
 
     // Create first stack frame
@@ -46,9 +47,6 @@ __declspec(section ".init") __declspec(weak) asm void __start(void) {
     stw r0, 4(r1)
     // Back chain (-1 to signify first frame)
     stw r0, 0(r1)
-
-    // Setup ROM/BSS
-    bl __init_data
 
     // Clear debugger exception mask
     li r0, 0
@@ -246,8 +244,7 @@ _no_args:
      * support, so that could explain the unusual DVD device code address.
      */
 _init_os:
-    // Initialize the OS and its debug monitor
-    bl DBInit
+    // Initialize the OS
     bl OSInit
 
     // Load DVD device code address
@@ -288,6 +285,30 @@ _after_init_metro_trk_bba:
 #endif // clang-format on
 }
 
+__declspec(section ".init") static asm void __my_flush_cache(register void* addr, register u32 size) {
+#ifdef __MWERKS__ // clang-format off
+    nofralloc
+    cmplwi r4, 0x0
+    blelr
+    clrlwi r5, r3, 27
+    add r4, r4, r5
+    addi r4, r4, 0x1f
+    srwi r4, r4, 5
+    mtctr r4
+lbl_800041DC:
+    dcbf r0, r3
+    addi r3, r3, 0x20
+    bdnz lbl_800041DC
+    mfspr r6, 0x3f0
+    ori r7, r6, 0x8
+    mtspr 0x3f0, r7
+    isync
+    sync
+    mtspr 0x3f0, r6
+    blr
+#endif // clang-format on
+}
+
 static inline void __copy_rom_section(void* dst, const void* src, size_t size) {
     if (size == 0 || dst == src) {
         return;
@@ -303,6 +324,7 @@ static inline void __init_bss_section(void* dst, size_t size) {
     }
 
     memset(dst, 0, size);
+    __my_flush_cache(dst, size);
 }
 
 __declspec(section ".init") static asm void __init_registers(void) {

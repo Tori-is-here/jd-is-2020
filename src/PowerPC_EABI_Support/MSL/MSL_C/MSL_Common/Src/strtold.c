@@ -661,3 +661,9 @@ double strtod(const char* str, char** end) {
 double atof(const char* str) {
 	return strtod(str, NULL);
 }
+
+// Empty in the original: the linker merged it with other empty functions.
+#pragma push
+#pragma dont_inline on
+double nan(const char*) {}
+#pragma pop

@@ -45,13 +45,17 @@ extern inline float fabsf(float x) {
     return __fabsf(x);
 }
 
-extern float cosf(float);
-extern float sinf(float);
+extern double cos(double);
+extern double sin(double);
 extern float tanf(float);
 extern float acosf(float);
 
-extern inline float cos(float x) {
-    return cosf(x);
+extern inline float cosf(float x) {
+    return (float)cos((double)x);
+}
+
+extern inline float sinf(float x) {
+    return (float)sin((double)x);
 }
 
 inline float floor(float x) {

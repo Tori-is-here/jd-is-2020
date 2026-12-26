@@ -140,6 +140,21 @@ void __close_all(void) {
     __end_critical_region(stdin_access);
 }
 
+int __flush_line_buffered_output_files(void) {
+    int ret = 0;
+    FILE* file = &__files._stdin;
+
+    while (file) {
+        if (file->file_mode.file_kind != __closed_file && (file->file_mode.buffer_mode & _IOLBF) &&
+            file->file_state.io_state == __writing && fflush(file)) {
+            ret = -1;
+        }
+        file = file->next_file;
+    }
+
+    return ret;
+}
+
 unsigned int __flush_all(void) {
     unsigned int ret = 0;
     FILE* file = &__files._stdin;
