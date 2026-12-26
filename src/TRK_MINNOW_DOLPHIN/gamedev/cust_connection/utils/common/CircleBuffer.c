@@ -4,16 +4,6 @@ u32 CBGetBytesAvailableForRead(CircleBuffer* cb) {
     return cb->mBytesToRead;
 }
 
-void CircleBufferInitialize(CircleBuffer* cb, u8* buf, s32 size) {
-    cb->start_ptr = buf;
-    cb->size = size;
-    cb->read_ptr = cb->start_ptr;
-    cb->write_ptr = cb->start_ptr;
-    cb->mBytesToRead = 0;
-    cb->mBytesToWrite = cb->size;
-    MWInitializeCriticalSection(&cb->mCriticalSection);
-}
-
 int CircleBufferReadBytes(CircleBuffer* cb, u8* buf, u32 size) {
     int availSize;
 
@@ -66,4 +56,14 @@ int CircleBufferWriteBytes(CircleBuffer* cb, u8* buf, u32 size) {
     cb->mBytesToRead += size;
     MWExitCriticalSection(&cb->mCriticalSection);
     return 0;
+}
+
+void CircleBufferInitialize(CircleBuffer* cb, u8* buf, s32 size) {
+    cb->start_ptr = buf;
+    cb->size = size;
+    cb->read_ptr = cb->start_ptr;
+    cb->write_ptr = cb->start_ptr;
+    cb->mBytesToRead = 0;
+    cb->mBytesToWrite = cb->size;
+    MWInitializeCriticalSection(&cb->mCriticalSection);
 }

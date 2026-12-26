@@ -565,22 +565,28 @@ revolution/si/SISamplingRate.c:
 
 TRK_MINNOW_DOLPHIN/gamedev/cust_connection/utils/gc/cc_gdev.c:
 	.text       start:0x80068668 end:0x800688D0
+	.sbss       start:0x8072C908 end:0x8072C910
 	.bss        start:0x80751968 end:0x80751E88
 
 TRK_MINNOW_DOLPHIN/gamedev/cust_connection/utils/gc/MWCriticalSection_gc.c:
 	.text       start:0x800688D0 end:0x80068908
 
 TRK_MINNOW_DOLPHIN/gamedev/cust_connection/utils/common/CircleBuffer.c:
-	.text       start:0x8006892C end:0x80068B3C
+	.text       start:0x80068908 end:0x80068B3C
 
 TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Processor/ppc/Generic/flush_cache.c:
 	.text       start:0x80068B3C end:0x80068B74
 
 TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk.c:
-	.text       start:0x80069020 end:0x800690B8
+	.text       start:0x80069020 end:0x80069344
+	.data       start:0x806EFDF8 end:0x806EFE38
+	.sbss       start:0x8072C918 end:0x8072C920
 
 TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk_glue.c:
-	.text       start:0x80069344 end:0x80069648
+	.text       start:0x80069344 end:0x800696DC
+	.data       start:0x806EFE38 end:0x806EFF20
+	.sbss       start:0x8072C920 end:0x8072C928
+	.sdata2     start:0x8072DC10 end:0x8072DC18
 	.bss        start:0x80751E88 end:0x80751EB0
 
 TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/nubevent.c:
@@ -599,6 +605,14 @@ TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Processor/ppc/Generic/targimpl.c:
 	.text       start:0x8006C958 end:0x8006D474
 	.data       start:0x806F0060 end:0x806F0070
 	.bss        start:0x807538A8 end:0x80753E28
+
+NdevExi2A/DebuggerDriver.c:
+	.text       start:0x8006D960 end:0x8006DC8C
+	.sdata      start:0x8072AB00 end:0x8072AB08
+	.sbss       start:0x8072C958 end:0x8072C970
+
+NdevExi2A/exi2.c:
+	.text       start:0x8006DC8C end:0x8006E418
 
 revolution/euart/euart.c:
 	.text       start:0x8006E420 end:0x8006E7A0 align:16

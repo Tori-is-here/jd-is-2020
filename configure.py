@@ -304,14 +304,14 @@ cflags_trk = [
     *cflags_base,
     *cflags_sdk_includes,
     "-use_lmw_stmw on",
-    "-rostr",
+    "-str reuse,pool",
     "-gccinc",
     "-common off",
     "-inline deferred,auto",
     "-char signed",
     "-func_align 4",
-    "-sdata 0",
-    "-sdata2 0",
+    "-sdata 8",
+    "-sdata2 8",
 ]
 
 # Third-party library flags
@@ -676,13 +676,23 @@ config.libs = [
         ],
     ),
     {
+        "lib": "NdevExi2A",
+        "mw_version": "GC/3.0a3",
+        "cflags": [*cflags_revolution, "-func_align 4"],
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "NdevExi2A/DebuggerDriver.c"),
+            Object(Matching, "NdevExi2A/exi2.c"),
+        ],
+    },
+    {
         "lib": "TRK_MINNOW_DOLPHIN",
         "mw_version": "Wii/1.0",
         "cflags": cflags_trk,
         "progress_category": "sdk",
         "objects": [
             Object(NonMatching, "TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Export/mslsupp.c"),
-            Object(NonMatching, "TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk.c"),
             Object(NonMatching, "TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk_glue.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/targcont.c"),
             Object(NonMatching, "TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/nubevent.c"),
