@@ -50,6 +50,8 @@ namespace homebutton {
         static void DelaySpeakerPlayCallback(OSAlarm* alarm, OSContext* context);
 
     private:
+        static RemoteSpk* spInstance;
+
         /* 0x000 */ ChanInfo info[WPAD_MAX_CONTROLLERS];
         /* 0x1A0 */ OSAlarm speakerAlarm;
         /* 0x1D0 */ ARCHandle handle;

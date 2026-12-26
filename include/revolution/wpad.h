@@ -371,6 +371,7 @@ WPADSimpleSyncCallback WPADSetSimpleSyncCallback(WPADSimpleSyncCallback cb);
 WPADSamplingCallback WPADSetSamplingCallback(s32 chan, WPADSamplingCallback cb);
 
 BOOL WPADIsUsedCallbackByKPAD(void);
+BOOL WPADIsEnabledCallbackByKPAD(void);
 void WPADSetCallbackByKPAD(BOOL isKPAD);
 s32 WPADGetInfoAsync(s32 chan, WPADInfo* info, WPADCallback callback);
 void WPADControlMotor(s32 chan, u32 command);

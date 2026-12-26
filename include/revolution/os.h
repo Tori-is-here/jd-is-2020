@@ -99,6 +99,7 @@ u8 __gUnknown800030E3 AT_ADDRESS(OS_BASE_CACHED | 0x30E3);
 #define OS_TIMER_CLOCK (OS_BUS_CLOCK/4)
 
 #define OSTicksToSeconds(ticks)      ((ticks)   / (OS_TIMER_CLOCK))
+#define OSDiffTick(tick1, tick0) ((s32)(tick1) - (s32)(tick0))
 #define OSTicksToMilliseconds(ticks) ((ticks)   / (OS_TIMER_CLOCK/1000))
 #define OSTicksToMicroseconds(ticks) ((ticks) * 8 / (OS_TIMER_CLOCK/125000))
 #define OSSecondsToTicks(sec)        ((sec) * (OS_TIMER_CLOCK))

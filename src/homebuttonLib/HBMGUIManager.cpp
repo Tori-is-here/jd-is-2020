@@ -143,11 +143,6 @@ namespace homebutton {
             return p->mpComponent;
         }
 
-        Component* Manager::getComponentByIndex(int n) {
-            return static_cast<IDToComponent*>(nw4hbm::ut::List_GetNth(&mIDToComponent, n))
-                ->mpComponent;
-        }
-
         bool Manager::update(int i, f32 x, f32 y, u32 uTrigFlag, u32 uHoldFlag, u32 uReleaseFlag,
                              void* pData) {
             bool bTouched = false;
@@ -293,9 +288,10 @@ namespace homebutton {
             {
                 PaneToComponent* pPaneToComponent = static_cast<PaneToComponent*>(
                     nw4hbm::ut::List_GetNext(&mPaneToComponent, NULL));
+                nw4hbm::lyt::Pane* pPane = &(*it);
 
                 while (pPaneToComponent) {
-                    if (pPaneToComponent->mpPane == &(*it)) {
+                    if (pPaneToComponent->mpPane == pPane) {
                         break;
                     }
 
@@ -315,7 +311,7 @@ namespace homebutton {
                     delete pPaneToComponent;
                 }
 
-                walkInChildrenDel(it->GetChildList());
+                walkInChildrenDel(pPane->GetChildList());
             }
         }
 

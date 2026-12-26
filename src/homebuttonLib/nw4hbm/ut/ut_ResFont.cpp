@@ -89,10 +89,6 @@ namespace nw4hbm {
             return true;
         }
 
-        void dummyString() {
-            OSReport("ResFont::RemoveResource(): Res font is not loaded.\n");
-        }
-
         FontInformation* ResFont::Rebuild(BinaryFileHeader* fileHeader) {
             BinaryBlockHeader* blockHeader;
             FontInformation* info;
@@ -183,8 +179,8 @@ namespace nw4hbm {
                     break;
 
                 default:
-                    nw4hbm::db::detail::Panic(
-                        __FILE__, 345, "The font has unknown block('%c%c%c%c').",
+                    NW4R_DB_ASSERTMSG(
+                        345, false, "The font has unknown block('%c%c%c%c').",
                         blockHeader->kind >> 24, (blockHeader->kind >> 16) & 0xFF,
                         (blockHeader->kind >> 8) & 0xFF, blockHeader->kind & 0xFF);
                     return NULL;

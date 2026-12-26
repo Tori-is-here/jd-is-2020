@@ -118,14 +118,6 @@ namespace nw4hbm {
             pChild->mpParent = this;
         }
 
-        void dummyString() {
-            OSReport("NW4HBM:Pointer must not be NULL (pNext)");
-            OSReport("NW4HBM:Failed assertion pNext->mpParent == this");
-            OSReport("NW4HBM:Failed assertion pChild->mpParent == this");
-        }
-
-#pragma ppc_iro_level 0
-
         const ut::Rect Pane::GetPaneRect(const DrawInfo& drawInfo) const {
             ut::Rect ret;
             math::VEC2 basePt = GetVtxPos();
@@ -142,8 +134,6 @@ namespace nw4hbm {
 
             return ret;
         }
-
-#pragma ppc_iro_level reset
 
         ut::Color Pane::GetVtxColor(u32) const {
             return ut::Color(0xFFFFFFFF);
@@ -456,7 +446,6 @@ namespace nw4hbm {
 
             switch (mBasePosition % 3) {
             default:
-            case 0:
                 basePt.x = 0.0f;
                 break;
 
@@ -471,7 +460,6 @@ namespace nw4hbm {
 
             switch (mBasePosition / 3) {
             default:
-            case 0:
                 basePt.y = 0.0f;
                 break;
 

@@ -3,8 +3,6 @@
 #include "CharWriter.h"
 #include "inlines.h"
 
-//! TODO: remove this
-#define NO_THIS_ASSERT
 #include "Font.h"
 
 #include "../db/assert.h"
@@ -284,11 +282,6 @@ namespace nw4hbm {
             return textWidth;
         }
 
-        static void ut_TextWriterBase_dummy(void* buffer, int size) {
-            NW4HBM_ASSERT_VALID_PTR(0, buffer);
-            NW4R_ASSERT_MIN(0, size, 0);
-        }
-
         template <typename charT>
         void TextWriterBase<charT>::CalcStringRectImpl(Rect* pRect, const charT* str, int length) {
             NW4HBM_ASSERT_VALID_PTR(1010, this);
@@ -317,20 +310,6 @@ namespace nw4hbm {
                 pRect->right = Max(pRect->right, rect.right);
                 pRect->bottom = Max(pRect->bottom, rect.bottom);
             } while (remain > 0);
-        }
-
-        template <typename charT>
-        void TextWriterBase<charT>::ut_TextWriterBase_unused1(Rect* pRect, const charT* str,
-                                                              int length) {
-            void* buffer = 0;
-            int size = 0;
-
-            NW4HBM_ASSERT_VALID_PTR(0, this);
-            NW4HBM_ASSERT_VALID_PTR(0, pRect);
-            NW4HBM_ASSERT_VALID_PTR(0, str);
-            NW4R_ASSERT_MIN(0, length, 0);
-            NW4HBM_ASSERT_VALID_PTR(0, buffer);
-            NW4R_ASSERT_MIN(0, size, 1);
         }
 
         template <typename charT>

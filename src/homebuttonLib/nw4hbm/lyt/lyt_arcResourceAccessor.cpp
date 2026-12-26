@@ -110,10 +110,6 @@ namespace nw4hbm {
 
         ArcResourceAccessor::ArcResourceAccessor() : mArcBuf(NULL) {}
 
-        void dummyString() {
-            OSReport("NW4HBM:Failed assertion std::strlen(name) < FONTNAMEBUF_MAX");
-        }
-
         bool ArcResourceAccessor::Attach(void* archiveStart, const char* resourceRootDirectory) {
             // clang-format off
     NW4HBM_ASSERT(220, ! IsAttached());
@@ -133,11 +129,6 @@ namespace nw4hbm {
             mResRootDir[ARRAY_SIZE(mResRootDir) - 1] = '\0';
 
             return true;
-        }
-
-        void dummyString2() {
-            OSReport("NW4HBM:Failed assertion IsAttached()");
-            OSReport("NW4HBM:Pointer must not be NULL (pLink)");
         }
 
         void* ArcResourceAccessor::GetResource(u32 resType, const char* name, u32* pSize) {

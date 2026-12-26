@@ -135,8 +135,8 @@ namespace homebutton {
             /* 0x18 */ virtual void draw();
             /* 0x1C */ virtual ~Manager();
             /* 0x20 */ virtual void addComponent(Component* pComponent);
-            /* 0x24 */ virtual Component* getComponent(u32 uID);
-            /* 0x28 */ virtual Component* getComponentByIndex(int n);
+            /* 0x24 */ virtual void delComponent(Component* pComponent);
+            /* 0x28 */ virtual Component* getComponent(u32 uID);
             /* 0x2C */ virtual bool update(int, const KPADStatus*, f32, f32, void*) {
                 return false;
             }
@@ -158,8 +158,6 @@ namespace homebutton {
                     mpEventHandler->setManager(this);
                 }
             }
-
-            void delComponent(Component* pComponent);
 
         protected:
             /* 0x00 (base) */

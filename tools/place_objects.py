@@ -12,6 +12,7 @@ is matched exactly, which makes it a candidate for linking.
 
 import argparse
 import bisect
+import collections
 import json
 import re
 import struct
@@ -192,6 +193,16 @@ class Placer:
                             break
         return placed
 
+    def place_at(self, obj, addr):
+        """Place functions one after another from a given address, without those that do not fit."""
+        placed = {}
+        for i in obj.functions:
+            if self.fits(obj, i, addr):
+                placed[i] = addr
+                addr += obj.symbols[i]["size"]
+                addr += -addr % max(obj.sections[obj.symbols[i]["sec"]].get("align", 4), 4)
+        return placed
+
     def place(self, obj):
         hits = {i: self.hits(obj, i) for i in obj.functions}
         order = {i: n for n, i in enumerate(obj.functions)}
@@ -305,8 +316,10 @@ def main():
     p.add_argument("manifest")
     p.add_argument("--write", action="store_true")
     p.add_argument("--only", nargs="+", metavar="NAME", help="with --write, change only these files")
+    p.add_argument("--at", nargs="+", default=[], metavar="NAME=ADDR", help="start of files whose code occurs more than once")
     p.add_argument("--report")
     args = p.parse_args()
+    at = {name: int(addr, 16) for name, addr in (a.split("=") for a in args.at)}
 
     dol = Dol(DOL)
     rows = load_symbols()
@@ -335,7 +348,7 @@ def main():
     results = []
     for entry in entries:
         obj = objects[entry["name"]]
-        placed = placer.place(obj)
+        placed = placer.place_at(obj, at[entry["name"]]) if entry["name"] in at else placer.place(obj)
         if not placed:
             results.append({"name": entry["name"], "status": "not found"})
             continue
@@ -370,9 +383,17 @@ def main():
 
     # Files share weak and identical functions: the linker keeps the copy of the first file.
     taken = set()
+    sharers = collections.Counter(a for r in results for a, v in r.get("names", {}).items() if v[4] == 2)
     for r in sorted((r for r in results if "names" in r), key=lambda r: r["centre"]):
         # The same goes for weak data, such as type information and the strings it uses.
         names = {a: v for a, v in r["names"].items() if a not in taken}
+        # It does not keep one that lies behind code of the next file.
+        code = sorted(a for a, v in names.items() if v[4] == 2)
+        for a in code:
+            lo, hi = sorted((a, r["centre"]))
+            between = fstart[bisect.bisect_left(fstart, lo) : bisect.bisect_left(fstart, hi)]
+            if names[a][3] == 2 and sharers[a] > 1 and any(b not in r["names"] for b in between):
+                del names[a]
         taken |= names.keys()
         r["names"], r["extents"] = names, {}
         for a, (sec, _, size, _, _) in names.items():

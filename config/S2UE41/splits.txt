@@ -28,6 +28,30 @@ revolution/mem/mem_allocator.c:
 revolution/mem/mem_list.c:
 	.text       start:0x8000FF70 end:0x80010090 align:16
 
+homebuttonLib/HBMFrameController.cpp:
+	.text       start:0x80010090 end:0x80010240 align:16
+	.rodata     start:0x806A4458 end:0x806A4460
+
+homebuttonLib/HBMAnmController.cpp:
+	.text       start:0x80010240 end:0x80010350 align:16
+	.data       start:0x806D7038 end:0x806D70A8
+
+homebuttonLib/HBMGUIManager.cpp:
+	.text       start:0x80010350 end:0x80011A60 align:16
+	.rodata     start:0x806A4460 end:0x806A4470
+	.data       start:0x806D70A8 end:0x806D7318
+	.bss        start:0x807321E0 end:0x807321E8
+
+homebuttonLib/HBMController.cpp:
+	.text       start:0x80011A60 end:0x80012680 align:16
+	.rodata     start:0x806A4470 end:0x806A4480
+	.bss        start:0x807321E8 end:0x80732388
+
+homebuttonLib/HBMRemoteSpk.cpp:
+	.text       start:0x80012680 end:0x80012F9C align:16
+	.data       start:0x806D7318 end:0x806D7348
+	.bss        start:0x80732388 end:0x80732390
+
 homebuttonLib/nw4hbm/lyt/lyt_animation.cpp:
 	.text       start:0x8001C530 end:0x8001D0E0 align:16
 	.rodata     start:0x806A4838 end:0x806A4858
@@ -68,12 +92,30 @@ homebuttonLib/nw4hbm/lyt/lyt_material.cpp:
 	.rodata     start:0x806A4878 end:0x806A48A8
 	.data       start:0x806D8690 end:0x806D8718
 
+homebuttonLib/nw4hbm/lyt/lyt_pane.cpp:
+	.text       start:0x80022720 end:0x80023840 align:16
+	.ctors      start:0x806A3B8C end:0x806A3B90
+	.rodata     start:0x806A48A8 end:0x806A48C8
+	.data       start:0x806D8718 end:0x806D8780
+	.bss        start:0x80732460 end:0x80732468
+
 homebuttonLib/nw4hbm/lyt/lyt_picture.cpp:
-	.text       start:0x80023840 end:0x80023D94 align:16
+	.text       start:0x80023840 end:0x80023DA0 align:16
 	.ctors      start:0x806A3B90 end:0x806A3B94
 	.rodata     start:0x806A48C8 end:0x806A48D0
 	.data       start:0x806D8780 end:0x806D8820
 	.bss        start:0x80732468 end:0x80732470
+
+homebuttonLib/nw4hbm/lyt/lyt_resourceAccessor.cpp:
+	.text       start:0x80023DA0 end:0x80023DB0 align:16
+	.data       start:0x806D8820 end:0x806D8838
+
+homebuttonLib/nw4hbm/lyt/lyt_textBox.cpp:
+	.text       start:0x80023DB0 end:0x800251C0 align:16
+	.ctors      start:0x806A3B94 end:0x806A3B98
+	.rodata     start:0x806A48D0 end:0x806A48E8
+	.data       start:0x806D8838 end:0x806D88E8
+	.bss        start:0x80732470 end:0x80732478
 
 homebuttonLib/nw4hbm/lyt/lyt_window.cpp:
 	.text       start:0x800251C0 end:0x800277F0 align:16
@@ -103,11 +145,30 @@ homebuttonLib/nw4hbm/ut/ut_Font.cpp:
 	.data       start:0x806D9AE8 end:0x806D9B18
 
 homebuttonLib/nw4hbm/ut/ut_LinkList.cpp:
-	.text       start:0x800296B0 end:0x800297BC align:16
+	.text       start:0x800296B0 end:0x800297C0 align:16
+
+homebuttonLib/nw4hbm/ut/ut_list.cpp:
+	.text       start:0x800297C0 end:0x80029810 align:16
 
 homebuttonLib/nw4hbm/ut/ut_ResFont.cpp:
-	.text       start:0x80029810 end:0x800299F8 align:16
+	.text       start:0x80029810 end:0x80029B10 align:16
 	.data       start:0x806D9B18 end:0x806D9BF8
+
+homebuttonLib/nw4hbm/ut/ut_ResFontBase.cpp:
+	.text       start:0x80029B10 end:0x8002A120 align:16
+	.data       start:0x806D9BF8 end:0x806D9CB8
+
+homebuttonLib/nw4hbm/ut/ut_TagProcessorBase.cpp:
+	.text       start:0x8002A120 end:0x8002ABE0 align:16
+	.rodata     start:0x806A4948 end:0x806A4950
+	.data       start:0x806D9CB8 end:0x806D9D40
+
+homebuttonLib/nw4hbm/ut/ut_TextWriterBase.cpp:
+	.text       start:0x8002ABE0 end:0x80030050 align:16
+	.ctors      start:0x806A3B9C end:0x806A3BA0
+	.rodata     start:0x806A4950 end:0x806A4968
+	.data       start:0x806D9D40 end:0x806D9D48
+	.bss        start:0x80732498 end:0x807324C8
 
 homebuttonLib/sound/mix.cpp:
 	.text       start:0x80030050 end:0x800319C0 align:16

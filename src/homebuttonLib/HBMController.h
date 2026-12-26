@@ -1,13 +1,12 @@
 #ifndef HOMEBUTTON_CONTROLLER_H
 #define HOMEBUTTON_CONTROLLER_H
 
+#include <revolution/hbm.h>
 #include <revolution/mtx.h>
 #include <revolution/os.h>
 #include <revolution/wpad.h>
 #include "HBMCommon.h"
 #include "HBMRemoteSpk.h"
-#include "nw4hbm/snd/SoundArchivePlayer.h"
-#include "nw4hbm/snd/SoundHandle.h"
 
 
 struct HBController {
@@ -54,7 +53,7 @@ namespace homebutton {
 
         void initSound();
         void updateSound();
-        void playSound(nw4hbm::snd::SoundArchivePlayer* pSoundArchivePlayer, int id);
+        void playSound(int id);
 
         void soundOn();
         void soundOff(int msec);
@@ -65,8 +64,6 @@ namespace homebutton {
         void initCallback();
         void clearCallback();
 
-        static RemoteSpk* GetInstance() { return sPInstance; }
-        static void SetInstance(RemoteSpk* p) { sPInstance = p; }
 
     private:
         static void wpadConnectCallback(s32 chan, s32 result);
@@ -76,16 +73,16 @@ namespace homebutton {
 
     private:
         /* 0x00 */ HBController mHBController;
-        /* 0x20 */ nw4hbm::snd::SoundHandle mSoundHandle;
-        /* 0x24 */ RemoteSpk* remotespk;
-        /* 0x28 */ WPADConnectCallback mOldConnectCallback;
-        /* 0x2C */ WPADExtensionCallback mOldExtensionCallback;
+        /* 0x20 */ RemoteSpk* remotespk;
+        /* 0x24 */ WPADConnectCallback mOldConnectCallback;
+        /* 0x28 */ WPADExtensionCallback mOldExtensionCallback;
         /* 0x30 */ OSTime mPlaySoundTime;
         /* 0x38 */ OSTime mStopSoundTime;
         /* 0x40 */ bool mCallbackFlag;
         /* 0x41 */ bool mSoundOffFlag;
         /* 0x42 */ bool mCheckSoundTimeFlag;
         /* 0x43 */ bool mCheckSoundIntervalFlag;
+        /* 0x44 */ bool mRumbleEnableFlag;
 
     private:
         static bool sBatteryFlag[WPAD_MAX_CONTROLLERS];
@@ -93,9 +90,7 @@ namespace homebutton {
         static OSAlarm sAlarmSoundOff[WPAD_MAX_CONTROLLERS];
         static Controller* sThis[WPAD_MAX_CONTROLLERS];
         static bool sSetInfoAsync[WPAD_MAX_CONTROLLERS];
-        static RemoteSpk* sPInstance;
-        static s32 lbl_8025DBBC;
-    };  // size = 0x44
+    };  // size = 0x48
 
 }  // namespace homebutton
 

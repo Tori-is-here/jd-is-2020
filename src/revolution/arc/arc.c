@@ -28,6 +28,8 @@ struct FSTEntry {
 #define fileLength(fstStart, i)         \
         ( fstStart[i].nextEntryOrLength )
 
+static BOOL ARCGetCurrentDir(ARCHandle* handle, char* path, u32 maxlen);
+
 BOOL ARCInitHandle(void* arcStart, ARCHandle* handle) {
     FSTEntry* FSTEntries;
     ARCHeader* arcHeader = (ARCHeader*)arcStart;
@@ -47,6 +49,29 @@ BOOL ARCInitHandle(void* arcStart, ARCHandle* handle) {
     handle->FSTStringStart = (char*)&(FSTEntries[handle->entryNum]);
     handle->FSTLength = (u32)arcHeader->fstSize;
     handle->currDir = 0;
+    return TRUE;
+}
+
+BOOL ARCOpen(ARCHandle* handle, const char* fileName, ARCFileInfo* af) {
+    s32 entry;
+    char currentDir[128];
+    FSTEntry* FSTEntries = (FSTEntry*)handle->FSTStart;
+
+    entry = ARCConvertPathToEntrynum(handle, fileName);
+
+    if (entry < 0) {
+        ARCGetCurrentDir(handle, currentDir, 128);
+        OSReport("Warning: ARCOpen(): file '%s' was not found under %s in the archive.\n", fileName, currentDir);
+        return FALSE;
+    }
+
+    if (entryIsDir(FSTEntries, entry)) {
+        return FALSE;
+    }
+
+    af->handle = handle;
+    af->startOffset = filePosition(FSTEntries, entry);
+    af->length = fileLength(FSTEntries, entry);
     return TRUE;
 }
 

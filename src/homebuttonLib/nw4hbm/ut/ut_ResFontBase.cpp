@@ -211,7 +211,7 @@ namespace nw4hbm {
                 } break;
 
                 default:
-                    nw4hbm::db::detail::Panic(__FILE__, 597, "unknwon MAPMETHOD");
+                    NW4R_DB_ASSERTMSG(597, false, "unknwon MAPMETHOD");
                     break;
                 }
 

@@ -290,6 +290,11 @@ static BOOL OnReset(BOOL final, u32 event) {
     return TRUE;
 }
 
+void __OSSetInternalAlarmUserData(OSAlarm* alarm, void* userData) {
+    alarm->userData = userData;
+    alarm->tag = -1;
+}
+
 void __OSCancelInternalAlarms(void* userdata) {
     BOOL enabled = OSDisableInterrupts();
     OSAlarm* alarm;

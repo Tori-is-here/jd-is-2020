@@ -7,15 +7,16 @@ namespace homebutton {
     OSAlarm Controller::sAlarmSoundOff[WPAD_MAX_CONTROLLERS];
     Controller* Controller::sThis[WPAD_MAX_CONTROLLERS];
     bool Controller::sSetInfoAsync[WPAD_MAX_CONTROLLERS];
-    RemoteSpk* Controller::sPInstance;
-    s32 Controller::lbl_8025DBBC;
 
     void Controller::wpadConnectCallback(s32 chan, s32 result) {
+        if (!sThis[chan]) {
+            return;
+        }
+
         switch (result) {
         case WPAD_ESUCCESS:
             if (!sThis[chan]->mCallbackFlag) {
-                sThis[chan]->mOldExtensionCallback =
-                    WPADSetExtensionCallback(chan, wpadExtensionCallback);
+                WPADSetExtensionCallback(chan, wpadExtensionCallback);
                 sThis[chan]->mCallbackFlag = true;
             }
 
@@ -24,19 +25,24 @@ namespace homebutton {
 
         case WPAD_ENODEV:
             WPADSetExtensionCallback(chan, sThis[chan]->mOldExtensionCallback);
-            sThis[chan]->mOldExtensionCallback = NULL;
             sThis[chan]->mCallbackFlag = false;
             sThis[chan]->mCheckSoundTimeFlag = false;
             sThis[chan]->mCheckSoundIntervalFlag = false;
             break;
         }
 
-        if (sThis[chan]->mOldConnectCallback) {
+        if (sThis[chan]->mOldConnectCallback &&
+            sThis[chan]->mOldConnectCallback != wpadConnectCallback)
+        {
             (*sThis[chan]->mOldConnectCallback)(chan, result);
         }
     }
 
     void Controller::wpadExtensionCallback(s32 chan, s32 result) {
+        if (!sThis[chan]) {
+            return;
+        }
+
         switch (result) {
         case WPAD_DEV_INITIALIZING:
             sThis[chan]->soundOff(1000);
@@ -63,29 +69,38 @@ namespace homebutton {
         mOldExtensionCallback = NULL;
         mCallbackFlag = false;
         mSoundOffFlag = false;
+        mRumbleEnableFlag = true;
 
         if (chan < WPAD_MAX_CONTROLLERS) {
             sBatteryFlag[chan] = false;
             OSCreateAlarm(&sAlarm[chan]);
             OSCreateAlarm(&sAlarmSoundOff[chan]);
             sThis[chan] = this;
+            sSetInfoAsync[chan] = false;
         }
     }
 
     Controller::~Controller() {
         OSCancelAlarm(&sAlarm[mHBController.chan]);
         OSCancelAlarm(&sAlarmSoundOff[mHBController.chan]);
+        sThis[mHBController.chan] = NULL;
     }
 
     void Controller::initCallback() {
         u32 type;
 
+        // KPAD can take over the callbacks; keep the game's own setting for the connect callback.
+        BOOL isKPAD = WPADIsEnabledCallbackByKPAD();
+        WPADSetCallbackByKPAD(FALSE);
         mOldConnectCallback = WPADSetConnectCallback(mHBController.chan, &wpadConnectCallback);
+        WPADSetCallbackByKPAD(isKPAD);
+        mOldExtensionCallback =
+            WPADSetExtensionCallback(mHBController.chan, &wpadExtensionCallback);
+
+        mRumbleEnableFlag = true;
 
         switch (WPADProbe(mHBController.chan, &type)) {
         case WPAD_ESUCCESS:
-            mOldExtensionCallback =
-                WPADSetExtensionCallback(mHBController.chan, &wpadExtensionCallback);
             mCallbackFlag = true;
             break;
         case WPAD_ENODEV:
@@ -95,11 +110,12 @@ namespace homebutton {
     }
 
     void Controller::clearCallback() {
-        WPADSetConnectCallback(mHBController.chan, mOldConnectCallback);
-        mOldConnectCallback = NULL;
+        WPADControlSpeaker(mHBController.chan, WPAD_SPEAKER_ENABLE, NULL);
 
+        WPADSetCallbackByKPAD(FALSE);
+        WPADSetConnectCallback(mHBController.chan, mOldConnectCallback);
+        WPADSetCallbackByKPAD(TRUE);
         WPADSetExtensionCallback(mHBController.chan, mOldExtensionCallback);
-        mOldExtensionCallback = NULL;
     }
 
     void Controller::setKpad(const HBMKPadData* con, bool updatePos) {
@@ -108,7 +124,10 @@ namespace homebutton {
         }
 
         if (updatePos) {
-            if (con->kpad->dev_type == WPAD_DEV_CLASSIC && con->use_devtype == WPAD_DEV_CLASSIC) {
+            if ((con->kpad->dev_type == WPAD_DEV_CLASSIC && con->use_devtype == WPAD_DEV_CLASSIC) ||
+                (con->kpad->dev_type == WPAD_DEV_MPLS_PT_CLASSIC &&
+                 con->use_devtype == WPAD_DEV_MPLS_PT_CLASSIC))
+            {
                 mHBController.x = con->pos.x;
                 mHBController.y = con->pos.y;
             } else {
@@ -121,7 +140,10 @@ namespace homebutton {
         mHBController.hold = con->kpad->hold;
         mHBController.release = con->kpad->release;
 
-        if (con->kpad->dev_type == WPAD_DEV_CLASSIC) {
+        if ((con->kpad->dev_type == WPAD_DEV_CLASSIC && con->use_devtype == WPAD_DEV_CLASSIC) ||
+            (con->kpad->dev_type == WPAD_DEV_MPLS_PT_CLASSIC &&
+             con->use_devtype == WPAD_DEV_MPLS_PT_CLASSIC))
+        {
             u32 h = con->kpad->ex_status.cl.hold;
             u32 t = con->kpad->ex_status.cl.trig;
             u32 r = con->kpad->ex_status.cl.release;
@@ -176,7 +198,7 @@ namespace homebutton {
 
     void Controller::setInValidPos() {
         mHBController.x = -10000.0f;
-        mHBController.y = -10000.0f;
+        mHBController.y = -15000.0f;
     }
 
     int Controller::getChan() const {
@@ -197,7 +219,7 @@ namespace homebutton {
         return mHBController.spVol;
     }
 
-    void Controller::playSound(nw4hbm::snd::SoundArchivePlayer* pSoundArchivePlayer, int id) {
+    void Controller::playSound(int id) {
         if (!mSoundOffFlag) {
             getRemoteSpk()->Play(getChan(), id, getSpeakerVol() * 10.0f);
 
@@ -243,7 +265,7 @@ namespace homebutton {
                     mCheckSoundIntervalFlag = true;
                 } else {
                     OSTime time = OSGetTime();
-                    if (OSTicksToMilliseconds(time - mStopSoundTime) >= 1000) {
+                    if (OSTicksToMilliseconds((u32)OSDiffTick(time, mStopSoundTime)) >= 1000) {
                         mCheckSoundTimeFlag = false;
                         mCheckSoundIntervalFlag = false;
                     }
@@ -256,7 +278,7 @@ namespace homebutton {
                 mCheckSoundIntervalFlag = false;
 
                 OSTime time = OSGetTime();
-                if (OSTicksToMilliseconds(time - mPlaySoundTime) >= 480000) {
+                if (OSTicksToMilliseconds((u32)OSDiffTick(time, mPlaySoundTime)) >= 480000) {
                     mCheckSoundTimeFlag = false;
                     mCheckSoundIntervalFlag = false;
                     soundOff(1000);
@@ -306,7 +328,7 @@ namespace homebutton {
     }
 
     void Controller::startMotor() {
-        if (getChan() < WPAD_MAX_CONTROLLERS && !isPlayingSound()) {
+        if (getChan() < WPAD_MAX_CONTROLLERS && mRumbleEnableFlag && !isPlayingSound()) {
             setRumble();
             WPADControlMotor(getChan(), WPAD_MOTOR_RUMBLE);
         }
@@ -328,12 +350,20 @@ namespace homebutton {
             return -2;
         }
 
+        if (getChan() < WPAD_MAX_CONTROLLERS) {
+            sSetInfoAsync[getChan()] = true;
+        }
+
         return WPADGetInfoAsync(getChan(), info, &ControllerCallback);
     }
 
     void Controller::ControllerCallback(s32 chan, s32 result) {
         if (result == WPAD_ESUCCESS && chan < WPAD_MAX_CONTROLLERS) {
             sBatteryFlag[chan] = true;
+        }
+
+        if (chan < WPAD_MAX_CONTROLLERS) {
+            sSetInfoAsync[chan] = false;
         }
     }
 

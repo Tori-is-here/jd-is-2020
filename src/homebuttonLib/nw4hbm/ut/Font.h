@@ -65,11 +65,8 @@ namespace nw4hbm {
 
             void InitReaderFunc(FontEncoding encoding);
 
-            CharStrmReader GetCharStrmReader() const NO_INLINE {
-                //! TODO: required to make `ut_TextWriterBase.cpp` happy
-                #ifndef NO_THIS_ASSERT
+            CharStrmReader GetCharStrmReader() const {
                 NW4HBM_ASSERT_VALID_PTR(117, this);
-                #endif
                 CharStrmReader reader(mReaderFunc);
                 return reader;
             }
