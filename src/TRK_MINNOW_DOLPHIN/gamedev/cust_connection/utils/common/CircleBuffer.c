@@ -14,33 +14,6 @@ void CircleBufferInitialize(CircleBuffer* cb, u8* buf, s32 size) {
     MWInitializeCriticalSection(&cb->mCriticalSection);
 }
 
-int CircleBufferWriteBytes(CircleBuffer* cb, u8* buf, u32 size) {
-    int availSize;
-
-    if (size > cb->mBytesToWrite) {
-        return -1;
-    }
-    MWEnterCriticalSection(&cb->mCriticalSection);
-    availSize = cb->size - (cb->write_ptr - cb->start_ptr);
-    if (availSize >= size) {
-        memcpy(cb->write_ptr, buf, size);
-        cb->write_ptr += size;
-    } else {
-        memcpy(cb->write_ptr, buf, availSize);
-        memcpy(cb->start_ptr, buf + availSize, size - availSize);
-        cb->write_ptr = cb->start_ptr + size - availSize;
-    }
-
-    if (cb->size == (cb->write_ptr - cb->start_ptr)) {
-        cb->write_ptr = cb->start_ptr;
-    }
-
-    cb->mBytesToWrite -= size;
-    cb->mBytesToRead += size;
-    MWExitCriticalSection(&cb->mCriticalSection);
-    return 0;
-}
-
 int CircleBufferReadBytes(CircleBuffer* cb, u8* buf, u32 size) {
     int availSize;
 
@@ -64,6 +37,33 @@ int CircleBufferReadBytes(CircleBuffer* cb, u8* buf, u32 size) {
 
     cb->mBytesToWrite += size;
     cb->mBytesToRead -= size;
+    MWExitCriticalSection(&cb->mCriticalSection);
+    return 0;
+}
+
+int CircleBufferWriteBytes(CircleBuffer* cb, u8* buf, u32 size) {
+    int availSize;
+
+    if (size > cb->mBytesToWrite) {
+        return -1;
+    }
+    MWEnterCriticalSection(&cb->mCriticalSection);
+    availSize = cb->size - (cb->write_ptr - cb->start_ptr);
+    if (availSize >= size) {
+        memcpy(cb->write_ptr, buf, size);
+        cb->write_ptr += size;
+    } else {
+        memcpy(cb->write_ptr, buf, availSize);
+        memcpy(cb->start_ptr, buf + availSize, size - availSize);
+        cb->write_ptr = cb->start_ptr + size - availSize;
+    }
+
+    if (cb->size == (cb->write_ptr - cb->start_ptr)) {
+        cb->write_ptr = cb->start_ptr;
+    }
+
+    cb->mBytesToWrite -= size;
+    cb->mBytesToRead += size;
     MWExitCriticalSection(&cb->mCriticalSection);
     return 0;
 }

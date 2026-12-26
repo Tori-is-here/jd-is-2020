@@ -30,8 +30,8 @@ const char* __AIVersion = "<< RVL_SDK - AI \trelease build: "BUILD_DATE" "BUILD_
 static AIDCallback __AID_Callback;
 static u8* __CallbackStack;
 static u8* __OldStack;
-static BOOL __AI_init_flag;
-static BOOL __AID_Active;
+static BOOL __AI_init_flag = FALSE;
+static BOOL __AID_Active = FALSE;
 static OSTime bound_32KHz;
 static OSTime bound_48KHz;
 static OSTime min_wait;
