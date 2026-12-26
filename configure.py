@@ -300,6 +300,24 @@ cflags_trk = [
     "-sdata2 0",
 ]
 
+# Third-party library flags
+cflags_thirdparty = [
+    *cflags_base,
+    "-O4,s",
+    "-opt nopeephole",
+    "-use_lmw_stmw on",
+    "-str reuse,pool,readonly",
+    "-func_align 4",
+    "-i include/libc",
+    *cflags_sdk_includes,
+]
+
+# zlib 1.2.3 flags
+cflags_zlib = [
+    *cflags_thirdparty,
+    "-i src/zlib",
+]
+
 config.linker_version = "Wii/1.7"
 
 
@@ -643,6 +661,24 @@ config.libs = [
             Object(NonMatching, "TRK_MINNOW_DOLPHIN/gamedev/cust_connection/utils/gc/cc_gdev.c"),
         ],
     },
+    {
+        "lib": "zlib",
+        "mw_version": "Wii/1.7",
+        "cflags": cflags_zlib,
+        "progress_category": "thirdparty",
+        "objects": [
+            Object(Matching, "zlib/adler32.c"),
+            Object(Matching, "zlib/crc32.c"),
+            Object(Matching, "zlib/deflate.c"),
+            Object(Matching, "zlib/gzio.c"),
+            Object(Matching, "zlib/inffast.c"),
+            Object(Matching, "zlib/inflate.c"),
+            Object(Matching, "zlib/inftrees.c"),
+            Object(Matching, "zlib/trees.c"),
+            Object(Matching, "zlib/uncompr.c"),
+            Object(Matching, "zlib/zutil.c"),
+        ],
+    },
 ]
 
 
@@ -669,6 +705,7 @@ def link_order_callback(module_id: int, objects: List[str]) -> List[str]:
 config.progress_categories = [
     ProgressCategory("game", "Game Code"),
     ProgressCategory("sdk", "SDK Code"),
+    ProgressCategory("thirdparty", "Third-Party Code"),
 ]
 config.progress_each_module = args.verbose
 # Optional extra arguments to `objdiff-cli report generate`

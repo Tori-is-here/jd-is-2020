@@ -388,10 +388,10 @@ def main():
     if args.report:
         Path(args.report).write_text(json.dumps(results, indent=1))
     if args.write:
-        write(owner, rows, placer.known)
+        write(owner, rows, placer.known, dol_sections)
 
 
-def write(owner, rows, called):
+def write(owner, rows, called, dol_sections):
     split_path = CONFIG / "splits.txt"
     blocks = [b for b in split_path.read_text().strip().split("\n\n")]
     header, units = blocks[0], {}
@@ -441,7 +441,7 @@ def write(owner, rows, called):
                 while (s := covering(sec, end)) and s[0] < end:
                     end = (s[1] + 7) & ~7
                 limit = [x for x in claims[sec] if x > r["extents"][sec][0]]
-                end = min([end, *limit])
+                end = min([end, dol_sections[sec][1], *limit])
             extra = " align:16" if sec == ".text" and r["name"].startswith("revolution/") else ""
             lines.append(f"\t{sec:<11} start:0x{lo:08X} end:0x{end:08X}{extra}")
         units[r["name"]] = (f"{r['name']}:", lines)

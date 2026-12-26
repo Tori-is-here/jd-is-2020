@@ -713,6 +713,50 @@ PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_sqrt.
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/extras.c:
 	.text       start:0x803C386C end:0x803C390C
 
+zlib/adler32.c:
+	.text       start:0x8069BB04 end:0x8069BE04
+
+zlib/crc32.c:
+	.text       start:0x8069BE04 end:0x8069C614
+	.rodata     start:0x806D3850 end:0x806D5850
+
+zlib/deflate.c:
+	.text       start:0x8069C614 end:0x8069E994
+	.rodata     start:0x806D5850 end:0x806D58C8
+	.sdata2     start:0x80732038 end:0x80732040
+
+zlib/gzio.c:
+	.text       start:0x8069E994 end:0x8069F4FC
+	.rodata     start:0x806D58C8 end:0x806D58F0
+	.sdata2     start:0x80732040 end:0x80732048
+
+zlib/inffast.c:
+	.text       start:0x8069F4FC end:0x8069FA04
+	.rodata     start:0x806D58F0 end:0x806D5940
+
+zlib/inflate.c:
+	.text       start:0x8069FA04 end:0x806A1508
+	.rodata     start:0x806D5940 end:0x806D6398
+	.data       start:0x8072A800 end:0x8072A878
+
+zlib/inftrees.c:
+	.text       start:0x806A1508 end:0x806A1A18
+	.rodata     start:0x806D6398 end:0x806D6498
+
+zlib/trees.c:
+	.text       start:0x806A1A18 end:0x806A3984
+	.rodata     start:0x806D6498 end:0x806D6ED0
+	.data       start:0x8072A878 end:0x8072A8B4
+
+zlib/uncompr.c:
+	.text       start:0x806A3984 end:0x806A3A98
+	.rodata     start:0x806D6ED0 end:0x806D6ED8
+
+zlib/zutil.c:
+	.text       start:0x806A3A98 end:0x806A3B80
+	.rodata     start:0x806D6ED8 end:0x806D6F7C
+	.sbss       start:0x8072D8A8 end:0x8072D8BC
+
 revolution/os/__start.c:
 	.init       start:0x80004000 end:0x800042A0
 
