@@ -1,5 +1,5 @@
 #include "TRK_MINNOW_DOLPHIN/ppc/Generic/targimpl.h"
-#include "TRK_MINNOW_DOLPHIN/utils/common/MWTrace.h"
+#include "TRK_MINNOW_DOLPHIN/MetroTRK/Portable/mem_TRK.h"
 #include <stdint.h>
 #include <cstring>
 
@@ -36,7 +36,7 @@ ProcessorRestoreFlags_PPC gTRKRestoreFlags = {FALSE, FALSE};
 
 static TRKExceptionStatus gTRKExceptionStatus = {{0, 0, 0}, TRUE, 0};
 
-static TRKStepStatus gTRKStepStatus = {FALSE, DSSTEP_IntoCount, 0, 0};
+static TRKStepStatus gTRKStepStatus;
 
 static u16 TRK_saved_exceptionID = 0;
 TRKState gTRKState;
@@ -75,11 +75,94 @@ void WriteFPSCR(__REGISTER f64*);
 void ReadFPSCR(__REGISTER f64*);
 void __TRK_set_MSR(__REGISTER u32 msr);
 u32 __TRK_get_MSR();
-void TRK_ppc_memcpy(__REGISTER void* dest, __REGISTER const void* src, __REGISTER int n,
-                    __REGISTER u32 param_4, __REGISTER u32 param_5);
+void TRK_ppc_memcpy(void* dest, const void* src, int n, u32 param_4, u32 param_5);
 
 void TRKRestoreExtended1Block();
 void TRKUARTInterruptHandler();
+BOOL TRKTargetCheckStep(void);
+u32* ConvertAddress(u32 addr);
+void TRKTargetGetThreadInfo(int* threadCount, int* currentThread);
+void TRKPostInterruptEvent(void);
+DSError TRKValidMemory32(const void* addr, size_t length, ValidMemoryOptions readWriteable);
+DSError TRKTargetAccessMemory(void* data, u32 start, size_t* length,
+                              MemoryAccessOptions accessOptions, BOOL read);
+DSError TRKTargetAddStopInfo(TRKBuffer* b);
+void TRKTargetAddExceptionInfo(TRKBuffer* b);
+
+// Memory is accessed a whole word at a time, even for single bytes.
+static inline u8 TRKReadByte(const u8* addr) {
+    u32* word = (u32*)((u32)addr & ~3);
+    return *word >> ((3 - ((u32)addr - (u32)word)) * 8);
+}
+
+static inline void TRKWriteByte(u8* addr, u8 value) {
+    u32* word = (u32*)((u32)addr & ~3);
+    u32 data = *word;
+    u32 mask = 0xFF << ((3 - (addr - (u8*)word)) * 8);
+    *word = (data & ~mask) | (mask & (value << ((3 - ((u32)addr - (u32)word)) * 8)));
+}
+
+inline DSError TRKTargetEnableTrace(BOOL val) {
+    if (val) {
+        gTRKCPUState.Extended1.MSR = (gTRKCPUState.Extended1.MSR | 0x400) & ~0x8000;
+    } else {
+        gTRKCPUState.Extended1.MSR = (gTRKCPUState.Extended1.MSR & ~0x400) | 0x8000;
+    }
+    return DS_NoError;
+}
+
+inline BOOL TRKTargetStepDone() {
+    BOOL result = TRUE;
+
+    if (gTRKStepStatus.active && ((u16)gTRKCPUState.Extended1.exceptionID) == PPC_Trace) {
+        switch (gTRKStepStatus.type) {
+        case DSSTEP_IntoCount:
+            if (gTRKStepStatus.count > 0) {
+                result = FALSE;
+            }
+            break;
+        case DSSTEP_IntoRange:
+            if (gTRKCPUState.Default.PC >= gTRKStepStatus.rangeStart &&
+                gTRKCPUState.Default.PC <= gTRKStepStatus.rangeEnd)
+            {
+                result = FALSE;
+            }
+            break;
+        default:
+            break;
+        }
+    }
+
+    return result;
+}
+
+inline DSError TRKTargetDoStep() {
+    gTRKStepStatus.active = TRUE;
+    TRKTargetEnableTrace(TRUE);
+
+    if (gTRKStepStatus.type == DSSTEP_IntoCount || gTRKStepStatus.type == DSSTEP_OverCount) {
+        gTRKStepStatus.count--;
+    }
+
+    TRKTargetSetStopped(FALSE);
+    return DS_NoError;
+}
+
+asm void __TRK_set_MSR(__REGISTER u32) {
+    // clang-format off
+	nofralloc
+	mtmsr r3
+	blr
+    // clang-format on
+}
+
+asm u32 __TRK_get_MSR() {
+    // clang-format off
+	nofralloc
+	mfmsr r3
+	blr
+    // clang-format on
+}
 
 DSError TRKValidMemory32(const void* addr, size_t length, ValidMemoryOptions readWriteable) {
     DSError err = DS_InvalidMemory; /* assume range is invalid */
@@ -161,6 +244,27 @@ DSError TRKValidMemory32(const void* addr, size_t length, ValidMemoryOptions rea
     return err;
 }
 
+void TRK_ppc_memcpy(void* dest, const void* src, int n, u32 param_4, u32 param_5) {
+    u8* d = (u8*)dest;
+    const u8* s = (const u8*)src;
+    u32 msr = __TRK_get_MSR();
+    u8 value;
+
+    while (n != 0) {
+        __TRK_set_MSR(param_5);
+        value = TRKReadByte(s);
+        __sync();
+        __TRK_set_MSR(param_4);
+        TRKWriteByte(d, value);
+        __sync();
+        s++;
+        d++;
+        n--;
+    }
+
+    __TRK_set_MSR(msr);
+}
+
 DSError TRKTargetAccessMemory(void* data, u32 start, size_t* length,
                               MemoryAccessOptions accessOptions, BOOL read) {
     DSError error;
@@ -196,19 +300,6 @@ DSError TRKTargetAccessMemory(void* data, u32 start, size_t* length,
     }
 
     gTRKExceptionStatus = tempExceptionStatus;
-    return error;
-}
-
-DSError TRKTargetReadInstruction(void* data, u32 start) {
-    DSError error;
-    size_t registersLength = 4;
-
-    error = TRKTargetAccessMemory(data, start, &registersLength, MEMACCESS_UserMemory, TRUE);
-
-    if (error == DS_NoError && registersLength != 4) {
-        error = DS_InvalidMemory;
-    }
-
     return error;
 }
 
@@ -386,494 +477,6 @@ DSError TRKTargetAccessExtended2(u32 firstRegister, u32 lastRegister, TRKBuffer*
     return err;
 }
 
-void TRKPostInterruptEvent(void) {
-    int eventType;
-    int local_14;
-    size_t registerSize;
-    TRKEvent event;
-
-    if (gTRKState.inputActivated) {
-        gTRKState.inputActivated = FALSE;
-    } else {
-        switch (gTRKCPUState.Extended1.exceptionID & 0xFFFF) {
-        case 0xd00:
-        case 0x700:
-            registerSize = 4;
-            TRKTargetReadInstruction(&local_14, gTRKCPUState.Default.PC);
-
-            if (local_14 == 0xfe00000) {
-                eventType = NUBEVENT_Support;
-            } else {
-                eventType = NUBEVENT_Breakpoint;
-            }
-            break;
-        default:
-            eventType = NUBEVENT_Exception;
-            break;
-        }
-
-        TRKConstructEvent(&event, eventType);
-        TRKPostEvent(&event);
-    }
-}
-
-DSError TRKTargetInterrupt(TRKEvent* event) {
-    DSError error = DS_NoError;
-    switch (event->eventType) {
-    case NUBEVENT_Breakpoint:
-    case NUBEVENT_Exception:
-        if (TRKTargetCheckStep() == FALSE) {
-            TRKTargetSetStopped(TRUE);
-            error = TRKDoNotifyStopped(DSMSG_NotifyStopped);
-        }
-        break;
-    default:
-        break;
-    }
-
-    return error;
-}
-
-u32* ConvertAddress(u32 addr) {
-    return (u32*)(addr | 0x80000000);
-}
-DSError TRKTargetAddStopInfo(TRKBuffer* b) {
-    DSError error;
-    CommandReply reply;
-    int t;
-
-    memset(&reply, 0, 0x40);
-    reply._00 = 0x40;
-    reply.commandID.b = 0x90;
-    reply.replyError.r = gTRKCPUState.Default.PC;
-    TRKTargetReadInstruction(&t, gTRKCPUState.Default.PC);
-
-    reply._0C = t;
-    *(u32*)reply._10 = gTRKCPUState.Extended1.exceptionID & 0xFFFF;
-    error = TRKAppendBuffer_ui8(b, (u8*)&reply, 0x40);
-    return error;
-}
-
-void TRKTargetAddExceptionInfo(TRKBuffer* b) {
-    size_t local_58;
-    u32 local_54;
-    CommandReply reply;
-
-    memset(&reply, 0, 0x40);
-
-    reply._00 = 0x40;
-    reply.commandID.b = 0x91;
-    reply.replyError.r = gTRKExceptionStatus.exceptionInfo.PC;
-
-    TRKTargetReadInstruction(&local_54, gTRKExceptionStatus.exceptionInfo.PC);
-
-    reply._0C = local_54;
-    *(u32*)reply._10 = gTRKExceptionStatus.exceptionInfo.exceptionID;
-
-    TRKAppendBuffer_ui8(b, (u8*)&reply, 0x40);
-}
-
-inline DSError TRKTargetEnableTrace(BOOL val) {
-    if (val) {
-        gTRKCPUState.Extended1.MSR = (gTRKCPUState.Extended1.MSR | 0x400);
-    } else {
-        gTRKCPUState.Extended1.MSR = (gTRKCPUState.Extended1.MSR & ~0x400);
-    }
-    return DS_NoError;
-}
-
-BOOL TRKTargetStepDone() {
-    BOOL result = TRUE;
-
-    if (gTRKStepStatus.active && ((u16)gTRKCPUState.Extended1.exceptionID) == PPC_Trace) {
-        switch (gTRKStepStatus.type) {
-        case DSSTEP_IntoCount:
-            if (gTRKStepStatus.count > 0) {
-                result = FALSE;
-            }
-            break;
-        case DSSTEP_IntoRange:
-            if (gTRKCPUState.Default.PC >= gTRKStepStatus.rangeStart &&
-                gTRKCPUState.Default.PC <= gTRKStepStatus.rangeEnd)
-            {
-                result = FALSE;
-            }
-            break;
-        default:
-            break;
-        }
-    }
-
-    return result;
-}
-
-inline DSError TRKTargetDoStep() {
-    gTRKStepStatus.active = TRUE;
-    MWTRACE(1, "TargetDoStep()\n");
-    TRKTargetEnableTrace(TRUE);
-
-    if (gTRKStepStatus.type == DSSTEP_IntoCount || gTRKStepStatus.type == DSSTEP_OverCount) {
-        gTRKStepStatus.count--;
-    }
-
-    TRKTargetSetStopped(FALSE);
-    return DS_NoError;
-}
-
-static BOOL TRKTargetCheckStep() {
-    if (gTRKStepStatus.active) {
-        TRKTargetEnableTrace(FALSE);
-
-        if (TRKTargetStepDone()) {
-            gTRKStepStatus.active = FALSE;
-        } else {
-            TRKTargetDoStep();
-        }
-    }
-
-    return gTRKStepStatus.active;
-}
-
-DSError TRKTargetSingleStep(u32 count, BOOL stepOver) {
-    DSError error = DS_NoError;
-
-    if (stepOver) {
-        error = DS_UnsupportedError;
-    } else {
-        gTRKStepStatus.count = count;
-        gTRKStepStatus.type = DSSTEP_IntoCount;
-        error = TRKTargetDoStep();
-    }
-
-    return error;
-}
-
-DSError TRKTargetStepOutOfRange(u32 rangeStart, u32 rangeEnd, BOOL stepOver) {
-    DSError error = DS_NoError;
-
-    if (stepOver) {
-        // Stepping over isn't supported for PowerPC
-        error = DS_UnsupportedError;
-    } else {
-        gTRKStepStatus.type = DSSTEP_IntoRange;
-        // gTRKStepStatus.active = TRUE;
-        gTRKStepStatus.rangeStart = rangeStart;
-        gTRKStepStatus.rangeEnd = rangeEnd;
-        error = TRKTargetDoStep();
-    }
-
-    return error;
-}
-
-u32 TRKTargetGetPC() {
-    return gTRKCPUState.Default.PC;
-}
-
-DSError TRKTargetSupportRequest() {
-    DSIOResult ioResult;
-    size_t* length;
-    MessageCommandID commandId;
-    DSError error;
-    u32 local_28;
-    TRKEvent event;
-
-    commandId = gTRKCPUState.Default.GPR[3];
-    if (commandId != DSMSG_ReadFile && commandId != DSMSG_WriteFile &&
-        commandId != DSMSG_OpenFile && commandId != DSMSG_CloseFile &&
-        commandId != DSMSG_PositionFile)
-    {
-        TRKConstructEvent(&event, 4);
-        TRKPostEvent(&event);
-        return DS_NoError;
-    } else if (commandId == DSMSG_OpenFile) {
-        error = HandleOpenFileSupportRequest(gTRKCPUState.Default.GPR[4],
-                                             gTRKCPUState.Default.GPR[5] & 0xff,
-                                             gTRKCPUState.Default.GPR[6], &ioResult);
-
-        if (ioResult == DS_IONoError && error != DS_NoError) {
-            ioResult = DS_IOError;
-        }
-
-        gTRKCPUState.Default.GPR[3] = ioResult;
-    } else if (commandId == DSMSG_CloseFile) {
-        error = HandleCloseFileSupportRequest(gTRKCPUState.Default.GPR[4], &ioResult);
-
-        if (ioResult == DS_IONoError && error != DS_NoError) {
-            ioResult = DS_IOError;
-        }
-
-        gTRKCPUState.Default.GPR[3] = ioResult;
-    } else if (commandId == DSMSG_PositionFile) {
-        local_28 = *(u32*)gTRKCPUState.Default.GPR[5];
-        error = HandlePositionFileSupportRequest(gTRKCPUState.Default.GPR[4], &local_28,
-                                                 (u8)gTRKCPUState.Default.GPR[6], &ioResult);
-
-        if (ioResult == DS_IONoError && error != DS_NoError) {
-            ioResult = DS_IOError;
-        }
-
-        gTRKCPUState.Default.GPR[3] = ioResult;
-        *(u32*)gTRKCPUState.Default.GPR[5] = local_28;
-    } else {
-        length = (size_t*)gTRKCPUState.Default.GPR[5];
-        error = TRKSuppAccessFile(gTRKCPUState.Default.GPR[4], (u8*)gTRKCPUState.Default.GPR[6],
-                                  length, &ioResult, TRUE, commandId == DSMSG_ReadFile);
-
-        if (ioResult == DS_IONoError && error != DS_NoError) {
-            ioResult = DS_IOError;
-        }
-
-        gTRKCPUState.Default.GPR[3] = ioResult;
-
-        if (commandId == DSMSG_ReadFile) {
-            TRK_flush_cache(gTRKCPUState.Default.GPR[6], *length);
-        }
-    }
-
-    gTRKCPUState.Default.PC += 4;
-    return error;
-}
-
-BOOL TRKTargetStopped() {
-    return gTRKState.isStopped;
-}
-
-void TRKTargetSetStopped(unsigned int stopped) {
-    gTRKState.isStopped = stopped;
-}
-
-u32 TRKTargetStop() {
-    gTRKState.isStopped = TRUE;
-    return 0;
-}
-
-DSError TRKPPCAccessSPR(void* value, u32 spr_register_num, BOOL read) {
-    /* Initialize instruction array with nop */
-
-    u32 access_func[10] = {INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
-                           INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP};
-    /*
-    ** Construct a small assembly function to perform the
-    ** requested access and call it.  The read/write function
-    ** is in the form:
-    **
-    ** read:
-    **        mfspr    r4, spr_register_num
-    **        stw      r4, 0(r3)
-    **        blr
-    **
-    ** write:
-    **        lwz      r4, 0(r3)
-    **        mtspr    spr_register_num, r4
-    **        blr
-    **
-    */
-
-    if (read) {
-        access_func[0] = INSTR_MFSPR(4, spr_register_num);
-        access_func[1] = (u32)INSTR_STW(4, 0, 3);
-    } else {
-        access_func[0] = (u32)INSTR_LWZ(4, 0, 3);
-        access_func[1] = INSTR_MTSPR(spr_register_num, 4);
-    }
-
-    return TRKPPCAccessSpecialReg(value, access_func, read);
-}
-
-DSError TRKPPCAccessPairedSingleRegister(void* srcDestPtr, u32 psr, BOOL read) {
-    // all nop by default
-    u32 instructionData[] = {INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
-                             INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP};
-
-    if (read) {
-        instructionData[0] = INSTR_PSQ_ST(psr, 0, 3, 0, 0);  // psq_st psr, 0(r3), 0, 0
-    } else {
-        instructionData[0] = INSTR_PSQ_L(psr, 0, 3, 0, 0);  // psq_l psr, 0(r3), 0, 0
-    }
-
-    return TRKPPCAccessSpecialReg(srcDestPtr, instructionData, read);
-}
-
-DSError TRKPPCAccessFPRegister(void* srcDestPtr, u32 fpr, BOOL read) {
-    DSError error = DS_NoError;
-    // all nop by default
-    u32 instructionData1[] = {INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
-                              INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP};
-
-    if (fpr < 0x20) {
-        if (read) {
-            instructionData1[0] = INSTR_STFD(fpr, 0, 3);  // stfd fpr, 0(r3)
-        } else {
-            instructionData1[0] = INSTR_LFD(fpr, 0, 3);  // lfd fpr, 0(r3)
-        }
-
-        error = TRKPPCAccessSpecialReg(srcDestPtr, instructionData1, read);
-    } else if (fpr == 0x20) {
-        if (read) {
-            ReadFPSCR(srcDestPtr);
-        } else {
-            WriteFPSCR(srcDestPtr);
-        }
-
-        *(u64*)srcDestPtr &= 0xFFFFFFFF;
-    } else if (fpr == 0x21) {
-        if (!read) {
-            *(u32*)srcDestPtr = *((u32*)(srcDestPtr) + 1);
-        }
-
-        error = TRKPPCAccessSPR(srcDestPtr, SPR_FPECR, read);
-        if (read) {
-            DSFetch_u64(srcDestPtr) = DSFetch_u32(srcDestPtr) & 0xffffffffLL;
-        }
-    }
-
-    return error;
-}
-
-#define DEBUG_VECTORREG_ACCESS 0
-
-DSError TRKPPCAccessSpecialReg(void* value, u32* access_func, BOOL read) {
-#if defined(__MWERKS__)
-#pragma unused(read)
-#elif defined(__GNUC__)
-    UNUSED(read);
-#endif
-
-    typedef void (*asm_access_type)(void*, void*);
-
-    asm_access_type asm_access;
-
-    /*
-    ** Construct a small assembly function to perform the
-    ** requested access and call it.  The read/write function
-    ** is in the form:
-    **
-    **        <access_func>
-    **        blr
-    */
-
-    /*
-    ** Put blr instruction at the end of access function (it should be
-    ** a 5-instruction array w/the last one empty).
-    */
-
-    access_func[9] = INSTR_BLR;
-
-    /*
-    ** Now that the instruction array is built, get a function pointer to it.
-    */
-
-    asm_access = (asm_access_type)access_func;
-
-#if DEBUG_VECTORREG_ACCESS
-
-    __puts("\r\nasm_access: ");
-    __puthex8((u32)asm_access);
-    __puts("   access_func: ");
-    __puthex8((u32)access_func);
-
-    for (i = 0; i < 10; i++) {
-        __puts("\r\ninst[");
-        __puthex2(i);
-        __puts("]: ");
-        __puthex8(access_func[i]);
-        __puts("  ;  ");
-        __puthex8(*((u32*)asm_access + i));
-    }
-
-    __puts("\r\n");
-
-#endif
-
-    // Flush cache
-    TRK_flush_cache((u32)access_func, (sizeof(access_func) * 10));
-    (*asm_access)((u32*)value, (void*)&TRKvalue128_temp);
-
-    return DS_NoError;
-}
-
-void TRKTargetSetInputPendingPtr(void* ptr) {
-    gTRKState.inputPendingPtr = ptr;
-}
-
-DSError TRKTargetAccessARAM(u32 p1, u32 p2, u32* p3, BOOL read) {
-    DSError err;
-    TRKExceptionStatus status;
-
-    err = DS_NoError;
-    status = gTRKExceptionStatus;
-
-    gTRKExceptionStatus.exceptionDetected = 0;
-
-    if (read) {
-        TRK__read_aram(p1, p2, p3);
-    } else {
-        TRK__write_aram(p1, p2, p3);
-    }
-
-    if (gTRKExceptionStatus.exceptionDetected) {
-        *p3 = 0;
-        err = 0x702;
-    }
-    gTRKExceptionStatus = status;
-    return err;
-}
-
-asm u32 __TRK_get_MSR() {
-    // clang-format off
-	nofralloc
-	mfmsr r3
-	blr
-    // clang-format on
-}
-
-asm void __TRK_set_MSR(__REGISTER u32) {
-    // clang-format off
-	nofralloc
-	mtmsr r3
-	blr
-    // clang-format on
-}
-
-static asm void TRK_ppc_memcpy(__REGISTER void* dest, __REGISTER const void* src, __REGISTER int n,
-                               __REGISTER u32 param_4, __REGISTER u32 param_5) {
-    // clang-format off
-	#define msr		r8
-	#define byte	r9
-	#define count	r10
-		nofralloc
-
-		mfmsr msr
-		li count, 0
-	
-	top_loop:
-		cmpw count, n
-		beq out_loop
-
-		mtmsr param_5
-		sync
-
-		lbzx byte, count, src
-
-		mtmsr param_4
-		sync
-
-		stbx byte, count, dest
-
-		addi count, count, 1
-
-		b top_loop
-	out_loop:
-		mtmsr msr
-		sync
-
-		blr
-	#undef count
-	#undef byte
-	#undef msr
-    // clang-format on
-}
-
 asm void TRKInterruptHandler() {
     // clang-format off
 	nofralloc
@@ -1030,6 +633,38 @@ LAB_00010bb0:
     // clang-format on
 }
 
+void TRKPostInterruptEvent(void) {
+    int eventType;
+    int local_14;
+    size_t registerSize;
+    TRKEvent event;
+
+    if (gTRKState.inputActivated) {
+        gTRKState.inputActivated = FALSE;
+    } else {
+        switch ((u16)gTRKCPUState.Extended1.exceptionID) {
+        case 0x700:
+        case 0xd00:
+            registerSize = 4;
+            TRKTargetAccessMemory(&local_14, gTRKCPUState.Default.PC, &registerSize, MEMACCESS_UserMemory,
+                                  TRUE);
+
+            if (local_14 == 0xfe00000) {
+                eventType = NUBEVENT_Support;
+            } else {
+                eventType = NUBEVENT_Breakpoint;
+            }
+            break;
+        default:
+            eventType = NUBEVENT_Exception;
+            break;
+        }
+
+        TRKConstructEvent(&event, eventType);
+        TRKPostEvent(&event);
+    }
+}
+
 asm void TRKSwapAndGo() {
     // clang-format off
 	nofralloc
@@ -1113,6 +748,281 @@ asm void TRKInterruptHandlerEnableInterrupts(void) {
     // clang-format on
 }
 
+DSError TRKTargetInterrupt(TRKEvent* event) {
+    DSError error = DS_NoError;
+    switch (event->eventType) {
+    case NUBEVENT_Breakpoint:
+    case NUBEVENT_Exception:
+        if (TRKTargetCheckStep() == FALSE) {
+            TRKTargetSetStopped(TRUE);
+            error = TRKDoNotifyStopped(DSMSG_NotifyStopped);
+        }
+        break;
+    default:
+        break;
+    }
+
+    return error;
+}
+
+DSError TRKTargetAddStopInfo(TRKBuffer* b) {
+    u32 instruction;
+    int threadCount;
+    DSError error;
+    u32 value;
+    int i;
+    CommandReply reply;
+    int currentThread;
+    size_t codeLength;
+    size_t length;
+    u8 code[0x400];
+
+    TRK_memset(&reply, 0, 0x40);
+    reply._00 = 0x4E8;
+    reply.commandID.b = 0x90;
+    reply.replyError.r = gTRKCPUState.Default.PC;
+
+    TRKTargetGetThreadInfo(&threadCount, &currentThread);
+    *(u32*)&reply._10[4] = threadCount;
+    *(u32*)&reply._10[8] = *ConvertAddress(0xE4);
+
+    length = 4;
+    TRKTargetAccessMemory(&instruction, gTRKCPUState.Default.PC, &length, MEMACCESS_UserMemory,
+                          TRUE);
+    reply._0C = instruction;
+    *(u32*)reply._10 = (u16)gTRKCPUState.Extended1.exceptionID;
+    error = TRKAppendBuffer_ui8(b, (u8*)&reply, 0x40);
+
+    if (error == DS_NoError) {
+        for (i = 0; i < 32; i++) {
+            error = TRKAppendBuffer1_ui32(b, gTRKCPUState.Default.GPR[i]);
+        }
+
+        error = TRKAppendBuffer1_ui32(b, gTRKCPUState.Default.PC);
+        error = TRKAppendBuffer1_ui32(b, gTRKCPUState.Default.LR);
+        error = TRKAppendBuffer1_ui32(b, gTRKCPUState.Default.CR);
+        error = TRKAppendBuffer1_ui32(b, gTRKCPUState.Default.CTR);
+        error = TRKAppendBuffer1_ui32(b, gTRKCPUState.Default.XER);
+    }
+
+    if (error == DS_NoError) {
+        value = *ConvertAddress(0xD4);
+        error = TRKAppendBuffer1_ui32(b, value);
+        value = *ConvertAddress(0xD8);
+        error = TRKAppendBuffer1_ui32(b, value);
+        value = *ConvertAddress(0xDC);
+        error = TRKAppendBuffer1_ui32(b, value);
+        value = *ConvertAddress(0xE0);
+        error = TRKAppendBuffer1_ui32(b, value);
+        value = *ConvertAddress(0xE4);
+        error = TRKAppendBuffer1_ui32(b, value);
+    }
+
+    if (error == DS_NoError) {
+        codeLength = 0x400;
+        error = TRKTargetAccessMemory(code, gTRKCPUState.Default.PC & ~0x3FF, &codeLength,
+                                      MEMACCESS_UserMemory, TRUE);
+        TRKAppendBuffer(b, code, 0x400);
+    }
+
+    return error;
+}
+
+void TRKTargetAddExceptionInfo(TRKBuffer* b) {
+    u32 local_54;
+    size_t local_58;
+    CommandReply reply;
+
+    TRK_memset(&reply, 0, 0x40);
+
+    reply._00 = 0x40;
+    reply.commandID.b = 0x91;
+    reply.replyError.r = gTRKExceptionStatus.exceptionInfo.PC;
+
+    local_58 = 4;
+    TRKTargetAccessMemory(&local_54, gTRKExceptionStatus.exceptionInfo.PC, &local_58,
+                          MEMACCESS_UserMemory, TRUE);
+
+    reply._0C = local_54;
+    *(u32*)reply._10 = gTRKExceptionStatus.exceptionInfo.exceptionID;
+
+    TRKAppendBuffer_ui8(b, (u8*)&reply, 0x40);
+}
+
+BOOL TRKTargetCheckStep() {
+    if (gTRKStepStatus.active) {
+        TRKTargetEnableTrace(FALSE);
+
+        if (TRKTargetStepDone()) {
+            gTRKStepStatus.active = FALSE;
+        } else {
+            TRKTargetDoStep();
+        }
+    }
+
+    return gTRKStepStatus.active;
+}
+
+DSError TRKTargetSingleStep(u32 count, BOOL stepOver) {
+    DSError error = DS_NoError;
+
+    if (stepOver) {
+        error = DS_UnsupportedError;
+    } else {
+        gTRKStepStatus.type = DSSTEP_IntoCount;
+        gTRKStepStatus.count = count;
+        error = TRKTargetDoStep();
+    }
+
+    return error;
+}
+
+DSError TRKTargetStepOutOfRange(u32 rangeStart, u32 rangeEnd, BOOL stepOver) {
+    DSError error = DS_NoError;
+
+    if (stepOver) {
+        // Stepping over isn't supported for PowerPC
+        error = DS_UnsupportedError;
+    } else {
+        gTRKStepStatus.type = DSSTEP_IntoRange;
+        // gTRKStepStatus.active = TRUE;
+        gTRKStepStatus.rangeStart = rangeStart;
+        gTRKStepStatus.rangeEnd = rangeEnd;
+        error = TRKTargetDoStep();
+    }
+
+    return error;
+}
+
+u32 TRKTargetGetPC() {
+    return gTRKCPUState.Default.PC;
+}
+
+DSError TRKTargetSupportRequest() {
+    DSIOResult ioResult;
+    size_t* length;
+    MessageCommandID commandId;
+    DSError error;
+    u32 local_28;
+    TRKEvent event;
+
+    commandId = gTRKCPUState.Default.GPR[3];
+    if (commandId != DSMSG_ReadFile && commandId != DSMSG_WriteFile &&
+        commandId != DSMSG_OpenFile && commandId != DSMSG_CloseFile &&
+        commandId != DSMSG_PositionFile)
+    {
+        TRKConstructEvent(&event, 4);
+        TRKPostEvent(&event);
+        return DS_NoError;
+    } else if (commandId == DSMSG_OpenFile) {
+        error = HandleOpenFileSupportRequest(gTRKCPUState.Default.GPR[4],
+                                             gTRKCPUState.Default.GPR[5] & 0xff,
+                                             gTRKCPUState.Default.GPR[6], &ioResult);
+
+        if (ioResult == DS_IONoError && error != DS_NoError) {
+            ioResult = DS_IOError;
+        }
+
+        gTRKCPUState.Default.GPR[3] = ioResult;
+    } else if (commandId == DSMSG_CloseFile) {
+        error = HandleCloseFileSupportRequest(gTRKCPUState.Default.GPR[4], &ioResult);
+
+        if (ioResult == DS_IONoError && error != DS_NoError) {
+            ioResult = DS_IOError;
+        }
+
+        gTRKCPUState.Default.GPR[3] = ioResult;
+    } else if (commandId == DSMSG_PositionFile) {
+        local_28 = *(u32*)gTRKCPUState.Default.GPR[5];
+        error = HandlePositionFileSupportRequest(gTRKCPUState.Default.GPR[4], &local_28,
+                                                 (u8)gTRKCPUState.Default.GPR[6], &ioResult);
+
+        if (ioResult == DS_IONoError && error != DS_NoError) {
+            ioResult = DS_IOError;
+        }
+
+        gTRKCPUState.Default.GPR[3] = ioResult;
+        *(u32*)gTRKCPUState.Default.GPR[5] = local_28;
+    } else {
+        length = (size_t*)gTRKCPUState.Default.GPR[5];
+        error = TRKSuppAccessFile(gTRKCPUState.Default.GPR[4], (u8*)gTRKCPUState.Default.GPR[6],
+                                  length, &ioResult, TRUE, commandId == DSMSG_ReadFile);
+
+        if (ioResult == DS_IONoError && error != DS_NoError) {
+            ioResult = DS_IOError;
+        }
+
+        gTRKCPUState.Default.GPR[3] = ioResult;
+
+        if (commandId == DSMSG_ReadFile) {
+            TRK_flush_cache(gTRKCPUState.Default.GPR[6], *length);
+        }
+    }
+
+    gTRKCPUState.Default.PC += 4;
+    return error;
+}
+
+BOOL TRKTargetStopped() {
+    return gTRKState.isStopped;
+}
+
+void TRKTargetSetStopped(unsigned int stopped) {
+    gTRKState.isStopped = stopped;
+}
+
+u32 TRKTargetStop() {
+    gTRKState.isStopped = TRUE;
+    return 0;
+}
+
+DSError TRKPPCAccessSPR(void* value, u32 spr_register_num, BOOL read) {
+    /* Initialize instruction array with nop */
+
+    u32 access_func[10] = {INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
+                           INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP};
+    /*
+    ** Construct a small assembly function to perform the
+    ** requested access and call it.  The read/write function
+    ** is in the form:
+    **
+    ** read:
+    **        mfspr    r4, spr_register_num
+    **        stw      r4, 0(r3)
+    **        blr
+    **
+    ** write:
+    **        lwz      r4, 0(r3)
+    **        mtspr    spr_register_num, r4
+    **        blr
+    **
+    */
+
+    if (read) {
+        access_func[0] = INSTR_MFSPR(4, spr_register_num);
+        access_func[1] = (u32)INSTR_STW(4, 0, 3);
+    } else {
+        access_func[0] = (u32)INSTR_LWZ(4, 0, 3);
+        access_func[1] = INSTR_MTSPR(spr_register_num, 4);
+    }
+
+    return TRKPPCAccessSpecialReg(value, access_func, read);
+}
+
+DSError TRKPPCAccessPairedSingleRegister(void* srcDestPtr, u32 psr, BOOL read) {
+    // all nop by default
+    u32 instructionData[] = {INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
+                             INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP};
+
+    if (read) {
+        instructionData[0] = INSTR_PSQ_ST(psr, 0, 3, 0, 0);  // psq_st psr, 0(r3), 0, 0
+    } else {
+        instructionData[0] = INSTR_PSQ_L(psr, 0, 3, 0, 0);  // psq_l psr, 0(r3), 0, 0
+    }
+
+    return TRKPPCAccessSpecialReg(srcDestPtr, instructionData, read);
+}
+
 asm void ReadFPSCR(__REGISTER f64*) {
     // clang-format off
 	nofralloc
@@ -1141,4 +1051,137 @@ asm void WriteFPSCR(__REGISTER f64*) {
 	addi	r1,	r1, 0x40
 	blr
     // clang-format on
+}
+
+DSError TRKPPCAccessFPRegister(void* srcDestPtr, u32 fpr, BOOL read) {
+    DSError error = DS_NoError;
+    // all nop by default
+    u32 instructionData1[] = {INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
+                              INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP};
+
+    if (fpr < 0x20) {
+        if (read) {
+            instructionData1[0] = INSTR_STFD(fpr, 0, 3);  // stfd fpr, 0(r3)
+        } else {
+            instructionData1[0] = INSTR_LFD(fpr, 0, 3);  // lfd fpr, 0(r3)
+        }
+
+        error = TRKPPCAccessSpecialReg(srcDestPtr, instructionData1, read);
+    } else if (fpr == 0x20) {
+        if (read) {
+            ReadFPSCR(srcDestPtr);
+        } else {
+            WriteFPSCR(srcDestPtr);
+        }
+
+        *(u64*)srcDestPtr &= 0xFFFFFFFF;
+    } else if (fpr == 0x21) {
+        if (!read) {
+            *(u32*)srcDestPtr = *((u32*)(srcDestPtr) + 1);
+        }
+
+        error = TRKPPCAccessSPR(srcDestPtr, SPR_FPECR, read);
+        if (read) {
+            DSFetch_u64(srcDestPtr) = DSFetch_u32(srcDestPtr) & 0xffffffffLL;
+        }
+    }
+
+    return error;
+}
+
+DSError TRKPPCAccessSpecialReg(void* value, u32* access_func, BOOL read) {
+#if defined(__MWERKS__)
+#pragma unused(read)
+#elif defined(__GNUC__)
+    UNUSED(read);
+#endif
+
+    typedef void (*asm_access_type)(void*, void*);
+
+    asm_access_type asm_access;
+
+    /*
+    ** Construct a small assembly function to perform the
+    ** requested access and call it.  The read/write function
+    ** is in the form:
+    **
+    **        <access_func>
+    **        blr
+    */
+
+    /*
+    ** Put blr instruction at the end of access function (it should be
+    ** a 5-instruction array w/the last one empty).
+    */
+
+    access_func[9] = INSTR_BLR;
+
+    /*
+    ** Now that the instruction array is built, get a function pointer to it.
+    */
+
+    asm_access = (asm_access_type)access_func;
+
+#if DEBUG_VECTORREG_ACCESS
+
+    __puts("\r\nasm_access: ");
+    __puthex8((u32)asm_access);
+    __puts("   access_func: ");
+    __puthex8((u32)access_func);
+
+    for (i = 0; i < 10; i++) {
+        __puts("\r\ninst[");
+        __puthex2(i);
+        __puts("]: ");
+        __puthex8(access_func[i]);
+        __puts("  ;  ");
+        __puthex8(*((u32*)asm_access + i));
+    }
+
+    __puts("\r\n");
+
+#endif
+
+    // Flush cache
+    TRK_flush_cache((u32)access_func, (sizeof(access_func) * 10));
+    (*asm_access)((u32*)value, (void*)&TRKvalue128_temp);
+
+    return DS_NoError;
+}
+
+void TRKTargetSetInputPendingPtr(void* ptr) {
+    gTRKState.inputPendingPtr = ptr;
+}
+
+u32* ConvertAddress(u32 addr) {
+    return (u32*)(addr | 0x80000000);
+}
+
+// Counts the active OS threads and finds the index of the current one.
+void TRKTargetGetThreadInfo(int* threadCount, int* currentThread) {
+    int i;
+    u32 thread;
+
+    *threadCount = 1;
+    *currentThread = 0;
+
+    thread = *(u32*)0x800000DC;
+    if (thread == 0xFFFFFFFF || thread == 0 || thread == 0x80000000) {
+        return;
+    }
+
+    i = 0;
+    while (thread != 0) {
+        if (thread == *(u32*)0x800000E4) {
+            *currentThread = i;
+        }
+
+        i++;
+        thread = *(u32*)(thread + 0x2FC) | 0x80000000;
+        if (thread == 0xFFFFFFFF || thread == 0 || thread == 0x80000000) {
+            break;
+        }
+    }
+
+    *threadCount = i;
 }

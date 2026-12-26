@@ -604,7 +604,7 @@ TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Export/mslsupp.c:
 	.text       start:0x8006BD20 end:0x8006C13C
 
 TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Processor/ppc/Generic/targimpl.c:
-	.text       start:0x8006C958 end:0x8006D474
+	.text       start:0x8006C13C end:0x8006D950
 	.data       start:0x806F0060 end:0x806F0070
 	.bss        start:0x807538A8 end:0x80753E28
 

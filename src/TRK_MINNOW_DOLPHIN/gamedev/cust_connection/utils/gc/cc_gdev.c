@@ -7,52 +7,18 @@ static CircleBuffer gRecvCB;
 static u8 gRecvBuf[GDEV_BUF_SIZE];
 static BOOL gIsInitialized;
 
-int gdev_cc_initinterrupts() {
-    DBInitInterrupts();
+int gdev_cc_initialize(u8** a, MTRCallbackType b) {
+    DBInitComm(a, b);
+    CircleBufferInitialize(&gRecvCB, gRecvBuf, sizeof(gRecvBuf));
     return 0;
 }
 
-int gdev_cc_peek() {
-    u8 buf[GDEV_BUF_SIZE];
-    int len;
-
-    if ((len = DBQueryData()) <= 0) {
-        return 0;
+int gdev_cc_open() {
+    if (gIsInitialized) {
+        return 0xFFFFD8EB;
     }
 
-    if (DBRead((u32*)buf, len) == 0) {
-        CircleBufferWriteBytes(&gRecvCB, buf, len);
-    } else {
-        return 0xFFFFD8E7;
-    }
-
-    return len;
-}
-
-int gdev_cc_post_stop() {
-    DBOpen();
-    return 0;
-}
-
-int gdev_cc_pre_continue() {
-    DBClose();
-    return 0;
-}
-
-int gdev_cc_write(unsigned char* src, int size) {
-    if (!gIsInitialized) {
-        return 0xFFFFD8EF;
-    }
-
-    while (size > 0) {
-        u32 written_cnt = DBWrite(src, size);
-        if (written_cnt == 0) {
-            break;
-        }
-        src += written_cnt;
-        size -= written_cnt;
-    }
-
+    gIsInitialized = 1;
     return 0;
 }
 
@@ -81,25 +47,59 @@ int gdev_cc_read(u8* buf, u32 len) {
     return rv;
 }
 
+int gdev_cc_write(unsigned char* src, int size) {
+    if (!gIsInitialized) {
+        return 0xFFFFD8EF;
+    }
+
+    while (size > 0) {
+        u32 written_cnt = DBWrite(src, size);
+        if (written_cnt == 0) {
+            break;
+        }
+        src += written_cnt;
+        size -= written_cnt;
+    }
+
+    return 0;
+}
+
+int gdev_cc_pre_continue() {
+    DBClose();
+    return 0;
+}
+
+int gdev_cc_post_stop() {
+    DBOpen();
+    return 0;
+}
+
 int gdev_cc_close() {
     return 0;
 }
 
-int gdev_cc_open() {
-    if (gIsInitialized) {
-        return 0xFFFFD8EB;
+int gdev_cc_peek() {
+    u8 buf[GDEV_BUF_SIZE];
+    int len;
+
+    if ((len = DBQueryData()) <= 0) {
+        return 0;
     }
 
-    gIsInitialized = 1;
-    return 0;
+    if (DBRead((u32*)buf, len) == 0) {
+        CircleBufferWriteBytes(&gRecvCB, buf, len);
+    } else {
+        return 0xFFFFD8E7;
+    }
+
+    return len;
 }
 
 int gdev_cc_shutdown() {
     return 0;
 }
 
-int gdev_cc_initialize(u8** a, MTRCallbackType b) {
-    DBInitComm(a, b);
-    CircleBufferInitialize(&gRecvCB, gRecvBuf, sizeof(gRecvBuf));
+int gdev_cc_initinterrupts() {
+    DBInitInterrupts();
     return 0;
 }

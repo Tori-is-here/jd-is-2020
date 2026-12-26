@@ -307,7 +307,7 @@ cflags_trk = [
     "-str reuse,pool",
     "-gccinc",
     "-common off",
-    "-inline deferred,auto",
+    "-inline auto",
     "-char signed",
     "-func_align 4",
     "-sdata 8",
