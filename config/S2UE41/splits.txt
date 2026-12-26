@@ -14,7 +14,7 @@ Sections:
 	.bss        type:bss align:64
 
 revolution/mem/mem_heapCommon.c:
-	.text       start:0x8000F2F0 end:0x8000F5F0 align:16
+	.text       start:0x8000F2F0 end:0x8000F760 align:16
 	.sbss       start:0x8072C340 end:0x8072C348
 	.bss        start:0x807321B8 end:0x807321E0
 
@@ -119,10 +119,10 @@ revolution/os/OSSync.c:
 	.text       start:0x80045580 end:0x80045600 align:16
 
 revolution/os/OSThread.c:
-	.text       start:0x80045890 end:0x80046B48 align:16
+	.text       start:0x80045600 end:0x80046BB8 align:16
 	.sdata      start:0x8072A9B0 end:0x8072A9B8
 	.sbss       start:0x8072C468 end:0x8072C478
-	.bss        start:0x80735230 end:0x807355F8
+	.bss        start:0x80734F18 end:0x80735910
 
 revolution/os/OSTime.c:
 	.text       start:0x80046CF0 end:0x8004711C align:16
@@ -138,15 +138,17 @@ revolution/os/OSIpc.c:
 	.sbss       start:0x8072C478 end:0x8072C480
 
 revolution/os/OSStateTM.c:
-	.text       start:0x800476B0 end:0x80047A94 align:16
-	.data       start:0x806E8ED8 end:0x806E8F78
+	.text       start:0x800473B0 end:0x80047A94 align:16
+	.data       start:0x806E8EB0 end:0x806E8F78
 	.sbss       start:0x8072C480 end:0x8072C4A0
 	.bss        start:0x80735920 end:0x807359E0
 
 revolution/os/OSPlayRecord.c:
-	.text       start:0x80047FB0 end:0x80048004 align:16
+	.text       start:0x80047AE0 end:0x80048200 align:16
+	.data       start:0x806E8F78 end:0x806E8FC0
 	.sdata      start:0x8072A9C0 end:0x8072A9C8
-	.sbss       start:0x8072C4A8 end:0x8072C4C0
+	.sbss       start:0x8072C4A8 end:0x8072C4C8
+	.bss        start:0x807359E0 end:0x80735BE0
 
 revolution/os/OSStateFlags.c:
 	.text       start:0x80048200 end:0x80048418 align:16
@@ -413,9 +415,10 @@ revolution/euart/euart.c:
 	.sbss       start:0x8072C970 end:0x8072C980
 
 revolution/fs/fs.c:
-	.text       start:0x8006E8D0 end:0x8006FE80 align:16
+	.text       start:0x8006E7A0 end:0x8006FE80 align:16
+	.data       start:0x806F0070 end:0x806F0098
 	.sdata      start:0x8072AB08 end:0x8072AB18
-	.sbss       start:0x8072C988 end:0x8072C998
+	.sbss       start:0x8072C980 end:0x8072C998
 
 revolution/ipc/ipcMain.c:
 	.text       start:0x8006FE80 end:0x8006FF70 align:16

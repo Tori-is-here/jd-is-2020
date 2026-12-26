@@ -16,9 +16,9 @@ static s32 PlayRecordLastError = NAND_RESULT_OK;
 
 static void PlayRecordCallback(s32, NANDCommandBlock *);
 
-static u32 RecordCheckSum(OSPlayRecord* record) {
+u32 RecordCheckSum(void) {
     u32 *ptr, i, sum;
-    ptr = (u32*)record->titleName;
+    ptr = (u32*)PlayRecord.titleName;
     sum = 0;
 
     for (i = 0; i < (sizeof(PlayRecord) - 4) / 4; i++) {
@@ -147,7 +147,7 @@ static void PlayRecordCallback(s32 result, NANDCommandBlock* block) {
         break;
     case 5:
         PlayRecord.playTime = OSGetTime();
-        PlayRecord.checkSum = RecordCheckSum(&PlayRecord);
+        PlayRecord.checkSum = RecordCheckSum();
         ret = NANDWriteAsync(&FileInfo, &PlayRecord, sizeof(OSPlayRecord), PlayRecordCallback, &Block);
         break;
     case 6:
@@ -215,7 +215,7 @@ void __OSStopPlayRecord(void) {
         OSCancelAlarm(&PlayRecordAlarm);
         OSRestoreInterrupts(old);
         PlayRecord.playTime = OSGetTime();
-        PlayRecord.checkSum = RecordCheckSum(&PlayRecord);
+        PlayRecord.checkSum = RecordCheckSum();
         NANDWrite(&FileInfo, &PlayRecord, sizeof(PlayRecord));
         NANDClose(&FileInfo);
     } else {

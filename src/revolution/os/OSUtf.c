@@ -52,7 +52,7 @@ char* OSUTF8to32(const char* utf8, u32* utf32) {
         }
     }
 
-    if (u >= 0xD800u && u <= 0xDFFFu) {
+    if (0xD800 <= u && u <= 0xDFFF) {
         return NULL;
     }
 
@@ -104,12 +104,12 @@ u16* OSUTF16to32(const u16* utf16, u32* utf32) {
         utf16++;
     }
 
-    if (w1 < 0xD800 || w1 > 0xDFFF) {
+    if (!(0xD800 <= w1 && w1 <= 0xDFFF)) {
         u = w1;
     } else if (w1 <= 0xDBFF) {
         w2 = *utf16++;
 
-        if (w2 >= 0xDC00 && w2 <= 0xDFFF) {
+        if (0xDC00 <= w2 && w2 <= 0xDFFF) {
             u = ((w1 & 0x03FF) << 10) | (w2 & 0x03FF);
             u += 0x10000;
         } else {
@@ -168,11 +168,11 @@ u8 OSUTF32toANSI(u32 utf32) {
         return 0;
     }
 
-    if (utf32 < 0x80 || utf32 > 0x9F) {
+    if (!(0x80 <= utf32 && utf32 <= 0x9F)) {
         return utf32;
     }
 
-    if (utf32 >= 0x152 && utf32 <= 0x2122) {
+    if (0x152 <= utf32 && utf32 <= 0x2122) {
         for (i = 0; i <= 31; i++) {
             if (utf32 == UcsAnsiTable[i]) {
                 return i + 0x80;

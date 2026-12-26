@@ -32,6 +32,28 @@ void MEMAppendListObject(MEMList *pList, void *pObj) {
     }
 }
 
+void MEMRemoveListObject(MEMList *pList, void *pObj) {
+    MEMLink* link = GetLink(pList, pObj);
+
+    if (link->prev == NULL) {
+        pList->head = link->next;
+    }
+    else {
+        GetLink(pList, link->prev)->next = link->next;
+    }
+
+    if (link->next == NULL) {
+        pList->tail = link->prev;
+    }
+    else {
+        GetLink(pList, link->next)->prev = link->prev;
+    }
+
+    link->prev = NULL;
+    link->next = NULL;
+    pList->num--;
+}
+
 void* MEMGetNextListObject(MEMList *pList, void *pObj) {
     if (pObj == NULL) {
         return pList->head;

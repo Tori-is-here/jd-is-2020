@@ -177,7 +177,7 @@ config.ldflags = [
     "-fp hardware",
     "-nodefaults",
     # The game calls one shared copy of functions that are identical in several files
-    "-code_merging all",
+    "-code_merging all,aggressive",
 ]
 if args.debug:
     config.ldflags.append("-gdwarf-2")
@@ -508,7 +508,7 @@ config.libs = [
     RevolutionLib(
         "fs",
         [
-            Object(NonMatching, "revolution/fs/fs.c"),
+            Object(Matching, "revolution/fs/fs.c"),
         ],
     ),
     RevolutionLib(
@@ -549,8 +549,8 @@ config.libs = [
         [
             Object(Matching, "revolution/mem/mem_allocator.c"),
             Object(NonMatching, "revolution/mem/mem_expHeap.c"),
-            Object(NonMatching, "revolution/mem/mem_heapCommon.c"),
-            Object(NonMatching, "revolution/mem/mem_list.c"),
+            Object(Matching, "revolution/mem/mem_heapCommon.c"),
+            Object(Matching, "revolution/mem/mem_list.c"),
         ],
     ),
     RevolutionLib(
@@ -567,7 +567,7 @@ config.libs = [
             Object(Matching, "revolution/nand/NANDCheck.c"),
             Object(NonMatching, "revolution/nand/NANDCore.c"),
             Object(Matching, "revolution/nand/NANDLogging.c"),
-            Object(NonMatching, "revolution/nand/NANDOpenClose.c"),
+            Object(Matching, "revolution/nand/NANDOpenClose.c"),
             Object(NonMatching, "revolution/nand/nand.c"),
         ],
     ),
@@ -593,7 +593,7 @@ config.libs = [
             Object(Matching, "revolution/os/OSMutex.c"),
             Object(Matching, "revolution/os/OSNandbootInfo.c"),
             Object(NonMatching, "revolution/os/OSNet.c"),
-            Object(NonMatching, "revolution/os/OSPlayRecord.c"),
+            Object(Matching, "revolution/os/OSPlayRecord.c"),
             Object(Matching, "revolution/os/OSPlayTime.c"),
             Object(Matching, "revolution/os/OSReboot.c"),
             Object(NonMatching, "revolution/os/OSReset.c"),

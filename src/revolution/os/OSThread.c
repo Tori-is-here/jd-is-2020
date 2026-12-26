@@ -842,7 +842,7 @@ void OSClearStack(u8 val) {
     
     pattern = (val << 24) | (val << 16) | (val << 8) | val;
     sp = OSGetStackPointer();
-    for (p = __OSCurrentThread->stackEnd + 1; (u32)p < sp; ++p) {
+    for (p = __OSCurrentThread->stackEnd + 1; p < (u32*)sp; ++p) {
         *p = pattern;
     }
 }
@@ -853,7 +853,7 @@ void OSSetThreadSpecific(s32 index, void* ptr) {
     thread = __OSCurrentThread;
     ASSERTLINE(1573, 0 <= index && index < OS_THREAD_SPECIFIC_MAX);
 
-    if (thread != 0 && index >= 0 && index < OS_THREAD_SPECIFIC_MAX) {
+    if (thread != 0 && 0 <= index && index < OS_THREAD_SPECIFIC_MAX) {
         thread->specific[index] = ptr;
     }
 }
@@ -864,7 +864,7 @@ void* OSGetThreadSpecific(s32 index) {
     thread = __OSCurrentThread;
     ASSERTLINE(1584, 0 <= index && index < OS_THREAD_SPECIFIC_MAX);
 
-    if (thread != 0 && index >= 0 && index < OS_THREAD_SPECIFIC_MAX) {
+    if (thread != 0 && 0 <= index && index < OS_THREAD_SPECIFIC_MAX) {
         return thread->specific[index];
     }
 

@@ -55,3 +55,10 @@ void MEMiInitHeapHead(MEMiHeapHead* pHeapHd, u32 signature, void* heapStart, voi
     MEMAppendListObject(FindListContainHeap_(pHeapHd), pHeapHd);
     OSUnlockMutex(&sRootMutex);
 }
+
+void MEMiFinalizeHeap(MEMiHeapHead* pHeapHd) {
+    OSLockMutex(&sRootMutex);
+    MEMRemoveListObject(FindListContainHeap_(pHeapHd), pHeapHd);
+    OSUnlockMutex(&sRootMutex);
+    pHeapHd->signature = 0;
+}

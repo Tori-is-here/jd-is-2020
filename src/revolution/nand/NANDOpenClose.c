@@ -547,7 +547,7 @@ void nandReadOpenCallback(ISFSError result, void* ctxt) {
     }
 }
 
-void dummyStrings() {
+void NANDOpenClose_dummyStrings() {
     OSReport("NULL pointer detected.");
 }
 

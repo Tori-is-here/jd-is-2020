@@ -211,7 +211,7 @@ void __VISetVBICtrl(VIBool cgms, VIBool wss, VIBool cc) {
 }
 
 // Only the string survives in the original; the code that used it was stripped.
-void dummyStrings() {
+void vi3in1_dummyStrings() {
     OSReport("vi3in1.c");
 }
 

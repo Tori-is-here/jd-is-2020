@@ -218,8 +218,11 @@ class Placer:
         used = {near_known[obj.symbols[i]["name"]]: i for i in obj.functions if obj.symbols[i]["name"] in near_known}
         placed = {i: a for i, a in placed.items() if used.get(a, i) == i}
         blocked = set(used)
-        # Place repeated small functions between their neighbours.
-        for i in obj.functions:
+        # Place repeated small functions between their neighbours. Those in front of the
+        # first placed function go last to first, so that each one has its successor.
+        first = min((order[j] for j in placed), default=0)
+        front = [i for i in obj.functions if order[i] < first]
+        for i in [*front[::-1], *(i for i in obj.functions if order[i] >= first)]:
             if i in placed or not hits[i]:
                 continue
             before = [placed[j] + obj.symbols[j]["size"] for j in placed if order[j] < order[i]]

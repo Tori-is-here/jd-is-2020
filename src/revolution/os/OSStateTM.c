@@ -33,6 +33,32 @@ static void __OSRegisterStateEvent(void);
 static int AccessVIDimRegs(void);
 static void LockUp(void);
 
+OSResetCallback OSSetResetCallback(OSResetCallback callback) {
+    BOOL enabled;
+    OSResetCallback prevCallback;
+
+    enabled = OSDisableInterrupts();
+    prevCallback = ResetCallback;
+
+    if (callback) {
+        ResetCallback = callback;
+    } else {
+        ResetCallback = __OSDefaultResetCallback;
+    }
+
+    if (!StmEhRegistered) {
+        __OSRegisterStateEvent();
+    }
+
+    OSRestoreInterrupts(enabled);
+
+    if (prevCallback == __OSDefaultResetCallback) {
+        return NULL;
+    } else {
+        return prevCallback;
+    }
+}
+
 OSPowerCallback OSSetPowerCallback(OSPowerCallback callback) {
     BOOL enabled;
     OSPowerCallback prevCallback;
@@ -90,14 +116,12 @@ int __OSInitSTM(void) {
 
     StmImDesc = IOS_Open("/dev/stm/immediate", 0);
     if (StmImDesc < 0) {
-        OSReport("[OS] Note: STM is not included in the firmware.\n");
         StmReady = 0;
         return 0;
     }
 
     StmEhDesc = IOS_Open("/dev/stm/eventhook", 0);
     if (StmEhDesc < 0) {
-        OSReport("[OS] Note: STM is not included in the firmware.\n");
         StmReady = 0;
         return 0;
     }
@@ -108,7 +132,7 @@ int __OSInitSTM(void) {
 }
 
 // unknown function of origin
-void dummyStrings() {
+void OSStateTM_dummyStrings() {
     OSReport("Error: Failed to close STM immediate control driver. %d\n");
     OSReport("Error: Failed to close STM event hook driver. %d\n");
 }
@@ -252,7 +276,7 @@ void __OSDefaultPowerCallback(void) {
 }
 
 // unknown origin function
-void dummyStrings2() {
+void OSStateTM_dummyStrings2() {
     OSReport("Error: The firmware doesn't support hot reset feature.\n");
 }
 

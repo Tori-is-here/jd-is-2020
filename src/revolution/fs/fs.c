@@ -1,5 +1,6 @@
 #include <revolution/fs.h>
 #include <revolution/ipc.h>
+#include <revolution/os.h>
 #include <cstring>
 
 static IOSFd __fsFd = -1;
