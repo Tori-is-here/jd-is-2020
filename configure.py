@@ -514,7 +514,7 @@ config.libs = [
         [
             Object(NonMatching, "revolution/exi/EXIBios.c"),
             Object(Matching, "revolution/exi/EXICommon.c"),
-            Object(NonMatching, "revolution/exi/EXIUart.c"),
+            Object(Matching, "revolution/exi/EXIUart.c"),
         ],
     ),
     RevolutionLib(
@@ -594,7 +594,7 @@ config.libs = [
             Object(Matching, "revolution/os/OSCache.c"),
             Object(Matching, "revolution/os/OSContext.c"),
             Object(Matching, "revolution/os/OSError.c"),
-            Object(NonMatching, "revolution/os/OSExec.c"),
+            Object(Matching, "revolution/os/OSExec.c"),
             Object(Matching, "revolution/os/OSFatal.c"),
             Object(Matching, "revolution/os/OSFont.c"),
             Object(Matching, "revolution/os/OSInterrupt.c"),

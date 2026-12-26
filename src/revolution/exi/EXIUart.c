@@ -8,9 +8,9 @@ static u32 BarnacleEnabled;
 static u32 Enabled;
 
 // prototypes
-int InitializeUART(void);
-int ReadUARTN(void);
-int WriteUARTN(void *buf, u32 len);
+__declspec(weak) int InitializeUART(void);
+__declspec(weak) int ReadUARTN(void);
+__declspec(weak) int WriteUARTN(void *buf, u32 len);
 void __OSEnableBarnacle(s32 chan, u32 dev);
 
 static BOOL ProbeBarnacle(s32 chan, u32 dev, u32* revision) {
