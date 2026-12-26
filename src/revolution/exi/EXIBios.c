@@ -824,6 +824,7 @@ s32 EXIGetType(s32 chan, u32 dev, u32* type) {
     }
 }
 
+#ifndef SDK_AUG2010 // its strings are absent from the original
 char* EXIGetTypeString(u32 type) {
     switch (type) {
     case EXI_MEMORY_CARD_59:
@@ -874,3 +875,4 @@ char* EXIGetTypeString(u32 type) {
         return "Unknown";
     }
 }
+#endif

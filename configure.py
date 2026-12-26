@@ -512,7 +512,7 @@ config.libs = [
     RevolutionLib(
         "exi",
         [
-            Object(NonMatching, "revolution/exi/EXIBios.c"),
+            Object(Matching, "revolution/exi/EXIBios.c", extra_cflags=["-opt noschedule"]),
             Object(Matching, "revolution/exi/EXICommon.c"),
             Object(Matching, "revolution/exi/EXIUart.c"),
         ],
