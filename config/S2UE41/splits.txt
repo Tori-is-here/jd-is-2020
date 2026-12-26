@@ -713,6 +713,10 @@ PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_sqrt.
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/extras.c:
 	.text       start:0x803C386C end:0x803C390C
 
+libogg/src/bitwise.c:
+	.text       start:0x80673384 end:0x80673888
+	.rodata     start:0x806C30E8 end:0x806C3170
+
 libpng/png.c:
 	.text       start:0x80673888 end:0x8067716C
 	.rodata     start:0x806C3170 end:0x806C3BE8
@@ -754,6 +758,81 @@ libpng/pngset.c:
 libpng/pngtrans.c:
 	.text       start:0x8068365C end:0x80683D94
 	.rodata     start:0x806C54C8 end:0x806C5868
+
+libvorbis/lib/bitrate.c:
+	.text       start:0x80683D94 end:0x80683DD0
+
+libvorbis/lib/block.c:
+	.text       start:0x80683DD0 end:0x8068501C
+	.sdata2     start:0x80731D50 end:0x80731D58
+
+libvorbis/lib/codebook.c:
+	.text       start:0x8068501C end:0x80685BF4
+	.data       start:0x8072A258 end:0x8072A280
+	.sdata2     start:0x80731D58 end:0x80731D60
+
+libvorbis/lib/envelope.c:
+	.text       start:0x80685BF4 end:0x80685C70
+
+libvorbis/lib/floor0.c:
+	.text       start:0x80685C70 end:0x80686508
+	.rodata     start:0x806C5868 end:0x806C5888
+	.sdata2     start:0x80731D60 end:0x80731D98
+
+libvorbis/lib/floor1.c:
+	.text       start:0x80686508 end:0x806885DC
+	.rodata     start:0x806C5888 end:0x806C5CA8
+	.sdata2     start:0x80731D98 end:0x80731DB8
+
+libvorbis/lib/info.c:
+	.text       start:0x806885DC end:0x806890C8
+	.rodata     start:0x806C5CA8 end:0x806C5CF8
+
+libvorbis/lib/lsp.c:
+	.text       start:0x806890C8 end:0x80689364
+	.sdata2     start:0x80731DB8 end:0x80731DE8
+
+libvorbis/lib/mapping0.c:
+	.text       start:0x80689364 end:0x8068A514
+	.rodata     start:0x806C5CF8 end:0x806C5D10
+	.sdata2     start:0x80731DE8 end:0x80731E18
+
+libvorbis/lib/mdct.c:
+	.text       start:0x8068A514 end:0x8068B974
+	.sdata2     start:0x80731E18 end:0x80731E48
+
+libvorbis/lib/psy.c:
+	.text       start:0x8068B974 end:0x8068E8B0
+	.rodata     start:0x806C5D10 end:0x806CB840
+	.data       start:0x8072A280 end:0x8072A680
+	.sdata2     start:0x80731E48 end:0x80731F48
+
+libvorbis/lib/registry.c:
+	.rodata     start:0x806CB840 end:0x806CB850
+	.sdata2     start:0x80731F48 end:0x80731F58
+
+libvorbis/lib/res0.c:
+	.text       start:0x8068E8B0 end:0x8068FEDC
+	.rodata     start:0x806CB850 end:0x806CB8B0
+	.sdata2     start:0x80731F58 end:0x80731F68
+
+libvorbis/lib/sharedbook.c:
+	.text       start:0x8068FEDC end:0x80690B60
+	.sdata2     start:0x80731F68 end:0x80731F80
+
+libvorbis/lib/smallft.c:
+	.text       start:0x80690B60 end:0x80691F50
+	.data       start:0x8072A680 end:0x8072A690
+	.sdata      start:0x8072C290 end:0x8072C2A0
+	.sdata2     start:0x80731F80 end:0x80731F90
+
+libvorbis/lib/synthesis.c:
+	.text       start:0x80691F50 end:0x80692188
+
+libvorbis/lib/window.c:
+	.text       start:0x80692188 end:0x80692308
+	.rodata     start:0x806CB8B0 end:0x806D3850
+	.sdata2     start:0x80731F90 end:0x80731F98
 
 zlib/adler32.c:
 	.text       start:0x8069BB04 end:0x8069BE04

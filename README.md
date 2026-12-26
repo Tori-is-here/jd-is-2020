@@ -44,6 +44,8 @@ The Wii SDK, C library, runtime and MetroTRK sources under `src/revolution`, `sr
 
 `src/libpng` is [libpng](http://www.libpng.org/pub/png/libpng.html) 1.6.2, unmodified, under the libpng license (see `src/libpng/LICENSE`).
 
+`src/libvorbis` is [libvorbis](https://xiph.org/vorbis/) 1.3.3 and `src/libogg` is part of [libogg](https://xiph.org/ogg/) 1.3.0, both by the Xiph.Org Foundation, unmodified, under BSD-style licenses (see `COPYING` in each folder). Only the files the game uses are included. `src/libogg/include/ogg/config_types.h` was written for this project.
+
 Placing library code
 --------------------
 

@@ -6,6 +6,9 @@
 #include <alloc.h>
 #include <arith.h>
 
+#define abs(n) __abs(n)
+#define labs(n) __labs(n)
+
 #ifdef __cplusplus
 extern "C" {
 #endif

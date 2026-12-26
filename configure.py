@@ -176,6 +176,8 @@ config.asflags = [
 config.ldflags = [
     "-fp hardware",
     "-nodefaults",
+    # The game calls one shared copy of functions that are identical in several files
+    "-code_merging all",
 ]
 if args.debug:
     config.ldflags.append("-gdwarf-2")
@@ -323,6 +325,17 @@ cflags_libpng = [
     *cflags_thirdparty,
     "-i src/libpng",
     "-i src/zlib",
+]
+
+# libvorbis 1.3.3 and libogg 1.3.0 flags
+cflags_libvorbis = [
+    # First, so that "os.h" is not the Revolution SDK's
+    "-i src/libvorbis/lib",
+    "-i src/libvorbis/include",
+    "-i src/libogg/include",
+    *cflags_thirdparty,
+    "-DHAVE_ALLOCA_H",
+    "-include math_const.h",
 ]
 
 config.linker_version = "Wii/1.7"
@@ -702,6 +715,40 @@ config.libs = [
             Object(Matching, "libpng/pngrutil.c"),
             Object(Matching, "libpng/pngset.c"),
             Object(Matching, "libpng/pngtrans.c"),
+        ],
+    },
+    {
+        "lib": "libogg",
+        "mw_version": "Wii/1.7",
+        "cflags": cflags_libvorbis,
+        "progress_category": "thirdparty",
+        "objects": [
+            Object(Matching, "libogg/src/bitwise.c"),
+        ],
+    },
+    {
+        "lib": "libvorbis",
+        "mw_version": "Wii/1.7",
+        "cflags": cflags_libvorbis,
+        "progress_category": "thirdparty",
+        "objects": [
+            Object(Matching, "libvorbis/lib/bitrate.c"),
+            Object(Matching, "libvorbis/lib/block.c"),
+            Object(Matching, "libvorbis/lib/codebook.c"),
+            Object(Matching, "libvorbis/lib/envelope.c"),
+            Object(Matching, "libvorbis/lib/floor0.c"),
+            Object(Matching, "libvorbis/lib/floor1.c"),
+            Object(Matching, "libvorbis/lib/info.c"),
+            Object(Matching, "libvorbis/lib/lsp.c"),
+            Object(Matching, "libvorbis/lib/mapping0.c"),
+            Object(Matching, "libvorbis/lib/mdct.c"),
+            Object(Matching, "libvorbis/lib/psy.c"),
+            Object(Matching, "libvorbis/lib/registry.c"),
+            Object(Matching, "libvorbis/lib/res0.c"),
+            Object(Matching, "libvorbis/lib/sharedbook.c"),
+            Object(Matching, "libvorbis/lib/smallft.c"),
+            Object(Matching, "libvorbis/lib/synthesis.c"),
+            Object(Matching, "libvorbis/lib/window.c"),
         ],
     },
 ]
