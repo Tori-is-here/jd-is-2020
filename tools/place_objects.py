@@ -241,20 +241,27 @@ class Placer:
         found, bad = {}, set()
         queue = [(obj.symbols[i]["sec"], obj.symbols[i]["value"], obj.symbols[i]["size"], a) for i, a in placed.items()]
         while queue:
-            for sym, addr in self.targets(obj, *queue.pop()):
+            while queue:
+                for sym, addr in self.targets(obj, *queue.pop()):
+                    s = obj.symbols[sym]
+                    if sym in placed:
+                        if placed[sym] != addr:
+                            bad.add(sym)
+                        continue
+                    if sym in found:
+                        if found[sym] != addr:
+                            bad.add(sym)
+                        continue
+                    found[sym] = addr
+                    if s["type"] != 2 and s["size"] and 0 < s["sec"] < len(obj.sections):
+                        queue.append((s["sec"], s["value"], s["size"], addr))
+            # Data that fill adds can point to more data, such as a table of strings.
+            before = set(found)
+            self.fill(obj, found, bad)
+            for sym in found.keys() - before:
                 s = obj.symbols[sym]
-                if sym in placed:
-                    if placed[sym] != addr:
-                        bad.add(sym)
-                    continue
-                if sym in found:
-                    if found[sym] != addr:
-                        bad.add(sym)
-                    continue
-                found[sym] = addr
-                if s["type"] != 2 and s["size"] and 0 < s["sec"] < len(obj.sections):
-                    queue.append((s["sec"], s["value"], s["size"], addr))
-        self.fill(obj, found, bad)
+                if s["type"] != 2:
+                    queue.append((s["sec"], s["value"], s["size"], found[sym]))
         return found, bad
 
     def fill(self, obj, found, bad):

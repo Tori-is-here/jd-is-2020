@@ -318,6 +318,13 @@ cflags_zlib = [
     "-i src/zlib",
 ]
 
+# libpng 1.6.2 flags
+cflags_libpng = [
+    *cflags_thirdparty,
+    "-i src/libpng",
+    "-i src/zlib",
+]
+
 config.linker_version = "Wii/1.7"
 
 
@@ -677,6 +684,24 @@ config.libs = [
             Object(Matching, "zlib/trees.c"),
             Object(Matching, "zlib/uncompr.c"),
             Object(Matching, "zlib/zutil.c"),
+        ],
+    },
+    {
+        "lib": "libpng",
+        "mw_version": "Wii/1.7",
+        "cflags": cflags_libpng,
+        "progress_category": "thirdparty",
+        "objects": [
+            Object(Matching, "libpng/png.c"),
+            Object(Matching, "libpng/pngerror.c"),
+            Object(Matching, "libpng/pngget.c"),
+            Object(Matching, "libpng/pngmem.c"),
+            Object(Matching, "libpng/pngread.c"),
+            Object(Matching, "libpng/pngrio.c"),
+            Object(Matching, "libpng/pngrtran.c"),
+            Object(Matching, "libpng/pngrutil.c"),
+            Object(Matching, "libpng/pngset.c"),
+            Object(Matching, "libpng/pngtrans.c"),
         ],
     },
 ]

@@ -713,6 +713,48 @@ PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_sqrt.
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/extras.c:
 	.text       start:0x803C386C end:0x803C390C
 
+libpng/png.c:
+	.text       start:0x80673888 end:0x8067716C
+	.rodata     start:0x806C3170 end:0x806C3BE8
+	.data       start:0x8072A1B8 end:0x8072A258
+	.sdata2     start:0x80731CB8 end:0x80731D10
+
+libpng/pngerror.c:
+	.text       start:0x8067716C end:0x80677950
+	.rodata     start:0x806C3BE8 end:0x806C3CA8
+
+libpng/pngget.c:
+	.text       start:0x80677950 end:0x80677A20
+
+libpng/pngmem.c:
+	.text       start:0x80677A20 end:0x80677D90
+	.rodata     start:0x806C3CA8 end:0x806C3D00
+
+libpng/pngread.c:
+	.text       start:0x80677D90 end:0x80678DF0
+	.rodata     start:0x806C3D00 end:0x806C4550
+
+libpng/pngrio.c:
+	.text       start:0x80678DF0 end:0x80678EF0
+	.rodata     start:0x806C4550 end:0x806C45C0
+
+libpng/pngrtran.c:
+	.text       start:0x80678EF0 end:0x8067D5E0
+	.rodata     start:0x806C45C0 end:0x806C48C8
+
+libpng/pngrutil.c:
+	.text       start:0x8067D5E0 end:0x806824D8
+	.rodata     start:0x806C48C8 end:0x806C4F00
+	.sdata2     start:0x80731D10 end:0x80731D50
+
+libpng/pngset.c:
+	.text       start:0x806824D8 end:0x8068365C
+	.rodata     start:0x806C4F00 end:0x806C54C8
+
+libpng/pngtrans.c:
+	.text       start:0x8068365C end:0x80683D94
+	.rodata     start:0x806C54C8 end:0x806C5868
+
 zlib/adler32.c:
 	.text       start:0x8069BB04 end:0x8069BE04
 
@@ -754,7 +796,7 @@ zlib/uncompr.c:
 
 zlib/zutil.c:
 	.text       start:0x806A3A98 end:0x806A3B80
-	.rodata     start:0x806D6ED8 end:0x806D6F7C
+	.rodata     start:0x806D6ED8 end:0x806D6F7B
 	.sbss       start:0x8072D8A8 end:0x8072D8BC
 
 revolution/os/__start.c:

@@ -42,6 +42,8 @@ The Wii SDK, C library, runtime and MetroTRK sources under `src/revolution`, `sr
 
 `src/zlib` is [zlib](https://zlib.net) 1.2.3 by Jean-loup Gailly and Mark Adler, under the zlib license (see `src/zlib/zlib.h`). `gzio.c`, `uncompr.c`, `zlib.h`, `zutil.c` and `zutil.h` have been altered to match the game, and each says so at the top.
 
+`src/libpng` is [libpng](http://www.libpng.org/pub/png/libpng.html) 1.6.2, unmodified, under the libpng license (see `src/libpng/LICENSE`).
+
 Placing library code
 --------------------
 

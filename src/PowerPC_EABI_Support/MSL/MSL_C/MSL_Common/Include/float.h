@@ -114,6 +114,9 @@ int __fpclassifyl(long double __value);
 #define DBL_MAX_EXP    1024
 #define DBL_MAX_10_EXP 308
 
+#define DBL_MIN 0x1.0000000000000P-1022
+#define DBL_MAX 0x1.fffffffffffffP1023
+
 #define LDBL_MANT_DIG 53
 #define LDBL_DIG 15
 #define LDBL_MIN_EXP (-1021)
