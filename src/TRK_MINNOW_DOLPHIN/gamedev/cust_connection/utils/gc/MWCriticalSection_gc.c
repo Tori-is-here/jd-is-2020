@@ -10,10 +10,10 @@ extern unsigned int OSDisableInterrupts();
 
 extern void MWInitializeCriticalSection(unsigned int*) {}
 
-extern void MWEnterCriticalSection(unsigned int* section) {
-    *section = OSDisableInterrupts();
-}
-
 extern void MWExitCriticalSection(unsigned int* section) {
     OSRestoreInterrupts(*section);
+}
+
+extern void MWEnterCriticalSection(unsigned int* section) {
+    *section = OSDisableInterrupts();
 }

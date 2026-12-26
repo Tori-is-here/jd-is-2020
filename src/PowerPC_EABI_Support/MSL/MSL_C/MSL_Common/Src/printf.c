@@ -834,7 +834,7 @@ static char* double2hex(long double num, char* buff, print_format format) {
     #endif
 }
 
-static void round_decimal(decimal* dec, int new_length) {
+void round_decimal(decimal* dec, int new_length) {
     char c;
     char* p;
     int carry;

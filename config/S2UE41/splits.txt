@@ -607,7 +607,7 @@ PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/wmem.c:
 	.text       start:0x803BCD50 end:0x803BCD80
 
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/wprintf.c:
-	.text       start:0x803BCD80 end:0x803BEDEC
+	.text       start:0x803BCD80 end:0x803BEE78
 	.rodata     start:0x806AC0A8 end:0x806AC0B0
 	.data       start:0x80704AF0 end:0x80704D90
 	.sdata2     start:0x8072F8E8 end:0x8072F8F0

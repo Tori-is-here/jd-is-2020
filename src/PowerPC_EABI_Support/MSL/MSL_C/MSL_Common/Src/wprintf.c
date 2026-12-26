@@ -710,58 +710,8 @@ wchar_t* double2hex(long double num, wchar_t* buff, print_format format) {
     return p;
 }
 
-void round_decimal(decimal* dec, int new_length) {
-    char c;
-    char* p;
-    int carry;
-
-    if (new_length < 0) {
-    return_zero:
-        dec->exp = 0;
-        dec->sig.length = 1;
-        *dec->sig.text = '0';
-        return;
-    }
-
-    if (new_length >= dec->sig.length) {
-        return;
-    }
-
-    p = (char*)dec->sig.text + new_length + 1;
-    c = *--p - '0';
-
-    if (c == 5) {
-        char* q = &((char*)dec->sig.text)[dec->sig.length];
-
-        while (--q > p && *q == '0')
-            ;
-        carry = q == p ? p[-1] & 1 : 1;
-    } else {
-        carry = c > 5;
-    }
-
-    while (new_length != 0) {
-        c = *--p - '0' + carry;
-
-        if ((carry = (c > 9)) != 0 || c == 0) {
-            --new_length;
-        } else {
-            *p = c + '0';
-            break;
-        }
-    }
-
-    if (carry != 0) {
-        dec->exp += 1;
-        dec->sig.length = 1;
-        *dec->sig.text = '1';
-        return;
-    } else if (new_length == 0) {
-        goto return_zero;
-    }
-
-    dec->sig.length = new_length;
-}
+// Shared with printf.c.
+void round_decimal(decimal* dec, int new_length);
 
 wchar_t* float2str(double num, wchar_t* buff, print_format format) {
     wchar_t out_buf[0x100];
@@ -1353,6 +1303,25 @@ static int __wStringWrite(wString* dst, const void* data, size_t len) {
     size_t write_cnt = cur_len + len <= var_r7 ? len : var_r7 - cur_len;
     wmemcpy(dst->buffer + cur_len, (const wchar_t*)osc, write_cnt);
     dst->field_0x8 += write_cnt;
+}
+
+int vswprintf(wchar_t* dst, size_t maxlen, const wchar_t* fmt, va_list args) {
+    __OutStrCtrl osc;
+    int written;
+
+    osc.WCharStr = dst;
+    osc.MaxCharCount = maxlen;
+    osc.CharsWritten = 0;
+    written = __wpformatter(__wStringWrite, &osc, fmt, args, 0);
+    if (written >= 0) {
+        if ((size_t)written < maxlen) {
+            dst[written] = 0;
+        } else {
+            dst[maxlen - 1] = 0;
+            written = -1;
+        }
+    }
+    return written;
 }
 
 int swprintf(wchar_t *dst, size_t maxlen, const wchar_t *fmt, ...) {
