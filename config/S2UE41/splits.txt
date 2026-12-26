@@ -343,7 +343,10 @@ revolution/os/OSStateFlags.c:
 
 revolution/os/OSNet.c:
 	.text       start:0x80048420 end:0x800489C0 align:16
-	.sbss       start:0x8072C4C8 end:0x8072C4D0
+	.data       start:0x806E8FE8 end:0x806E9150
+	.sdata      start:0x8072A9C8 end:0x8072A9D0
+	.sbss       start:0x8072C4C8 end:0x8072C4D8
+	.bss        start:0x80735C00 end:0x80735CC0
 
 revolution/os/OSNandbootInfo.c:
 	.text       start:0x800489C0 end:0x80048BD0 align:16
@@ -521,7 +524,7 @@ revolution/gx/GXDisplayList.c:
 	.text       start:0x80063A20 end:0x80063A94 align:16
 
 revolution/gx/GXTransform.c:
-	.text       start:0x80063AF0 end:0x80063FF0 align:16
+	.text       start:0x80063AA0 end:0x80063FF0 align:16
 	.sdata2     start:0x8072DBB0 end:0x8072DBC0
 
 revolution/gx/GXPerf.c:

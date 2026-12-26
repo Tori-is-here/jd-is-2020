@@ -44,7 +44,7 @@ const char* __OSVersion = "<< RVL_SDK - OS \trelease build: "BUILD_DATE" "BUILD_
 const char* __OSVersion = "<< RVL_SDK - OS \trelease build: "BUILD_DATE" "BUILD_TIME" (0x4200_60422) >>";
 #endif
 
-static DVDDriveInfo DriveInfo;
+static DVDDriveInfo DriveInfo ATTRIBUTE_ALIGN(32);
 static DVDCommandBlock DriveBlock;
 OSExecParams __OSRebootParams;
 
@@ -382,9 +382,6 @@ static void ClearMEM2Arena(void) {
     }
 }
 
-// This function only matches without the optimizer. Why the original was built that way is unknown.
-#pragma push
-#pragma global_optimizer off
 static void InquiryCallback(s32, DVDCommandBlock* block) {
     switch (block->state) {
     case 0:
@@ -395,7 +392,6 @@ static void InquiryCallback(s32, DVDCommandBlock* block) {
         break;
     }
 }
-#pragma pop
 
 static void CheckTargets(void) {
     switch (*(u8*)OSPhysicalToCached(0x315C)) {

@@ -4,9 +4,70 @@
 
 #include "__gx.h"
 
-static void __GXSetTexGen(u32 tgState);
-static void __GXSetLightChan(u32 chState);
-static void __GXSetAmbMat(u32 amState);
+
+static inline void __GXSetTexGen(u32 tgState) {
+    u32 d, i, tgIndx = 0x1040;
+    u32 dtgIndx = 0x1050;
+
+    if (tgState & 0x2000000) {
+        d = __GXData->genMode & 0xF;
+        GX_WRITE_XF_REG(0x103F, d, 0);
+    }
+
+    d = (tgState & 0xFF0000) >> 16;
+    i = 0;
+    while (d) {
+        if (d & 0x1) {
+            GX_WRITE_XF_REG(tgIndx, __GXData->texGenCtrl[i], 0);
+            GX_WRITE_XF_REG(dtgIndx, __GXData->texGenCtrl2[i], 0);
+        }
+    
+        dtgIndx++;
+        tgIndx++;
+        i++;
+        d >>= 1;    
+    }
+}
+
+static inline void __GXSetLightChan(u32 chState) {
+    u32 d, i, chIndx = 0x100E;
+
+    if (chState & 0x1000000) {
+        d = ((__GXData->genMode & 0x70) >> 4);
+        GX_WRITE_XF_REG(0x1009, d, 0);
+    }
+
+    d = (chState & 0xF000) >> 12;
+    i = 0;
+
+    while (d) {
+        if (d & 0x1) {
+            GX_WRITE_XF_REG(chIndx, __GXData->chanCtrl[i], 0);
+        }
+
+        i++;
+        chIndx++;
+        d >>= 1;
+    }
+}
+
+static inline void __GXSetAmbMat(u32 amState) {
+    if (amState & 0x100) {
+        GX_WRITE_XF_REG(0x100A, __GXData->ambColor[0], 0);
+    }
+
+    if (amState & 0x200) {
+        GX_WRITE_XF_REG(0x100B, __GXData->ambColor[1], 0);
+    }
+
+    if (amState & 0x400) {
+        GX_WRITE_XF_REG(0x100C, __GXData->matColor[0], 0);
+    }
+
+    if (amState & 0x800) {
+        GX_WRITE_XF_REG(0x100D, __GXData->matColor[1], 0);
+    }
+}
 
 void __GXSetDirtyState(void) {
     u32 dState = __GXData->dirtyState;
@@ -73,70 +134,6 @@ void __GXSetDirtyState(void) {
     }
 
     __GXData->dirtyState = 0;
-}
-
-static void __GXSetTexGen(u32 tgState) {
-    u32 d, i, tgIndx = 0x1040;
-    u32 dtgIndx = 0x1050;
-
-    if (tgState & 0x2000000) {
-        d = __GXData->genMode & 0xF;
-        GX_WRITE_XF_REG(0x103F, d, 0);
-    }
-
-    d = (tgState & 0xFF0000) >> 16;
-    i = 0;
-    while (d) {
-        if (d & 0x1) {
-            GX_WRITE_XF_REG(tgIndx, __GXData->texGenCtrl[i], 0);
-            GX_WRITE_XF_REG(dtgIndx, __GXData->texGenCtrl2[i], 0);
-        }
-    
-        dtgIndx++;
-        tgIndx++;
-        i++;
-        d >>= 1;    
-    }
-}
-
-static void __GXSetLightChan(u32 chState) {
-    u32 d, i, chIndx = 0x100E;
-
-    if (chState & 0x1000000) {
-        d = ((__GXData->genMode & 0x70) >> 4);
-        GX_WRITE_XF_REG(0x1009, d, 0);
-    }
-
-    d = (chState & 0xF000) >> 12;
-    i = 0;
-
-    while (d) {
-        if (d & 0x1) {
-            GX_WRITE_XF_REG(chIndx, __GXData->chanCtrl[i], 0);
-        }
-
-        i++;
-        chIndx++;
-        d >>= 1;
-    }
-}
-
-static void __GXSetAmbMat(u32 amState) {
-    if (amState & 0x100) {
-        GX_WRITE_XF_REG(0x100A, __GXData->ambColor[0], 0);
-    }
-
-    if (amState & 0x200) {
-        GX_WRITE_XF_REG(0x100B, __GXData->ambColor[1], 0);
-    }
-
-    if (amState & 0x400) {
-        GX_WRITE_XF_REG(0x100C, __GXData->matColor[0], 0);
-    }
-
-    if (amState & 0x800) {
-        GX_WRITE_XF_REG(0x100D, __GXData->matColor[1], 0);
-    }
 }
 
 void GXBegin(GXPrimitive type, GXVtxFmt vtxfmt, u16 nverts) {
