@@ -247,27 +247,69 @@ cflags_rel = [
     "-sdata2 0",
 ]
 
+# Headers shared by the Wii SDK, MSL and MetroTRK sources
+cflags_sdk_includes = [
+    "-i include/revolution",
+    "-i src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Include",
+    "-i src/PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Include",
+    "-i src/PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Include",
+    "-i src/PowerPC_EABI_Support/MSL/MSL_C++/MSL_Common/Include",
+    "-i src/PowerPC_EABI_Support/Runtime/Inc",
+    "-i src/PowerPC_EABI_Support/MetroTRK",
+    "-ir src/revolution",
+    "-D__GEKKO__",
+    "-D__REVOLUTION_SDK__",
+    "-DSDK_AUG2010",  # The game uses the August 2010 SDK
+    "-DVERSION=11",  # Selects the matching code paths in sources from zeldaret/tp
+]
+
+# Wii SDK flags
+cflags_revolution = [
+    *cflags_base,
+    *cflags_sdk_includes,
+    "-fp_contract off",
+    "-ipa file",
+]
+
+# Metrowerks standard library flags
+cflags_msl = [
+    *cflags_base,
+    *cflags_sdk_includes,
+    "-use_lmw_stmw on",
+    "-str reuse,pool,readonly",
+    "-common off",
+    "-char signed",
+    "-func_align 4",
+    "-DMSL_USE_INLINES=1",
+    "-ipa file",
+    "-fp_contract off",
+]
+
+# MetroTRK debugger flags
+cflags_trk = [
+    *cflags_base,
+    *cflags_sdk_includes,
+    "-use_lmw_stmw on",
+    "-rostr",
+    "-gccinc",
+    "-common off",
+    "-inline deferred,auto",
+    "-char signed",
+    "-func_align 4",
+    "-sdata 0",
+    "-sdata2 0",
+]
+
 config.linker_version = "Wii/1.7"
 
 
-# Helper function for Dolphin libraries
-def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+# Helper function for Wii SDK libraries
+def RevolutionLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {
         "lib": lib_name,
-        "mw_version": "Wii/1.7",
-        "cflags": cflags_base,
+        "mw_version": "Wii/1.0",
+        "cflags": cflags_revolution,
         "progress_category": "sdk",
-        "objects": objects,
-    }
-
-
-# Helper function for REL script objects
-def Rel(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
-    return {
-        "lib": lib_name,
-        "mw_version": "Wii/1.7",
-        "cflags": cflags_rel,
-        "progress_category": "game",
         "objects": objects,
     }
 
@@ -293,6 +335,312 @@ config.libs = [
         "objects": [
             Object(Matching, "Runtime.PPCEABI.H/global_destructor_chain.c"),
             Object(Matching, "Runtime.PPCEABI.H/__init_cpp_exceptions.cpp"),
+        ],
+    },
+    {
+        "lib": "MSL_C",
+        "mw_version": "Wii/1.7",
+        "cflags": cflags_msl,
+        "progress_category": "sdk",
+        "objects": [
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/FILE_POS.c"),
+            Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/ansi_files.c"),
+            Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/arith.c"),
+            Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/buffer_io.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/direct_io.c"),
+            Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/extras.c"),
+            Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/file_io.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/math_api.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/mbstring.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/mem.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/mem_funcs.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/misc_io.c"),
+            Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/printf.c"),
+            Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/scanf.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/signal.c"),
+            Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/string.c"),
+            Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/strtold.c"),
+            Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/strtoul.c"),
+            Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/wchar_io.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/wmem.c"),
+            Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/wprintf.c"),
+            Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/wstring.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_acos.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_atan2.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_exp.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_fmod.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_log10.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_pow.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_rem_pio2.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_sqrt.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_cos.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_sin.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_tan.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_atan.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_ceil.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_copysign.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_cos.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_floor.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_frexp.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_ldexp.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_sin.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_tan.c"),
+            Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Src/ansi_fp.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Src/math_sun.c"),
+            Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Src/uart_console_io_gcn.c"),
+        ],
+    },
+    {
+        "lib": "Runtime",
+        "mw_version": "Wii/1.7",
+        "cflags": cflags_msl,
+        "progress_category": "sdk",
+        "objects": [
+            Object(NonMatching, "PowerPC_EABI_Support/Runtime/Src/NMWException.cp"),
+            Object(NonMatching, "PowerPC_EABI_Support/Runtime/Src/__mem.c"),
+            Object(Matching, "PowerPC_EABI_Support/Runtime/Src/__va_arg.c"),
+            Object(NonMatching, "PowerPC_EABI_Support/Runtime/Src/runtime.c"),
+        ],
+    },
+    RevolutionLib(
+        "ai",
+        [
+            Object(NonMatching, "revolution/ai/ai.c"),
+        ],
+    ),
+    RevolutionLib(
+        "arc",
+        [
+            Object(NonMatching, "revolution/arc/arc.c"),
+        ],
+    ),
+    RevolutionLib(
+        "axfx",
+        [
+            Object(Matching, "revolution/axfx/AXFXReverbHi.c"),
+            Object(NonMatching, "revolution/axfx/AXFXReverbHiExp.c"),
+        ],
+    ),
+    RevolutionLib(
+        "base",
+        [
+            Object(NonMatching, "revolution/base/PPCArch.c"),
+        ],
+    ),
+    RevolutionLib(
+        "dsp",
+        [
+            Object(NonMatching, "revolution/dsp/dsp.c"),
+            Object(NonMatching, "revolution/dsp/dsp_debug.c"),
+            Object(NonMatching, "revolution/dsp/dsp_task.c"),
+        ],
+    ),
+    RevolutionLib(
+        "dvd",
+        [
+            Object(NonMatching, "revolution/dvd/dvd.c"),
+            Object(Matching, "revolution/dvd/dvdDeviceError.c"),
+            Object(Matching, "revolution/dvd/dvdFatal.c"),
+            Object(NonMatching, "revolution/dvd/dvd_broadway.c"),
+            Object(Matching, "revolution/dvd/dvderror.c"),
+            Object(NonMatching, "revolution/dvd/dvdfs.c"),
+            Object(Matching, "revolution/dvd/dvdidutils.c"),
+        ],
+    ),
+    RevolutionLib(
+        "esp",
+        [
+            Object(Matching, "revolution/esp/esp.c"),
+        ],
+    ),
+    RevolutionLib(
+        "euart",
+        [
+            Object(Matching, "revolution/euart/euart.c"),
+        ],
+    ),
+    RevolutionLib(
+        "exi",
+        [
+            Object(NonMatching, "revolution/exi/EXIBios.c"),
+            Object(Matching, "revolution/exi/EXICommon.c"),
+            Object(NonMatching, "revolution/exi/EXIUart.c"),
+        ],
+    ),
+    RevolutionLib(
+        "fs",
+        [
+            Object(NonMatching, "revolution/fs/fs.c"),
+        ],
+    ),
+    RevolutionLib(
+        "gd",
+        [
+            Object(NonMatching, "revolution/gd/GDBase.c"),
+        ],
+    ),
+    RevolutionLib(
+        "gx",
+        [
+            Object(NonMatching, "revolution/gx/GXAttr.c"),
+            Object(Matching, "revolution/gx/GXBump.c"),
+            Object(NonMatching, "revolution/gx/GXDisplayList.c"),
+            Object(NonMatching, "revolution/gx/GXFifo.c"),
+            Object(Matching, "revolution/gx/GXFrameBuf.c"),
+            Object(NonMatching, "revolution/gx/GXGeometry.c"),
+            Object(Matching, "revolution/gx/GXInit.c"),
+            Object(NonMatching, "revolution/gx/GXLight.c"),
+            Object(NonMatching, "revolution/gx/GXMisc.c"),
+            Object(Matching, "revolution/gx/GXPerf.c"),
+            Object(NonMatching, "revolution/gx/GXPixel.c"),
+            Object(Matching, "revolution/gx/GXTev.c"),
+            Object(NonMatching, "revolution/gx/GXTexture.c"),
+            Object(NonMatching, "revolution/gx/GXTransform.c"),
+        ],
+    ),
+    RevolutionLib(
+        "ipc",
+        [
+            Object(Matching, "revolution/ipc/ipcMain.c"),
+            Object(Matching, "revolution/ipc/ipcclt.c"),
+            Object(Matching, "revolution/ipc/memory.c"),
+        ],
+    ),
+    RevolutionLib(
+        "mem",
+        [
+            Object(Matching, "revolution/mem/mem_allocator.c"),
+            Object(NonMatching, "revolution/mem/mem_expHeap.c"),
+            Object(NonMatching, "revolution/mem/mem_heapCommon.c"),
+            Object(NonMatching, "revolution/mem/mem_list.c"),
+        ],
+    ),
+    RevolutionLib(
+        "mtx",
+        [
+            Object(NonMatching, "revolution/mtx/mtx.c"),
+            Object(Matching, "revolution/mtx/mtx44.c"),
+            Object(Matching, "revolution/mtx/mtxvec.c"),
+        ],
+    ),
+    RevolutionLib(
+        "nand",
+        [
+            Object(NonMatching, "revolution/nand/NANDCheck.c"),
+            Object(NonMatching, "revolution/nand/NANDCore.c"),
+            Object(Matching, "revolution/nand/NANDLogging.c"),
+            Object(NonMatching, "revolution/nand/NANDOpenClose.c"),
+            Object(NonMatching, "revolution/nand/nand.c"),
+        ],
+    ),
+    RevolutionLib(
+        "os",
+        [
+            Object(NonMatching, "revolution/os/OS.c"),
+            Object(NonMatching, "revolution/os/OSAlarm.c"),
+            Object(NonMatching, "revolution/os/OSAlloc.c"),
+            Object(Matching, "revolution/os/OSAudioSystem.c"),
+            Object(NonMatching, "revolution/os/OSCache.c"),
+            Object(Matching, "revolution/os/OSContext.c"),
+            Object(Matching, "revolution/os/OSError.c"),
+            Object(NonMatching, "revolution/os/OSExec.c"),
+            Object(NonMatching, "revolution/os/OSFatal.c"),
+            Object(NonMatching, "revolution/os/OSFont.c"),
+            Object(Matching, "revolution/os/OSInterrupt.c"),
+            Object(NonMatching, "revolution/os/OSIpc.c"),
+            Object(Matching, "revolution/os/OSLaunch.c"),
+            Object(Matching, "revolution/os/OSLink.c"),
+            Object(Matching, "revolution/os/OSMemory.c"),
+            Object(Matching, "revolution/os/OSMessage.c"),
+            Object(Matching, "revolution/os/OSMutex.c"),
+            Object(Matching, "revolution/os/OSNandbootInfo.c"),
+            Object(NonMatching, "revolution/os/OSNet.c"),
+            Object(NonMatching, "revolution/os/OSPlayRecord.c"),
+            Object(NonMatching, "revolution/os/OSPlayTime.c"),
+            Object(Matching, "revolution/os/OSReboot.c"),
+            Object(NonMatching, "revolution/os/OSReset.c"),
+            Object(NonMatching, "revolution/os/OSRtc.c"),
+            Object(Matching, "revolution/os/OSStateFlags.c"),
+            Object(NonMatching, "revolution/os/OSStateTM.c"),
+            Object(Matching, "revolution/os/OSSync.c"),
+            Object(NonMatching, "revolution/os/OSThread.c"),
+            Object(NonMatching, "revolution/os/OSTime.c"),
+            Object(NonMatching, "revolution/os/OSUtf.c"),
+            Object(NonMatching, "revolution/os/__ppc_eabi_init.cpp", extra_cflags=["-ipa off"]),
+            Object(NonMatching, "revolution/os/__start.c"),
+        ],
+    ),
+    RevolutionLib(
+        "pad",
+        [
+            Object(NonMatching, "revolution/pad/Pad.c"),
+        ],
+    ),
+    RevolutionLib(
+        "sc",
+        [
+            Object(NonMatching, "revolution/sc/scapi.c"),
+            Object(NonMatching, "revolution/sc/scapi_prdinfo.c"),
+            Object(NonMatching, "revolution/sc/scsystem.c"),
+        ],
+    ),
+    RevolutionLib(
+        "si",
+        [
+            Object(Matching, "revolution/si/SIBios.c"),
+            Object(Matching, "revolution/si/SISamplingRate.c"),
+        ],
+    ),
+    RevolutionLib(
+        "tpl",
+        [
+            Object(Matching, "revolution/tpl/TPL.c"),
+        ],
+    ),
+    RevolutionLib(
+        "usb",
+        [
+            Object(NonMatching, "revolution/usb/usb.c"),
+        ],
+    ),
+    RevolutionLib(
+        "vi",
+        [
+            Object(Matching, "revolution/vi/i2c.c"),
+            Object(NonMatching, "revolution/vi/vi.c"),
+            Object(Matching, "revolution/vi/vi3in1.c"),
+        ],
+    ),
+    RevolutionLib(
+        "wpad",
+        [
+            Object(NonMatching, "revolution/wpad/WPAD.c"),
+            Object(NonMatching, "revolution/wpad/WPADEncrypt.c"),
+        ],
+    ),
+    RevolutionLib(
+        "wud",
+        [
+            Object(NonMatching, "revolution/wud/WUD.c"),
+        ],
+    ),
+    {
+        "lib": "TRK_MINNOW_DOLPHIN",
+        "mw_version": "Wii/1.0",
+        "cflags": cflags_trk,
+        "progress_category": "sdk",
+        "objects": [
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Export/mslsupp.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk_glue.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/targcont.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/nubevent.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/string_TRK.c"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Processor/ppc/Generic/flush_cache.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Processor/ppc/Generic/targimpl.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/gamedev/cust_connection/utils/common/CircleBuffer.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/gamedev/cust_connection/utils/gc/MWCriticalSection_gc.c"),
+            Object(NonMatching, "TRK_MINNOW_DOLPHIN/gamedev/cust_connection/utils/gc/cc_gdev.c"),
         ],
     },
 ]

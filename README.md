@@ -35,3 +35,14 @@ Backups
 -------
 
 On Windows, `tools/backup.ps1` saves the source, configuration and git history to `.backups/`, which is never committed.
+Credits
+-------
+
+The Wii SDK, C library, runtime and MetroTRK sources under `src/revolution`, `src/PowerPC_EABI_Support`, `src/TRK_MINNOW_DOLPHIN` and the matching headers are adapted from [zeldaret/tp](https://github.com/zeldaret/tp), which is released under CC0-1.0. The project layout comes from [dtk-template](https://github.com/encounter/dtk-template), also CC0-1.0.
+
+Placing library code
+--------------------
+
+- `tools/find_object.py` finds where the functions of a compiled object sit in the original `main.dol`.
+- `tools/place_objects.py` turns that into splits and symbol names, following relocations to find data.
+- `tools/link_shift.py` shows which file moves the link when the SHA-1 stops matching.

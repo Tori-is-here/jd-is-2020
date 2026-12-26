@@ -13,10 +13,521 @@ Sections:
 	.sbss2      type:bss align:32
 	.bss        type:bss align:64
 
+revolution/mem/mem_heapCommon.c:
+	.text       start:0x8000F2F0 end:0x8000F5F0 align:16
+	.sbss       start:0x8072C340 end:0x8072C348
+	.bss        start:0x807321B8 end:0x807321E0
+
+revolution/mem/mem_expHeap.c:
+	.text       start:0x8000F760 end:0x8000FF10 align:16
+
+revolution/mem/mem_allocator.c:
+	.text       start:0x8000FF10 end:0x8000FF70 align:16
+	.sdata2     start:0x8072D940 end:0x8072D948
+
+revolution/mem/mem_list.c:
+	.text       start:0x8000FF70 end:0x80010090 align:16
+
+revolution/base/PPCArch.c:
+	.text       start:0x8003B5D0 end:0x8003B7F0 align:16
+	.data       start:0x806DB410 end:0x806DB448
+
+revolution/os/OS.c:
+	.text       start:0x8003B7F0 end:0x8003CCD0 align:16
+	.data       start:0x806DB448 end:0x806DB858
+	.sdata      start:0x8072A948 end:0x8072A968
+	.sbss       start:0x8072C3A8 end:0x8072C3E8
+	.bss        start:0x80734B00 end:0x80734B20
+
+revolution/os/OSAlarm.c:
+	.text       start:0x8003CCD0 end:0x8003D580 align:16
+	.data       start:0x806DB858 end:0x806DB868
+	.sbss       start:0x8072C3F0 end:0x8072C3F8
+
+revolution/os/OSAlloc.c:
+	.text       start:0x8003D580 end:0x8003D7A8 align:16
+	.sbss       start:0x8072C3F8 end:0x8072C400
+
+revolution/os/OSAudioSystem.c:
+	.text       start:0x8003D8B0 end:0x8003DD70 align:16
+	.data       start:0x806DB868 end:0x806DB8E8
+
+revolution/os/OSCache.c:
+	.text       start:0x8003DD70 end:0x8003E2E0 align:16
+	.data       start:0x806DB8E8 end:0x806DBA70
+
+revolution/os/OSContext.c:
+	.text       start:0x8003E2E0 end:0x8003EBB0 align:16
+	.data       start:0x806DBA70 end:0x806DBC28
+
+revolution/os/OSError.c:
+	.text       start:0x8003EBB0 end:0x8003F2F0 align:16
+	.data       start:0x806DBC28 end:0x806DBF08
+	.sdata      start:0x8072A988 end:0x8072A990
+	.bss        start:0x80734B70 end:0x80734BB8
+
+revolution/os/OSExec.c:
+	.text       start:0x8003F2F0 end:0x80040A40 align:16
+	.sdata      start:0x8072A990 end:0x8072A9A0
+	.sbss       start:0x8072C408 end:0x8072C420
+
+revolution/os/OSFatal.c:
+	.text       start:0x80040A40 end:0x80041668 align:16
+	.sdata      start:0x8072A9A0 end:0x8072A9A8
+	.sdata2     start:0x8072DA88 end:0x8072DAC8
+	.bss        start:0x80734BE0 end:0x80734EB8
+
+revolution/os/OSFont.c:
+	.text       start:0x800417B0 end:0x80042950 align:16
+	.sdata      start:0x8072A9A8 end:0x8072A9B0
+	.sbss       start:0x8072C420 end:0x8072C430
+	.sdata2     start:0x8072DAC8 end:0x8072DAD0
+
+revolution/os/OSInterrupt.c:
+	.text       start:0x80042950 end:0x80043120 align:16
+	.data       start:0x806DCD68 end:0x806DCD98
+	.sbss       start:0x8072C430 end:0x8072C448
+
+revolution/os/OSLink.c:
+	.text       start:0x80043120 end:0x80043140 align:16
+
+revolution/os/OSMessage.c:
+	.text       start:0x80043140 end:0x80043420 align:16
+
+revolution/os/OSMemory.c:
+	.text       start:0x80043420 end:0x80043BC0 align:16
+	.data       start:0x806DCD98 end:0x806DCDA8
+	.sbss       start:0x8072C448 end:0x8072C450
+
+revolution/os/OSMutex.c:
+	.text       start:0x80043BC0 end:0x80043F20 align:16
+
+revolution/os/OSReboot.c:
+	.text       start:0x80043F20 end:0x80043FB0 align:16
+	.sbss       start:0x8072C450 end:0x8072C458
+
+revolution/os/OSReset.c:
+	.text       start:0x80043FB0 end:0x80044950 align:16
+	.data       start:0x806DCDA8 end:0x806DD010
+	.sbss       start:0x8072C458 end:0x8072C468
+
+revolution/os/OSRtc.c:
+	.text       start:0x80044950 end:0x80045400 align:16
+	.bss        start:0x80734EC0 end:0x80734F18
+
+revolution/os/OSSync.c:
+	.text       start:0x80045580 end:0x80045600 align:16
+
+revolution/os/OSThread.c:
+	.text       start:0x80045890 end:0x80046B48 align:16
+	.sdata      start:0x8072A9B0 end:0x8072A9B8
+	.sbss       start:0x8072C468 end:0x8072C478
+	.bss        start:0x80735230 end:0x807355F8
+
+revolution/os/OSTime.c:
+	.text       start:0x80046CF0 end:0x8004711C align:16
+	.data       start:0x806DD010 end:0x806DD070
+
+revolution/os/OSUtf.c:
+	.text       start:0x80047330 end:0x80047370 align:16
+	.data       start:0x806DD070 end:0x806E8EB0
+
+revolution/os/OSIpc.c:
+	.text       start:0x80047370 end:0x800473A8 align:16
+	.sdata      start:0x8072A9B8 end:0x8072A9C0
+	.sbss       start:0x8072C478 end:0x8072C480
+
+revolution/os/OSStateTM.c:
+	.text       start:0x800476B0 end:0x80047A94 align:16
+	.data       start:0x806E8ED8 end:0x806E8F78
+	.sbss       start:0x8072C480 end:0x8072C4A0
+	.bss        start:0x80735920 end:0x807359E0
+
+revolution/os/OSPlayRecord.c:
+	.text       start:0x80047FB0 end:0x80048004 align:16
+	.sdata      start:0x8072A9C0 end:0x8072A9C8
+	.sbss       start:0x8072C4A8 end:0x8072C4C0
+
+revolution/os/OSStateFlags.c:
+	.text       start:0x80048200 end:0x80048418 align:16
+	.data       start:0x806E8FC0 end:0x806E8FE8
+	.bss        start:0x80735BE0 end:0x80735C00
+
+revolution/os/OSNet.c:
+	.text       start:0x800485A0 end:0x800489C0 align:16
+	.sbss       start:0x8072C4C8 end:0x8072C4D0
+
+revolution/os/OSNandbootInfo.c:
+	.text       start:0x800489C0 end:0x80048BD0 align:16
+	.data       start:0x806E9150 end:0x806E9170
+
+revolution/os/OSPlayTime.c:
+	.text       start:0x80048BD0 end:0x800493A8 align:16
+	.data       start:0x806E9170 end:0x806E91B0
+	.sdata      start:0x8072A9D0 end:0x8072A9D8
+	.sbss       start:0x8072C4D8 end:0x8072C4F0
+	.sdata2     start:0x8072DAD0 end:0x8072DAE0
+	.bss        start:0x80735CC0 end:0x80735CF0
+
+revolution/os/OSLaunch.c:
+	.text       start:0x800498D0 end:0x80049AD4 align:16
+
+revolution/os/__ppc_eabi_init.cpp:
+	.text       start:0x8004A1B0 end:0x8004A250 align:16
+
+revolution/mtx/mtx.c:
+	.text       start:0x8004A250 end:0x8004A680 align:16
+	.sdata      start:0x8072A9E8 end:0x8072A9F0
+	.sdata2     start:0x8072DAE0 end:0x8072DAE8
+
+revolution/mtx/mtxvec.c:
+	.text       start:0x8004A680 end:0x8004A6E0 align:16
+
+revolution/mtx/mtx44.c:
+	.text       start:0x8004A6E0 end:0x8004A780 align:16
+	.sdata2     start:0x8072DAE8 end:0x8072DAF8
+
+revolution/dvd/dvdfs.c:
+	.text       start:0x8004A780 end:0x8004AC50 align:16
+	.data       start:0x806E95C8 end:0x806E9600
+	.sdata      start:0x8072A9F0 end:0x8072AA00
+	.sbss       start:0x8072C500 end:0x8072C518
+
+revolution/dvd/dvd.c:
+	.text       start:0x8004AC50 end:0x8004F850 align:16
+	.data       start:0x806E9600 end:0x806E9A10
+	.sdata      start:0x8072AA00 end:0x8072AA18
+	.sbss       start:0x8072C520 end:0x8072C5B8
+	.bss        start:0x80735D00 end:0x8073A980
+
+revolution/dvd/dvderror.c:
+	.text       start:0x8004FAD0 end:0x800504F0 align:16
+	.data       start:0x806E9A10 end:0x806E9A40
+	.sbss       start:0x8072C5B8 end:0x8072C5C8
+	.bss        start:0x8073A9E0 end:0x8073AC40
+
+revolution/dvd/dvdidutils.c:
+	.text       start:0x800504F0 end:0x800505E0 align:16
+
+revolution/dvd/dvdFatal.c:
+	.text       start:0x800505E0 end:0x80050750 align:16
+	.rodata     start:0x806A4A08 end:0x806A4A40
+	.data       start:0x806E9A40 end:0x806EA208
+	.sdata      start:0x8072AA18 end:0x8072AA20
+	.sbss       start:0x8072C5C8 end:0x8072C5D0
+	.sdata2     start:0x8072DAF8 end:0x8072DB00
+
+revolution/dvd/dvdDeviceError.c:
+	.text       start:0x80050750 end:0x800509E0 align:16
+	.rodata     start:0x806A4A40 end:0x806A4A60
+	.data       start:0x806EA208 end:0x806EA3A0
+	.sdata      start:0x8072AA20 end:0x8072AA28
+	.sbss       start:0x8072C5D0 end:0x8072C5D8
+	.sdata2     start:0x8072DB00 end:0x8072DB08
+	.bss        start:0x8073AC40 end:0x8073AC60
+
+revolution/dvd/dvd_broadway.c:
+	.text       start:0x800509E0 end:0x80052EEC align:16
+	.data       start:0x806EA3A0 end:0x806EB2A8
+	.sdata      start:0x8072AA28 end:0x8072AA38
+	.sbss       start:0x8072C5D8 end:0x8072C600
+	.bss        start:0x8073AC60 end:0x8073AE20
+
+revolution/vi/vi.c:
+	.text       start:0x80053060 end:0x80055AD0 align:16
+	.data       start:0x806EB2A8 end:0x806EB800
+	.sdata      start:0x8072AA38 end:0x8072AA58
+	.sbss       start:0x8072C600 end:0x8072C6B0
+	.bss        start:0x8073AE20 end:0x8073AF90
+
+revolution/vi/i2c.c:
+	.text       start:0x80055AD0 end:0x800563F0 align:16
+	.sdata      start:0x8072AA58 end:0x8072AA60
+	.sbss       start:0x8072C6B0 end:0x8072C6B8
+
+revolution/vi/vi3in1.c:
+	.text       start:0x800563F0 end:0x80057B20 align:16
+	.data       start:0x806EB800 end:0x806EBE10
+	.sdata      start:0x8072AA60 end:0x8072AA70
+	.sbss       start:0x8072C6B8 end:0x8072C6D0
+	.bss        start:0x8073AF90 end:0x8073AFB0
+
+revolution/pad/Pad.c:
+	.text       start:0x80057B20 end:0x80057B80 align:16
+
+revolution/ai/ai.c:
+	.text       start:0x80057B80 end:0x8005814C align:16
+	.data       start:0x806EBE10 end:0x806EBE58
+	.sdata      start:0x8072AA70 end:0x8072AA78
+	.sbss       start:0x8072C6D8 end:0x8072C718
+
+revolution/dsp/dsp.c:
+	.text       start:0x8005BD50 end:0x8005BFF0 align:16
+	.data       start:0x806EEF00 end:0x806EEF80
+	.sdata      start:0x8072AA88 end:0x8072AA90
+	.sbss       start:0x8072C858 end:0x8072C860
+
+revolution/dsp/dsp_debug.c:
+	.text       start:0x8005BFF0 end:0x8005C040 align:16
+
+revolution/dsp/dsp_task.c:
+	.text       start:0x8005C470 end:0x8005C8E0 align:16
+	.data       start:0x806EEF80 end:0x806EF0C0
+	.sbss       start:0x8072C860 end:0x8072C878
+
+revolution/gx/GXInit.c:
+	.text       start:0x8005C8E0 end:0x8005DA70 align:16
+	.data       start:0x806EF0C0 end:0x806EF300
+	.sdata      start:0x8072AA90 end:0x8072AA98
+	.sbss       start:0x8072C878 end:0x8072C8A0
+	.sdata2     start:0x8072DB10 end:0x8072DB38
+	.bss        start:0x807508C0 end:0x80750F40
+
+revolution/gx/GXFifo.c:
+	.text       start:0x8005DA70 end:0x8005E75C align:16
+	.data       start:0x806EF300 end:0x806EF330
+	.sbss       start:0x8072C8A0 end:0x8072C8C0
+	.bss        start:0x80750F40 end:0x80750F88
+
+revolution/gx/GXAttr.c:
+	.text       start:0x8005E9A0 end:0x8005F950 align:16
+	.data       start:0x806EF330 end:0x806EF548
+	.sdata      start:0x8072AA98 end:0x8072AAA8
+
+revolution/gx/GXMisc.c:
+	.text       start:0x8005F950 end:0x80060364 align:16
+	.sbss       start:0x8072C8C0 end:0x8072C8D8
+
+revolution/gx/GXGeometry.c:
+	.text       start:0x800605F0 end:0x800609A0 align:16
+
+revolution/gx/GXFrameBuf.c:
+	.text       start:0x800609A0 end:0x80061420 align:16
+	.data       start:0x806EF548 end:0x806EF6B0
+	.sdata2     start:0x8072DB38 end:0x8072DB48
+
+revolution/gx/GXLight.c:
+	.text       start:0x80061420 end:0x80061604 align:16
+
+revolution/gx/GXTexture.c:
+	.text       start:0x800616C0 end:0x80062770 align:16
+	.data       start:0x806EF6F0 end:0x806EF918
+	.sdata      start:0x8072AAA8 end:0x8072AAE8
+	.sdata2     start:0x8072DB48 end:0x8072DB70
+
+revolution/gx/GXBump.c:
+	.text       start:0x80062770 end:0x80062BC0 align:16
+	.sdata2     start:0x8072DB70 end:0x8072DB78
+
+revolution/gx/GXTev.c:
+	.text       start:0x80062BC0 end:0x80063290 align:16
+	.data       start:0x806EF918 end:0x806EF990
+
+revolution/gx/GXPixel.c:
+	.text       start:0x80063290 end:0x800638B0 align:16
+	.data       start:0x806EF990 end:0x806EF9B0
+	.sdata2     start:0x8072DB78 end:0x8072DBB0
+
+revolution/gx/GXDisplayList.c:
+	.text       start:0x80063A20 end:0x80063A94 align:16
+
+revolution/gx/GXTransform.c:
+	.text       start:0x80063AF0 end:0x80063FF0 align:16
+	.sdata2     start:0x8072DBB0 end:0x8072DBC0
+
+revolution/gx/GXPerf.c:
+	.text       start:0x80063FF0 end:0x80064820 align:16
+	.data       start:0x806EF9B0 end:0x806EFA98
+
+revolution/axfx/AXFXReverbHi.c:
+	.text       start:0x80064820 end:0x800648D0 align:16
+	.sdata2     start:0x8072DBC0 end:0x8072DBC8
+
+revolution/axfx/AXFXReverbHiExp.c:
+	.text       start:0x800648D0 end:0x800656F4 align:16
+	.data       start:0x806EFA98 end:0x806EFC38
+	.sdata2     start:0x8072DBC8 end:0x8072DC08
+
+revolution/exi/EXIBios.c:
+	.text       start:0x80065AC0 end:0x80065B64 align:16
+
+revolution/exi/EXIUart.c:
+	.text       start:0x80067050 end:0x80067390 align:16
+	.sbss       start:0x8072C8E0 end:0x8072C8F0
+
+revolution/exi/EXICommon.c:
+	.text       start:0x80067390 end:0x80067520 align:16
+	.sdata2     start:0x8072DC08 end:0x8072DC10
+
+revolution/si/SIBios.c:
+	.text       start:0x80067520 end:0x80068560 align:16
+	.data       start:0x806EFC80 end:0x806EFCF0
+	.sdata      start:0x8072AAF8 end:0x8072AB00
+	.sbss       start:0x8072C8F0 end:0x8072C900
+	.bss        start:0x80751748 end:0x80751968
+
+revolution/si/SISamplingRate.c:
+	.text       start:0x80068560 end:0x80068648 align:16
+	.data       start:0x806EFCF0 end:0x806EFD88
+	.sbss       start:0x8072C900 end:0x8072C908
+
+TRK_MINNOW_DOLPHIN/gamedev/cust_connection/utils/gc/cc_gdev.c:
+	.text       start:0x80068668 end:0x800688D0
+	.bss        start:0x80751968 end:0x80751E88
+
+TRK_MINNOW_DOLPHIN/gamedev/cust_connection/utils/gc/MWCriticalSection_gc.c:
+	.text       start:0x800688D0 end:0x80068908
+
+TRK_MINNOW_DOLPHIN/gamedev/cust_connection/utils/common/CircleBuffer.c:
+	.text       start:0x8006892C end:0x80068B3C
+
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Processor/ppc/Generic/flush_cache.c:
+	.text       start:0x80068B3C end:0x80068B74
+
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk.c:
+	.text       start:0x80069020 end:0x800690B8
+
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk_glue.c:
+	.text       start:0x80069344 end:0x80069648
+	.bss        start:0x80751E88 end:0x80751EB0
+
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/nubevent.c:
+	.text       start:0x800698E8 end:0x80069900
+
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/string_TRK.c:
+	.text       start:0x80069B90 end:0x80069BAC
+
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/targcont.c:
+	.text       start:0x8006A1D0 end:0x8006A204
+
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Export/mslsupp.c:
+	.text       start:0x8006C090 end:0x8006C13C
+
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Processor/ppc/Generic/targimpl.c:
+	.text       start:0x8006C958 end:0x8006D474
+	.data       start:0x806F0060 end:0x806F0070
+	.bss        start:0x807538A8 end:0x80753E28
+
+revolution/euart/euart.c:
+	.text       start:0x8006E420 end:0x8006E7A0 align:16
+	.sbss       start:0x8072C970 end:0x8072C980
+
+revolution/fs/fs.c:
+	.text       start:0x8006E8D0 end:0x8006FE80 align:16
+	.sdata      start:0x8072AB08 end:0x8072AB18
+	.sbss       start:0x8072C988 end:0x8072C998
+
+revolution/ipc/ipcMain.c:
+	.text       start:0x8006FE80 end:0x8006FF70 align:16
+	.sbss       start:0x8072C998 end:0x8072C9B0
+
+revolution/ipc/ipcclt.c:
+	.text       start:0x8006FF70 end:0x800719D0 align:16
+	.sdata      start:0x8072AB18 end:0x8072AB20
+	.sbss       start:0x8072C9B0 end:0x8072C9C0
+	.bss        start:0x80753E40 end:0x80753F80
+
+revolution/ipc/memory.c:
+	.text       start:0x800719D0 end:0x80071EF8 align:16
+	.bss        start:0x80753F80 end:0x80754000
+
+revolution/nand/nand.c:
+	.text       start:0x800720E0 end:0x80073288 align:16
+	.sdata      start:0x8072AB20 end:0x8072AB28
+
+revolution/nand/NANDOpenClose.c:
+	.text       start:0x800735D0 end:0x80074090 align:16
+	.data       start:0x806F0098 end:0x806F00C8
+	.sdata      start:0x8072AB28 end:0x8072AB38
+	.sbss       start:0x8072C9C8 end:0x8072C9D0
+
+revolution/nand/NANDCore.c:
+	.text       start:0x80074090 end:0x80074FBC align:16
+	.data       start:0x806F00E0 end:0x806F0230
+	.sdata      start:0x8072AB38 end:0x8072AB60
+	.sbss       start:0x8072C9D0 end:0x8072C9D8
+	.bss        start:0x80754100 end:0x80754140
+
+revolution/nand/NANDCheck.c:
+	.text       start:0x80075080 end:0x80075250 align:16
+	.data       start:0x806F0230 end:0x806F02E0
+	.sdata      start:0x8072AB60 end:0x8072AB70
+
+revolution/nand/NANDLogging.c:
+	.text       start:0x80075250 end:0x80075894 align:16
+	.data       start:0x806F02E0 end:0x806F0328
+	.sdata      start:0x8072AB70 end:0x8072AB78
+	.sbss       start:0x8072C9D8 end:0x8072C9E0
+	.bss        start:0x80754140 end:0x80754440
+
+revolution/sc/scsystem.c:
+	.text       start:0x80075BA0 end:0x80077450 align:16
+	.rodata     start:0x806A4E90 end:0x806A4EE8
+	.data       start:0x806F1F58 end:0x806F2150
+	.sdata      start:0x8072AB78 end:0x8072AC88
+	.sbss       start:0x8072C9E8 end:0x8072CA00
+	.bss        start:0x80754440 end:0x8075C5E0
+
+revolution/sc/scapi.c:
+	.text       start:0x80077450 end:0x80077770 align:16
+
+revolution/sc/scapi_prdinfo.c:
+	.text       start:0x80077A30 end:0x80077CB4 align:16
+	.data       start:0x806F2180 end:0x806F21E0
+	.sdata      start:0x8072AC88 end:0x8072AC98
+
+revolution/arc/arc.c:
+	.text       start:0x80077F90 end:0x8007894C align:16
+	.data       start:0x806F21E0 end:0x806F2250
+	.sdata      start:0x8072AC98 end:0x8072ACA0
+
+revolution/wpad/WPAD.c:
+	.text       start:0x80079490 end:0x8007F5F4 align:16
+	.data       start:0x806F22F0 end:0x806F2338
+	.sbss       start:0x8072CA68 end:0x8072CA78
+	.sdata2     start:0x8072DC50 end:0x8072DC58
+	.bss        start:0x8075C610 end:0x8075C620
+
+revolution/wpad/WPADEncrypt.c:
+	.text       start:0x80089040 end:0x80089618 align:16
+	.data       start:0x806F2628 end:0x806F2F58
+	.sbss       start:0x8072CA98 end:0x8072CAA0
+
+revolution/wud/WUD.c:
+	.text       start:0x8008BE00 end:0x8008FD9C align:16
+	.bss        start:0x80760620 end:0x807627C8
+
+revolution/usb/usb.c:
+	.text       start:0x800BD9F0 end:0x800BEF30 align:16
+	.data       start:0x806F93D8 end:0x806F9C08
+	.sdata      start:0x8072AD70 end:0x8072AD80
+	.sbss       start:0x8072CB10 end:0x8072CB20
+
+revolution/esp/esp.c:
+	.text       start:0x800BEF30 end:0x800BF660 align:16
+	.sdata      start:0x8072AD80 end:0x8072AD90
+
+revolution/tpl/TPL.c:
+	.text       start:0x800BF660 end:0x800BF7A0 align:16
+	.data       start:0x806F9C08 end:0x806F9C38
+	.sdata      start:0x8072AD90 end:0x8072AD98
+
+PowerPC_EABI_Support/Runtime/Src/__va_arg.c:
+	.text       start:0x803AF6C8 end:0x803AF790
+
 Runtime.PPCEABI.H/global_destructor_chain.c:
 	.text       start:0x803AF790 end:0x803AF83C
 	.sbss       start:0x8072CFF8 end:0x8072D000
 	.bss        start:0x807AAD40 end:0x807AB040
+
+PowerPC_EABI_Support/Runtime/Src/NMWException.cp:
+	extab       start:0x80006728 end:0x80006770
+	extabindex  start:0x8000854C end:0x80008588
+	.text       start:0x803AF890 end:0x803AFE80
+	.sdata      start:0x8072B758 end:0x8072B760
+
+PowerPC_EABI_Support/Runtime/Src/runtime.c:
+	.text       start:0x803AFF34 end:0x803B0754
 
 Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
 	.text       start:0x803B07FC end:0x803B086C
@@ -24,3 +535,186 @@ Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
 	.dtors      start:0x806A3E40 end:0x806A3E44 rename:.dtors$10
 	.dtors      start:0x806A3E44 end:0x806A3E48 rename:.dtors$15
 	.sdata      start:0x8072B760 end:0x8072B768
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/ansi_files.c:
+	.text       start:0x803B22F0 end:0x803B2484
+	.data       start:0x80704058 end:0x80704198
+	.bss        start:0x807AB1C0 end:0x807AB4C0
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Src/ansi_fp.c:
+	.text       start:0x803B2484 end:0x803B35B8
+	.rodata     start:0x806AB338 end:0x806AB418
+	.data       start:0x80704198 end:0x80704300
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/arith.c:
+	.text       start:0x803B3D04 end:0x803B3D70
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/buffer_io.c:
+	.text       start:0x803B3F08 end:0x803B40E4
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/direct_io.c:
+	.text       start:0x803B4558 end:0x803B4864
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/file_io.c:
+	.text       start:0x803B4864 end:0x803B4A54
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/FILE_POS.c:
+	.text       start:0x803B4D1C end:0x803B4F90
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/mbstring.c:
+	.text       start:0x803B4F90 end:0x803B5188
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/mem.c:
+	.text       start:0x803B5188 end:0x803B52F8
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/mem_funcs.c:
+	.text       start:0x803B52F8 end:0x803B55C8
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/math_api.c:
+	.text       start:0x803B55C8 end:0x803B56BC
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/misc_io.c:
+	.text       start:0x803B56CC end:0x803B56DC
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/printf.c:
+	.text       start:0x803B56DC end:0x803B7B9C
+	.rodata     start:0x806AB920 end:0x806AB948
+	.data       start:0x807044F8 end:0x80704728
+	.sdata      start:0x8072B770 end:0x8072B778
+	.sdata2     start:0x8072F8A0 end:0x8072F8A8
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/scanf.c:
+	.text       start:0x803B7D34 end:0x803B9218
+	.rodata     start:0x806AB948 end:0x806AB970
+	.data       start:0x80704728 end:0x80704998
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/signal.c:
+	.text       start:0x803B9218 end:0x803B92C0
+	.bss        start:0x807AB4C0 end:0x807AB4E0
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/string.c:
+	.text       start:0x803B92C0 end:0x803B95C4
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/strtold.c:
+	.text       start:0x803B9630 end:0x803BA9B0
+	.rodata     start:0x806AB970 end:0x806AB980
+	.sdata2     start:0x8072F8A8 end:0x8072F8C8
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/strtoul.c:
+	.text       start:0x803BA9B0 end:0x803BB330
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/wmem.c:
+	.text       start:0x803BCD50 end:0x803BCD80
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/wprintf.c:
+	.text       start:0x803BCD80 end:0x803BEDEC
+	.rodata     start:0x806AC0A8 end:0x806AC0B0
+	.data       start:0x80704AF0 end:0x80704D90
+	.sdata2     start:0x8072F8E8 end:0x8072F8F0
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/wstring.c:
+	.text       start:0x803BEE78 end:0x803BEF28
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/wchar_io.c:
+	.text       start:0x803BEF54 end:0x803BEFCC
+
+PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Src/uart_console_io_gcn.c:
+	.text       start:0x803BEFCC end:0x803BF09C
+	.sbss       start:0x8072D010 end:0x8072D018
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Src/math_sun.c:
+	.text       start:0x803BF1D0 end:0x803BF210
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_acos.c:
+	.text       start:0x803BF210 end:0x803BF4DC
+	.sdata2     start:0x8072F8F0 end:0x8072F978
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_atan2.c:
+	.text       start:0x803BF4DC end:0x803BF734
+	.sdata2     start:0x8072F978 end:0x8072F9D0
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_exp.c:
+	.text       start:0x803BF734 end:0x803BF964
+	.rodata     start:0x806AC0B0 end:0x806AC0E0
+	.sdata2     start:0x8072F9D0 end:0x8072FA48
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_fmod.c:
+	.text       start:0x803BF964 end:0x803BFCE4
+	.rodata     start:0x806AC0E0 end:0x806AC0F0
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_log10.c:
+	.text       start:0x803BFF98 end:0x803C00AC
+	.sbss       start:0x8072D030 end:0x8072D038
+	.sdata2     start:0x8072FAC8 end:0x8072FAF8
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_pow.c:
+	.text       start:0x803C00AC end:0x803C08C0
+	.rodata     start:0x806AC0F0 end:0x806AC120
+	.sdata2     start:0x8072FAF8 end:0x8072FC08
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_rem_pio2.c:
+	.text       start:0x803C08C0 end:0x803C0C44
+	.rodata     start:0x806AC120 end:0x806AC2A8
+	.sdata2     start:0x8072FC08 end:0x8072FC60
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_cos.c:
+	.text       start:0x803C0DA4 end:0x803C0EB4
+	.sdata2     start:0x8072FC88 end:0x8072FCD0
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_sin.c:
+	.text       start:0x803C256C end:0x803C262C
+	.sdata2     start:0x8072FD10 end:0x8072FD48
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_tan.c:
+	.text       start:0x803C262C end:0x803C287C
+	.rodata     start:0x806AC2F8 end:0x806AC360
+	.sdata2     start:0x8072FD48 end:0x8072FD80
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_atan.c:
+	.text       start:0x803C287C end:0x803C2AAC
+	.rodata     start:0x806AC360 end:0x806AC3F8
+	.sdata2     start:0x8072FD80 end:0x8072FDA8
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_ceil.c:
+	.text       start:0x803C2AAC end:0x803C2BF8
+	.sdata2     start:0x8072FDA8 end:0x8072FDB8
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_copysign.c:
+	.text       start:0x803C2BF8 end:0x803C2C24
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_cos.c:
+	.text       start:0x803C2C24 end:0x803C2CEC
+	.sdata2     start:0x8072FDB8 end:0x8072FDC0
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_floor.c:
+	.text       start:0x803C3010 end:0x803C3160
+	.sdata2     start:0x8072FE80 end:0x8072FE90
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_frexp.c:
+	.text       start:0x803C3160 end:0x803C31E8
+	.sdata2     start:0x8072FE90 end:0x8072FE98
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_ldexp.c:
+	.text       start:0x803C31E8 end:0x803C3354
+	.sdata2     start:0x8072FE98 end:0x8072FEC0
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_sin.c:
+	.text       start:0x803C34BC end:0x803C3588
+	.sdata2     start:0x8072FEC0 end:0x8072FEC8
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_tan.c:
+	.text       start:0x803C3588 end:0x803C3600
+	.sdata2     start:0x8072FEC8 end:0x8072FED0
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_sqrt.c:
+	.text       start:0x803C3620 end:0x803C3868
+	.sdata2     start:0x8072FED0 end:0x8072FED8
+
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/extras.c:
+	.text       start:0x803C386C end:0x803C390C
+
+revolution/os/__start.c:
+	.init       start:0x80004000 end:0x800042A0
+
+PowerPC_EABI_Support/Runtime/Src/__mem.c:
+	.init       start:0x80006594 end:0x80006678
