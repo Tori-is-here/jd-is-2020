@@ -350,8 +350,10 @@ namespace nw4hbm {
 
         extern void __deadstrip1();
         extern void __deadstrip1() {
+            (void)1.0f;
             (void)32.0f;
             (void)64.0f;
+            (void)-1.0f;
         }
 
         f32 Atan2FIdx(f32 y, f32 x) {

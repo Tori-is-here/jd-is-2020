@@ -9,17 +9,7 @@
 #include <string>
 
 static const GXColorS10 DefaultBlackColor = {0, 0, 0, 0};
-
-static inline void SetDefaultWhiteColor(GXColorS10* p) {
-    p->r = 255;
-    p->g = 255;
-    p->b = 255;
-    p->a = 255;
-}
-
-static inline bool IsDefaultWhiteColor(GXColorS10* p) {
-    return p->r == 255 && p->g == 255 && p->b == 255 && p->a == 255;
-}
+static const GXColorS10 DefaultWhiteColor = {255, 255, 255, 255};
 
 namespace {
     using namespace nw4hbm;
@@ -404,8 +394,8 @@ namespace nw4hbm {
 
         void Material::Init() {
             mTevCols[TEVCOLOR_REG0] = DefaultBlackColor;
-            SetDefaultWhiteColor(&mTevCols[TEVCOLOR_REG1]);
-            SetDefaultWhiteColor(&mTevCols[TEVCOLOR_REG2]);
+            mTevCols[TEVCOLOR_REG1] = DefaultWhiteColor;
+            mTevCols[TEVCOLOR_REG2] = DefaultWhiteColor;
 
             InitBitGXNums(&mGXMemCap);
             InitBitGXNums(&mGXMemNum);
@@ -1053,7 +1043,7 @@ namespace nw4hbm {
                         }
 
                         if (mTevCols[TEVCOLOR_REG0] != DefaultBlackColor ||
-                            !IsDefaultWhiteColor(&mTevCols[TEVCOLOR_REG1]))
+                            mTevCols[TEVCOLOR_REG1] != DefaultWhiteColor)
                         {
                             GXTevStageID tevStage = static_cast<GXTevStageID>(tevStageID);
 

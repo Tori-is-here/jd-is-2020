@@ -192,20 +192,19 @@ typedef struct _AXPB {
     /* 0x044 */ AXPBITD itd;
     /* 0x052 */ AXPBDPOP dpop;
     /* 0x06A */ AXPBVE ve;
-    /* 0x06E */ AXPBFIR fir;
-    /* 0x074 */ AXPBADDR addr;
-    /* 0x084 */ AXPBADPCM adpcm;
-    /* 0x0AC */ AXPBSRC src;
-    /* 0x0BA */ AXPBADPCMLOOP adpcmLoop;
-    /* 0x0C0 */ AXPBLPF lpf;
-    /* 0x0C8 */ AXPBBIQUAD biquad;
-    /* 0x0DC */ u16 rmtOn;
-    /* 0x0DE */ u16 rmtMixerCtrl;
-    /* 0x0E0 */ AXPBRMTMIX rmtMix;
-    /* 0x100 */ AXPBRMTDPOP rmtDpop;
-    /* 0x110 */ AXPBRMTSRC rmtSrc;
-    /* 0x11A */ AXPBRMTIIR rmtIIR;
-    /* 0x12E */ u16 pad[9];
+    /* 0x06E */ AXPBADDR addr;
+    /* 0x07E */ AXPBADPCM adpcm;
+    /* 0x0A6 */ AXPBSRC src;
+    /* 0x0B4 */ AXPBADPCMLOOP adpcmLoop;
+    /* 0x0BA */ AXPBLPF lpf;
+    /* 0x0C2 */ AXPBBIQUAD biquad;
+    /* 0x0D6 */ u16 rmtOn;
+    /* 0x0D8 */ u16 rmtMixerCtrl;
+    /* 0x0DA */ AXPBRMTMIX rmtMix;
+    /* 0x0FA */ AXPBRMTDPOP rmtDpop;
+    /* 0x10A */ AXPBRMTSRC rmtSrc;
+    /* 0x114 */ AXPBRMTIIR rmtIIR;
+    /* 0x128 */ u16 pad[12];
 } AXPB;
 
 typedef struct _AXVPB {
@@ -296,42 +295,37 @@ typedef void (*AXAuxCallback)(void* chans, void* context);
 #define AX_SRC_TYPE_4TAP_16K 4
 
 // sync flags
-#define AX_SYNC_FLAG_COPYALL       (1 << 31)
-#define AX_SYNC_FLAG_UNK1          (1 << 30) // reserved, unused?
-#define AX_SYNC_FLAG_UNK2          (1 << 29) // reserved, unused?
-#define AX_SYNC_FLAG_UNK3          (1 << 28) // reserved, unused?
-#define AX_SYNC_FLAG_UNK4          (1 << 27) // reserved, unused?
-#define AX_SYNC_FLAG_UNK5          (1 << 26) // reserved, unused?
-#define AX_SYNC_FLAG_UNK6          (1 << 25) // reserved, unused?
-#define AX_SYNC_FLAG_UNK7          (1 << 24) // reserved, unused?
-#define AX_SYNC_FLAG_UNK8          (1 << 23) // reserved, unused?
-#define AX_SYNC_FLAG_UNK9          (1 << 22) // reserved, unused?
-#define AX_SYNC_FLAG_UNK10         (1 << 21) // reserved, unused?
-#define AX_SYNC_FLAG_COPYADPCMLOOP (1 << 20)
-#define AX_SYNC_FLAG_COPYRATIO     (1 << 19)
-#define AX_SYNC_FLAG_COPYSRC       (1 << 18)
-#define AX_SYNC_FLAG_COPYADPCM     (1 << 17)
-#define AX_SYNC_FLAG_COPYCURADDR   (1 << 16)
-#define AX_SYNC_FLAG_COPYENDADDR   (1 << 15)
-#define AX_SYNC_FLAG_COPYLOOPADDR  (1 << 14)
-#define AX_SYNC_FLAG_COPYLOOP      (1 << 13)
-#define AX_SYNC_FLAG_COPYADDR      (1 << 12)
-#define AX_SYNC_FLAG_COPYFIR       (1 << 11)
-#define AX_SYNC_FLAG_SWAPVOL       (1 << 10)
-#define AX_SYNC_FLAG_COPYVOL       (1 << 9)
-#define AX_SYNC_FLAG_COPYDPOP      (1 << 8)
-#define AX_SYNC_FLAG_COPYUPDATE    (1 << 7)
-#define AX_SYNC_FLAG_COPYTSHIFT    (1 << 6)
-#define AX_SYNC_FLAG_COPYITD       (1 << 5)
-#define AX_SYNC_FLAG_COPYAXPBMIX   (1 << 4)
-#define AX_SYNC_FLAG_COPYTYPE      (1 << 3)
-#define AX_SYNC_FLAG_COPYSTATE     (1 << 2)
-#define AX_SYNC_FLAG_COPYMXRCTRL   (1 << 1)
-#define AX_SYNC_FLAG_COPYSELECT    (1 << 0)
-
-// Remote speaker sync flags
-#define AX_VPB_SYNC_FLAG_RMT_MIXER_CTRL (1 << 22)
-#define AX_VPB_SYNC_FLAG_RMT_MIX        (1 << 23)
+#define AX_SYNC_FLAG_COPYSELECT       (1 << 0)
+#define AX_SYNC_FLAG_COPYMXRCTRL      (1 << 1)
+#define AX_SYNC_FLAG_COPYSTATE        (1 << 2)
+#define AX_SYNC_FLAG_COPYTYPE         (1 << 3)
+#define AX_SYNC_FLAG_COPYAXPBMIX      (1 << 4)
+#define AX_SYNC_FLAG_COPYITD          (1 << 5)
+#define AX_SYNC_FLAG_COPYTSHIFT       (1 << 6)
+#define AX_SYNC_FLAG_COPYDPOP         (1 << 7)
+#define AX_SYNC_FLAG_COPYVOL          (1 << 8)
+#define AX_SYNC_FLAG_COPYSWAPVOL      (1 << 9)
+#define AX_SYNC_FLAG_COPYADDR         (1 << 10)
+#define AX_SYNC_FLAG_COPYLOOP         (1 << 11)
+#define AX_SYNC_FLAG_COPYLOOPADDR     (1 << 12)
+#define AX_SYNC_FLAG_COPYENDADDR      (1 << 13)
+#define AX_SYNC_FLAG_COPYCURADDR      (1 << 14)
+#define AX_SYNC_FLAG_COPYADPCM        (1 << 15)
+#define AX_SYNC_FLAG_COPYSRC          (1 << 16)
+#define AX_SYNC_FLAG_COPYRATIO        (1 << 17)
+#define AX_SYNC_FLAG_COPYADPCMLOOP    (1 << 18)
+#define AX_SYNC_FLAG_COPYLPF          (1 << 19)
+#define AX_SYNC_FLAG_COPYLPFCOEFS     (1 << 20)
+#define AX_SYNC_FLAG_COPYBIQUAD       (1 << 21)
+#define AX_SYNC_FLAG_COPYBIQUADCOEFS  (1 << 22)
+#define AX_SYNC_FLAG_COPYRMTON        (1 << 23)
+#define AX_SYNC_FLAG_COPYRMTMXRCTRL   (1 << 24)
+#define AX_SYNC_FLAG_COPYRMTMIX       (1 << 25)
+#define AX_SYNC_FLAG_COPYRMTDPOP      (1 << 26)
+#define AX_SYNC_FLAG_COPYRMTSRC       (1 << 27)
+#define AX_SYNC_FLAG_COPYRMTIIR       (1 << 28)
+#define AX_SYNC_FLAG_COPYRMTIIRCOEFS  (1 << 29)
+#define AX_SYNC_FLAG_COPYALL          (1 << 31)
 
 // Names used by the Home Button Menu library
 #define AX_VPB_SYNC_FLAG_SRC_TYPE          AX_SYNC_FLAG_COPYSELECT
@@ -348,6 +342,8 @@ typedef void (*AXAuxCallback)(void* chans, void* context);
 #define AX_VPB_SYNC_FLAG_SRC               AX_SYNC_FLAG_COPYSRC
 #define AX_VPB_SYNC_FLAG_SRC_RATIO         AX_SYNC_FLAG_COPYRATIO
 #define AX_VPB_SYNC_FLAG_ADPCM_LOOP        AX_SYNC_FLAG_COPYADPCMLOOP
+#define AX_VPB_SYNC_FLAG_RMT_MIXER_CTRL    AX_SYNC_FLAG_COPYRMTMXRCTRL
+#define AX_VPB_SYNC_FLAG_RMT_MIX           AX_SYNC_FLAG_COPYRMTMIX
 
 // Mixer channel flags: left, right, their ramp, surround, its ramp
 #define AX_MIXER_CTRL_L         (1 << 0)

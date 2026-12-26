@@ -33,7 +33,7 @@ namespace homebutton {
 
             GXSetNumTexGens(0);
             GXSetNumTevStages(1);
-            GXSetTevOp(GX_TEVSTAGE0, GX_BLEND);
+            GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
             GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
             GXSetBlendMode(GX_BM_NONE, GX_BL_ZERO, GX_BL_ZERO, GX_LO_NOOP);
 
@@ -141,6 +141,11 @@ namespace homebutton {
                 static_cast<const IDToComponent*>(nw4hbm::ut::List_GetNth(&mIDToComponent, uID));
 
             return p->mpComponent;
+        }
+
+        Component* Manager::getComponentByIndex(int n) {
+            return static_cast<IDToComponent*>(nw4hbm::ut::List_GetNth(&mIDToComponent, n))
+                ->mpComponent;
         }
 
         bool Manager::update(int i, f32 x, f32 y, u32 uTrigFlag, u32 uHoldFlag, u32 uReleaseFlag,

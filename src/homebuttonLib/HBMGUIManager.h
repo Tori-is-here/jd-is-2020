@@ -136,21 +136,22 @@ namespace homebutton {
             /* 0x1C */ virtual ~Manager();
             /* 0x20 */ virtual void addComponent(Component* pComponent);
             /* 0x24 */ virtual Component* getComponent(u32 uID);
-            /* 0x28 */ virtual bool update(int, const KPADStatus*, f32, f32, void*) {
+            /* 0x28 */ virtual Component* getComponentByIndex(int n);
+            /* 0x2C */ virtual bool update(int, const KPADStatus*, f32, f32, void*) {
                 return false;
             }
-            /* 0x2C */ virtual bool update(int i, f32 x, f32 y, u32 uTrigFlag, u32 uHoldFlag,
+            /* 0x30 */ virtual bool update(int i, f32 x, f32 y, u32 uTrigFlag, u32 uHoldFlag,
                                            u32 uReleaseFlag, void* pData);
 
-            /* 0x30 */ virtual void onEvent(u32 uID, u32 uEvent, void* pData) {
+            /* 0x34 */ virtual void onEvent(u32 uID, u32 uEvent, void* pData) {
                 if (mpEventHandler) {
                     mpEventHandler->onEvent(uID, uEvent, pData);
                 }
             }
 
-            /* 0x34 */ virtual void setAllComponentTriggerTarget(bool b);
+            /* 0x38 */ virtual void setAllComponentTriggerTarget(bool b);
 
-            /* 0x38 */ virtual void setEventHandler(EventHandler* pEventHandler) {
+            /* 0x3C */ virtual void setEventHandler(EventHandler* pEventHandler) {
                 mpEventHandler = pEventHandler;
 
                 if (mpEventHandler) {
@@ -189,18 +190,17 @@ namespace homebutton {
             }
 
             /* 0x1C */ virtual ~PaneManager();
-            /* 0x30 */ virtual void createLayoutScene(const nw4hbm::lyt::Layout& rLayout);
-            /* 0x34 */ virtual PaneComponent* getPaneComponentByPane(nw4hbm::lyt::Pane* pPane);
-            /* 0x38 */ virtual const nw4hbm::lyt::DrawInfo* getDrawInfo() { return mpDrawInfo; }
-            /* 0x3C */ virtual void setDrawInfo(const nw4hbm::lyt::DrawInfo* pDrawInfo) {
+            /* 0x40 */ virtual void createLayoutScene(const nw4hbm::lyt::Layout& rLayout);
+            /* 0x44 */ virtual void addLayoutScene(const nw4hbm::lyt::Layout& rLayout);
+            /* 0x48 */ virtual void delLayoutScene(const nw4hbm::lyt::Layout& rLayout);
+            /* 0x4C */ virtual PaneComponent* getPaneComponentByPane(nw4hbm::lyt::Pane* pPane);
+            /* 0x50 */ virtual const nw4hbm::lyt::DrawInfo* getDrawInfo() { return mpDrawInfo; }
+            /* 0x54 */ virtual void setDrawInfo(const nw4hbm::lyt::DrawInfo* pDrawInfo) {
                 mpDrawInfo = pDrawInfo;
             }
-            /* 0x40 */ virtual void setAllBoundingBoxComponentTriggerTarget(bool b);
-            /* 0x44 */ virtual void walkInChildren(nw4hbm::lyt::PaneList& rPaneList);
-
-            void walkInChildrenDel(nw4hbm::lyt::PaneList& rPaneList);
-            void delLayoutScene(const nw4hbm::lyt::Layout& rLayout);
-            void addLayoutScene(const nw4hbm::lyt::Layout& rLayout);
+            /* 0x58 */ virtual void setAllBoundingBoxComponentTriggerTarget(bool b);
+            /* 0x5C */ virtual void walkInChildren(nw4hbm::lyt::PaneList& rPaneList);
+            /* 0x60 */ virtual void walkInChildrenDel(nw4hbm::lyt::PaneList& rPaneList);
 
         private:
             /* 0x00 (base) */

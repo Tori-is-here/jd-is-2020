@@ -37,6 +37,17 @@ homebuttonLib/nw4hbm/lyt/lyt_arcResourceAccessor.cpp:
 	.text       start:0x8001D0E0 end:0x8001D480 align:16
 	.data       start:0x806D8480 end:0x806D8500
 
+homebuttonLib/nw4hbm/lyt/lyt_bounding.cpp:
+	.text       start:0x8001D480 end:0x8001D5C0 align:16
+	.ctors      start:0x806A3B88 end:0x806A3B8C
+	.data       start:0x806D8500 end:0x806D85E8
+	.bss        start:0x80732428 end:0x80732430
+
+homebuttonLib/nw4hbm/lyt/lyt_common.cpp:
+	.text       start:0x8001D5C0 end:0x8001E440 align:16
+	.rodata     start:0x806A4858 end:0x806A4868
+	.bss        start:0x80732430 end:0x80732458
+
 homebuttonLib/nw4hbm/lyt/lyt_drawInfo.cpp:
 	.text       start:0x8001E440 end:0x8001E4C0 align:16
 	.rodata     start:0x806A4868 end:0x806A4870
@@ -47,18 +58,32 @@ homebuttonLib/nw4hbm/lyt/lyt_group.cpp:
 	.data       start:0x806D8618 end:0x806D8640
 
 homebuttonLib/nw4hbm/lyt/lyt_layout.cpp:
-	.text       start:0x8001E810 end:0x8001F4AC align:16
+	.text       start:0x8001E810 end:0x8001F4B0 align:16
 	.rodata     start:0x806A4870 end:0x806A4878
 	.data       start:0x806D8640 end:0x806D8690
 	.bss        start:0x80732458 end:0x80732460
 
 homebuttonLib/nw4hbm/lyt/lyt_material.cpp:
-	.text       start:0x8001F7E0 end:0x80022720 align:16
+	.text       start:0x8001F4B0 end:0x80022720 align:16
 	.rodata     start:0x806A4878 end:0x806A48A8
 	.data       start:0x806D8690 end:0x806D8718
 
+homebuttonLib/nw4hbm/lyt/lyt_picture.cpp:
+	.text       start:0x80023840 end:0x80023D94 align:16
+	.ctors      start:0x806A3B90 end:0x806A3B94
+	.rodata     start:0x806A48C8 end:0x806A48D0
+	.data       start:0x806D8780 end:0x806D8820
+	.bss        start:0x80732468 end:0x80732470
+
+homebuttonLib/nw4hbm/lyt/lyt_window.cpp:
+	.text       start:0x800251C0 end:0x800277F0 align:16
+	.ctors      start:0x806A3B98 end:0x806A3B9C
+	.rodata     start:0x806A48E8 end:0x806A4900
+	.data       start:0x806D88E8 end:0x806D89D0
+	.bss        start:0x80732478 end:0x80732480
+
 homebuttonLib/nw4hbm/math/math_triangular.cpp:
-	.text       start:0x800277F0 end:0x800278DC align:16
+	.text       start:0x800277F0 end:0x80027AA0 align:16
 	.rodata     start:0x806A4900 end:0x806A4928
 	.data       start:0x806D89D0 end:0x806D9AE8
 
@@ -80,6 +105,15 @@ homebuttonLib/nw4hbm/ut/ut_Font.cpp:
 homebuttonLib/nw4hbm/ut/ut_LinkList.cpp:
 	.text       start:0x800296B0 end:0x800297BC align:16
 
+homebuttonLib/nw4hbm/ut/ut_ResFont.cpp:
+	.text       start:0x80029810 end:0x800299F8 align:16
+	.data       start:0x806D9B18 end:0x806D9BF8
+
+homebuttonLib/sound/mix.cpp:
+	.text       start:0x80030050 end:0x800319C0 align:16
+	.data       start:0x806D9D48 end:0x806DA8D8
+	.bss        start:0x807324C8 end:0x80732B88
+
 homebuttonLib/sound/syn.cpp:
 	.text       start:0x800319C0 end:0x80031E60 align:16
 	.bss        start:0x80732B88 end:0x80733058
@@ -97,12 +131,12 @@ homebuttonLib/sound/synmix.cpp:
 	.data       start:0x806DAAD8 end:0x806DAE68
 
 homebuttonLib/sound/synpitch.cpp:
-	.text       start:0x80032820 end:0x80032998 align:16
+	.text       start:0x80032820 end:0x80032AA0 align:16
 	.rodata     start:0x806A4988 end:0x806A49A0
 	.data       start:0x806DAE68 end:0x806DB258
 
 homebuttonLib/sound/synsample.cpp:
-	.text       start:0x80032EE0 end:0x80032F20 align:16
+	.text       start:0x80032AA0 end:0x80032F20 align:16
 
 homebuttonLib/sound/synvoice.cpp:
 	.text       start:0x80032F20 end:0x800330D0 align:16

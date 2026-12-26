@@ -346,7 +346,7 @@ def main():
             continue
         placed = placer.extend(obj, placed, funcs)
         found, bad = placer.follow(obj, placed)
-        names, extents, differs = {}, {}, []
+        names, differs = {}, []
         for i, a in {**found, **placed}.items():
             s = obj.symbols[i]
             if not (0 < s["sec"] < len(obj.sections)) or not s["size"] or i in bad:
@@ -361,20 +361,32 @@ def main():
                 differs.append(s["name"])
                 continue
             names[a] = (sec, s["name"], s["size"], s["bind"], s["type"])
-            lo, hi = extents.get(sec, (1 << 32, 0))
-            extents[sec] = (min(lo, a), max(hi, a + s["size"]))
+        unplaced = [obj.symbols[i]["name"] for i in obj.functions if i not in placed]
+        # Where the file's own code is: its largest function that is not weak.
+        own = [i for i in placed if obj.symbols[i]["bind"] != 2] or list(placed)
+        centre = placed[max(own, key=lambda i: obj.symbols[i]["size"])]
+        results.append({"name": entry["name"], "names": names, "centre": centre, "differs": differs, "bad": [obj.symbols[i]["name"] for i in bad],
+                        "unplaced": unplaced, "matched": sum(obj.symbols[i]["size"] for i in placed)})
+
+    # Files share weak and identical functions: the linker keeps the copy of the first file.
+    taken = set()
+    for r in sorted((r for r in results if "names" in r), key=lambda r: r["centre"]):
+        # The same goes for weak data, such as type information and the strings it uses.
+        names = {a: v for a, v in r["names"].items() if a not in taken}
+        taken |= names.keys()
+        r["names"], r["extents"] = names, {}
+        for a, (sec, _, size, _, _) in names.items():
+            lo, hi = r["extents"].get(sec, (1 << 32, 0))
+            r["extents"][sec] = (min(lo, a), max(hi, a + size))
         # Original functions inside the range that the source does not reproduce.
-        missing = []
+        r["missing"] = []
         for sec in (".text", ".init"):
-            if sec in extents:
-                lo, hi = extents[sec]
+            if sec in r["extents"]:
+                lo, hi = r["extents"][sec]
                 for k in range(bisect.bisect_left(fstart, lo), bisect.bisect_left(fstart, hi)):
                     if funcs[k][0] not in names:
-                        missing.append(funcs[k])
-        unplaced = [obj.symbols[i]["name"] for i in obj.functions if i not in placed]
-        results.append({"name": entry["name"], "status": "partial" if missing or bad or differs else "complete", "names": names,
-                        "extents": extents, "missing": missing, "differs": differs, "bad": [obj.symbols[i]["name"] for i in bad],
-                        "unplaced": unplaced, "matched": sum(obj.symbols[i]["size"] for i in placed)})
+                        r["missing"].append(funcs[k])
+        r["status"] = "partial" if r["missing"] or r["bad"] or r["differs"] else "complete"
 
     # Drop files that claim the same bytes as another; keep the one with more code.
     owner = {}
