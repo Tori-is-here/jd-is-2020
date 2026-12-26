@@ -38,7 +38,8 @@ static char s_homeDir[64] ATTRIBUTE_ALIGN(32) = "";
 
 static BOOL nandOnShutdown(BOOL final, u32 event);
 void nandConvertPath(char* abspath, const char* wd, const char* relpath);
-static void nandShutdownCallback(ISFSError result, void* ctxt);
+// Not static, because the linker merged identical functions of the game into this one.
+void nandShutdownCallback(ISFSError result, void* ctxt);
 
 static OSShutdownFunctionInfo s_shutdownFuncInfo = {
     nandOnShutdown,
@@ -397,7 +398,7 @@ static BOOL nandOnShutdown(BOOL final, u32 event) {
     }
 }
 
-static void nandShutdownCallback(ISFSError result, void* ctxt) {
+void nandShutdownCallback(ISFSError result, void* ctxt) {
     (void)result;
     *(BOOL*)ctxt = TRUE;
 }

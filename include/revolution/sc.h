@@ -160,10 +160,10 @@ typedef struct SCBtDeviceInfoArray {
             /* 0x001 */ SCBtDeviceInfo regist[SC_MAX_DEV_ENTRY];
 #endif
         };
-    };
 #if SDK_AUG2010
-    SCBtDeviceInfoSingle info[16];
+        /* 0x001 */ SCBtDeviceInfoSingle info[SC_MAX_DEV_ENTRY];
 #endif
+    };
 } SCBtDeviceInfoArray;
 
 #define SC_LANG_JAPANESE 0u
@@ -192,7 +192,11 @@ u32 SCGetCounterBias(void);
 u8 SCGetWpadSensorBarPosition(void);
 u8 SCGetWpadMotorMode(void);
 u8 SCGetWpadSpeakerVolume(void);
-u8 SCGetBtDpdSensibility(void);
+u32 SCGetBtDpdSensibility(void);
+BOOL SCGetBtCmpDevInfoArray(SCBtCmpDevInfoArray*);
+BOOL SCSetBtCmpDevInfoArray(const SCBtCmpDevInfoArray*);
+BOOL SCCheckPCMessageRestriction(void);
+BOOL SCCheckPCPassword(const char* password);
 BOOL SCSetWpadSpeakerVolume(u8 volume);
 BOOL SCSetWpadMotorMode(u8 mode);
 

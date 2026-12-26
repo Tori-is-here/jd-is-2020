@@ -357,6 +357,30 @@ GXBool __GXIsGPFifoReady(void) {
     return GPFifoReady;
 }
 
+GXBool GXGetCPUFifo(GXFifoObj* fifo) {
+    __GXFifoObj* realFifo = (__GXFifoObj*)fifo;
+
+    if (!CPUFifoReady) {
+        return FALSE;
+    }
+
+    __GXSaveFifo();
+    *realFifo = CPUFifo;
+    return TRUE;
+}
+
+GXBool GXGetGPFifo(GXFifoObj* fifo) {
+    __GXFifoObj* realFifo = (__GXFifoObj*)fifo;
+
+    if (!GPFifoReady) {
+        return FALSE;
+    }
+
+    __GXSaveFifo();
+    *realFifo = GPFifo;
+    return TRUE;
+}
+
 void GXGetGPStatus(GXBool* overhi, GXBool* underlow, GXBool* readIdle, GXBool* cmdIdle, GXBool* brkpt) {
     __GXData->cpStatus = GX_CP_REG_READ_U16(CP_STATUS);
     *overhi = (u8)CP_REG_STATUS_GET_OVFL(__GXData->cpStatus);
@@ -387,6 +411,16 @@ void GXGetFifoLimits(const GXFifoObj* fifo, u32* hi, u32* lo) {
     __GXFifoObj* realFifo = (__GXFifoObj*)fifo;
     *hi = realFifo->hiWatermark;
     *lo = realFifo->loWatermark;
+}
+
+u32 GXGetFifoCount(const GXFifoObj* fifo) {
+    const __GXFifoObj* realFifo = (const __GXFifoObj*)fifo;
+    return realFifo->count;
+}
+
+GXBool GXGetFifoWrap(const GXFifoObj* fifo) {
+    const __GXFifoObj* realFifo = (const __GXFifoObj*)fifo;
+    return realFifo->wrap;
 }
 
 GXBreakPtCallback GXSetBreakPtCallback(GXBreakPtCallback cb) {
@@ -521,14 +555,6 @@ OSThread* GXSetCurrentGXThread(void) {
 
 OSThread* GXGetCurrentGXThread(void) {
     return __GXCurrentThread;
-}
-
-GXFifoObj* GXGetCPUFifo(void) {
-    return (GXFifoObj*)&CPUFifo;
-}
-
-GXFifoObj* GXGetGPFifo(void) {
-    return (GXFifoObj*)&GPFifo;
 }
 
 u32 GXGetOverflowCount(void) {

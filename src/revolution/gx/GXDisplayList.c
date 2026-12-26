@@ -6,12 +6,10 @@
 #include "__gx.h"
 
 static __GXFifoObj DisplayListFifo;
-static volatile __GXFifoObj* OldCPUFifo;
+static __GXFifoObj OldCPUFifo;
 static GXData __savedGXdata;
 
 void GXBeginDisplayList(void* list, u32 size) {
-    __GXFifoObj* CPUFifo = (__GXFifoObj*)GXGetCPUFifo();
-
     CHECK_GXBEGIN(137, "GXBeginDisplayList");
     ASSERTMSGLINE(138, !__GXData->inDispList, "GXBeginDisplayList: display list already in progress");
     ASSERTMSGLINE(139, (size & 0x1F) == 0, "GXBeginDisplayList: size is not 32 byte aligned");
@@ -32,8 +30,7 @@ void GXBeginDisplayList(void* list, u32 size) {
     DisplayListFifo.rdPtr = list;
     DisplayListFifo.wrPtr = list;
     __GXData->inDispList = 1;
-    GXSaveCPUFifo((GXFifoObj*)CPUFifo);
-    OldCPUFifo = CPUFifo;
+    GXGetCPUFifo((GXFifoObj*)&OldCPUFifo);
     GXSetCPUFifo((GXFifoObj*)&DisplayListFifo);
     GXResetWriteGatherPipe();
 }
@@ -57,7 +54,7 @@ u32 GXEndDisplayList(void) {
 #endif
     __GXSaveCPUFifoAux(&DisplayListFifo);
     ASSERTMSGLINE(213, !ov, "GXEndDisplayList: display list commands overflowed buffer");
-    GXSetCPUFifo((GXFifoObj*)OldCPUFifo);
+    GXSetCPUFifo((GXFifoObj*)&OldCPUFifo);
 
     if (__GXData->dlSaveContext != 0) {
         enabled = OSDisableInterrupts();

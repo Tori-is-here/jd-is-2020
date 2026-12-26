@@ -130,6 +130,7 @@ void* OSGetMEM2ArenaHi(void);
 
 void* OSAllocFromMEM1ArenaLo(u32 size, u32 align);
 void* OSAllocFromMEM1ArenaHi(u32 size, u32 align);
+void* OSAllocFromMEM2ArenaLo(u32 size, u32 align);
 
 void __OSPSInit(void);
 void __OSFPRInit(void);

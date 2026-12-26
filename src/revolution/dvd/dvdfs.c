@@ -23,9 +23,9 @@ static OSBootInfo* BootInfo;
 static FSTEntry* FstStart;
 static char* FstStringStart;
 static u32 MaxEntryNum;
-static u32 currentDirectory;
 
 OSThreadQueue __DVDThreadQueue;
+static u32 currentDirectory;
 u32 __DVDLongFileNameFlag = 1;
 
 // prototypes

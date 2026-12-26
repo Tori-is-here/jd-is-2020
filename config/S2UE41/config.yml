@@ -7,3 +7,6 @@ splits: config/S2UE41/splits.txt
 mw_comment_version: 15
 # The original link aligned __ArenaLo to 0x10 (0x807C3550), not the usual 0x20.
 ldscript_template: config/S2UE41/ldscript.tpl
+# This word of the WPAD encryption table only looks like a pointer.
+block_relocations:
+- source: .data:0x806F2CF0

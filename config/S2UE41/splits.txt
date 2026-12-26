@@ -216,7 +216,7 @@ revolution/os/OS.c:
 	.text       start:0x8003B7F0 end:0x8003CCD0 align:16
 	.data       start:0x806DB448 end:0x806DB858
 	.sdata      start:0x8072A948 end:0x8072A968
-	.sbss       start:0x8072C3A8 end:0x8072C3E8
+	.sbss       start:0x8072C3A8 end:0x8072C3F0
 	.bss        start:0x80734B00 end:0x80734B20
 
 revolution/os/OSAlarm.c:
@@ -227,6 +227,11 @@ revolution/os/OSAlarm.c:
 revolution/os/OSAlloc.c:
 	.text       start:0x8003D580 end:0x8003D7A8 align:16
 	.sbss       start:0x8072C3F8 end:0x8072C400
+
+revolution/os/OSArena.c:
+	.text       start:0x8003D7B0 end:0x8003D8B0 align:16
+	.sdata      start:0x8072A980 end:0x8072A988
+	.sbss       start:0x8072C400 end:0x8072C408
 
 revolution/os/OSAudioSystem.c:
 	.text       start:0x8003D8B0 end:0x8003DD70 align:16
@@ -309,7 +314,7 @@ revolution/os/OSTime.c:
 	.data       start:0x806DD010 end:0x806DD070
 
 revolution/os/OSUtf.c:
-	.text       start:0x80047330 end:0x80047370 align:16
+	.text       start:0x80047120 end:0x80047370 align:16
 	.data       start:0x806DD070 end:0x806E8EB0
 
 revolution/os/OSIpc.c:
@@ -336,7 +341,7 @@ revolution/os/OSStateFlags.c:
 	.bss        start:0x80735BE0 end:0x80735C00
 
 revolution/os/OSNet.c:
-	.text       start:0x800485A0 end:0x800489C0 align:16
+	.text       start:0x80048420 end:0x800489C0 align:16
 	.sbss       start:0x8072C4C8 end:0x8072C4D0
 
 revolution/os/OSNandbootInfo.c:
@@ -371,9 +376,9 @@ revolution/mtx/mtx44.c:
 
 revolution/dvd/dvdfs.c:
 	.text       start:0x8004A780 end:0x8004AC50 align:16
-	.data       start:0x806E95C8 end:0x806E9600
+	.data       start:0x806E9500 end:0x806E9600
 	.sdata      start:0x8072A9F0 end:0x8072AA00
-	.sbss       start:0x8072C500 end:0x8072C518
+	.sbss       start:0x8072C4F8 end:0x8072C518
 
 revolution/dvd/dvd.c:
 	.text       start:0x8004AC50 end:0x8004F850 align:16
@@ -436,6 +441,7 @@ revolution/vi/vi3in1.c:
 
 revolution/pad/Pad.c:
 	.text       start:0x80057B20 end:0x80057B80 align:16
+	.sbss       start:0x8072C6D0 end:0x8072C6D8
 
 revolution/ai/ai.c:
 	.text       start:0x80057B80 end:0x8005814C align:16
@@ -466,7 +472,7 @@ revolution/gx/GXInit.c:
 	.bss        start:0x807508C0 end:0x80750F40
 
 revolution/gx/GXFifo.c:
-	.text       start:0x8005DA70 end:0x8005E75C align:16
+	.text       start:0x8005DA70 end:0x8005E9A0 align:16
 	.data       start:0x806EF300 end:0x806EF330
 	.sbss       start:0x8072C8A0 end:0x8072C8C0
 	.bss        start:0x80750F40 end:0x80750F88
@@ -481,7 +487,7 @@ revolution/gx/GXMisc.c:
 	.sbss       start:0x8072C8C0 end:0x8072C8D8
 
 revolution/gx/GXGeometry.c:
-	.text       start:0x800605F0 end:0x800609A0 align:16
+	.text       start:0x80060370 end:0x800609A0 align:16
 
 revolution/gx/GXFrameBuf.c:
 	.text       start:0x800609A0 end:0x80061420 align:16
@@ -489,7 +495,7 @@ revolution/gx/GXFrameBuf.c:
 	.sdata2     start:0x8072DB38 end:0x8072DB48
 
 revolution/gx/GXLight.c:
-	.text       start:0x80061420 end:0x80061604 align:16
+	.text       start:0x80061420 end:0x800616C0 align:16
 
 revolution/gx/GXTexture.c:
 	.text       start:0x800616C0 end:0x80062770 align:16
@@ -615,7 +621,7 @@ revolution/ipc/memory.c:
 	.bss        start:0x80753F80 end:0x80754000
 
 revolution/nand/nand.c:
-	.text       start:0x800720E0 end:0x80073288 align:16
+	.text       start:0x800720E0 end:0x800735D0 align:16
 	.sdata      start:0x8072AB20 end:0x8072AB28
 
 revolution/nand/NANDOpenClose.c:
@@ -652,7 +658,8 @@ revolution/sc/scsystem.c:
 	.bss        start:0x80754440 end:0x8075C5E0
 
 revolution/sc/scapi.c:
-	.text       start:0x80077450 end:0x80077770 align:16
+	.text       start:0x80077450 end:0x80077A30 align:16
+	.data       start:0x806F2150 end:0x806F2180
 
 revolution/sc/scapi_prdinfo.c:
 	.text       start:0x80077A30 end:0x80077CB4 align:16

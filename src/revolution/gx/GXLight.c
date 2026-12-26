@@ -551,7 +551,10 @@ void GXSetChanCtrl(GXChannelID chan, GXBool enable, GXColorSrc amb_src, GXColorS
     SC_XF_COLOR0CNTRL_F_SET_MATERIAL_SRC(922, reg, mat_src);
     SC_XF_COLOR0CNTRL_F_SET_AMBIENT_SRC(923, reg, amb_src);
     
-    SC_XF_COLOR0CNTRL_F_SET_DIFFUSEATTEN(925, reg, (attn_fn == 0) ? 0 : diff_fn);
+    if (attn_fn == GX_AF_SPEC) {
+        diff_fn = GX_DF_NONE;
+    }
+    SC_XF_COLOR0CNTRL_F_SET_DIFFUSEATTEN(925, reg, diff_fn);
     SC_XF_COLOR0CNTRL_F_SET_ATTENENABLE(926, reg, (attn_fn != 2));
     SC_XF_COLOR0CNTRL_F_SET_ATTENSELECT(927, reg, (attn_fn != 0));
 
