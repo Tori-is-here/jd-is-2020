@@ -211,11 +211,11 @@ static BOOL IsSjisTrailByte(u8 c) {
 
 static int GetFontCode(u16 encode, u16 code) {
     if (encode == OS_FONT_ENCODE_SJIS) {
-        if (code >= 0x20 && code <= 0xDF) {
+        if (0x20 <= code && code <= 0xDF) {
             return HankakuToCode[code - 0x20];
         }
 
-        if (code > 0x889E && code <= 0x9872) {
+        if (0x889E < code && code <= 0x9872) {
             int i = ((code >> 8) - 0x88) * 188;
             int j = (code & 0xFF);
 
@@ -231,7 +231,7 @@ static int GetFontCode(u16 encode, u16 code) {
             return (i + j + 0x2BE);
         }
 
-        if (code >= 0x8140 && code < 0x879E) {
+        if (0x8140 <= code && code < 0x879E) {
             int i  = ((code >> 8) - 0x81) * 188;
             int j = (code & 0xFF);
 
@@ -348,7 +348,7 @@ u16 OSSetFontEncode(u16 encode) {
     prev = OSGetFontEncode();
     if (encode <= OS_FONT_ENCODE_MAX) {
         FontEncode = encode;
-        if (encode >= 3 && encode <= OS_FONT_ENCODE_MAX) {
+        if (3 <= encode && encode <= OS_FONT_ENCODE_MAX) {
             ParseString = (ParseStringCallback)ParseStringW;
         }
     }

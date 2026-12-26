@@ -31,8 +31,9 @@
 
 #define __signbitf(x) ((int)(__HI(x) & 0x80000000))
 
-// TODO: OK?
+#if PLATFORM_GCN
 #define __signbitd(x) ((int)(__HI(x) & 0x80000000))
+#endif
 
 extern int __float_nan[];
 extern int __float_huge[];
@@ -65,6 +66,7 @@ inline int __fpclassifyf(float __value) {
     return FP_NORMAL;
 }
 
+#if PLATFORM_GCN
 inline int __fpclassifyd(double __value) {
     switch (__HI(__value) & 0x7ff00000) {
 	case 0x7ff00000: {
@@ -84,6 +86,11 @@ inline int __fpclassifyd(double __value) {
 	}
 	return FP_NORMAL;
 }
+#else
+// In math_api.c
+int __signbitd(double __value);
+int __fpclassifyd(double __value);
+#endif
 
 // Stripped function.
 int __fpclassifyl(long double __value);

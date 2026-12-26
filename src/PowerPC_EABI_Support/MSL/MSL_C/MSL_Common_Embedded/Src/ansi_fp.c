@@ -1,44 +1,29 @@
 #include "ansi_fp.h"
-#include "ansi_fp.h"
 #include <climits>
 #include <cmath>
 
-static int __count_trailing_zerol(unsigned long x) {
-    int result = 0;
-    int bits_not_checked = sizeof(unsigned long) * CHAR_BIT;
-    int n = bits_not_checked / 2;
-    int mask_size = n;
-    unsigned long mask = (~0UL) >> (bits_not_checked - n);
-
-    while (bits_not_checked) {
-        if (!(x & mask)) {
-            result += mask_size;
-            x >>= mask_size;
-            bits_not_checked -= mask_size;
-        } else if (mask == 1) {
-            break;
-        }
-
-        if (n > 1) {
-            n /= 2;
-        }
-
-        if (mask > 1) {
-            mask >>= n;
-            mask_size -= n;
-        }
-    }
-    return result;
+static inline int __count_trailing_zerol(unsigned long x) {
+    return 32 - __cntlzw(~x & (x - 1));
 }
 
-static int __count_trailing_zero(double x) {
-    unsigned long* l = (unsigned long*)&x;
+static inline int __count_trailing_zero(double x) {
+    union {
+        double d;
+        unsigned long l[2];
+    } u;
+    unsigned long lo;
+    unsigned long n;
 
-    if (l[1] != 0) {
-        return __count_trailing_zerol(l[1]);
+    u.d = x;
+    lo = u.l[1];
+    u.l[0] |= 0x00100000;
+    n = __count_trailing_zerol(lo);
+
+    if (lo == 0) {
+        n = 32 + __count_trailing_zerol(u.l[0]);
     }
 
-    return (int)(sizeof(unsigned long) * CHAR_BIT + __count_trailing_zerol(l[0] | 0x00100000));
+    return n;
 }
 
 static int __must_round(const decimal* d, int digits) {
@@ -545,12 +530,10 @@ void __num2dec_internal(decimal* d, double x) {
         int exp;
         double frac = frexp(x, &exp);
         long num_bits_extract = DBL_MANT_DIG - __count_trailing_zero(frac);
-        double integer;
         decimal int_d, pow2_d;
 
         __two_exp(&pow2_d, exp - num_bits_extract);
-        frac = modf(ldexp(frac, num_bits_extract), &integer);
-        __ull2dec(&int_d, (unsigned long long)integer);
+        __ull2dec(&int_d, (unsigned long long)ldexp(frac, num_bits_extract));
         __timesdec(d, &int_d, &pow2_d);
         d->sign = sign;
     }

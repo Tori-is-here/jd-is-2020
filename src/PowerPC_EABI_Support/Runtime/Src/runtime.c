@@ -966,6 +966,60 @@ func_end:
 #endif // clang-format on
 }
 
+asm void __cvt_dbl_ull(void)
+{
+#ifdef __MWERKS__ // clang-format off
+	nofralloc
+	stwu r1, -0x10(r1)
+	stfd f1, 0x8(r1)
+	lwz r3, 0x8(r1)
+	lwz r4, 0xc(r1)
+	extrwi r5, r3, 11, 1
+	cmplwi r5, 0x3ff
+	bge lbl_803B077C
+lbl_803B0770:
+	li r3, 0x0
+	li r4, 0x0
+	b lbl_803B07F4
+lbl_803B077C:
+	clrrwi. r6, r3, 31
+	bne lbl_803B0770
+	clrlwi r3, r3, 12
+	oris r3, r3, 0x10
+	subi r5, r5, 0x433
+	cmpwi r5, 0x0
+	bge lbl_803B07C0
+	neg r5, r5
+	subfic r8, r5, 0x20
+	subic r9, r5, 0x20
+	srw r4, r4, r5
+	slw r10, r3, r8
+	or r4, r4, r10
+	srw r10, r3, r9
+	or r4, r4, r10
+	srw r3, r3, r5
+	b lbl_803B07F4
+lbl_803B07C0:
+	cmpwi r5, 0xb
+	ble+ lbl_803B07D4
+	li r3, -0x1
+	li r4, -0x1
+	b lbl_803B07F4
+lbl_803B07D4:
+	subfic r8, r5, 0x20
+	subic r9, r5, 0x20
+	slw r3, r3, r5
+	srw r10, r4, r8
+	or r3, r3, r10
+	slw r10, r4, r9
+	or r3, r3, r10
+	slw r4, r4, r5
+lbl_803B07F4:
+	addi r1, r1, 0x10
+	blr
+#endif // clang-format on
+}
+
 #ifdef __cplusplus
 }
 #endif

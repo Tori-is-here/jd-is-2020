@@ -264,7 +264,8 @@ revolution/os/OSFatal.c:
 	.bss        start:0x80734BE0 end:0x80734EB8
 
 revolution/os/OSFont.c:
-	.text       start:0x800417B0 end:0x80042950 align:16
+	.text       start:0x80041670 end:0x80042950 align:16
+	.data       start:0x806DC258 end:0x806DCD68
 	.sdata      start:0x8072A9A8 end:0x8072A9B0
 	.sbss       start:0x8072C420 end:0x8072C430
 	.sdata2     start:0x8072DAC8 end:0x8072DAD0
@@ -792,7 +793,7 @@ PowerPC_EABI_Support/Runtime/Src/NMWException.cp:
 	.sdata      start:0x8072B758 end:0x8072B760
 
 PowerPC_EABI_Support/Runtime/Src/runtime.c:
-	.text       start:0x803AFED8 end:0x803B0754
+	.text       start:0x803AFED8 end:0x803B07FC
 	.rodata     start:0x806AB2B8 end:0x806AB2D0
 
 Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
@@ -808,9 +809,10 @@ PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/ansi_files.c:
 	.bss        start:0x807AB1C0 end:0x807AB4C0
 
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Src/ansi_fp.c:
-	.text       start:0x803B2484 end:0x803B35B8
+	.text       start:0x803B2484 end:0x803B3D04
 	.rodata     start:0x806AB338 end:0x806AB418
 	.data       start:0x80704198 end:0x80704300
+	.sdata2     start:0x8072F850 end:0x8072F888
 
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/arith.c:
 	.text       start:0x803B3D04 end:0x803B3D70
