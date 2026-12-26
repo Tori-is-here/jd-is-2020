@@ -41,7 +41,7 @@ static vu32 CurrCommand;
 static void (*CancelCallback)(s32, DVDCommandBlock*);
 static vu32 CancelLastError;
 static u32 LastError;
-static BOOL ResetRequired;
+static volatile BOOL ResetRequired;
 static u32 MotorState;
 static volatile OSTime LastResetEnd;
 static u32 __DVDNumTmdBytes ATTRIBUTE_ALIGN(32);
@@ -74,15 +74,15 @@ static void defaultOptionalCommandChecker(DVDCommandBlock*, DVDCommandCheckerCal
 static DVDCommandChecker checkOptionalCommand = defaultOptionalCommandChecker;
 
 
-static DVDBB2 BB2;
-static DVDDiskID CurrDiskID;
+static DVDBB2 BB2 ATTRIBUTE_ALIGN(32);
+static DVDDiskID CurrDiskID ATTRIBUTE_ALIGN(32);
 static DVDCommandBlock DummyCommandBlock;
 static OSAlarm ResetAlarm;
 static OSAlarm CoverAlarm;
 
 static u8 __DVDGameTocBuffer[OSRoundUp32B(sizeof(DVDGameTOC) * 4)] ATTRIBUTE_ALIGN(32);
 static u8 __DVDPartInfoBuffer[OSRoundUp32B(sizeof(DVDPartitionInfo) * 4)] ATTRIBUTE_ALIGN(32);
-static u8 __DVDTmdBuffer[OSRoundUp32B(sizeof(ESTitleMeta))]  ATTRIBUTE_ALIGN(32);
+static u8 __DVDTmdBuffer[OSRoundUp32B(sizeof(ESTitleMeta))] ATTRIBUTE_ALIGN(64);
 static u8 __DVDTicketViewBuffer[OSRoundUp32B(sizeof(ESTicketView))] ATTRIBUTE_ALIGN(32);
 
 static OSAlarm FatalAlarm;
@@ -1230,12 +1230,6 @@ static void stateBusy(DVDCommandBlock* block) {
         case 3:
         case 15:
         case 14:
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-        case 12:
         case 13:
         case 16:
         case 34:
@@ -2337,6 +2331,15 @@ u32 __DVDGetCoverStatus(void) {
     } else {
         return 2;
     }
+}
+
+// The original name is unknown.
+void __BS2DVDLowReset(void) {
+    __BS2DVDLowIntType = 0;
+    DVDLowSetSpinupFlag(FALSE);
+    DVDLowReset(__BS2DVDLowCallback);
+
+    while (__BS2DVDLowIntType == 0) {}
 }
 
 BOOL DVDCheckDiskAsync(DVDCommandBlock* block, DVDCBCallback callback) {

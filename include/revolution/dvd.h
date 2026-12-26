@@ -288,7 +288,7 @@ BOOL DVDLowSeek(u32 offset, DVDLowCallback callback);
 BOOL DVDLowReadDiskID(DVDDiskID* diskID, DVDLowCallback callback);
 BOOL DVDLowRequestError(DVDLowCallback callback);
 BOOL DVDLowInquiry(DVDDriveInfo* info, DVDLowCallback callback);
-BOOL DVDLowAudioBufferConfig(u8 enable, u32 size, DVDLowCallback callback);
+BOOL DVDLowAudioBufferConfig(BOOL enable, u32 size, DVDLowCallback callback);
 BOOL DVDLowReset(DVDLowCallback callback);
 BOOL DVDLowBreak(void);
 DVDLowCallback DVDLowClearCallback(void);

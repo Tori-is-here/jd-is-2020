@@ -183,8 +183,8 @@ GXBool CPGPLinkCheck(void) {
 }
 
 // NONMATCHING DEBUG
-void GXSetCPUFifo(GXFifoObj* fifo) {
-    __GXFifoObj* realFifo = (__GXFifoObj*)fifo;
+void GXSetCPUFifo(const GXFifoObj* fifo) {
+    const __GXFifoObj* realFifo = (const __GXFifoObj*)fifo;
     BOOL enabled = OSDisableInterrupts();
     u32 reg;
 
@@ -237,8 +237,8 @@ void GXSetCPUFifo(GXFifoObj* fifo) {
     OSRestoreInterrupts(enabled);
 }
 
-void GXSetGPFifo(GXFifoObj* fifo) {
-    __GXFifoObj* realFifo = (__GXFifoObj*)fifo;
+void GXSetGPFifo(const GXFifoObj* fifo) {
+    const __GXFifoObj* realFifo = (const __GXFifoObj*)fifo;
     BOOL enabled;
     u32 stbtmp;
 
@@ -543,7 +543,6 @@ u32 GXResetOverflowCount(void) {
     return oldcount;
 }
 
-// NONMATCHING
 volatile void* GXRedirectWriteGatherPipe(void* ptr) {
     u32 reg = 0;
     BOOL enabled = OSDisableInterrupts();
@@ -566,11 +565,10 @@ volatile void* GXRedirectWriteGatherPipe(void* ptr) {
         __GXWriteFifoIntEnable(0, 0);
     }
 
-    CPUFifo.wrPtr = OSPhysicalToCached(GX_GET_PI_REG(5) & 0xFBFFFFFF);
+    __GXSaveFifo();
     GX_SET_PI_REG(3, 0);
     GX_SET_PI_REG(4, 0x04000000);
-    SET_REG_FIELD(0, reg, 21, 5, ((u32)ptr & 0x3FFFFFFF) >> 5);
-    reg &= 0xFBFFFFFF;
+    SET_REG_FIELD(0, reg, 24, 5, ((u32)ptr & 0x3FFFFFFF) >> 5);
     GX_SET_PI_REG(5, reg);
 
     PPCSync();
@@ -578,7 +576,6 @@ volatile void* GXRedirectWriteGatherPipe(void* ptr) {
     return (volatile void *)GXFIFO_ADDR;
 }
 
-// NONMATCHING
 void GXRestoreWriteGatherPipe(void) {
     u32 reg = 0;
     u32 i;
@@ -600,8 +597,7 @@ void GXRestoreWriteGatherPipe(void) {
     PPCMtwpar((u32)OSUncachedToPhysical((void *)GXFIFO_ADDR));
     GX_SET_PI_REG(3, (u32)CPUFifo.base & 0x3FFFFFFF);
     GX_SET_PI_REG(4, (u32)CPUFifo.top & 0x3FFFFFFF);
-    SET_REG_FIELD(1578, reg, 21, 5, ((u32)CPUFifo.wrPtr & 0x3FFFFFFF) >> 5);
-    reg &= 0xFBFFFFFF;
+    SET_REG_FIELD(1578, reg, 24, 5, ((u32)CPUFifo.wrPtr & 0x3FFFFFFF) >> 5);
     GX_SET_PI_REG(5, reg);
     if (CPGPLinked) {
         __GXWriteFifoIntReset(1, 1);

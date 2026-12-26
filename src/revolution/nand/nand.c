@@ -9,7 +9,7 @@ static void nandSplitPerm(u8, u32*, u32*, u32*);
 static void nandGetTypeCallback(ISFSError, void*);
 static void nandGetStatusCallback(ISFSError, void*);
 BOOL nandCheckPathName(const char* path);
-BOOL nandCheckCharacter(char character);
+BOOL nandCheckCharacter(const char character);
 void nandCallback(ISFSError, void*);
 
 ISFSError nandCreate(const char* path, const u8 perm, const u8 attr, NANDCommandBlock* block, BOOL async_flag,
@@ -207,6 +207,26 @@ s32 NANDSeekAsync(NANDFileInfo* info, const s32 offset, const s32 whence,
 
     block->callback = cb;
     return nandConvertErrorCode(nandSeek(info->fileDescriptor, offset, whence, block, TRUE));
+}
+
+static ISFSError nandReadDir(const char* path, char* nameList, u32* num, const BOOL privilege_flag) {
+    char absPath[64] = "";
+
+    nandGenerateAbsPath(absPath, path);
+
+    if (!privilege_flag && nandIsPrivatePath(absPath)) {
+        return ISFS_ERROR_ACCESS;
+    } else {
+        return ISFS_ReadDir((const u8*)absPath, (u8*)nameList, num);
+    }
+}
+
+s32 NANDReadDir(const char* path, char* nameList, u32* num) {
+    if (!nandIsInitialized()) {
+        return NAND_RESULT_FATAL_ERROR;
+    }
+
+    return nandConvertErrorCode(nandReadDir(path, nameList, num, FALSE));
 }
 
 ISFSError nandCreateDir(const char* path, const u8 perm, const u8 attr,
@@ -506,7 +526,7 @@ static BOOL nandInspectPermission(const u8 perm) {
 BOOL nandCheckPathName(const char* path) {
     char absNewPath[64];
     char relativeName[13];
-    int len = -1;
+    u32 len = -1;
 
     ASSERTMSGLINE(1266, path, "null pointer is detected in argument of path\n");
 
@@ -541,7 +561,7 @@ BOOL nandCheckPathName(const char* path) {
     return 1;
 }
 
-BOOL nandCheckCharacter(char character) {
+BOOL nandCheckCharacter(const char character) {
     u32 i;
     const char legal_characters[66] = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_./";
 

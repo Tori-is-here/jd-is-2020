@@ -36,7 +36,7 @@ static void WriteProjPS(const __REGISTER f32 proj[6], __REGISTER volatile void* 
     __REGISTER f32 p01, p23, p45;
 
 #ifdef __MWERKS__
-    asm {
+    asm volatile {
         psq_l  p01,  0(proj), 0, 0
         psq_l  p23,  8(proj), 0, 0
         psq_l  p45, 16(proj), 0, 0
@@ -143,7 +143,7 @@ static void WriteMTXPS4x3(const __REGISTER f32 mtx[3][4], __REGISTER volatile f3
     __REGISTER f32 a20_a21;
     __REGISTER f32 a22_a23;
 
-    asm {
+    asm volatile {
         psq_l a00_a01, 0x00(mtx), 0, qr0
         psq_l a02_a03, 0x08(mtx), 0, qr0
         psq_l a10_a11, 0x10(mtx), 0, qr0
@@ -167,7 +167,7 @@ static void WriteMTXPS3x3from3x4(__REGISTER f32 mtx[3][4], __REGISTER volatile f
     __REGISTER f32 a20_a21;
     __REGISTER f32 a22_a23;
 
-    asm {
+    asm volatile {
         psq_l  a00_a01, 0x00(mtx), 0, qr0
         lfs    a02_a03, 0x08(mtx)
         psq_l  a10_a11, 0x10(mtx), 0, qr0
@@ -190,7 +190,7 @@ static void WriteMTXPS3x3(__REGISTER f32 mtx[3][3], __REGISTER volatile f32* des
     __REGISTER f32 a20_a21;
     __REGISTER f32 a22_nnn;
 
-    asm {
+    asm volatile {
         psq_l a00_a01, 0x00(mtx), 0, qr0
         psq_l a02_a10, 0x08(mtx), 0, qr0
         psq_l a11_a12, 0x10(mtx), 0, qr0
@@ -210,7 +210,7 @@ static void WriteMTXPS4x2(const __REGISTER f32 mtx[2][4], __REGISTER volatile f3
     __REGISTER f32 a10_a11;
     __REGISTER f32 a12_a13;
 
-    asm {
+    asm volatile {
         psq_l a00_a01, 0x00(mtx), 0, qr0
         psq_l a02_a03, 0x08(mtx), 0, qr0
         psq_l a10_a11, 0x10(mtx), 0, qr0

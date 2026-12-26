@@ -1690,6 +1690,56 @@ BOOL VIResetRFIdle() {
     return __VIResetRFIdle();
 }
 
+// The names of these two functions are guesses.
+u32 VIGetVSyncTimingTest(void) {
+    vsync_timing_test_flag = 0;
+    return vsync_timing_err_cnt;
+}
+
+void VISetVSyncTimingTest(void) {
+    vsync_timing_err_cnt = 0;
+    vsync_timing_test_flag = 1;
+}
+
+VITimeToDIM VISetTimeToDimming(VITimeToDIM time) {
+    VITimeToDIM old = g_current_time_to_dim;
+    u32 tvFormat;
+
+    g_current_time_to_dim = time;
+    tvFormat = VIGetTvFormat();
+
+    switch (tvFormat) {
+    case VI_PAL:
+        switch (g_current_time_to_dim) {
+        case VI_DM_10M:
+            NEW_TIME_TO_DIMMING = 30000;
+            break;
+        case VI_DM_15M:
+            NEW_TIME_TO_DIMMING = 45000;
+            break;
+        default:
+            NEW_TIME_TO_DIMMING = 15000;
+            break;
+        }
+        break;
+    default:
+        switch (g_current_time_to_dim) {
+        case VI_DM_10M:
+            NEW_TIME_TO_DIMMING = 36000;
+            break;
+        case VI_DM_15M:
+            NEW_TIME_TO_DIMMING = 54000;
+            break;
+        default:
+            NEW_TIME_TO_DIMMING = 18000;
+            break;
+        }
+        break;
+    }
+
+    return old;
+}
+
 BOOL VIEnableDVDStopMotor(BOOL enable) {
     BOOL old = __VIDVDStopFlag_Enable;
     __VIDVDStopFlag_Enable = enable;

@@ -269,6 +269,8 @@ cflags_sdk_includes = [
 cflags_revolution = [
     *cflags_base,
     *cflags_sdk_includes,
+    # Turns off part of the optimizer in functions that contain inline assembly
+    '-pragma "optimizewithasm off"',
     "-fp_contract off",
     "-ipa file",
 ]
@@ -276,6 +278,7 @@ cflags_revolution = [
 # Home Button Menu library flags
 cflags_homebutton = [
     *cflags_revolution,
+    '-pragma "optimizewithasm on"',
     "-cwd include",
     "-RTTI on",
     "-sdata 0",
@@ -565,7 +568,7 @@ config.libs = [
     RevolutionLib(
         "mtx",
         [
-            Object(NonMatching, "revolution/mtx/mtx.c"),
+            Object(NonMatching, "revolution/mtx/mtx.c", extra_cflags=['-pragma "optimizewithasm on"']),
             Object(Matching, "revolution/mtx/mtx44.c"),
             Object(Matching, "revolution/mtx/mtxvec.c"),
         ],

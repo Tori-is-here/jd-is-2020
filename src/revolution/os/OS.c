@@ -48,9 +48,7 @@ static DVDDriveInfo DriveInfo;
 static DVDCommandBlock DriveBlock;
 OSExecParams __OSRebootParams;
 
-#ifdef SDK_SEP2006
 static char GameNameBuffer[5];
-#endif
 
 extern u32 __DVDLongFileNameFlag;
 extern u32 __PADSpec;
@@ -179,10 +177,10 @@ skip_ps_init:
 #endif
 
 static void DisableWriteGatherPipe(void) {
-    u32 hid2;
+    __REGISTER u32 hid2;
 
     hid2 = PPCMfhid2();
-    hid2 &= ~0x40000000;
+    asm { rlwinm hid2, hid2, 0, 2, 0 }
     PPCMthid2(hid2);
 }
 
@@ -559,7 +557,10 @@ void OSInit(void) {
         var_r31 = (void*)*(u32*)OSPhysicalToCached(0x310C);
         if (var_r31 == NULL) {
             if (OSIsMEM1Region(arenaAddr)) {
-                var_r31 = !BootInfo->arenaLo ? arenaAddr : BootInfo->arenaLo;
+                var_r31 = BootInfo->arenaLo;
+                if (var_r31 == NULL) {
+                    var_r31 = arenaAddr;
+                }
             
                 if (!BootInfo->arenaLo && (BI2DebugFlag && (*(BI2DebugFlag) < 2))) {
                     var_r31 = (void*)OSRoundUp32B(_stack_addr);
@@ -977,14 +978,15 @@ void OSRegisterVersion(const char* id) {
     OSReport("%s\n", id);
 }
 
-#if SDK_SEP2006
 static const char* AppGameNameForSysMenu = "HAEA";
 
 const char* OSGetAppGamename(void) {
-    const char* appNameSrc = (char*)OSPhysicalToCached(0x3180);
+    const char* appNameSrc = (char*)OSPhysicalToCached(0x3194);
 
     if (__OSInIPL) {
         appNameSrc = AppGameNameForSysMenu;
+    } else if (*appNameSrc < '0' || ('9' < *appNameSrc && *appNameSrc < 'A') || 'Z' < *appNameSrc) {
+        appNameSrc = (char*)OSPhysicalToCached(0x3180);
     }
 
     GameNameBuffer[0] = *appNameSrc++;
@@ -994,7 +996,6 @@ const char* OSGetAppGamename(void) {
     GameNameBuffer[4] = 0x00;
     return GameNameBuffer;
 }
-#endif
 
 u8 OSGetAppType(void) {
     if (__OSInIPL) {

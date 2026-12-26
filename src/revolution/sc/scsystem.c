@@ -546,14 +546,14 @@ void DeleteItemByID(SCItemID id) {
         targetRef = refp[-id];
 
         if (targetRef != 0 && ItemNumTotal != 0) {
-            itemOfsTop = (u16*)(conf + 4);
+            itemOfsTop = (u16*)(conf + 6);
             itemOfsTargetp = (u16*)(conf + targetRef);
             itemOfsEndp = itemOfsTop + ItemNumTotal;
             initialTopOfFreeSpace = *itemOfsEndp;
             shrinkSize = 2 + (itemOfsTargetp[1] - itemOfsTargetp[0]);
 
-            moveSize = *itemOfsTargetp - (targetRef + 4);
-            memmove(conf + targetRef, conf + targetRef + 4, moveSize);
+            moveSize = *itemOfsTargetp - (targetRef + 2);
+            memmove(conf + targetRef, conf + targetRef + 2, moveSize);
 
             for (itemOfsp = itemOfsEndp - 1; itemOfsp >= itemOfsTop; itemOfsp--) {
                 if (itemOfsp < itemOfsTargetp) {
@@ -833,7 +833,7 @@ void SCFlushAsync(SCFlushCallback callback) {
             }
         }
     } else {
-        if (callback != NULL) {
+        if (callback) {
             callback(status == 1 ? status : 2);
         }
 

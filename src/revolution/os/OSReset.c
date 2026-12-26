@@ -297,6 +297,11 @@ void OSReturnToMenu(void) {
     OSPanic(__FILE__, 895, "OSReturnToMenu(): Falied to boot system menu.\n");
 }
 
+void OSReturnToDataManager(void) {
+    __OSReturnToMenu(1);
+    OSPanic(__FILE__, 913, "OSReturnToDataManager(): Falied to boot system menu.\n");
+}
+
 void __OSReturnToMenuForError(void) {
     OSStateFlags state;
     __OSReadStateFlags(&state);

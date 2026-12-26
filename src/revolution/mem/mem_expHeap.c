@@ -319,6 +319,11 @@ MEMHeapHandle MEMCreateExpHeapEx(void* startAddress, u32 size, u16 optFlag) {
     }
 }
 
+void* MEMDestroyExpHeap(MEMHeapHandle heap) {
+    MEMiFinalizeHeap((MEMiHeapHead*)heap);
+    return heap;
+}
+
 void* MEMAllocFromExpHeapEx(MEMHeapHandle heap, u32 size, int alignment) {
     void* memory = NULL;
 

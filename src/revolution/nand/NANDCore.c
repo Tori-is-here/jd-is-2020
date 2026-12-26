@@ -195,9 +195,9 @@ BOOL nandIsInitialized(void) {
     }
 }
 
-void nandReportErrorCode(const ISFSError err) {
-    // NONMATCHING
-    return;
+// Unused in release builds, but the original still makes these comparisons.
+BOOL nandReportErrorCode(const ISFSError err) {
+    return err < -23 && err > -100;
 }
 
 void nandLoggingCallback(BOOL, ISFSError err) {

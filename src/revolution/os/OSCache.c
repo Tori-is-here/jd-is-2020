@@ -407,7 +407,7 @@ asm void LCAllocTags(__REGISTER BOOL invalidate, __REGISTER void* startTag, __RE
 asm void LCLoadBlocks(__REGISTER void* destTag, __REGISTER void* srcAddr, __REGISTER u32 numBlocks) {
     nofralloc
     rlwinm  r6, numBlocks, 30, 27, 31
-    rlwinm  srcAddr, srcAddr, 0, 4, 31
+    rlwinm  srcAddr, srcAddr, 0, 3, 31
     or      r6, r6, srcAddr
     mtspr   DMA_U, r6
     rlwinm  r6, numBlocks, 2, 28, 29

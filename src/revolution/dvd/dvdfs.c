@@ -2,6 +2,16 @@
 #include <revolution/dvd.h>
 
 #include "__dvd.h"
+#include <locale>
+
+#include <revolution/arc.h>
+#include <revolution.h>
+#include <locale>
+
+/* this is here because it won't be inlined otherwise */
+inline int tolower(int c) {
+    return ((c < 0) || (c >= 0x100)) ? c : (int) (_current_locale.ctype_cmpt_ptr->lower_map_ptr[c]);
+}
 
 typedef struct FSTEntry {
     /* 0x00 */ unsigned int isDirAndStringOff;
