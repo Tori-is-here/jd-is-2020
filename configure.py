@@ -666,7 +666,7 @@ config.libs = [
         "wpad",
         [
             Object(NonMatching, "revolution/wpad/WPAD.c"),
-            Object(NonMatching, "revolution/wpad/WPADEncrypt.c"),
+            Object(Matching, "revolution/wpad/WPADEncrypt.c"),
         ],
     ),
     RevolutionLib(

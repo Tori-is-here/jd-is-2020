@@ -755,8 +755,8 @@ revolution/wpad/WPAD.c:
 	.bss        start:0x8075C610 end:0x8075C620
 
 revolution/wpad/WPADEncrypt.c:
-	.text       start:0x80089040 end:0x80089618 align:16
-	.data       start:0x806F2628 end:0x806F2F58
+	.text       start:0x80089040 end:0x80089C10 align:16
+	.data       start:0x806F2628 end:0x806F3888
 	.sbss       start:0x8072CA98 end:0x8072CAA0
 
 revolution/wud/WUD.c:
