@@ -16,7 +16,6 @@ typedef struct TRKEvent {
 } TRKEvent;
 
 typedef struct TRKEventQueue  {
-    int _00;
     int count;
     int next;
     TRKEvent events[2];
