@@ -215,9 +215,10 @@ revolution/base/PPCArch.c:
 revolution/os/OS.c:
 	.text       start:0x8003B7F0 end:0x8003CCD0 align:16
 	.data       start:0x806DB448 end:0x806DB858
-	.sdata      start:0x8072A948 end:0x8072A968
+	.sdata      start:0x8072A948 end:0x8072A978
 	.sbss       start:0x8072C3A8 end:0x8072C3F0
-	.bss        start:0x80734B00 end:0x80734B20
+	.sdata2     start:0x8072DA80 end:0x8072DA88
+	.bss        start:0x80734B00 end:0x80734B70
 
 revolution/os/OSAlarm.c:
 	.text       start:0x8003CCD0 end:0x8003D580 align:16
@@ -622,6 +623,7 @@ revolution/ipc/memory.c:
 
 revolution/nand/nand.c:
 	.text       start:0x800720E0 end:0x800735D0 align:16
+	.rodata     start:0x806A4AE8 end:0x806A4B30
 	.sdata      start:0x8072AB20 end:0x8072AB28
 
 revolution/nand/NANDOpenClose.c:
@@ -632,6 +634,7 @@ revolution/nand/NANDOpenClose.c:
 
 revolution/nand/NANDCore.c:
 	.text       start:0x80074090 end:0x80074FBC align:16
+	.rodata     start:0x806A4B30 end:0x806A4C78
 	.data       start:0x806F00E0 end:0x806F0230
 	.sdata      start:0x8072AB38 end:0x8072AB60
 	.sbss       start:0x8072C9D0 end:0x8072C9D8

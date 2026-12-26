@@ -368,14 +368,6 @@ s32 NANDGetLengthAsync(NANDFileInfo* info, u32* length, NANDCallback cb, NANDCom
     return nandConvertErrorCode(nandGetFileStatusAsync(info->fileDescriptor, block));
 }
 
-void dummyStrings() {
-    OSReport("NULL pointer is detected.\n");
-    OSReport("NAND library internal error:  bytes value must be illegal.");
-    OSReport("NAND library internal error:  inodes value must be illegal.");
-    OSReport("NAND library internal error:  length value must be illegal.");
-    OSReport("NULL pointer detected.");
-}
-
 void nandComposePerm(u8* perm, const u32 ownerAcc, const u32 groupAcc, const u32 othersAcc) {
     u32 p = 0;
 
@@ -572,14 +564,4 @@ BOOL nandCheckCharacter(const char character) {
     }
 
     return FALSE;
-}
-
-void dummyStrings2() {
-    OSReport("/tmp/count_tmpdir");
-    OSReport("countfile");
-    OSReport("*number is NULL pointer!");
-    OSReport("*cleaning is NULL pointer!");
-    OSReport("NAND library internal error:  free_inodes value must be illegal.");
-    OSReport("%s/%s_%.2d");
-    OSReport("count_tmp.count must be less than ISFS_FD_ENTRIES.!");
 }

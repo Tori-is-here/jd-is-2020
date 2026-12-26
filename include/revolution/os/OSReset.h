@@ -34,6 +34,8 @@ void OSResetSystem(int reset, u32 resetCode, BOOL forceMenu);
 u32 OSGetResetCode();
 u32 OSSetBootDol(u32 dolOffset);
 void OSReturnToMenu(void);
+void OSReturnToDataManager(void);
+void OSReturnToSetting(int setting);
 
 #define OSIsRestart()   \
     ((OSGetResetCode() & 0x80000000) ? TRUE : FALSE)

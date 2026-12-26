@@ -1666,6 +1666,17 @@ int __VIGetLatchPosition(u32 port, s16* px, s16* py) {
     }
 }
 
+// The names of these two functions are guesses.
+u32 VIGetVSyncTimingTest(void) {
+    vsync_timing_test_flag = 0;
+    return vsync_timing_err_cnt;
+}
+
+void VISetVSyncTimingTest(void) {
+    vsync_timing_err_cnt = 0;
+    vsync_timing_test_flag = 1;
+}
+
 BOOL VIEnableDimming(BOOL enable) {
     u8 value;
     BOOL old = __VIDimmingFlag_Enable;
@@ -1680,25 +1691,6 @@ BOOL VIEnableDimming(BOOL enable) {
 
     __VIDimmingFlag_Enable = enable;
     return old;
-}
-
-BOOL VIResetDimmingCount() {
-    return __VIResetDev0Idle();
-}
-
-BOOL VIResetRFIdle() {
-    return __VIResetRFIdle();
-}
-
-// The names of these two functions are guesses.
-u32 VIGetVSyncTimingTest(void) {
-    vsync_timing_test_flag = 0;
-    return vsync_timing_err_cnt;
-}
-
-void VISetVSyncTimingTest(void) {
-    vsync_timing_err_cnt = 0;
-    vsync_timing_test_flag = 1;
 }
 
 VITimeToDIM VISetTimeToDimming(VITimeToDIM time) {
@@ -1738,6 +1730,14 @@ VITimeToDIM VISetTimeToDimming(VITimeToDIM time) {
     }
 
     return old;
+}
+
+BOOL VIResetDimmingCount() {
+    return __VIResetDev0Idle();
+}
+
+BOOL VIResetRFIdle() {
+    return __VIResetRFIdle();
 }
 
 BOOL VIEnableDVDStopMotor(BOOL enable) {

@@ -577,16 +577,16 @@ config.libs = [
         "nand",
         [
             Object(Matching, "revolution/nand/NANDCheck.c"),
-            Object(NonMatching, "revolution/nand/NANDCore.c"),
+            Object(Matching, "revolution/nand/NANDCore.c"),
             Object(Matching, "revolution/nand/NANDLogging.c"),
             Object(Matching, "revolution/nand/NANDOpenClose.c"),
-            Object(NonMatching, "revolution/nand/nand.c"),
+            Object(Matching, "revolution/nand/nand.c"),
         ],
     ),
     RevolutionLib(
         "os",
         [
-            Object(NonMatching, "revolution/os/OS.c"),
+            Object(Matching, "revolution/os/OS.c"),
             Object(Matching, "revolution/os/OSAlarm.c"),
             Object(Matching, "revolution/os/OSAlloc.c"),
             Object(Matching, "revolution/os/OSArena.c"),
@@ -609,7 +609,7 @@ config.libs = [
             Object(Matching, "revolution/os/OSPlayRecord.c"),
             Object(Matching, "revolution/os/OSPlayTime.c"),
             Object(Matching, "revolution/os/OSReboot.c"),
-            Object(NonMatching, "revolution/os/OSReset.c"),
+            Object(Matching, "revolution/os/OSReset.c"),
             Object(Matching, "revolution/os/OSRtc.c"),
             Object(Matching, "revolution/os/OSStateFlags.c"),
             Object(Matching, "revolution/os/OSStateTM.c"),
@@ -658,7 +658,7 @@ config.libs = [
         "vi",
         [
             Object(Matching, "revolution/vi/i2c.c"),
-            Object(NonMatching, "revolution/vi/vi.c"),
+            Object(Matching, "revolution/vi/vi.c"),
             Object(Matching, "revolution/vi/vi3in1.c"),
         ],
     ),

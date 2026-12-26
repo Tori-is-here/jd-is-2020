@@ -48,7 +48,6 @@ static DVDDriveInfo DriveInfo;
 static DVDCommandBlock DriveBlock;
 OSExecParams __OSRebootParams;
 
-static char GameNameBuffer[5];
 
 extern u32 __DVDLongFileNameFlag;
 extern u32 __PADSpec;
@@ -63,6 +62,7 @@ OSTime __OSStartTime;
 static OSBootInfo* BootInfo;
 static u32* BI2DebugFlag;
 static u32 BI2DebugFlagHolder;
+static char GameNameBuffer[5];
 
 void (**OSExceptionTable)(u8, OSContext*);
 BOOL AreWeInitialized;
@@ -382,6 +382,9 @@ static void ClearMEM2Arena(void) {
     }
 }
 
+// This function only matches without the optimizer. Why the original was built that way is unknown.
+#pragma push
+#pragma global_optimizer off
 static void InquiryCallback(s32, DVDCommandBlock* block) {
     switch (block->state) {
     case 0:
@@ -392,6 +395,7 @@ static void InquiryCallback(s32, DVDCommandBlock* block) {
         break;
     }
 }
+#pragma pop
 
 static void CheckTargets(void) {
     switch (*(u8*)OSPhysicalToCached(0x315C)) {

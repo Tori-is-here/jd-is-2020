@@ -302,6 +302,42 @@ void OSReturnToDataManager(void) {
     OSPanic(__FILE__, 913, "OSReturnToDataManager(): Falied to boot system menu.\n");
 }
 
+// The game does not call this function, so only its strings are left in the DOL. The rest is a guess.
+void OSReturnToSetting(int setting) {
+    char path[64];
+    const char* page = NULL;
+
+    switch (setting) {
+    case 0:
+        page = "Calendar/Calendar_index.html";
+        break;
+    case 1:
+        page = "Display/Display_index.html";
+        break;
+    case 2:
+        page = "Sound/Sound_index.html";
+        break;
+    case 3:
+        page = "Parental_Control/Parental_Control_index.html";
+        break;
+    case 4:
+        page = "Internet/Internet_index.html";
+        break;
+    case 5:
+        page = "WiiConnect24/Wiiconnect24_index.html";
+        break;
+    case 6:
+        page = "Update/Update_index.html";
+        break;
+    default:
+        OSPanic(__FILE__, 970, "OSReturnToSetting(): You can't specify %d.  \n", setting);
+        break;
+    }
+
+    strcpy(path, page);
+    __OSReturnToMenu(2);
+}
+
 void __OSReturnToMenuForError(void) {
     OSStateFlags state;
     __OSReadStateFlags(&state);
@@ -343,4 +379,10 @@ u32 OSGetResetCode() {
 
 void OSResetSystem(int, u32, int) {
     OSPanic(__FILE__, 1185, "OSResetSystem() is obsoleted. It doesn't work any longer.\n");
+}
+
+// The game does not call this function, so its parameters and line number are guesses.
+u32 OSSetBootDol(u32 dolOffset) {
+    OSPanic(__FILE__, 1204, "OSSetBootDol() is obsoleted. It doesn't work any longer.\n");
+    return 0;
 }

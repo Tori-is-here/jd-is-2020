@@ -404,10 +404,6 @@ void nandShutdownCallback(ISFSError result, void* ctxt) {
 }
 
 // NOTE: function doesn't exist in TP debug, needed for string data
-s32 NANDGetCurrentDir() {
-    OSReport("NANDGetCurrentDir");
-}
-
 s32 NANDGetHomeDir(char* path) {
     ASSERTMSG1LINE(0, path, "NULL pointer is detected: %s()", "NANDGetHomeDir");
 
