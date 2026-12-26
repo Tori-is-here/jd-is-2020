@@ -753,6 +753,15 @@ revolution/arc/arc.c:
 	.data       start:0x806F21E0 end:0x806F2250
 	.sdata      start:0x8072AC98 end:0x8072ACA0
 
+revolution/enc/encutility.c:
+	.text       start:0x80078950 end:0x80078B90 align:16
+	.data       start:0x806F2250 end:0x806F2298
+	.sdata      start:0x8072ACA0 end:0x8072ACA8
+	.sbss       start:0x8072CA00 end:0x8072CA08
+
+revolution/enc/encunicode.c:
+	.text       start:0x80078B90 end:0x80078F64 align:16
+
 revolution/wpad/WPAD.c:
 	.text       start:0x80079490 end:0x8007F5F4 align:16
 	.data       start:0x806F22F0 end:0x806F2338

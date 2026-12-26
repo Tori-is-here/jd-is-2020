@@ -663,6 +663,13 @@ config.libs = [
         ],
     ),
     RevolutionLib(
+        "enc",
+        [
+            Object(Matching, "revolution/enc/encutility.c"),
+            Object(Matching, "revolution/enc/encunicode.c"),
+        ],
+    ),
+    RevolutionLib(
         "wpad",
         [
             Object(NonMatching, "revolution/wpad/WPAD.c"),
