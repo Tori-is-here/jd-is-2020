@@ -58,7 +58,7 @@ static u8 __bte_trace_level = 0;
 // Balance board ("RVL-WBC") support. Nothing in this game turns it on, so whatever set these was stripped.
 void* _wbcWork = NULL;
 void (*_wbcInitCallback)(void) = NULL;
-BOOL _wbcEnabled = FALSE;
+volatile BOOL _wbcEnabled = FALSE;
 static u32 _wbcCheckSum = 0;
 static s32 _wbcState = WUD_STATE_WBC_START;
 static u8 _nandBusy = FALSE;
@@ -70,9 +70,9 @@ static s32 offset = 0;
 static u32 size = 0;
 
 static u8 _scFlush = FALSE;
-static u8 _syncOption;
-static s8 _discRssi;
 static u8 _discNumResps;
+static s8 _discRssi;
+static u8 _syncOption;
 
 // clang-format off
 static u8 descriptor[] = {
@@ -1874,7 +1874,7 @@ BOOL WUDInit(void) {
     }
 
     OSCreateAlarm(&p->alarm);
-    OSSetPeriodicAlarm(&p->alarm, __OSGetSystemTime(), OSMillisecondsToTicks(10), InitHandler0);
+    OSSetPeriodicAlarm(&p->alarm, OSGetTime(), OSMillisecondsToTicks(10), InitHandler0);
 
     _initialized = TRUE;
     _scFlush = FALSE;
@@ -1935,7 +1935,7 @@ void WUDShutdown(BOOL saveSimple) {
     p->shutdownState = WUD_STATE_SHUTDOWN_STORE_SETTINGS;
 
     OSCreateAlarm(&p->alarm);
-    OSSetPeriodicAlarm(&p->alarm, __OSGetSystemTime(), OSMillisecondsToTicks(10), ShutdownHandler0);
+    OSSetPeriodicAlarm(&p->alarm, OSGetTime(), OSMillisecondsToTicks(10), ShutdownHandler0);
 
     p->libStatus = WUD_LIB_STATUS_4;
 
@@ -2039,7 +2039,7 @@ static BOOL StartSyncDevice(u8 syncType, s8 syncLoopNum, u8 option, BOOL syncSki
         p->incomingWait = 200;
 
         OSCreateAlarm(&p->alarm);
-        OSSetPeriodicAlarm(&p->alarm, __OSGetSystemTime(), OSMillisecondsToTicks(20), SyncHandler0);
+        OSSetPeriodicAlarm(&p->alarm, OSGetTime(), OSMillisecondsToTicks(20), SyncHandler0);
 
         OSRestoreInterrupts(enabled);
 
@@ -2109,7 +2109,7 @@ BOOL WUDStartClearDevice(void) {
         p->deleteState = WUD_STATE_DELETE_DISALLOW_INCOMING;
 
         OSCreateAlarm(&p->alarm);
-        OSSetPeriodicAlarm(&p->alarm, __OSGetSystemTime(), OSMillisecondsToTicks(20), DeleteAllHandler0);
+        OSSetPeriodicAlarm(&p->alarm, OSGetTime(), OSMillisecondsToTicks(20), DeleteAllHandler0);
 
         OSRestoreInterrupts(enabled);
 
@@ -2221,17 +2221,12 @@ void reset_again(void) {
     BTM_DeviceReset(reset_again_cb);
 }
 
-static void remove_patch_cb(tBTM_VSC_CMPL* p1) {
-    if (p1 != NULL) {
-        offset = 0;
-        WUDiWritePatch();
-    } else {
+static void install_patch_cb(tBTM_VSC_CMPL* p1) {
+    if ((patch_num == install_num && p1 != NULL) || p1 == NULL) {
         reset_again();
+    } else {
+        WUDiInstallPatch();
     }
-}
-
-static void WUDiRemovePatch(void) {
-    BTM_VendorSpecificCommand(BT_VSC_NINTENDO_INSTALL_PATCH, sizeof(remove_patch), remove_patch, remove_patch_cb);
 }
 
 static void write_patch_cb(tBTM_VSC_CMPL* p1) {
@@ -2246,6 +2241,19 @@ static void write_patch_cb(tBTM_VSC_CMPL* p1) {
     } else {
         reset_again();
     }
+}
+
+static void remove_patch_cb(tBTM_VSC_CMPL* p1) {
+    if (p1 != NULL) {
+        offset = 0;
+        WUDiWritePatch();
+    } else {
+        reset_again();
+    }
+}
+
+static void WUDiRemovePatch(void) {
+    BTM_VendorSpecificCommand(BT_VSC_NINTENDO_INSTALL_PATCH, sizeof(remove_patch), remove_patch, remove_patch_cb);
 }
 
 static void WUDiWritePatch(void) {
@@ -2265,14 +2273,6 @@ static void WUDiWritePatch(void) {
 
     offset += length;
     BTM_VendorSpecificCommand(BT_VSC_NINTENDO_WRITE_PATCH, (s32)sizeof(u32) + length, buf, write_patch_cb);
-}
-
-static void install_patch_cb(tBTM_VSC_CMPL* p1) {
-    if ((patch_num == install_num && p1 != NULL) || p1 == NULL) {
-        reset_again();
-    } else {
-        WUDiInstallPatch();
-    }
 }
 
 static void WUDiInstallPatch(void) {
@@ -2377,7 +2377,7 @@ void WUDiEnableStack(void) {
     p->stackState = WUD_STATE_STACK_GET_STORED_LINK_KEY;
 
     OSCreateAlarm(&p->alarm);
-    OSSetPeriodicAlarm(&p->alarm, __OSGetSystemTime(), OSMillisecondsToTicks(10), EnableStackHandler0);
+    OSSetPeriodicAlarm(&p->alarm, OSGetTime(), OSMillisecondsToTicks(10), EnableStackHandler0);
 }
 
 void WUDiAutoSync(void) {
@@ -2701,16 +2701,19 @@ WUDDevInfo* WUDiGetRemoveSmpDevice(void) {
     return _wcb.smpListTail->devInfo;
 }
 
+// The mixed index casts in the next functions decide which address calculations the compiler shares, and are needed to match.
 void WUDiMoveTopOfDisconnectedSmpDevice(WUDDevInfo* pInfo) {
     WUDControlBlock* p = &_wcb;
-    int i;
+    WUDSyncType i;
     BOOL enabled;
     WUDDevInfoList* pIt;
+    WUDDevInfoList* pList;
 
     enabled = OSDisableInterrupts();
 
     for (i = 0; i < WUD_MAX_DEV_ENTRY_FOR_SMP; i++) {
-        if (WUD_BDCMP(p->smpList[i].devInfo->devAddr, pInfo->devAddr) != 0) {
+        pList = &p->smpList[i];
+        if (WUD_BDCMP(pList->devInfo->devAddr, pInfo->devAddr) != 0) {
             continue;
         }
 
@@ -2723,7 +2726,7 @@ void WUDiMoveTopOfDisconnectedSmpDevice(WUDDevInfo* pInfo) {
                 continue;
             }
 
-            if (WUD_BDCMP(p->smpListHead->devInfo->devAddr, p->smpList[i].devInfo->devAddr) == 0) {
+            if (WUD_BDCMP(p->smpListHead->devInfo->devAddr, p->smpList[(u32)i].devInfo->devAddr) == 0) {
                 if (pIt == p->smpListHead->next) {
                     break;
                 }
@@ -2733,19 +2736,19 @@ void WUDiMoveTopOfDisconnectedSmpDevice(WUDDevInfo* pInfo) {
                 p->smpList[i].prev->next = p->smpList[i].next;
             }
 
-            p->smpList[i].next->prev = p->smpList[i].prev;
+            p->smpList[i].next->prev = p->smpList[(unsigned int)i].prev;
 
             if (pIt != p->smpListHead) {
                 p->smpList[i].prev = pIt->prev;
                 p->smpList[i].next = pIt;
 
-                pIt->prev->next = &p->smpList[i];
+                pIt->prev->next = pList;
                 pIt->prev = &p->smpList[i];
             } else {
                 p->smpList[i].prev = pIt;
                 p->smpList[i].next = pIt->next;
 
-                pIt->next->prev = &p->smpList[i];
+                pIt->next->prev = pList;
                 pIt->next = &p->smpList[i];
             }
 
@@ -2834,14 +2837,16 @@ WUDDevInfo* WUDiGetRemoveStdDevice(void) {
 
 void WUDiMoveTopOfDisconnectedStdDevice(WUDDevInfo* pInfo) {
     WUDControlBlock* p = &_wcb;
-    int i;
+    WUDSyncType i;
     BOOL enabled;
     WUDDevInfoList* pIt;
+    WUDDevInfoList* pList;
 
     enabled = OSDisableInterrupts();
 
     for (i = 0; i < WUD_MAX_DEV_ENTRY_FOR_STD; i++) {
-        if (WUD_BDCMP(p->stdList[i].devInfo->devAddr, pInfo->devAddr) != 0) {
+        pList = &p->stdList[i];
+        if (WUD_BDCMP(pList->devInfo->devAddr, pInfo->devAddr) != 0) {
             continue;
         }
 
@@ -2860,7 +2865,7 @@ void WUDiMoveTopOfDisconnectedStdDevice(WUDDevInfo* pInfo) {
                 }
             }
 
-            if (WUD_BDCMP(p->stdListHead->devInfo->devAddr, p->stdList[i].devInfo->devAddr) == 0) {
+            if (WUD_BDCMP(p->stdListHead->devInfo->devAddr, p->stdList[(u32)i].devInfo->devAddr) == 0) {
                 if (pIt == p->stdListHead->next)
                     break;
 
@@ -2869,19 +2874,19 @@ void WUDiMoveTopOfDisconnectedStdDevice(WUDDevInfo* pInfo) {
                 p->stdList[i].prev->next = p->stdList[i].next;
             }
 
-            p->stdList[i].next->prev = p->stdList[i].prev;
+            p->stdList[i].next->prev = p->stdList[(unsigned int)i].prev;
 
             if (pIt != p->stdListHead) {
                 p->stdList[i].prev = pIt->prev;
                 p->stdList[i].next = pIt;
 
-                pIt->prev->next = &p->stdList[i];
+                pIt->prev->next = pList;
                 pIt->prev = &p->stdList[i];
             } else {
                 p->stdList[i].prev = pIt;
                 p->stdList[i].next = pIt->next;
 
-                pIt->next->prev = &p->stdList[i];
+                pIt->next->prev = pList;
                 pIt->next = &p->stdList[i];
             }
 

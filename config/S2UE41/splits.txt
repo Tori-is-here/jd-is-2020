@@ -798,6 +798,306 @@ revolution/wud/WUD.c:
 	.sdata2     start:0x8072DCD0 end:0x8072DCD8
 	.bss        start:0x80760620 end:0x807627C8 align:32
 
+revolution/wud/WUDHidHost.c:
+	.text       start:0x8008FF60 end:0x800903A0 align:16
+	.data       start:0x806F3BD0 end:0x806F3C10
+
+revolution/bte/gki_buffer.c:
+	.text       start:0x800903A0 end:0x80091830 align:16
+	.data       start:0x806F3C10 end:0x806F3D58
+
+revolution/bte/gki_time.c:
+	.text       start:0x80091830 end:0x80091DC0 align:16
+
+revolution/bte/gki_ppc.c:
+	.text       start:0x80091DC0 end:0x80092070 align:16
+	.bss        start:0x807627C8 end:0x8078B2A8
+
+revolution/bte/hcisu_h2.c:
+	.text       start:0x80092070 end:0x80092730 align:16
+	.rodata     start:0x806A5028 end:0x806A5040
+	.data       start:0x806F3D58 end:0x806F3DC8
+	.sdata2     start:0x8072DCD8 end:0x8072DCE8
+	.bss        start:0x8078B2A8 end:0x8078B2E0
+
+revolution/bte/uusb_ppc.c:
+	.text       start:0x80092730 end:0x800933A0 align:16
+	.sdata      start:0x8072ACD0 end:0x8072ACE0
+	.sbss       start:0x8072CAD8 end:0x8072CAF0
+	.bss        start:0x8078B2E0 end:0x8078D340
+
+revolution/bte/bta_dm_cfg.c:
+	.rodata     start:0x806A5040 end:0x806A50D0
+	.sdata      start:0x8072ACE0 end:0x8072ACF8
+
+revolution/bte/bta_hh_cfg.c:
+	.rodata     start:0x806A50D0 end:0x806A50E0
+	.sdata      start:0x8072ACF8 end:0x8072AD08
+
+revolution/bte/bta_sys_cfg.c:
+	.sdata      start:0x8072AD08 end:0x8072AD10
+	.sdata2     start:0x8072DCE8 end:0x8072DCF0
+
+revolution/bte/bte_hcisu.c:
+	.text       start:0x800933A0 end:0x80093470 align:16
+	.sbss       start:0x8072CAF0 end:0x8072CAFC
+
+revolution/bte/bte_init.c:
+	.text       start:0x80093470 end:0x800934A0 align:16
+
+revolution/bte/bte_logmsg.c:
+	.text       start:0x800934A0 end:0x80093580 align:16
+	.sdata      start:0x8072AD10 end:0x8072AD18
+	.bss        start:0x8078D340 end:0x8078DB20
+
+revolution/bte/bte_main.c:
+	.text       start:0x80093580 end:0x800936F0 align:16
+	.sdata      start:0x8072AD18 end:0x8072AD24
+	.sbss       start:0x8072CAFC end:0x8072CB00 align:4
+	.bss        start:0x8078DB20 end:0x8078EB50
+
+revolution/bte/btu_task1.c:
+	.text       start:0x800936F0 end:0x80093B34 align:16
+	.sdata      start:0x8072AD24 end:0x8072AD28 align:4
+	.sbss       start:0x8072CB00 end:0x8072CB10
+	.bss        start:0x8078EB50 end:0x8078EBD8
+
+revolution/bte/bd.c:
+	.text       start:0x80093B34 end:0x80093C08
+
+revolution/bte/bta_sys_conn.c:
+	.text       start:0x80093C08 end:0x80093E5C
+
+revolution/bte/bta_sys_main.c:
+	.text       start:0x80093E5C end:0x800940A0
+	.data       start:0x806F3DC8 end:0x806F3E00
+	.bss        start:0x8078EBD8 end:0x8078EC68
+
+revolution/bte/ptim.c:
+	.text       start:0x800940A0 end:0x80094280
+
+revolution/bte/utl.c:
+	.text       start:0x80094280 end:0x800942C4
+
+revolution/bte/bta_dm_act.c:
+	.text       start:0x800942C4 end:0x800965E0
+	.rodata     start:0x806A50E0 end:0x806A5188
+	.data       start:0x806F3E00 end:0x806F3F40
+	.sdata2     start:0x8072DCF0 end:0x8072DCF8
+	.bss        start:0x8078EC68 end:0x8078EC98
+
+revolution/bte/bta_dm_api.c:
+	.text       start:0x800965E0 end:0x80096A4C
+	.sdata2     start:0x8072DCF8 end:0x8072DD08
+
+revolution/bte/bta_dm_main.c:
+	.text       start:0x80096A4C end:0x80096BAC
+	.rodata     start:0x806A5188 end:0x806A52B0
+	.bss        start:0x8078EC98 end:0x8078EE18
+
+revolution/bte/bta_dm_pm.c:
+	.text       start:0x80096BAC end:0x800975C8
+	.data       start:0x806F3F40 end:0x806F3F90
+	.bss        start:0x8078EE18 end:0x8078EE48
+
+revolution/bte/bta_hh_act.c:
+	.text       start:0x800975C8 end:0x80098D10
+	.data       start:0x806F3F90 end:0x806F4488
+	.sdata      start:0x8072AD28 end:0x8072AD30
+
+revolution/bte/bta_hh_api.c:
+	.text       start:0x80098D10 end:0x800990E0
+	.data       start:0x806F4488 end:0x806F44B8
+	.sdata2     start:0x8072DD08 end:0x8072DD10
+
+revolution/bte/bta_hh_main.c:
+	.text       start:0x800990E0 end:0x80099634
+	.rodata     start:0x806A52B0 end:0x806A5338
+	.data       start:0x806F44B8 end:0x806F4798
+	.bss        start:0x8078EE48 end:0x8078F078
+
+revolution/bte/bta_hh_utils.c:
+	.text       start:0x80099634 end:0x800999E0
+	.data       start:0x806F4798 end:0x806F4A58
+
+revolution/bte/btm_acl.c:
+	.text       start:0x800999E0 end:0x8009B724
+	.data       start:0x806F4A58 end:0x806F4E78
+
+revolution/bte/btm_dev.c:
+	.text       start:0x8009B724 end:0x8009BDF0
+
+revolution/bte/btm_devctl.c:
+	.text       start:0x8009BDF0 end:0x8009D778
+	.data       start:0x806F4E78 end:0x806F50D8
+	.sdata      start:0x8072AD30 end:0x8072AD48
+
+revolution/bte/btm_discovery.c:
+	.text       start:0x8009D778 end:0x8009D8A8
+
+revolution/bte/btm_inq.c:
+	.text       start:0x8009D8A8 end:0x8009F33C
+	.data       start:0x806F50D8 end:0x806F52E8
+	.sdata2     start:0x8072DD10 end:0x8072DD18
+
+revolution/bte/btm_main.c:
+	.text       start:0x8009F33C end:0x8009F398
+	.bss        start:0x8078F078 end:0x80791840
+
+revolution/bte/btm_pm.c:
+	.text       start:0x8009F398 end:0x800A002C
+	.rodata     start:0x806A5338 end:0x806A5348
+	.data       start:0x806F52E8 end:0x806F5328
+	.sdata2     start:0x8072DD18 end:0x8072DD20
+
+revolution/bte/btm_sco.c:
+	.text       start:0x800A002C end:0x800A0E64
+	.rodata     start:0x806A5348 end:0x806A5358
+	.data       start:0x806F5328 end:0x806F5628
+
+revolution/bte/btm_sec.c:
+	.text       start:0x800A0E64 end:0x800A3E28
+	.data       start:0x806F5628 end:0x806F6038
+	.sdata2     start:0x8072DD20 end:0x8072DD28
+
+revolution/bte/btu_hcif.c:
+	.text       start:0x800A3E28 end:0x800A5084
+	.data       start:0x806F6038 end:0x806F60C8
+
+revolution/bte/btu_init.c:
+	.text       start:0x800A5084 end:0x800A50FC
+	.sdata2     start:0x8072DD28 end:0x8072DD30
+
+revolution/bte/wbt_ext.c:
+	.text       start:0x800A50FC end:0x800A51DC
+
+revolution/bte/gap_api.c:
+	.text       start:0x800A51DC end:0x800A523C
+
+revolution/bte/gap_conn.c:
+	.text       start:0x800A523C end:0x800A5D78
+	.data       start:0x806F60C8 end:0x806F6198
+	.sdata      start:0x8072AD48 end:0x8072AD50
+
+revolution/bte/gap_utils.c:
+	.text       start:0x800A5D78 end:0x800A6394
+	.data       start:0x806F6198 end:0x806F6488
+	.bss        start:0x80791840 end:0x80791BF0
+
+revolution/bte/hcicmds.c:
+	.text       start:0x800A6394 end:0x800A8AB0
+	.rodata     start:0x806A5358 end:0x806A5368
+
+revolution/bte/hidd_api.c:
+	.text       start:0x800A8AB0 end:0x800A8B18
+
+revolution/bte/hidd_conn.c:
+	.text       start:0x800A8B18 end:0x800A8BD8
+	.data       start:0x806F6488 end:0x806F64B8
+
+revolution/bte/hidd_mgmt.c:
+	.text       start:0x800A8BD8 end:0x800A8CA0
+	.data       start:0x806F64B8 end:0x806F64D8
+	.bss        start:0x80791BF0 end:0x80791D38
+
+revolution/bte/hidd_pm.c:
+	.text       start:0x800A8CA0 end:0x800A901C
+
+revolution/bte/hidh_api.c:
+	.text       start:0x800A901C end:0x800A9D9C
+	.data       start:0x806F64D8 end:0x806F65F0
+	.bss        start:0x80791D38 end:0x80792140
+
+revolution/bte/hidh_conn.c:
+	.text       start:0x800A9D9C end:0x800ABDDC
+	.rodata     start:0x806A5368 end:0x806A5390
+	.data       start:0x806F65F0 end:0x806F69D8
+
+revolution/bte/l2c_api.c:
+	.text       start:0x800ABDDC end:0x800AC9A4
+	.data       start:0x806F69D8 end:0x806F7168
+
+revolution/bte/l2c_csm.c:
+	.text       start:0x800AC9A4 end:0x800ADE80
+	.data       start:0x806F7168 end:0x806F79A0
+
+revolution/bte/l2c_link.c:
+	.text       start:0x800ADE80 end:0x800AF00C
+	.data       start:0x806F79A0 end:0x806F7C10
+
+revolution/bte/l2c_main.c:
+	.text       start:0x800AF00C end:0x800B003C
+	.data       start:0x806F7C10 end:0x806F7F10
+	.bss        start:0x80792140 end:0x80792928
+
+revolution/bte/l2c_utils.c:
+	.text       start:0x800B003C end:0x800B1F00
+	.data       start:0x806F7F10 end:0x806F7FF8
+	.sdata      start:0x8072AD50 end:0x8072AD60
+
+revolution/bte/port_api.c:
+	.text       start:0x800B1F00 end:0x800B1F50
+
+revolution/bte/port_rfc.c:
+	.text       start:0x800B1F50 end:0x800B334C
+	.data       start:0x806F7FF8 end:0x806F8328
+
+revolution/bte/port_utils.c:
+	.text       start:0x800B334C end:0x800B3924
+	.data       start:0x806F8328 end:0x806F8470
+
+revolution/bte/rfc_l2cap_if.c:
+	.text       start:0x800B3924 end:0x800B4254
+	.data       start:0x806F8470 end:0x806F85B0
+
+revolution/bte/rfc_mx_fsm.c:
+	.text       start:0x800B4254 end:0x800B4E98
+	.data       start:0x806F85B0 end:0x806F8868
+
+revolution/bte/rfc_port_fsm.c:
+	.text       start:0x800B4E98 end:0x800B6034
+	.data       start:0x806F8868 end:0x806F8B90
+
+revolution/bte/rfc_port_if.c:
+	.text       start:0x800B6034 end:0x800B6560
+	.bss        start:0x80792928 end:0x80792D40
+
+revolution/bte/rfc_ts_frames.c:
+	.text       start:0x800B6560 end:0x800B7BA8
+	.data       start:0x806F8B90 end:0x806F8C68
+	.sdata      start:0x8072AD60 end:0x8072AD70
+
+revolution/bte/rfc_utils.c:
+	.text       start:0x800B7BA8 end:0x800B8388
+	.rodata     start:0x806A5390 end:0x806A5490
+	.data       start:0x806F8C68 end:0x806F8CF8
+
+revolution/bte/sdp_api.c:
+	.text       start:0x800B8388 end:0x800B91F0
+	.data       start:0x806F8CF8 end:0x806F8D48
+
+revolution/bte/sdp_db.c:
+	.text       start:0x800B91F0 end:0x800B9EBC
+	.data       start:0x806F8D48 end:0x806F8DE0
+
+revolution/bte/sdp_discovery.c:
+	.text       start:0x800B9EBC end:0x800BB134
+	.data       start:0x806F8DE0 end:0x806F8F40
+
+revolution/bte/sdp_main.c:
+	.text       start:0x800BB134 end:0x800BBCA0
+	.data       start:0x806F8F40 end:0x806F92A0
+	.bss        start:0x80792D40 end:0x80797378
+
+revolution/bte/sdp_server.c:
+	.text       start:0x800BBCA0 end:0x800BC9B0
+	.data       start:0x806F92A0 end:0x806F92E0
+
+revolution/bte/sdp_utils.c:
+	.text       start:0x800BC9B0 end:0x800BD9F0
+	.rodata     start:0x806A5490 end:0x806A54A0
+	.data       start:0x806F92E0 end:0x806F93D8
+
 revolution/usb/usb.c:
 	.text       start:0x800BD9F0 end:0x800BEF30 align:16
 	.data       start:0x806F93D8 end:0x806F9C08
