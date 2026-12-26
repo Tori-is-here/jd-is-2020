@@ -476,10 +476,12 @@ void WPADiDecode(s32 chan, void* p_buf, u16 len, u16 offset) {
     u8* ptr;
     u16 i;
 
-    ptr = (u8*)p_buf;
+    if (p_wpd->extState >= 2 && p_wpd->extState <= 3) {
+        ptr = (u8*)p_buf;
 
-    for (i = 0; i < len; i++) {
-        idx = (u8)((offset + i) % 8);
-        ptr[i] = (u8)((ptr[i] ^ p_wpd->sb[idx]) + p_wpd->ft[idx]);
+        for (i = 0; i < len; i++) {
+            idx = (u8)((offset + i) % 8);
+            ptr[i] = (u8)((ptr[i] ^ p_wpd->sb[idx]) + p_wpd->ft[idx]);
+        }
     }
 }

@@ -115,13 +115,15 @@ enum WPADResult_et {
 #define WPAD_STATE_SETUP        3
 #define WPAD_STATE_DISABLING    4
 
-#define WPAD_CHAN0          0
-#define WPAD_CHAN1          1
-#define WPAD_CHAN2          2
-#define WPAD_CHAN3          3
-#define WPAD_CHAN_INVALID   -1
+typedef enum WPADChannel {
+    WPAD_CHAN_INVALID = -1,
+    WPAD_CHAN0 = 0,
+    WPAD_CHAN1,
+    WPAD_CHAN2,
+    WPAD_CHAN3,
 
-#define WPAD_MAX_CONTROLLERS 4
+    WPAD_MAX_CONTROLLERS
+} WPADChannel;
 
 #define WPAD_HIDREP_BASE        0x10
 #define WPAD_HIDREP_VIBRATOR    0x10
@@ -154,7 +156,6 @@ typedef void (*WPADSimpleSyncCallback)(s32 result, s32 num);
 typedef void (*WPADFlushCallback)(u32 result);
 
 typedef u32 WPADDeviceType;
-typedef s32 WPADChannel;
 
 typedef struct WPADInfo {
     /* 0x00 */ BOOL dpd;
@@ -311,6 +312,20 @@ typedef struct WPADBLStatus {
     /* 0x32 */ s8 temp;
     /* 0x33 */ u8 battery;
 } WPADBLStatus;
+
+typedef struct WPADDRWStatus {
+    /* 0x00 */ u16 button;
+    /* 0x02 */ s16 accX;
+    /* 0x04 */ s16 accY;
+    /* 0x06 */ s16 accZ;
+    /* 0x08 */ DPDObject obj[WPAD_DPD_MAX_OBJECTS];
+    /* 0x28 */ u8 dev;
+    /* 0x29 */ s8 err;
+    /* 0x2a */ u16 x;
+    /* 0x2c */ u16 y;
+    /* 0x2e */ u16 pressure;
+    /* 0x30 */ u8 drwButton;
+} WPADDRWStatus;
 #endif
 
 #define WPAD_FMT_CORE_BTN              0
@@ -378,7 +393,6 @@ void WPADControlMotor(s32 chan, u32 command);
 BOOL WPADCanSendStreamData(s32 chan);
 BOOL WPADStopSimpleSync(void);
 void WPADDisconnect(s32 chan);
-BOOL WPADStartSimpleSync();
 BOOL WPADStartFastSimpleSync(void);
 BOOL WPADSaveConfig(WPADFlushCallback cb);
 u8 WPADGetSpeakerVolume(void);
@@ -402,7 +416,6 @@ u8 WPADGetSensorBarPosition(void);
 s32 WPADGetStatus(void);
 
 void WPADInit(void);
-BOOL OnShutdown(BOOL final, u32 event);
 u8 WPADGetDpdSensitivity(void);
 
 void __WPADShutdown(void);

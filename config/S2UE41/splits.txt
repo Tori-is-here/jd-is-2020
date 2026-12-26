@@ -763,16 +763,29 @@ revolution/enc/encunicode.c:
 	.text       start:0x80078B90 end:0x80078F64 align:16
 
 revolution/wpad/WPAD.c:
-	.text       start:0x80079490 end:0x8007F5F4 align:16
-	.data       start:0x806F22F0 end:0x806F2338
-	.sbss       start:0x8072CA68 end:0x8072CA78
+	.text       start:0x80078F70 end:0x80083DE0 align:16
+	.rodata     start:0x806A4F28 end:0x806A4FF8
+	.data       start:0x806F2298 end:0x806F2528
+	.sdata      start:0x8072ACA8 end:0x8072ACC0
+	.sbss       start:0x8072CA08 end:0x8072CA80
 	.sdata2     start:0x8072DC50 end:0x8072DC58
-	.bss        start:0x8075C610 end:0x8075C620
+	.bss        start:0x8075C5E0 end:0x807605C0
+
+revolution/wpad/WPADHIDParser.c:
+	.text       start:0x80083DE0 end:0x80089040 align:16
+	.data       start:0x806F2528 end:0x806F2628
+	.sbss       start:0x8072CA80 end:0x8072CA98
 
 revolution/wpad/WPADEncrypt.c:
-	.text       start:0x80089040 end:0x80089C10 align:16
+	.text       start:0x80089040 end:0x80089F00 align:16
 	.data       start:0x806F2628 end:0x806F3888
 	.sbss       start:0x8072CA98 end:0x8072CAA0
+
+revolution/wpad/WPADMem.c:
+	.text       start:0x80089F00 end:0x8008A010 align:16
+
+revolution/wpad/lint.c:
+	.text       start:0x8008A010 end:0x8008A880 align:16
 
 revolution/wud/WUD.c:
 	.text       start:0x8008A880 end:0x8008FF60 align:16

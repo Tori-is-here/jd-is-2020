@@ -280,7 +280,7 @@ extern "C" {
 
 #define WPAD_RX_DATASIZE 96
 #define WPAD_COMMAND_CMD_MAX_LEN 24
-#if PLATFORM_SHIELD
+#if PLATFORM_SHIELD || SDK_AUG2010
 #define WPAD_COMMAND_EXT_MAX_LEN 12
 #else
 #define WPAD_COMMAND_EXT_MAX_LEN 8
@@ -340,8 +340,8 @@ typedef struct WPADMEMGameInfo {
 typedef struct WPADMemBlock {
     /* 0x00 */ BOOL busy;
     /* 0x04 */ const u8* data;
-    /* 0x08 */ BOOL len;
-    /* 0x0C */ BOOL addr;
+    /* 0x08 */ u16 len;
+    /* 0x0C */ u32 addr;
     /* 0x10 */ WPADCallback* cb;
 } WPADMemBlock;
 
@@ -557,8 +557,8 @@ typedef struct WPADControlBlock {
     /* 0xBBB */ u8 extDevType;
     /* 0xBBC */ u8 currPwmDuty;
     /* 0xBBD */ u8 pendingPwmDuty;
-    /* 0xBBE */ u8 unk_0xbbe[0xbc0 - 0xbbe]; /* unknown (can't be alignment) */
-    /* 0xBC0 */ u8 extDataBuf[32];
+    /* 0xBBE */ s8 integration; // -1: unknown, 0/1: read from the MotionPlus register block
+    /* 0xBC0 */ u8 extDataBuf[32] ATTRIBUTE_ALIGN(32);
 #else
     /* 0x8C8 */ u8 extDataBuf[0x8e0 - 0x8c8];
 #endif
@@ -598,7 +598,12 @@ void WPADiCreateKeyFor3rd(s32);
 s32 WPADiHIDParser(u8 chan, u8* p_rpt);
 
 void WPADiClearQueue(WPADCmdQueue* queue);
+BOOL WPADiIsAvailableCmdQueue(WPADCmdQueue* queue, s8 cmd_num);
+#if SDK_AUG2010
+BOOL WPADiSendSetReportType(WPADCmdQueue* queue, u32 fmt, BOOL savePower, WPADCallback callback);
+#else
 BOOL WPADiSendSetReportType(WPADCmdQueue* queue, u32 fmt, WPADCallback callback);
+#endif
 BOOL WPADiSendWriteDataCmd(WPADCmdQueue* queue, u8 cmd, u32 addr, WPADCallback callback);
 BOOL WPADiSendReadData(WPADCmdQueue* queue, void* p_buf, u16 len, u32 addr, WPADCallback callback);
 BOOL WPADiSendWriteData(WPADCmdQueue* queue, void* p_buf, u16 len, u32 addr, WPADCallback callback);
@@ -640,6 +645,17 @@ void WPADiRecvCallback(u8 dev_handle, u8* p_rpt, u16);
 /* WPADEncrypt.c */
 void WPADiCreateKey(s32 chan);
 void WPADiDecode(s32 chan, void* p_buf, u16 len, u16 offset);
+
+/* WPADMem.c */
+void WPADiClearMemBlock(s32 chan);
+s32 WPADWriteExtReg(s32 chan, const void* p_buf, u16 len, u8 type, u16 addr, WPADCallback callback);
+
+/* lint.c */
+s32 LINTCmp(u32* a, u32* b);
+void LINTLshift(u32* dst, u32* src, s32 shift);
+s32 LINTMsb(u32* num);
+void LINTSub(u32* dst, u32* a, u32* b);
+void LINTMul(u32* dst, u32* a, u32* b);
 
 /* wpad_debug_msg.c */
 void DEBUGPrint(const char* fmt, ...);
