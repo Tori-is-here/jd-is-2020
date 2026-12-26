@@ -77,7 +77,7 @@ BOOL WUDInit(void);
 BOOL WUDIsBusy(void);
 void WUDRegisterAllocator(WUDAllocFunc pAllocFunc, WUDFreeFunc pFreeFunc);
 u32 WUDGetAllocatedMemSize(void);
-void WUDShutdown(void);
+void WUDShutdown(BOOL saveSimple);
 
 WUDLibStatus WUDGetStatus(void);
 u8 WUDGetBufferStatus(void);
@@ -137,6 +137,11 @@ void WUDiMoveTopStdDevInfoPtr(WUDDevInfo* pInfo);
 void WUDiMoveBottomStdDevInfoPtr(WUDDevInfo* pInfo);
 WUDDevInfo* WUDiGetRemoveStdDevice(void);
 void WUDiMoveTopOfDisconnectedStdDevice(WUDDevInfo* pInfo);
+void WUDiMoveTopOfUnusedStdDevice(WUDDevInfo* pInfo);
+
+void WUDSetDeviceHistory(int index, BD_ADDR_PTR pAddr);
+BOOL WUDIsLatestDevice(int index, BD_ADDR_PTR pAddr);
+void WUDUpdateSCSetting(void);
 
 BD_ADDR_PTR _WUDGetDevAddr(UINT8 handle);
 u16 _WUDGetQueuedSize(s8 dev_handle);

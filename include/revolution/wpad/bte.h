@@ -600,13 +600,7 @@ enum BTA_DM_State_e {
     BTA_DM_INQ_RES_EVT,             /* Inquiry result for a peer device. */
     BTA_DM_INQ_CMPL_EVT,            /* Inquiry complete. */
     BTA_DM_DISC_RES_EVT,            /* Discovery result for a peer device. */
-#if SDK_AUG2010
-    BTA_DM_DISC_BLE_RES_EVT,        /* Discovery result for BLE GATT based service on a peer device. */
-#endif
     BTA_DM_DISC_CMPL_EVT,           /* Discovery complete. */
-#if SDK_AUG2010
-    BTA_DM_DI_DISC_CMPL_EVT,        /* Discovery complete. */
-#endif
     BTA_DM_SEARCH_CANCEL_CMPL_EVT,  /* Search cancelled */
 };
 

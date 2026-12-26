@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <cstring>
 #include <mem.h>
+#include <revolution/nand.h>
 #include <revolution/os.h>
 #include <revolution/sc.h>
 #include <revolution/wpad.h>
@@ -11,14 +12,17 @@
 
 #include "__wud.h"
 
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define CLAMP(val, min, max) ((val) > (max) ? (max) : (val) < (min) ? (min) : (val))
-
-#define DEBUGPrint WUD_DEBUGPrint
 
 #define BT_VSC_NINTENDO_INSTALL_PATCH 0xFC4F
 #define BT_VSC_NINTENDO_WRITE_PATCH 0xFC4C
+#define BT_VSC_NINTENDO_0A 0xFC0A
+
+// File through which the balance board pairing of one title is handed over.
+#define WUD_WBC_FILE_PATH "/title/00010004/52464e4a/data/RPHealth.dat"
+#define WUD_WBC_FILE_SIZE 0x4B000
+#define WUD_WBC_INFO_OFFSET 0x4AF18
+#define WUD_WBC_INFO_SIZE (s32)offsetof(WUDWBCInfo, pad)
 
 void WUDSecurityCallback(tBTA_DM_SEC_EVT event, tBTA_DM_SEC* pData);
 void WUDSearchCallback(tBTA_DM_SEARCH_EVT event, tBTA_DM_SEARCH* pData);
@@ -27,35 +31,48 @@ void WUDDeviceStatusCallback(tBTM_DEV_STATUS status);
 void WUDStoredLinkKeyCallback(void* p1);
 void WUDPowerManagerCallback(BD_ADDR addr, tBTM_PM_STATUS status, UINT16 value, UINT8 hciStatus);
 
-//static void InitCore(void);
-
 static void WUDiRemovePatch(void);
 static void WUDiWritePatch(void);
 static void WUDiInstallPatch(void);
+static void WUDiInitDevice(void);
 
-#if SDK_AUG2010
 WUDControlBlock __rvl_wudcb;
-#else
-WUDControlBlock _wcb;
-#endif
-WUDDevInfo _work;
 static WUDDiscResp _discResp;
+WUDDevInfo _work;
 SCBtDeviceInfoArray _scArray;
-u8 __WUDHandlerStack[0x1000] ATTRIBUTE_ALIGN(32);
-
-extern u8 _scFlush;
-
+static WUDWBCInfo _wbcInfo ATTRIBUTE_ALIGN(32);
 BD_ADDR_PTR _dev_handle_to_bda[WUD_MAX_DEV_ENTRY];
+static NANDFileInfo _wbcFile;
+static NANDCommandBlock _wbcBlock;
+u8 __WUDHandlerStack[0x1000] ATTRIBUTE_ALIGN(32);
+static SCBtCmpDevInfoArray _scCmpArray;
 u16 _dev_handle_queue_size[WUD_MAX_DEV_ENTRY];
 u16 _dev_handle_notack_num[WUD_MAX_DEV_ENTRY];
 
 static BOOL _initialized = FALSE;
+static BOOL _stackReady = FALSE;
+static BOOL _hideAfterSync = FALSE;
+static u8 remove_patch[] = {0x00};
 static u8 __bte_trace_level = 0;
 
-static OSAlarm _arm;
+// Balance board ("RVL-WBC") support. Nothing in this game turns it on, so whatever set these was stripped.
+void* _wbcWork = NULL;
+void (*_wbcInitCallback)(void) = NULL;
+BOOL _wbcEnabled = FALSE;
+static u32 _wbcCheckSum = 0;
+static s32 _wbcState = WUD_STATE_WBC_START;
+static u8 _nandBusy = FALSE;
 
-static u8 _discNumResps;
+static u8 install_num = 0;
+static u8 patch_num = 0;
+static u32 addr = 0;
+static s32 offset = 0;
+static u32 size = 0;
+
+static u8 _scFlush = FALSE;
+static u8 _syncOption;
 static s8 _discRssi;
+static u8 _discNumResps;
 
 // clang-format off
 static u8 descriptor[] = {
@@ -197,13 +214,94 @@ static u8 descriptor[] = {
 };
 // clang-format on
 
+// clang-format off
+static u8 ipl_command[] = {
+    0x05, 0x00, 0x9A, 0x0E, 0x00, 0x01, 0x00, 0x00, 0x00,
+};
+
+static u8 patch_binary[] = {
+    0x70, 0x99, 0x08, 0x00, // address (little-endian)
+    0xB4, 0x00, 0x00, 0x00, // size (little-endian)
+
+    // patch data
+    0x88, 0x43, 0xD1, 0x07,
+    0x09, 0x0C, 0x08, 0x43,
+    0xA0, 0x62, 0x19, 0x23,
+    0xDB, 0x01, 0x33, 0x80,
+    0x7C, 0xF7, 0x88, 0xF8,
+    0x28, 0x76, 0x80, 0xF7,
+    0x17, 0xFF, 0x43, 0x78,
+    0xEB, 0x70, 0x19, 0x23,
+    0xDB, 0x01, 0x33, 0x87,
+    0x7C, 0xF7, 0xBC, 0xFB,
+    0x0B, 0x60, 0xA3, 0x7B,
+    0x01, 0x49, 0x0B, 0x60,
+    0x90, 0xF7, 0x96, 0xFB,
+    0xD8, 0x1D, 0x08, 0x00,
+    0x00, 0xF0, 0x04, 0xF8,
+    0x00, 0x23, 0x79, 0xF7,
+    0xE3, 0xFA, 0x00, 0x00,
+    0x00, 0xB5, 0x00, 0x23,
+    0x11, 0x49, 0x0B, 0x60,
+    0x1D, 0x21, 0xC9, 0x03,
+    0x0B, 0x60, 0x7D, 0x20,
+    0x80, 0x01, 0x01, 0x38,
+    0xFD, 0xD1, 0x0E, 0x4B,
+    0x0E, 0x4A, 0x13, 0x60,
+    0x47, 0x20, 0x00, 0x21,
+    0x96, 0xF7, 0x96, 0xFF,
+    0x46, 0x20, 0x00, 0x21,
+    0x96, 0xF7, 0x92, 0xFF,
+    0x0A, 0x4A, 0x13, 0x68,
+    0x0A, 0x48, 0x03, 0x40,
+    0x13, 0x60, 0x0A, 0x4A,
+    0x13, 0x68, 0x0A, 0x48,
+    0x03, 0x40, 0x13, 0x60,
+    0x09, 0x4A, 0x13, 0x68,
+    0x09, 0x48, 0x03, 0x40,
+    0x13, 0x60, 0x00, 0xBD,
+    0x24, 0x80, 0x0E, 0x00,
+    0x81, 0x03, 0x0F, 0xFE,
+    0x5C, 0x00, 0x0F, 0x00,
+    0x60, 0xFC, 0x0E, 0x00,
+    0xFE, 0xFF, 0x00, 0x00,
+    0xFC, 0xFC, 0x0E, 0x00,
+    0xFF, 0x9F, 0x00, 0x00,
+    0x30, 0xFC, 0x0E, 0x00,
+    0x7F, 0xFF, 0x00, 0x00,
+};
+
+static WUDPatchList patch_install = {
+    7,
+    {
+        {0x20, 0xBC, 0x65, 0x01, 0x00, 0x84, 0x42, 0x09, 0xD2, 0x84, 0x42, 0x09, 0xD1},
+        {0x21, 0x84, 0x5A, 0x00, 0x00, 0x83, 0xF0, 0x74, 0xFF, 0x09, 0x0C, 0x08, 0x43},
+        {0x22, 0x00, 0x61, 0x00, 0x00, 0x83, 0xF0, 0x40, 0xFC, 0x00, 0x00, 0x00, 0x00},
+        {0x23, 0xCC, 0x9F, 0x01, 0x00, 0x6F, 0xF0, 0xE4, 0xFC, 0x03, 0x28, 0x7D, 0xD1},
+        {0x24, 0x3C, 0x62, 0x01, 0x00, 0x28, 0x20, 0x00, 0xE0, 0x60, 0x8D, 0x23, 0x68},
+        {0x25, 0x04, 0x12, 0x01, 0x00, 0x20, 0x1C, 0x20, 0x1C, 0x24, 0xE0, 0xB0, 0x21},
+        {0x26, 0x74, 0x2F, 0x00, 0x00, 0x86, 0xF0, 0x18, 0xFD, 0x21, 0x4F, 0x3B, 0x60},
+    }
+};
+
+static u8 clear_command[] = {
+    0x30, 0x36, 0x08, 0x00, // address (little-endian)
+
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+};
+// clang-format on
+
+BOOL WUDiIsWBCEnabled(void) {
+    return _wbcEnabled;
+}
+
 void* App_MEMalloc(u32 size) {
-    DEBUGPrint("App_MEMalloc\n");
     return _wcb.allocFunc(size);
 }
 
 BOOL App_MEMfree(void* pBlock) {
-    DEBUGPrint("App_MEMfree\n");
     return _wcb.freeFunc(pBlock);
 }
 
@@ -220,10 +318,58 @@ static void ReverseAddr(BD_ADDR_PTR pDst, BD_ADDR src) {
     OSRestoreInterrupts(enabled);
 }
 
+static u32 WUDiCalcCheckSum(u32 seed, const void* pBuffer, u32 size) {
+    const u16* pData = pBuffer;
+    u16 sum = seed >> 16;
+    u16 inv = seed;
+    u32 i;
+
+    for (i = 0; i < size / sizeof(u16); i++) {
+        sum += *pData;
+        inv += ~*pData;
+        pData++;
+    }
+
+    return sum << 16 | inv;
+}
+
+static void WUDiSetWBCInfo(BD_ADDR_PTR pAddr, u8* pLinkKey, void* pName) {
+    if (pAddr) {
+        memcpy(_wbcInfo.devAddr, pAddr, BD_ADDR_LEN);
+    }
+
+    if (pLinkKey) {
+        memcpy(_wbcInfo.linkKey, pLinkKey, LINK_KEY_LEN);
+    }
+
+    if (pName) {
+        memcpy(_wbcInfo.devName, pName, sizeof(_wbcInfo.devName));
+    }
+}
+
+static void WUDiUpdateWBCCheckSum(void) {
+    u32 checkSum = WUDiCalcCheckSum(_wbcCheckSum, &_wbcInfo, offsetof(WUDWBCInfo, checkSum));
+    memcpy(&_wbcInfo.checkSum, &checkSum, sizeof(checkSum));
+}
+
+static WUDDevInfo* WUDiFindWBC(void) {
+    WUDControlBlock* p = &_wcb;
+    WUDDevInfo* pInfo = NULL;
+    WUDDevInfoList* pIt;
+    BOOL enabled = OSDisableInterrupts();
+
+    for (pIt = p->stdListHead; pIt != NULL; pIt = pIt->next) {
+        if (WUD_DEV_NAME_IS_WBC(pIt->devInfo->conf.devName)) {
+            pInfo = pIt->devInfo;
+        }
+    }
+
+    OSRestoreInterrupts(enabled);
+    return pInfo;
+}
+
 static void SyncFlushCallback(u32 status) {
     WUDControlBlock* p = &_wcb;
-
-    DEBUGPrint("SyncFlushCallback() : %d, Sync: %d\n", status, _wcb.syncState);
 
     if (p->syncState == WUD_STATE_SYNC_START) {
         return;
@@ -236,60 +382,12 @@ static void SyncFlushCallback(u32 status) {
     }
 }
 
-static void DeleteFlushCallback(u32 status) {
-    WUDControlBlock* p = &_wcb;
-
-    DEBUGPrint("DeleteFlushCallback() : %d, Delete: %d\n", status, _wcb.deleteState);
-
-    if (p->deleteState == WUD_STATE_DELETE_START) {
-        return;
-    }
-
-    if (status == SC_STATUS_OK) {
-        p->deleteState = WUD_STATE_DELETE_DONE;
-    } else {
-        p->deleteState = WUD_STATE_DELETE_DONE;
-    }
-}
-
-static void ShutFlushCallback(u32 status) {
-    WUDControlBlock* p = &_wcb;
-
-    DEBUGPrint("ShutFlushCallback() : %d, Shutdown: %d\n", status, _wcb.shutdownState);
-
-    OSCancelAlarm(&_wcb.alarm);
-    p->shutdownState = WUD_STATE_SHUTDOWN_DONE;
-    BTA_DisableBluetooth();
-}
-
-static void ClearDiscoverResult(void) {
-    _discNumResps = 0;
-    memset(&_discResp, 0, sizeof(WUDDiscResp));
-}
-
-static void _resumeSmpSync(OSAlarm* pAlarm, OSContext* pContext) {
-#pragma unused(pAlarm)
-#pragma unused(pContext)
-
-    _wcb.syncState = WUD_STATE_SYNC_PREPARE_SEARCH;
-}
-
-static void WUDiWaitForIncomingConnection(void) {
-    u32 waitSec = WUDiGetLinkNum() == WUD_MAX_CHANNELS - 1 ? 4 : 2;
-
-    if (WUDiGetLinkNum() == WUD_MAX_CHANNELS && WUDiGetConnNumber() == WUD_MAX_CHANNELS) {
-        _wcb.syncState = WUD_STATE_SYNC_DONE;
-    }
-
-    OSCreateAlarm(&_arm);
-    OSSetAlarm(&_arm, OSSecondsToTicks(waitSec), _resumeSmpSync);
-}
-
 static u8 WUDiIsSyncDisabled(void) {
     WUDControlBlock* p = &_wcb;
     int i;
     WUDDevInfo* pInfo;
-    u8 waitSecs;
+
+    WUDSetVisibility(FALSE, FALSE);
 
     if (p->syncLoopNum == 0) {
         return WUD_STATE_SYNC_DONE;
@@ -314,20 +412,31 @@ static u8 WUDiIsSyncDisabled(void) {
         p->syncLoopNum--;
     }
 
-    if (p->syncLoopNum == -1) {
-        p->syncLoopNum = -2;
-        waitSecs = WUDiGetLinkNum() == 3 ? 4 : 2;
+    p->searchWait = 50;
+    return WUD_STATE_SYNC_WAIT_FOR_START_SEARCH;
+}
 
-        if (WUDiGetLinkNum() == 4 && WUDiGetConnNumber() == 4) {
-            _wcb.syncState = WUD_STATE_SYNC_DONE;
-        }
+static u8 WUDiWaitForStartSearch(void) {
+    WUDControlBlock* p = &_wcb;
 
-        OSCreateAlarm(&_arm);
-        OSSetAlarm(&_arm, OSSecondsToTicks(waitSecs), _resumeSmpSync);
-        return 0x18U;
+    if (p->syncLoopNum == 0) {
+        return WUD_STATE_SYNC_DONE;
     }
 
-    return WUD_STATE_SYNC_START_SEARCH;
+    if (WUDiGetLinkNum() == WUD_MAX_CHANNELS && WUDiGetConnNumber() == WUD_MAX_CHANNELS) {
+        return WUD_STATE_SYNC_DONE;
+    }
+
+    if (--p->searchWait < 0) {
+        return WUD_STATE_SYNC_START_SEARCH;
+    }
+
+    return WUD_STATE_SYNC_WAIT_FOR_START_SEARCH;
+}
+
+static void ClearDiscoverResult(void) {
+    _discNumResps = 0;
+    memset(&_discResp, 0, sizeof(WUDDiscResp));
 }
 
 static u8 WUDiStartSearch(void) {
@@ -355,28 +464,52 @@ static u8 WUDiStartSearch(void) {
 
 static u8 WUDiWaitForSearchResult(void) {
     if (WUDiGetLinkNum() == WUD_MAX_CHANNELS && WUDiGetConnNumber() == WUD_MAX_CHANNELS) {
-        DEBUGPrint("Cancel searching because 4 connections exist.\n");
         BTA_DmSearchCancel();
-
         return WUD_STATE_SYNC_CANCEL_SEARCH;
     }
 
     return WUD_STATE_SYNC_WAIT_FOR_SEARCH_RESULT;
 }
 
+static void WUDiStartIncomingConnection(void) {
+    _wcb.incomingWait = WUDiGetLinkNum() == WUD_MAX_CHANNELS - 1 ? 200 : 100;
+    WUDSetVisibility(FALSE, TRUE);
+}
+
 static u8 WUDiNextStepBySearchResult(void) {
-    WUDControlBlock* p = &_wcb;
-    WUDSyncState nextState = WUD_STATE_SYNC_PREPARE_SEARCH;
+    u8 nextState = WUD_STATE_SYNC_PREPARE_SEARCH;
 
     if (_discNumResps > 0) {
         if (WUD_DEV_NAME_IS_CNT(_discResp.devName)) {
-            if (_discRssi > p->syncRssi) {
-                nextState = WUD_STATE_SYNC_IS_EXISTED_DEVICE;
-            }
+            nextState = WUD_STATE_SYNC_IS_EXISTED_DEVICE;
         }
-    } else {
-        WUDiWaitForIncomingConnection();
+
+        if (_wbcEnabled && WUD_DEV_NAME_IS_WBC(_discResp.devName)) {
+            nextState = WUD_STATE_SYNC_IS_EXISTED_DEVICE;
+        }
+
+        if (_discRssi < _wcb.syncRssi) {
+            nextState = WUD_STATE_SYNC_PREPARE_SEARCH;
+        }
+    }
+
+    if (_wcb.syncType == WUD_SYNC_TYPE_STANDARD && nextState == WUD_STATE_SYNC_PREPARE_SEARCH) {
         nextState = WUD_STATE_SYNC_WAIT_FOR_INCOMING;
+        WUDiStartIncomingConnection();
+    }
+
+    return nextState;
+}
+
+static u8 WUDiWaitForIncomingConnection(void) {
+    u8 nextState = WUD_STATE_SYNC_WAIT_FOR_INCOMING;
+
+    if (WUDiGetLinkNum() == WUD_MAX_CHANNELS && WUDiGetConnNumber() == WUD_MAX_CHANNELS) {
+        nextState = WUD_STATE_SYNC_DONE;
+    }
+
+    if (--_wcb.incomingWait < 0) {
+        nextState = WUD_STATE_SYNC_PREPARE_SEARCH;
     }
 
     return nextState;
@@ -407,6 +540,7 @@ static u8 WUDiExistedDevice(void) {
     case 4:
     case 5: {
         if (_wcb.syncType == WUD_SYNC_TYPE_STANDARD) {
+            WUDiMoveBottomStdDevInfoPtr(pWork);
             WUDiRemoveDevice(pWork->devAddr);
             return WUD_STATE_SYNC_PREPARE_FOR_UNKNOWN_DEVICE;
         } else {
@@ -441,9 +575,30 @@ static u8 WUDiUnknownDevice(void) {
 }
 
 static u8 WUDiTryConnecting(void) {
-    WUDSyncState nextState = WUD_STATE_SYNC_ERROR;
+    u8 nextState = WUD_STATE_SYNC_ERROR;
+    WUDDevInfo* pInfo;
 
     if (WUD_DEV_NAME_IS_CNT(_discResp.devName)) {
+        _work.status = 2;
+        BTA_HhOpen(_work.devAddr, BTA_HH_PROTO_RPT_MODE, BTA_SEC_AUTHENTICATE);
+        nextState = WUD_STATE_SYNC_6;
+    }
+
+    if (_wbcEnabled && WUD_DEV_NAME_IS_WBC(_discResp.devName)) {
+        pInfo = WUDiFindWBC();
+
+        if (pInfo != NULL) {
+            if (pInfo->status > 1) {
+                return nextState;
+            }
+
+            // Only one balance board is kept, so a new one replaces it
+            if (WUD_BDCMP(_discResp.devAddr, pInfo->devAddr) != 0) {
+                WUDiMoveBottomStdDevInfoPtr(pInfo);
+                WUDiRemoveDevice(pInfo->devAddr);
+            }
+        }
+
         _work.status = 2;
         BTA_HhOpen(_work.devAddr, BTA_HH_PROTO_RPT_MODE, BTA_SEC_AUTHENTICATE);
         nextState = WUD_STATE_SYNC_6;
@@ -458,6 +613,11 @@ static int WUDiSetPinCode(BD_ADDR addr) {
 
     pAddr = _wcb.syncType == WUD_SYNC_TYPE_STANDARD ? _wcb.hostAddr : addr;
 
+    if (_work.sync_type == 4) {
+        WUDiRemoveDevice(_work.devAddr);
+        btm_remove_acl(_work.devAddr);
+    }
+
     _work.UNK_0x5A = 1;
 
     ReverseAddr(pin, pAddr);
@@ -466,94 +626,36 @@ static int WUDiSetPinCode(BD_ADDR addr) {
     return 0;
 }
 
-static BOOL WUDiIsFinishLinkKeyCmd(void) {
-    return _wcb.linkKeyState == WUD_STATE_LINK_KEY_START ? TRUE : FALSE;
+static BOOL WUDiIsLinkKeyCmdBusy(void) {
+    return _wcb.linkKeyState != WUD_STATE_LINK_KEY_START ? TRUE : FALSE;
 }
 
-static BOOL WUDiIsFinishScCmd(void) {
-    return SCCheckStatus() != SC_STATUS_BUSY ? TRUE : FALSE;
-}
-
-static WUDDevInfo* WUDiGetDevInfoFromIndex(s32 index) {
-    WUDDevInfo* result;
-    BOOL irq_enabled;
-
-    irq_enabled = OSDisableInterrupts();
-
-    if (index >= 0 && index < WUD_MAX_DEV_ENTRY_FOR_STD) {
-        result = &_wcb.stdDevs[index];
-    } else {
-        result = &_wcb.smpDevs[index - WUD_MAX_DEV_ENTRY_FOR_STD];
-    }
-
-    OSRestoreInterrupts(irq_enabled);
-
-    return result;
-}
-
-static u8 WUDiSaveDeviceToNand(void) {
-    WUDSyncState nextState = WUD_STATE_SYNC_COMPLETE;
-    WUDDevInfoList* pIt;
-    WUDDevInfo* devInfo;
-    u8 i;
-    u8 storedCount;
-
-    if (!WUDiIsFinishScCmd()) {
-        return WUD_STATE_SYNC_STORED_DEV_INFO_TO_NAND;
-    }
-
-    memset(&_scArray.regist, 0, sizeof(SCBtDeviceInfo) * WUD_MAX_DEV_ENTRY_FOR_STD);
-
-    _scArray.num = WUDiGetDevNumber();
-
-    for (i = 0, storedCount = 0; i < WUD_MAX_DEV_ENTRY_FOR_STD; i++) {
-        devInfo = WUDiGetDevInfoFromIndex(i);
-        if (devInfo->status != 0) {
-            if (devInfo->sync_type == 0 || devInfo->sync_type == 2 || devInfo->sync_type == 4) {
-                memcpy(&_scArray.regist[storedCount].addr, devInfo->devAddr, sizeof(BD_ADDR));
-                memcpy(&_scArray.regist[storedCount].info, devInfo->conf.devName, sizeof(SCDevInfo));
-                storedCount++;
-            }
-        }
-    }
-
-    DEBUGPrint("%d devices is stored into SC.\n", storedCount);
-
-    if (!SCSetBtDeviceInfoArray(&_scArray)) {
-        nextState = WUD_STATE_SYNC_STORED_DEV_INFO_TO_NAND;
-    } else {
-        nextState = WUD_STATE_SYNC_SC_FLUSH;
-    }
-
-    return nextState;
-}
-
-static void WUDiSaveFlush(void) {
-    WUDControlBlock* p = &_wcb;
-    BOOL enabled;
-
-    enabled = OSDisableInterrupts();
-    p->syncState = WUD_STATE_SYNC_13;
-    OSRestoreInterrupts(enabled);
-
-    SCFlushAsync(SyncFlushCallback);
+static BOOL WUDiIsScBusy(void) {
+    return SCCheckStatus() == SC_STATUS_BUSY;
 }
 
 static u8 WUDiVirginSimpleSync(void) {
     WUDDevInfo* pInfo;
 
     if (WUDiGetDevSmpNumber() == WUD_MAX_DEV_ENTRY_FOR_SMP) {
-        pInfo = WUDiGetRemoveSmpDevice();
-        WUDiRemoveDevice(pInfo->devAddr);
+        WUDiRemoveDevice(_wcb.smpListTail->devInfo->devAddr);
     }
 
     pInfo = WUDiGetNewDevInfo();
+
+    if (pInfo == NULL) {
+        return WUD_STATE_SYNC_ERROR;
+    }
+
+    if (pInfo->status != 0) {
+        return WUD_STATE_SYNC_ERROR;
+    }
+
     memcpy(pInfo, &_work, sizeof(WUDDevInfo));
 
     WUDiRegisterDevice(pInfo->devAddr);
     WUDiMoveTopSmpDevInfoPtr(pInfo);
-
-    _dev_handle_to_bda[pInfo->devHandle] = pInfo->devAddr;
+    WUDiSetDevAddrForHandle(pInfo->devHandle, pInfo->devAddr);
 
     return WUD_STATE_SYNC_COMPLETE;
 }
@@ -562,22 +664,51 @@ static u8 WUDiVirginStandardSync(void) {
     WUDControlBlock* p = &_wcb;
     WUDDevInfo* pInfo;
 
-    if (WUDiGetDevNumber() == WUD_MAX_DEV_ENTRY_FOR_STD) {
-        p->linkKeyState = 1;
-        BTM_ReadStoredLinkKey(0, WUDStoredLinkKeyCallback);
+    if (_wbcEnabled && WUD_DEV_NAME_IS_CNT(_work.conf.devName)) {
+        pInfo = WUDiFindWBC();
 
-        return WUD_STATE_SYNC_WAIT_FOR_READING;
-    } else {
-        pInfo = WUDiGetNewDevInfo();
-        memcpy(pInfo, &_work, sizeof(WUDDevInfo));
-
-        WUDiRegisterDevice(pInfo->devAddr);
-
-        _dev_handle_to_bda[pInfo->devHandle] = pInfo->devAddr;
-
-        return WUD_STATE_SYNC_STORED_LINK_KEY_TO_EEPROM;
+        // The balance board sits at the bottom of the list, so drop the device above it instead
+        if (pInfo != NULL && WUDiGetDevNumber() == WUD_MAX_DEV_ENTRY_FOR_STD) {
+            pInfo = p->stdListTail->prev->devInfo;
+            WUDiMoveBottomStdDevInfoPtr(pInfo);
+            WUDiRemoveDevice(pInfo->devAddr);
+        }
     }
 
+    if (WUDiGetDevNumber() == WUD_MAX_DEV_ENTRY_FOR_STD) {
+        WUDiRemoveDevice(_wcb.stdListTail->devInfo->devAddr);
+    }
+
+    pInfo = WUDiGetNewDevInfo();
+
+    if (pInfo == NULL) {
+        return WUD_STATE_SYNC_ERROR;
+    }
+
+    if (pInfo->status != 0) {
+        return WUD_STATE_SYNC_ERROR;
+    }
+
+    memcpy(pInfo, &_work, sizeof(WUDDevInfo));
+
+    WUDiRegisterDevice(pInfo->devAddr);
+    WUDiMoveTopStdDevInfoPtr(pInfo);
+
+    if (_wbcEnabled && WUD_DEV_NAME_IS_WBC(pInfo->conf.devName)) {
+        WUDiMoveTopOfUnusedStdDevice(pInfo);
+
+        memset(&_scArray.info[WUD_WBC_ENTRY], 0, sizeof(SCBtDeviceInfoSingle));
+        WUD_BDCPY(_scArray.active[WUD_WBC_ENTRY - WUD_MAX_DEV_ENTRY_FOR_STD].addr, pInfo->devAddr);
+        memcpy(&_scArray.active[WUD_WBC_ENTRY - WUD_MAX_DEV_ENTRY_FOR_STD].info, &pInfo->conf, sizeof(SCDevInfo));
+        memcpy(_scArray.active[WUD_WBC_ENTRY - WUD_MAX_DEV_ENTRY_FOR_STD].info.at_0x14, pInfo->linkKey, LINK_KEY_LEN);
+
+        WUDiSetWBCInfo(pInfo->devAddr, pInfo->linkKey, &pInfo->conf);
+        WUDiUpdateWBCCheckSum();
+    }
+
+    WUDiSetDevAddrForHandle(pInfo->devHandle, pInfo->devAddr);
+
+    return WUD_STATE_SYNC_STORED_LINK_KEY_TO_EEPROM;
 }
 
 static u8 WUDiChangeSimpleToStandard(void) {
@@ -587,7 +718,7 @@ static u8 WUDiChangeSimpleToStandard(void) {
 }
 
 static u8 WUDiRegisterSyncDevice(void) {
-    WUDSyncState nextState;
+    u8 nextState;
 
     switch (_work.sync_type) {
     case 1: {
@@ -633,41 +764,76 @@ static u8 WUDiStoredLinkKey(void) {
     WUDControlBlock* p = &_wcb;
     WUDDevInfo* pInfo;
 
-    if (!WUDiIsFinishLinkKeyCmd()) {
+    if (WUDiIsLinkKeyCmdBusy()) {
         return WUD_STATE_SYNC_STORED_LINK_KEY_TO_EEPROM;
     }
 
+    if (_wbcEnabled && WUD_DEV_NAME_IS_WBC(_work.conf.devName)) {
+        return WUD_STATE_SYNC_STORED_DEV_INFO_TO_NAND;
+    }
+
     pInfo = WUDiGetDevInfo(_work.devAddr);
-
-    // clang-format off
-    DEBUGPrint("write stored link key\n");
-
-    DEBUGPrint("addr : %02x:%02x:%02x:%02x:%02x:%02x\n",
-               pInfo->devAddr[0], pInfo->devAddr[1], pInfo->devAddr[2],
-               pInfo->devAddr[3], pInfo->devAddr[4], pInfo->devAddr[5]);
-
-    DEBUGPrint("key  : %02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x\n",
-               pInfo->linkKey[0],  pInfo->linkKey[1],  pInfo->linkKey[2],  pInfo->linkKey[3],
-               pInfo->linkKey[4],  pInfo->linkKey[5],  pInfo->linkKey[6],  pInfo->linkKey[7],
-               pInfo->linkKey[8],  pInfo->linkKey[9],  pInfo->linkKey[10], pInfo->linkKey[11],
-               pInfo->linkKey[12], pInfo->linkKey[13], pInfo->linkKey[14], pInfo->linkKey[15]);
-    // clang-format on
-
     p->linkKeyState = WUD_STATE_LINK_KEY_WRITING;
-
     BTM_WriteStoredLinkKey(1, &pInfo->devAddr, &pInfo->linkKey, WUDStoredLinkKeyCallback);
 
     return WUD_STATE_SYNC_WAIT_FOR_STORING;
 }
 
 static u8 WUDiWaitFinishStoring(void) {
-    return WUDiIsFinishLinkKeyCmd() ? WUD_STATE_SYNC_STORED_DEV_INFO_TO_NAND : WUD_STATE_SYNC_WAIT_FOR_STORING;
+    if (!WUDiIsLinkKeyCmdBusy()) {
+        return WUD_STATE_SYNC_STORED_DEV_INFO_TO_NAND;
+    }
+
+    return WUD_STATE_SYNC_WAIT_FOR_STORING;
+}
+
+static u8 WUDiSaveDeviceToNand(void) {
+    WUDDevInfoList* pIt;
+    u8 nextState;
+    u8 i;
+
+    if (WUDiIsScBusy()) {
+        return WUD_STATE_SYNC_STORED_DEV_INFO_TO_NAND;
+    }
+
+    memset(_scArray.regist, 0, sizeof(_scArray.regist));
+    _scArray.num = WUDiGetDevNumber();
+
+    i = 0;
+    for (pIt = _wcb.stdListHead; pIt != NULL; pIt = pIt->next) {
+        WUD_BDCPY(_scArray.regist[i].addr, pIt->devInfo->devAddr);
+        memcpy(&_scArray.regist[i].info, &pIt->devInfo->conf, sizeof(SCDevInfo));
+        i++;
+    }
+
+    if (!SCSetBtDeviceInfoArray(&_scArray)) {
+        return WUD_STATE_SYNC_STORED_DEV_INFO_TO_NAND;
+    }
+
+    nextState = WUD_STATE_SYNC_SC_FLUSH;
+
+    if (_wbcEnabled && WUD_DEV_NAME_IS_WBC(_work.conf.devName) && SCGetProductGameRegion() == 0) {
+        nextState = WUD_STATE_SYNC_WBC_OPEN;
+    }
+
+    return nextState;
+}
+
+static void WUDiSaveFlush(void) {
+    WUDControlBlock* p = &_wcb;
+    BOOL enabled;
+
+    enabled = OSDisableInterrupts();
+    p->syncState = WUD_STATE_SYNC_13;
+    OSRestoreInterrupts(enabled);
+
+    SCFlushAsync(SyncFlushCallback);
 }
 
 static u8 WUDiWaitFinishReading(void) {
-    WUDSyncState nextState = WUD_STATE_SYNC_WAIT_FOR_READING;
+    u8 nextState = WUD_STATE_SYNC_WAIT_FOR_READING;
 
-    if (WUDiIsFinishLinkKeyCmd()) {
+    if (!WUDiIsLinkKeyCmdBusy()) {
         nextState = WUD_STATE_SYNC_VIRGIN_STANDARD;
         WUDiRemoveDevice(_wcb.pairAddr);
     }
@@ -689,6 +855,93 @@ static u8 WUDiSyncError(void) {
     return _wcb.syncType == WUD_SYNC_TYPE_STANDARD ? WUD_STATE_SYNC_DONE : WUD_STATE_SYNC_PREPARE_SEARCH;
 }
 
+static void WBCOpenCallback(s32 result, NANDCommandBlock* pBlock) {
+#pragma unused(pBlock)
+
+    if (_wcb.syncState != WUD_STATE_SYNC_START) {
+        _wcb.syncState = result == NAND_RESULT_OK ? WUD_STATE_SYNC_WBC_SEEK : WUD_STATE_SYNC_SC_FLUSH;
+    }
+
+    if (_wcb.deleteState != WUD_STATE_DELETE_START) {
+        _wcb.deleteState = result == NAND_RESULT_OK ? WUD_STATE_DELETE_WBC_SEEK : WUD_STATE_DELETE_CLEANUP_SETTING;
+    }
+
+    _nandBusy = FALSE;
+}
+
+static void WBCSeekCallback(s32 result, NANDCommandBlock* pBlock) {
+#pragma unused(pBlock)
+
+    if (_wcb.syncState != WUD_STATE_SYNC_START) {
+        _wcb.syncState = result == WUD_WBC_INFO_OFFSET ? WUD_STATE_SYNC_WBC_WRITE : WUD_STATE_SYNC_SC_FLUSH;
+    }
+
+    if (_wcb.deleteState != WUD_STATE_DELETE_START) {
+        _wcb.deleteState = result == WUD_WBC_INFO_OFFSET ? WUD_STATE_DELETE_WBC_WRITE : WUD_STATE_DELETE_CLEANUP_SETTING;
+    }
+
+    _nandBusy = FALSE;
+}
+
+static void WBCWriteCallback(s32 result, NANDCommandBlock* pBlock) {
+#pragma unused(pBlock)
+
+    if (_wcb.syncState != WUD_STATE_SYNC_START) {
+        _wcb.syncState = result == WUD_WBC_INFO_SIZE ? WUD_STATE_SYNC_WBC_CLOSE : WUD_STATE_SYNC_SC_FLUSH;
+    }
+
+    if (_wcb.deleteState != WUD_STATE_DELETE_START) {
+        _wcb.deleteState = result == WUD_WBC_INFO_SIZE ? WUD_STATE_DELETE_WBC_CLOSE : WUD_STATE_DELETE_CLEANUP_SETTING;
+    }
+
+    _nandBusy = FALSE;
+}
+
+static void WBCCloseCallback(s32 result, NANDCommandBlock* pBlock) {
+#pragma unused(result)
+#pragma unused(pBlock)
+
+    if (_wcb.syncState != WUD_STATE_SYNC_START) {
+        _wcb.syncState = WUD_STATE_SYNC_SC_FLUSH;
+    }
+
+    if (_wcb.deleteState != WUD_STATE_DELETE_START) {
+        _wcb.deleteState = WUD_STATE_DELETE_CLEANUP_SETTING;
+    }
+
+    _nandBusy = FALSE;
+}
+
+static void WUDiOpenWBCFile(void) {
+    const char* path = WUD_WBC_FILE_PATH;
+
+    if (!_nandBusy) {
+        _nandBusy = TRUE;
+        NANDOpenAsync(path, &_wbcFile, NAND_ACCESS_WRITE, WBCOpenCallback, &_wbcBlock);
+    }
+}
+
+static void WUDiSeekWBCFile(void) {
+    if (!_nandBusy) {
+        _nandBusy = TRUE;
+        NANDSeekAsync(&_wbcFile, WUD_WBC_INFO_OFFSET, 0, WBCSeekCallback, &_wbcBlock);
+    }
+}
+
+static void WUDiWriteWBCFile(void) {
+    if (!_nandBusy) {
+        _nandBusy = TRUE;
+        NANDWriteAsync(&_wbcFile, &_wbcInfo, WUD_WBC_INFO_SIZE, WBCWriteCallback, &_wbcBlock);
+    }
+}
+
+static void WUDiCloseWBCFile(void) {
+    if (!_nandBusy) {
+        _nandBusy = TRUE;
+        NANDCloseAsync(&_wbcFile, WBCCloseCallback, &_wbcBlock);
+    }
+}
+
 static u8 WUDiSyncDone(void) {
     WUDControlBlock* p = &_wcb;
     WUDDevInfo* pInfo;
@@ -708,13 +961,16 @@ static u8 WUDiSyncDone(void) {
 
     OSCancelAlarm(&p->alarm);
 
+    if (!_hideAfterSync) {
+        WUDSetVisibility(FALSE, TRUE);
+    }
+
     pSyncCallback = p->syncType == WUD_SYNC_TYPE_STANDARD ? p->syncStdCB : p->syncSmpCB;
 
     if (pSyncCallback != NULL) {
         pSyncCallback(WUD_RESULT_SYNC_DONE, p->syncedNum);
     }
 
-    DEBUGPrint("Pairing Done\n");
     return WUD_STATE_SYNC_START;
 }
 
@@ -724,6 +980,11 @@ static void SyncHandler(void) {
     switch (p->syncState) {
     case WUD_STATE_SYNC_PREPARE_SEARCH: {
         p->syncState = WUDiIsSyncDisabled();
+        break;
+    }
+
+    case WUD_STATE_SYNC_WAIT_FOR_START_SEARCH: {
+        p->syncState = WUDiWaitForStartSearch();
         break;
     }
 
@@ -822,17 +1083,34 @@ static void SyncHandler(void) {
         break;
     }
 
-    case WUD_STATE_SYNC_6:
-    case WUD_STATE_SYNC_13:
-    case WUD_STATE_SYNC_WAIT_FOR_INCOMING:
-    case WUD_STATE_SYNC_CANCEL_SEARCH: {
+    case WUD_STATE_SYNC_WAIT_FOR_INCOMING: {
+        p->syncState = WUDiWaitForIncomingConnection();
         break;
     }
 
-    case WUD_STATE_SYNC_11:
-    case WUD_STATE_SYNC_12:
-    default: {
-        DEBUGPrint("WARNING: Illigal status\n");
+    case WUD_STATE_SYNC_WBC_OPEN: {
+        WUDiOpenWBCFile();
+        break;
+    }
+
+    case WUD_STATE_SYNC_WBC_SEEK: {
+        WUDiSeekWBCFile();
+        break;
+    }
+
+    case WUD_STATE_SYNC_WBC_WRITE: {
+        WUDiWriteWBCFile();
+        break;
+    }
+
+    case WUD_STATE_SYNC_WBC_CLOSE: {
+        WUDiCloseWBCFile();
+        break;
+    }
+
+    case WUD_STATE_SYNC_6:
+    case WUD_STATE_SYNC_13:
+    case WUD_STATE_SYNC_CANCEL_SEARCH: {
         break;
     }
     }
@@ -840,6 +1118,14 @@ static void SyncHandler(void) {
 
 static void SyncHandler0(OSAlarm* pAlarm, OSContext* pContext) {
     OSSwitchFiberEx((u32)pAlarm, (u32)pContext, 0, 0, (u32)SyncHandler, (u32)__WUDHandlerStack + sizeof(__WUDHandlerStack));
+}
+
+static void DeleteFlushCallback(u32 status) {
+#pragma unused(status)
+
+    if (_wcb.deleteState != WUD_STATE_DELETE_START) {
+        _wcb.deleteState = WUD_STATE_DELETE_DONE;
+    }
 }
 
 static WUDDeleteState WUDiDisallowIncoming(void) {
@@ -896,6 +1182,18 @@ static WUDDeleteState WUDiDeleteDevice(void) {
         }
     }
 
+    if (_wbcEnabled) {
+        if (SCGetProductGameRegion() == 0) {
+            LINK_KEY linkKey = {0};
+
+            WUDiSetWBCInfo(NULL, linkKey, NULL);
+            WUDiUpdateWBCCheckSum();
+            return WUD_STATE_DELETE_WBC_OPEN;
+        }
+
+        return WUD_STATE_DELETE_CLEANUP_SETTING;
+    }
+
     return WUD_STATE_DELETE_CLEANUP_SETTING;
 }
 
@@ -903,16 +1201,21 @@ static void WUDiCleanUp(void) {
     WUDControlBlock* p = &_wcb;
     BOOL success = FALSE;
 
-    if (SCCheckStatus() != SC_STATUS_OK) {
+    if (SCCheckStatus() == SC_STATUS_BUSY) {
         return;
     }
 
     memset(&_scArray, 0, sizeof(SCBtDeviceInfoArray));
+    memset(&_scCmpArray, 0, sizeof(SCBtCmpDevInfoArray));
+
     success |= SCSetBtDeviceInfoArray(&_scArray);
+    success |= SCSetBtCmpDevInfoArray(&_scCmpArray);
 
     if (success) {
         p->deleteState = WUD_STATE_DELETE_6;
         SCFlushAsync(DeleteFlushCallback);
+    } else {
+        p->deleteState = WUD_STATE_DELETE_DONE;
     }
 }
 
@@ -959,6 +1262,26 @@ static void DeleteAllHandler(void) {
 
     case WUD_STATE_DELETE_DONE: {
         p->deleteState = WUDiDeleteAllComplete();
+        break;
+    }
+
+    case WUD_STATE_DELETE_WBC_OPEN: {
+        WUDiOpenWBCFile();
+        break;
+    }
+
+    case WUD_STATE_DELETE_WBC_SEEK: {
+        WUDiSeekWBCFile();
+        break;
+    }
+
+    case WUD_STATE_DELETE_WBC_WRITE: {
+        WUDiWriteWBCFile();
+        break;
+    }
+
+    case WUD_STATE_DELETE_WBC_CLOSE: {
+        WUDiCloseWBCFile();
         break;
     }
 
@@ -1052,44 +1375,323 @@ static void EnableStackHandler0(OSAlarm* pAlarm, OSContext* pContext) {
     OSSwitchFiberEx((u32)pAlarm, (u32)pContext, 0, 0, (u32)EnableStackHandler, (u32)__WUDHandlerStack + sizeof(__WUDHandlerStack));
 }
 
+static void InitFlushCallback(u32 status) {
+#pragma unused(status)
+
+    _wcb.initState = WUD_STATE_INIT_DONE;
+}
+
+static WUDInitState WUDiWaitDeviceUp(void) {
+    WUDControlBlock* p = &_wcb;
+    WUDInitState nextState = WUD_STATE_INIT_WAIT_FOR_INITIALIZATION;
+
+    p->initWait--;
+
+    if (BTA_DmIsDeviceUp()) {
+        nextState = WUD_STATE_INIT_WAIT_FOR_SC;
+    }
+
+    return nextState;
+}
+
 static WUDInitState WUDiWaitSCSetup(void) {
-    //TODO: probably a fakematch
-    return (SCCheckStatus() == SC_STATUS_OK) + 1;
+    WUDInitState nextState = WUD_STATE_INIT_WAIT_FOR_SC;
+
+    // Leave the hardware half a second after boot before going on
+    if ((s32)(500 - OSTicksToMilliseconds(((u32)__OSGetSystemTime() - (u32)__OSStartTime))) < 0) {
+        if (SCCheckStatus() != SC_STATUS_BUSY) {
+            WUDiInitDevice();
+            nextState = WUD_STATE_INIT_GET_DEV_INFO;
+
+            if (_wbcEnabled && SCGetProductGameRegion() == 0) {
+                _nandBusy = FALSE;
+                _wbcState = WUD_STATE_WBC_START;
+                nextState = WUD_STATE_INIT_IMPORT_WBC;
+            }
+        }
+    }
+
+    return nextState;
+}
+
+static BOOL WUDiIsRegistered(BD_ADDR addr) {
+    int i;
+
+    for (i = 0; i < _scArray.num; i++) {
+        if (WUD_BDCMP(_scArray.regist[i].addr, addr) == 0) {
+            return TRUE;
+        }
+    }
+
+    return FALSE;
 }
 
 static WUDInitState WUDiGetRegisteredDevice(void) {
-    int i;
     WUDDevInfo* pInfo;
+    int i;
+    int j;
+    int count;
+    int smpCount;
+    u8 num;
+    BD_ADDR empty;
 
-    memset(&_scArray, 0, sizeof _scArray);
+    memset(&_scArray, 0, sizeof(SCBtDeviceInfoArray));
+    memset(&_scCmpArray, 0, sizeof(SCBtCmpDevInfoArray));
+    memset(empty, 0, sizeof(empty));
+
     SCGetBtDeviceInfoArray(&_scArray);
+    SCGetBtCmpDevInfoArray(&_scCmpArray);
 
-    for (i = 0; i < _scArray.num; i++) {
+    _wcb.syncType = WUD_SYNC_TYPE_STANDARD;
+    count = _scArray.num;
+
+    for (i = 0, num = 0; i < WUD_MAX_DEV_ENTRY_FOR_STD; i++) {
+        if (count == 0) {
+            break;
+        }
+
+        if (!WUD_DEV_NAME_IS_CNT(_scArray.regist[i].info.devName)) {
+            memset(&_scArray.regist[i], 0, sizeof(SCBtDeviceInfo));
+        }
+
+        if (WUD_BDCMP(_scArray.regist[i].addr, empty) == 0) {
+            if (i < WUD_MAX_DEV_ENTRY_FOR_STD - 1) {
+                // Close the gap with the next valid entry
+                for (j = i + 1; j < WUD_MAX_DEV_ENTRY_FOR_STD; j++) {
+                    if (WUD_DEV_NAME_IS_CNT(_scArray.regist[j].info.devName)) {
+                        memcpy(&_scArray.regist[i], &_scArray.regist[j], sizeof(SCBtDeviceInfo));
+                        memset(&_scArray.regist[j], 0, sizeof(SCBtDeviceInfo));
+                        goto found;
+                    }
+                }
+            }
+
+            continue;
+        }
+
+    found:
         pInfo = WUDiGetNewDevInfo();
 
-        WUD_BDCPY(pInfo->devAddr, _scArray.regist[i].addr);
+        if (pInfo != NULL) {
+            WUD_BDCPY(pInfo->devAddr, _scArray.regist[i].addr);
+            memcpy(&pInfo->conf, &_scArray.regist[i].info, sizeof(SCDevInfo));
 
-        memcpy(&pInfo->conf, &_scArray.regist[i].info, sizeof(SCDevInfo));
+            pInfo->status = 1;
+            pInfo->sync_type = 0;
+            pInfo->UNK_0x5C = 2;
+            pInfo->subclass = 2;  // subclass 2 is marked as reserved
+            pInfo->hhAttrMask = WUD_HH_ATTR_MASK;
+            pInfo->appID = 3;
+
+            num++;
+            count--;
+        }
+    }
+
+    if (_wbcEnabled && WUD_DEV_NAME_IS_WBC(_scArray.active[WUD_WBC_ENTRY - WUD_MAX_DEV_ENTRY_FOR_STD].info.devName)) {
+        pInfo = WUDiGetNewDevInfo();
+
+        if (pInfo == NULL) {
+            pInfo = WUDiGetDevInfoIndex(WUD_MAX_DEV_ENTRY_FOR_STD - 1);
+            num--;
+        }
+
+        WUD_BDCPY(pInfo->devAddr, _scArray.active[WUD_WBC_ENTRY - WUD_MAX_DEV_ENTRY_FOR_STD].addr);
+        memcpy(&pInfo->conf, &_scArray.active[WUD_WBC_ENTRY - WUD_MAX_DEV_ENTRY_FOR_STD].info, 19);
+        memcpy(pInfo->linkKey, _scArray.active[WUD_WBC_ENTRY - WUD_MAX_DEV_ENTRY_FOR_STD].info.at_0x14, LINK_KEY_LEN);
 
         pInfo->status = 1;
         pInfo->sync_type = 0;
-        pInfo->UNK_0x5C = 2;
+        pInfo->subclass = 2;
+        pInfo->hhAttrMask = WUD_HH_ATTR_MASK;
+        pInfo->appID = 3;
+        pInfo->UNK_0x5C = 3;
 
-        if (WUD_DEV_NAME_IS_CNT_01(pInfo->conf.devName)) {
-            pInfo->subclass = 2;  // subclass 2 is marked as reserved
-
-            pInfo->hhAttrMask = BTA_HH_SEC_REQUIRED | BTA_HH_BATTERY_POWER | BTA_HH_REMOTE_WAKE | BTA_HH_SUP_TOUT_AVLBL | BTA_HH_RECONN_INIT;
-
-            pInfo->appID = 3;
-        }
-
-        DEBUGPrint("addr : %02x:%02x:%02x:%02x:%02x:%02x\n", pInfo->devAddr[0], pInfo->devAddr[1], pInfo->devAddr[2], pInfo->devAddr[3],
-                   pInfo->devAddr[4], pInfo->devAddr[5]);
-
-        DEBUGPrint("name : %s\n", pInfo->conf.devName);
+        memset(&_scArray.regist[num], 0, sizeof(SCBtDeviceInfo));
+        WUD_BDCPY(_scArray.regist[num].addr, _scArray.active[WUD_WBC_ENTRY - WUD_MAX_DEV_ENTRY_FOR_STD].addr);
+        memcpy(&_scArray.regist[num].info, &_scArray.active[WUD_WBC_ENTRY - WUD_MAX_DEV_ENTRY_FOR_STD].info, 19);
+        num++;
     }
 
+    _scArray.num = num;
+
+    _wcb.syncType = WUD_SYNC_TYPE_SIMPLE;
+    smpCount = _scCmpArray.num;
+
+    for (i = WUD_MAX_DEV_ENTRY_FOR_SMP - 1; i >= 0; i--) {
+        if (smpCount == 0) {
+            break;
+        }
+
+        if (WUD_BDCMP(_scCmpArray.info[i].bd_addr, empty) == 0) {
+            continue;
+        }
+
+        if (WUDiIsRegistered(_scCmpArray.info[i].bd_addr)) {
+            continue;
+        }
+
+        pInfo = WUDiGetNewDevInfo();
+
+        if (pInfo != NULL) {
+            WUD_BDCPY(pInfo->devAddr, _scCmpArray.info[i].bd_addr);
+            memcpy(&pInfo->conf, _scCmpArray.info[i].bd_name, sizeof(SCDevInfo));
+            memcpy(pInfo->linkKey, _scCmpArray.info[i].link_key, LINK_KEY_LEN);
+
+            pInfo->status = 1;
+            pInfo->sync_type = 1;
+            pInfo->UNK_0x5C = 3;
+
+            if (WUD_DEV_NAME_IS_CNT_01(pInfo->conf.devName)) {
+                pInfo->subclass = 2;
+                pInfo->hhAttrMask = WUD_HH_ATTR_MASK;
+                pInfo->appID = 3;
+            }
+
+            WUDiMoveTopSmpDevInfoPtr(pInfo);
+            smpCount--;
+        }
+    }
+
+    _wcb.syncType = WUD_SYNC_TYPE_STANDARD;
+    _wcb.initState = WUD_STATE_INIT_FLUSH;
+
+    memset(&_scCmpArray, 0, sizeof(SCBtCmpDevInfoArray));
+    SCSetBtDeviceInfoArray(&_scArray);
+    SCSetBtCmpDevInfoArray(&_scCmpArray);
+    SCFlushAsync(InitFlushCallback);
+
     return WUD_STATE_INIT_DONE;
+}
+
+static void WBCImportCallback(s32 result, NANDCommandBlock* pBlock) {
+#pragma unused(pBlock)
+
+    _nandBusy = FALSE;
+
+    switch (_wbcState) {
+    case WUD_STATE_WBC_OPEN: {
+        _wbcState = result == NAND_RESULT_OK ? _wbcState + 1 : WUD_STATE_WBC_ERROR;
+        break;
+    }
+
+    case WUD_STATE_WBC_SEEK: {
+        _wbcState = result == 0 ? _wbcState + 1 : WUD_STATE_WBC_CLOSE;
+        break;
+    }
+
+    case WUD_STATE_WBC_READ: {
+        _wbcState = result == WUD_WBC_FILE_SIZE ? _wbcState + 1 : WUD_STATE_WBC_CLOSE;
+        break;
+    }
+
+    default: {
+        _wbcState = WUD_STATE_WBC_DONE;
+        break;
+    }
+    }
+}
+
+static void WBCImportFlushCallback(u32 status) {
+#pragma unused(status)
+
+    _nandBusy = FALSE;
+    _wbcState++;
+}
+
+static WUDInitState WUDiImportWBC(void) {
+    LINK_KEY empty = {0};
+    const char* gameName = "RFNJ";
+    WUDInitState nextState = WUD_STATE_INIT_IMPORT_WBC;
+    const char* path = WUD_WBC_FILE_PATH;
+    u32 checkSum;
+
+    if (_nandBusy) {
+        return WUD_STATE_INIT_IMPORT_WBC;
+    }
+
+    if (_wbcWork == NULL || ((u32)_wbcWork & 31) != 0) {
+        OSPanic(__FILE__, 2745, "Error: the workarea for synchronizing WBC pairing information is not allocated.\n");
+    }
+
+    switch (_wbcState) {
+    case WUD_STATE_WBC_START: {
+        _wbcState = NANDInit() == NAND_RESULT_OK ? WUD_STATE_WBC_OPEN : WUD_STATE_WBC_ERROR;
+        break;
+    }
+
+    case WUD_STATE_WBC_OPEN: {
+        if (SCGetProductGameRegion() == 0) {
+            _nandBusy = TRUE;
+            _wbcCheckSum = 0;
+            NANDOpenAsync(path, &_wbcFile, NAND_ACCESS_READ, WBCImportCallback, &_wbcBlock);
+        } else {
+            _wbcState = WUD_STATE_WBC_DONE;
+        }
+        break;
+    }
+
+    case WUD_STATE_WBC_SEEK: {
+        _nandBusy = TRUE;
+        NANDSeekAsync(&_wbcFile, 0, 0, WBCImportCallback, &_wbcBlock);
+        break;
+    }
+
+    case WUD_STATE_WBC_READ: {
+        _nandBusy = TRUE;
+        NANDReadAsync(&_wbcFile, _wbcWork, WUD_WBC_FILE_SIZE, WBCImportCallback, &_wbcBlock);
+        break;
+    }
+
+    case WUD_STATE_WBC_CHECK: {
+        memcpy(&_wbcInfo, (u8*)_wbcWork + WUD_WBC_INFO_OFFSET, offsetof(WUDWBCInfo, checkSum));
+        memcpy(&checkSum, (u8*)_wbcWork + WUD_WBC_INFO_OFFSET + offsetof(WUDWBCInfo, checkSum), sizeof(checkSum));
+
+        _wbcCheckSum = WUDiCalcCheckSum(0, _wbcWork, WUD_WBC_INFO_OFFSET);
+
+        if (checkSum !=
+            WUDiCalcCheckSum(_wbcCheckSum, (u8*)_wbcWork + WUD_WBC_INFO_OFFSET, offsetof(WUDWBCInfo, checkSum))) {
+            _wbcState = WUD_STATE_WBC_CLOSE;
+            break;
+        }
+
+        if (WUD_BDCMP(_wbcInfo.devAddr, empty) == 0) {
+            _wbcState = WUD_STATE_WBC_CLOSE;
+            break;
+        }
+
+        if (memcmp(OSGetAppGamename(), gameName, 4) != 0 && memcmp(_wbcInfo.linkKey, empty, LINK_KEY_LEN) == 0) {
+            _wbcState = WUD_STATE_WBC_CLOSE;
+            break;
+        }
+
+        memset(_wbcWork, 0, WUD_WBC_FILE_SIZE);
+        memset(&_scArray, 0, sizeof(SCBtDeviceInfoArray));
+        SCGetBtDeviceInfoArray(&_scArray);
+
+        WUD_BDCPY(_scArray.active[WUD_WBC_ENTRY - WUD_MAX_DEV_ENTRY_FOR_STD].addr, _wbcInfo.devAddr);
+        memcpy(&_scArray.active[WUD_WBC_ENTRY - WUD_MAX_DEV_ENTRY_FOR_STD].info, _wbcInfo.devName, sizeof(SCDevInfo));
+        memcpy(_scArray.active[WUD_WBC_ENTRY - WUD_MAX_DEV_ENTRY_FOR_STD].info.at_0x14, _wbcInfo.linkKey, LINK_KEY_LEN);
+        SCSetBtDeviceInfoArray(&_scArray);
+
+        _nandBusy = TRUE;
+        SCFlushAsync(WBCImportFlushCallback);
+        break;
+    }
+
+    case WUD_STATE_WBC_CLOSE: {
+        _nandBusy = TRUE;
+        NANDCloseAsync(&_wbcFile, WBCImportCallback, &_wbcBlock);
+        break;
+    }
+
+    default: {
+        nextState = WUD_STATE_INIT_GET_DEV_INFO;
+        break;
+    }
+    }
+
+    return nextState;
 }
 
 static WUDInitState WUDiInitComplete(void) {
@@ -1107,17 +1709,27 @@ static void InitHandler(void) {
 
     switch (p->initState) {
     case WUD_STATE_INIT_WAIT_FOR_INITIALIZATION: {
+        p->initState = WUDiWaitDeviceUp();
+        break;
+    }
+
+    case WUD_STATE_INIT_WAIT_FOR_SC: {
         p->initState = WUDiWaitSCSetup();
         break;
     }
 
     case WUD_STATE_INIT_GET_DEV_INFO: {
-        p->initState = WUDiGetRegisteredDevice();
+        WUDiGetRegisteredDevice();
         break;
     }
 
     case WUD_STATE_INIT_DONE: {
         p->initState = WUDiInitComplete();
+        break;
+    }
+
+    case WUD_STATE_INIT_IMPORT_WBC: {
+        p->initState = WUDiImportWBC();
         break;
     }
     }
@@ -1127,18 +1739,36 @@ static void InitHandler0(OSAlarm* pAlarm, OSContext* pContext) {
     OSSwitchFiberEx((u32)pAlarm, (u32)pContext, 0, 0, (u32)InitHandler, (u32)__WUDHandlerStack + sizeof(__WUDHandlerStack));
 }
 
+static void ShutFlushCallback(u32 status) {
+#pragma unused(status)
+
+    _wcb.shutdownState = WUD_STATE_SHUTDOWN_DONE;
+}
+
 static void WUDiContMapTableFlush(void) {
     WUDControlBlock* p = &_wcb;
-    u8 nextState;
+    BOOL success = _stackReady;
 
-    if (SCCheckStatus() == SC_STATUS_OK && SCSetBtDeviceInfoArray(&_scArray)) {
-        SCFlushAsync(ShutFlushCallback);
-        nextState = WUD_STATE_SHUTDOWN_FLUSH_SETTINGS;
-    } else {
-        nextState = WUD_STATE_SHUTDOWN_STORE_SETTINGS;
+    if (SCCheckStatus() == SC_STATUS_BUSY) {
+        return;
     }
 
-    p->shutdownState = nextState;
+    success &= SCSetBtDeviceInfoArray(&_scArray);
+    success &= SCSetBtCmpDevInfoArray(&_scCmpArray);
+
+    if (success) {
+        p->shutdownState = WUD_STATE_SHUTDOWN_FLUSH_SETTINGS;
+        SCFlushAsync(ShutFlushCallback);
+    } else {
+        p->shutdownState = WUD_STATE_SHUTDOWN_DONE;
+    }
+}
+
+static void WUDiShutdownComplete(void) {
+    WUDControlBlock* p = &_wcb;
+
+    OSCancelAlarm(&p->alarm);
+    BTA_DisableBluetooth();
 }
 
 static void ShutdownHandler(void) {
@@ -1150,7 +1780,8 @@ static void ShutdownHandler(void) {
         break;
     }
 
-    case WUD_STATE_SHUTDOWN_FLUSH_SETTINGS: {
+    case WUD_STATE_SHUTDOWN_DONE: {
+        WUDiShutdownComplete();
         break;
     }
     }
@@ -1160,21 +1791,14 @@ static void ShutdownHandler0(OSAlarm* pAlarm, OSContext* pContext) {
     OSSwitchFiberEx((u32)pAlarm, (u32)pContext, 0, 0, (u32)ShutdownHandler, (u32)__WUDHandlerStack + sizeof(__WUDHandlerStack));
 }
 
-BOOL WUDInit(void) {
+static void WUDiInitDevice(void) {
     WUDControlBlock* p = &_wcb;
-    BOOL irqEnabled;
     int i;
 
-    if (_initialized) {
-        return FALSE;
-    }
-
-    irqEnabled = OSDisableInterrupts();
-
     for (i = 0; i < WUD_MAX_DEV_ENTRY; i++) {
-        _dev_handle_to_bda[i] = NULL;
-        _dev_handle_queue_size[i] = 0;
-        _dev_handle_notack_num[i] = 0;
+        WUDiSetDevAddrForHandle(i, NULL);
+        WUDiSetQueueSizeForHandle(i, 0);
+        WUDiSetNotAckNumForHandle(i, 0);
     }
 
     p->smpListTail = &p->smpList[WUD_MAX_DEV_ENTRY_FOR_SMP - 1];
@@ -1186,11 +1810,14 @@ BOOL WUDInit(void) {
         p->smpList[i].next = i == WUD_MAX_DEV_ENTRY_FOR_SMP - 1 ? NULL : &p->smpList[i + 1];
     }
 
-    p->syncStdCB = NULL;
-    p->syncSmpCB = NULL;
-    p->clearDevCB = NULL;
-    p->hidConnCB = NULL;
-    p->hidRecvCB = NULL;
+    p->stdListTail = &p->stdList[WUD_MAX_DEV_ENTRY_FOR_STD - 1];
+    p->stdListHead = &p->stdList[0];
+
+    for (i = 0; i < WUD_MAX_DEV_ENTRY_FOR_STD; i++) {
+        p->stdList[i].devInfo = &p->stdDevs[i];
+        p->stdList[i].prev = i == 0 ? NULL : &p->stdList[i - 1];
+        p->stdList[i].next = i == WUD_MAX_DEV_ENTRY_FOR_STD - 1 ? NULL : &p->stdList[i + 1];
+    }
 
     p->syncState = WUD_STATE_SYNC_START;
     p->linkKeyState = WUD_STATE_LINK_KEY_START;
@@ -1217,26 +1844,40 @@ BOOL WUDInit(void) {
     p->bufferStatus1 = 10;
 
     WUDiClearDevice();
+}
 
-    p->initState = WUD_STATE_INIT_WAIT_FOR_INITIALIZATION;
+BOOL WUDInit(void) {
+    WUDControlBlock* p = &_wcb;
 
-    OSRestoreInterrupts(irqEnabled);
-
-    DEBUGPrint("BTA_Init() is started\n");
+    if (_initialized) {
+        return FALSE;
+    }
 
     BTA_Init();
     bta_sys_set_trace_level(__bte_trace_level);
     L2CA_SetTraceLevel(__bte_trace_level);
     SDP_SetTraceLevel(__bte_trace_level);
 
-    DEBUGPrint("BTA_Init() is done\n");
+    p->syncStdCB = NULL;
+    p->syncSmpCB = NULL;
+    p->clearDevCB = NULL;
+    p->hidConnCB = NULL;
+    p->hidRecvCB = NULL;
+
+    p->initState = WUD_STATE_INIT_WAIT_FOR_INITIALIZATION;
+    p->initWait = 20;
 
     SCInit();
+
+    if (_wbcEnabled && _wbcInitCallback != NULL) {
+        _wbcInitCallback();
+    }
 
     OSCreateAlarm(&p->alarm);
     OSSetPeriodicAlarm(&p->alarm, __OSGetSystemTime(), OSMillisecondsToTicks(10), InitHandler0);
 
     _initialized = TRUE;
+    _scFlush = FALSE;
     return TRUE;
 }
 
@@ -1252,26 +1893,43 @@ void WUDRegisterAllocator(WUDAllocFunc pAllocFunc, WUDFreeFunc pFreeFunc) {
     OSRestoreInterrupts(enabled);
 }
 
-extern u32 __ntd_get_allocated_mem_size(void);
-
-u32 WUDGetAllocatedMemSize(void) {
-    return __ntd_get_allocated_mem_size();
-}
-
-void WUDShutdown(void) {
+void WUDShutdown(BOOL saveSimple) {
     WUDControlBlock* p = &_wcb;
     BOOL enabled;
-    int i;
     WUDDevInfoList* pIt;
-
-    DEBUGPrint("WUDShutdown()\n");
-
-    WUDSetVisibility(FALSE, FALSE);
+    int i;
 
     enabled = OSDisableInterrupts();
 
     if (WUDIsBusy()) {
         OSCancelAlarm(&p->alarm);
+    }
+
+    memset(_scArray.regist, 0, sizeof(_scArray.regist));
+
+    i = 0;
+    for (pIt = _wcb.stdListHead; pIt != NULL; pIt = pIt->next) {
+        WUD_BDCPY(_scArray.regist[i].addr, pIt->devInfo->devAddr);
+        memcpy(&_scArray.regist[i].info, &pIt->devInfo->conf, sizeof(SCDevInfo));
+        i++;
+    }
+
+    _scArray.num = WUDiGetDevNumber();
+
+    memset(_scCmpArray.info, 0, sizeof(_scCmpArray.info));
+
+    if (saveSimple) {
+        i = 0;
+        for (pIt = _wcb.smpListHead; pIt != NULL; pIt = pIt->next) {
+            WUD_BDCPY(_scCmpArray.info[i].bd_addr, pIt->devInfo->devAddr);
+            memcpy(_scCmpArray.info[i].bd_name, &pIt->devInfo->conf, sizeof(SCDevInfo));
+            memcpy(_scCmpArray.info[i].link_key, pIt->devInfo->linkKey, LINK_KEY_LEN);
+            i++;
+        }
+
+        _scCmpArray.num = WUDiGetDevSmpNumber();
+    } else {
+        _scCmpArray.num = 0;
     }
 
     p->shutdownState = WUD_STATE_SHUTDOWN_STORE_SETTINGS;
@@ -1282,6 +1940,12 @@ void WUDShutdown(void) {
     p->libStatus = WUD_LIB_STATUS_4;
 
     OSRestoreInterrupts(enabled);
+}
+
+extern u32 __ntd_get_allocated_mem_size(void);
+
+u32 WUDGetAllocatedMemSize(void) {
+    return __ntd_get_allocated_mem_size();
 }
 
 WUDLibStatus WUDGetStatus(void) {
@@ -1328,8 +1992,6 @@ WUDSyncDeviceCallback WUDSetSyncSimpleCallback(WUDSyncDeviceCallback pCallback) 
     BOOL enabled;
     WUDSyncDeviceCallback pOldCallback;
 
-    DEBUGPrint("WUDSetSyncDeviceCallback\n");
-
     enabled = OSDisableInterrupts();
 
     pOldCallback = p->syncSmpCB;
@@ -1344,8 +2006,6 @@ WUDClearDeviceCallback WUDSetClearDeviceCallback(WUDClearDeviceCallback pCallbac
     BOOL enabled;
     WUDClearDeviceCallback pOldCallback;
 
-    DEBUGPrint("WUDSetClearDeviceCallback\n");
-
     enabled = OSDisableInterrupts();
 
     pOldCallback = p->clearDevCB;
@@ -1355,7 +2015,7 @@ WUDClearDeviceCallback WUDSetClearDeviceCallback(WUDClearDeviceCallback pCallbac
     return pOldCallback;
 }
 
-static BOOL StartSyncDevice(u8 syncType, s8 syncLoopNum, BOOL syncSkipChecks) {
+static BOOL StartSyncDevice(u8 syncType, s8 syncLoopNum, u8 option, BOOL syncSkipChecks) {
     WUDControlBlock* p = &_wcb;
     BOOL success = FALSE;
     BOOL enabled;
@@ -1368,11 +2028,15 @@ static BOOL StartSyncDevice(u8 syncType, s8 syncLoopNum, BOOL syncSkipChecks) {
     if (libStatus == WUD_LIB_STATUS_3 && !WUDIsBusy()) {
         enabled = OSDisableInterrupts();
 
+        _syncOption = option;
+
         p->syncState = WUD_STATE_SYNC_PREPARE_SEARCH;
         p->syncLoopNum = syncLoopNum;
         p->syncType = syncType;
         p->syncSkipChecks = syncSkipChecks ? TRUE : FALSE;
         p->syncedNum = 0;
+        p->searchWait = 50;
+        p->incomingWait = 200;
 
         OSCreateAlarm(&p->alarm);
         OSSetPeriodicAlarm(&p->alarm, __OSGetSystemTime(), OSMillisecondsToTicks(20), SyncHandler0);
@@ -1385,101 +2049,41 @@ static BOOL StartSyncDevice(u8 syncType, s8 syncLoopNum, BOOL syncSkipChecks) {
     return success;
 }
 
-static BOOL StartSyncStandard(BOOL syncSkipChecks) {
-    return StartSyncDevice(WUD_SYNC_TYPE_STANDARD, 3, syncSkipChecks);
-}
-
-BOOL WUDStartSyncDevice(void) {
-    WUDControlBlock* p = &_wcb;
-    BOOL success;
-    BOOL enabled;
-    WUDSyncDeviceCallback pSyncCallback;
-
-    DEBUGPrint("WUDStartSyncDevice()\n");
-    success = StartSyncStandard(FALSE);
-
-    enabled = OSDisableInterrupts();
-    pSyncCallback = p->syncStdCB;
-    OSRestoreInterrupts(enabled);
-
-    if (!success && pSyncCallback != NULL) {
-        pSyncCallback(WUD_RESULT_SYNC_BUSY, 0);
-    }
-
-    return success;
-}
-
-static BOOL StartSyncSimple(BOOL syncSkipChecks) {
-    return StartSyncDevice(WUD_SYNC_TYPE_SIMPLE, -1, syncSkipChecks);
+static BOOL StartSyncStandard(void) {
+    return StartSyncDevice(WUD_SYNC_TYPE_STANDARD, 3, 0, FALSE);
 }
 
 BOOL WUDStartFastSyncSimple(void) {
-    WUDControlBlock* p = &_wcb;
-    BOOL success;
-    BOOL enabled;
-    WUDSyncDeviceCallback pSyncCallback;
-
-    DEBUGPrint("WUDStartSyncSimple()\n");
-    success = StartSyncSimple(TRUE);
-
-    enabled = OSDisableInterrupts();
-    pSyncCallback = p->syncSmpCB;
-    OSRestoreInterrupts(enabled);
-
-    if (!success && pSyncCallback != NULL) {
-        pSyncCallback(WUD_RESULT_SYNC_BUSY, 0);
-    }
-
-    return success;
-}
-
-BOOL WUDStartSyncSimple(void) {
-    WUDControlBlock* p = &_wcb;
-    BOOL success;
-    BOOL enabled;
-    WUDSyncDeviceCallback pSyncCallback;
-
-    DEBUGPrint("WUDStartSyncSimple()\n");
-    success = StartSyncSimple(FALSE);
-
-    enabled = OSDisableInterrupts();
-    pSyncCallback = p->syncSmpCB;
-    OSRestoreInterrupts(enabled);
-
-    if (!success && pSyncCallback != NULL) {
-        pSyncCallback(WUD_RESULT_SYNC_BUSY, 0);
-    }
-
-    return success;
-}
-
-BOOL WUDCancelSyncDevice(void) {
-    DEBUGPrint("WUDCancelSyncDevice()\n");
+    return StartSyncDevice(WUD_SYNC_TYPE_SIMPLE, -1, 0, TRUE);
 }
 
 static BOOL StopSync(void) {
-    WUDControlBlock* p;
-    BOOL success;
+    WUDControlBlock* p = &_wcb;
+    BOOL success = FALSE;
     BOOL enabled;
 
-    DEBUGPrint("WUDStopSyncSimple()\n");
-
-    p = &_wcb;
-    success = FALSE;
     enabled = OSDisableInterrupts();
 
     if (p->libStatus == WUD_LIB_STATUS_3) {
-        if (p->syncState == WUD_STATE_SYNC_WAIT_FOR_SEARCH_RESULT) {
-            BTA_DmSearchCancel();
-        }
+        if (p->syncLoopNum != 0) {
+            if (p->syncState == WUD_STATE_SYNC_WAIT_FOR_SEARCH_RESULT) {
+                BTA_DmSearchCancel();
+            }
 
-        p->syncLoopNum = 0;
+            p->syncLoopNum = 0;
+        }
 
         success = TRUE;
     }
 
     OSRestoreInterrupts(enabled);
     return success;
+}
+
+// Also keeps the console from accepting connections once the sync has ended.
+BOOL WUDCancelSyncDevice(void) {
+    _hideAfterSync = TRUE;
+    return StopSync();
 }
 
 BOOL WUDStopSyncSimple(void) {
@@ -1493,7 +2097,6 @@ BOOL WUDStartClearDevice(void) {
     u32 libStatus;
 
     success = FALSE;
-    DEBUGPrint("WUDStartClearDevice()\n");
 
     enabled = OSDisableInterrupts();
     libStatus = p->libStatus;
@@ -1525,9 +2128,7 @@ BOOL WUDSetDisableChannel(s8 afhChannel) {
     u32 libStatus;
     tBTM_STATUS status;
 
-    DEBUGPrint("WUDSetDisableChannel()\n");
-
-    if (afhChannel < 0 || 13 < afhChannel) {
+    if (afhChannel < 0 || afhChannel > 13) {
         return FALSE;
     }
 
@@ -1553,7 +2154,6 @@ BOOL WUDSetDisableChannel(s8 afhChannel) {
         }
 
         status = BTM_SetAfhChannels(first, last);
-        DEBUGPrint("BTM_SetAfhChannels() : %d\n", status);
 
         success = TRUE;
     }
@@ -1565,8 +2165,6 @@ WUDHidRecvCallback WUDSetHidRecvCallback(WUDHidRecvCallback pCallback) {
     WUDControlBlock* p = &_wcb;
     BOOL enabled;
     WUDHidRecvCallback pOldCallback;
-
-    DEBUGPrint("WUDSetHidRecvCallback()\n");
 
     enabled = OSDisableInterrupts();
 
@@ -1581,8 +2179,6 @@ WUDHidConnCallback WUDSetHidConnCallback(WUDHidConnCallback pCallback) {
     WUDControlBlock* p = &_wcb;
     BOOL enabled;
     WUDHidConnCallback pOldCallback;
-
-    DEBUGPrint("WUDSetHidConnCallback()\n");
 
     enabled = OSDisableInterrupts();
 
@@ -1625,57 +2221,12 @@ void reset_again(void) {
     BTM_DeviceReset(reset_again_cb);
 }
 
-// clang-format off
-static u8 patch_binary[] = {
-    0x70, 0x99, 0x08, 0x00, // address (little-endian)
-    0x38, 0x00, 0x00, 0x00, // size (little-endian)
-
-    // patch data
-    0x88, 0x43, 0xD1, 0x07,
-    0x09, 0x0C, 0x08, 0x43,
-    0xA0, 0x62, 0x19, 0x23,
-    0xDB, 0x01, 0x33, 0x80,
-    0x7C, 0xF7, 0x88, 0xF8,
-    0x28, 0x76, 0x80, 0xF7,
-    0x17, 0xFF, 0x43, 0x78,
-    0xEB, 0x70, 0x19, 0x23,
-    0xDB, 0x01, 0x33, 0x87,
-    0x7C, 0xF7, 0xBC, 0xFB,
-    0x0B, 0x60, 0xA3, 0x7B,
-    0x01, 0x49, 0x0B, 0x60,
-    0x90, 0xF7, 0x96, 0xFB,
-    0xD8, 0x1D, 0x08, 0x00,
-};
-// clang-format on
-
-// clang-format off
-static WUDPatchList patch_install = {
-    5,
-    {
-        {0x20, 0xBC, 0x65, 0x01, 0x00, 0x84, 0x42, 0x09, 0xD2, 0x84, 0x42, 0x09, 0xD1},
-        {0x21, 0x84, 0x5A, 0x00, 0x00, 0x83, 0xF0, 0x74, 0xFF, 0x09, 0x0C, 0x08, 0x43},
-        {0x22, 0x00, 0x61, 0x00, 0x00, 0x83, 0xF0, 0x40, 0xFC, 0x00, 0x00, 0x00, 0x00},
-        {0x23, 0xCC, 0x9F, 0x01, 0x00, 0x6F, 0xF0, 0xE4, 0xFC, 0x03, 0x28, 0x7D, 0xD1},
-        {0x24, 0x3C, 0x62, 0x01, 0x00, 0x28, 0x20, 0x00, 0xE0, 0x60, 0x8D, 0x23, 0x68},
-    }
-};
-// clang-format on
-
-static u8 remove_patch[] = {0x00};
-
-static u8 install_num = 0;
-static u8 patch_num = 0;
-
-static u32 addr = 0;
-static s32 offset = 0;
-static u32 size = 0;
-
 static void remove_patch_cb(tBTM_VSC_CMPL* p1) {
-    if (p1 == NULL) {
-        WUDiInitSub();
-    } else {
+    if (p1 != NULL) {
         offset = 0;
         WUDiWritePatch();
+    } else {
+        reset_again();
     }
 }
 
@@ -1693,14 +2244,14 @@ static void write_patch_cb(tBTM_VSC_CMPL* p1) {
             WUDiWritePatch();
         }
     } else {
-        WUDiInitSub();
+        reset_again();
     }
 }
 
 static void WUDiWritePatch(void) {
     u8 buf[WUD_PATCH_BUFFER_SIZE];
-    u8 length;
     int i;
+    u8 length;
 
     length = MIN(size - offset, WUD_PATCH_BUFFER_SIZE - sizeof(u32));
 
@@ -1717,14 +2268,10 @@ static void WUDiWritePatch(void) {
 }
 
 static void install_patch_cb(tBTM_VSC_CMPL* p1) {
-    if (p1 != NULL) {
-        if (patch_num == install_num) {
-            WUDiInitSub();
-        } else {
-            WUDiInstallPatch();
-        }
+    if ((patch_num == install_num && p1 != NULL) || p1 == NULL) {
+        reset_again();
     } else {
-        WUDiInitSub();
+        WUDiInstallPatch();
     }
 }
 
@@ -1741,10 +2288,14 @@ static void WUDiInstallPatch(void) {
     BTM_VendorSpecificCommand(BT_VSC_NINTENDO_INSTALL_PATCH, sizeof(num) + num * sizeof(WUDPatchCmd), buf, install_patch_cb);
 }
 
+static void ipl_command_cb(tBTM_VSC_CMPL* p1) {
+#pragma unused(p1)
+
+    WUDiRemovePatch();
+}
+
 static void WUDiAppendRuntimePatch(void) {
     int i;
-
-    DEBUGPrint("WUDiAppendRuntimePatch()\n");
 
     size = 0;
     addr = 0;
@@ -1757,22 +2308,16 @@ static void WUDiAppendRuntimePatch(void) {
         size += patch_binary[7 - i];
     }
 
-    WUDiRemovePatch();
+    if (__OSInIPL) {
+        BTM_VendorSpecificCommand(BT_VSC_NINTENDO_0A, sizeof(ipl_command), ipl_command, ipl_command_cb);
+    } else {
+        WUDiRemovePatch();
+    }
 }
 
 void WUDiGetFirmwareVersion(void) {
     tBTM_VERSION_INFO version;
     BTM_ReadLocalVersion(&version);
-
-    DEBUGPrint("hci_version   : %02x\n", version.hci_version);
-    DEBUGPrint("hci_revision  : %04x\n", version.hci_revision);
-
-    DEBUGPrint("lmp_version   : %02x\n", version.lmp_version);
-    DEBUGPrint("lmp_subversion: %04x\n", version.lmp_subversion);
-
-    DEBUGPrint("manufacturer  : %04x\n", version.manufacturer);
-
-    DEBUGPrint(" ==> 2045 firmware ver.002.003.014.%d\n", version.hci_revision & 0xFFF);
 
     if ((version.hci_revision & 0xFFF) == 167) {
         WUDiAppendRuntimePatch();
@@ -1793,8 +2338,6 @@ void WUDiInitSub(void) {
         0x48   // Minor Device Class 18 (Audio/Video -> Gaming/Toy)
     };
 
-    DEBUGPrint("start WUDiInitSub()\n");
-
     BTA_DmSetDeviceName(devName);
     BTM_SetDeviceClass(devClass);
 
@@ -1812,8 +2355,15 @@ void WUDiInitSub(void) {
         }
     }
 
+    for (i = 0; i < WUD_MAX_DEV_ENTRY_FOR_SMP; i++) {
+        if (p->smpDevs[i].status == 1) {
+            WUDiRegisterDevice(p->smpDevs[i].devAddr);
+        }
+    }
+
     enabled = OSDisableInterrupts();
     p->libStatus = WUD_LIB_STATUS_3;
+    _stackReady = TRUE;
     OSRestoreInterrupts(enabled);
 
     WUDSetVisibility(FALSE, TRUE);
@@ -1833,28 +2383,19 @@ void WUDiEnableStack(void) {
 void WUDiAutoSync(void) {
     WUDControlBlock* p = &_wcb;
     WUDSyncDeviceCallback pSyncCallback;
-    s32 result;
     BOOL enabled;
 
-    DEBUGPrint("WUDiAutoSync()\n");
-    enabled = OSDisableInterrupts();
+    if (!WUDIsBusy()) {
+        enabled = OSDisableInterrupts();
+        pSyncCallback = p->syncStdCB;
+        OSRestoreInterrupts(enabled);
 
-    pSyncCallback = p->syncStdCB;
-    result = WUDIsBusy() ? -1 /* WUD_RESULT_DELETE_BUSY */
-                           :
-                           WUD_RESULT_DELETE_WAITING;
-
-    OSRestoreInterrupts(enabled);
-
-    if (pSyncCallback != NULL) {
-        pSyncCallback(result, 0);
-    } else {
-        WUDStartSyncDevice();
+        if (pSyncCallback != NULL) {
+            pSyncCallback(WUD_RESULT_SYNC_WAITING, 0);
+        } else {
+            StartSyncStandard();
+        }
     }
-}
-
-void WUDiCancelSync() {
-    DEBUGPrint("WUDiCancelSync()\n");
 }
 
 void WUDiDeleteAllLinkKeys(void) {
@@ -1863,7 +2404,6 @@ void WUDiDeleteAllLinkKeys(void) {
     s32 result;
     BOOL enabled;
 
-    DEBUGPrint("WUDiDeleteAllLinkKeys()\n");
     enabled = OSDisableInterrupts();
 
     pClearCallback = p->clearDevCB;
@@ -1883,24 +2423,21 @@ void WUDiDeleteAllLinkKeys(void) {
 void WUDiRegisterDevice(BD_ADDR addr) {
     WUDControlBlock* p = &_wcb;
     WUDDevInfo* pInfo;
-    tBTA_STATUS status;
     BOOL enabled;
+
+    enabled = OSDisableInterrupts();
 
     pInfo = WUDiGetDevInfo(addr);
 
-    status = BTA_DmAddDevice(pInfo->devAddr, pInfo->linkKey, 0, FALSE);
-    DEBUGPrint("BTA_DmAddDevice(): %d\n", status);
+    BTA_DmAddDevice(pInfo->devAddr, pInfo->linkKey, 0, FALSE);
 
-    if (WUD_DEV_NAME_IS_CNT(pInfo->conf.devName)) {
+    if (WUD_DEV_NAME_IS_CNT(pInfo->conf.devName) || (WUD_DEV_NAME_IS_WBC(pInfo->conf.devName) && _wbcEnabled)) {
         tBTA_HH_DEV_DESCR desc;
         desc.dl_len = sizeof(descriptor);
         desc.dsc_list = descriptor;
 
-        DEBUGPrint("BTA_HhAddDev()\n");
         BTA_HhAddDev(pInfo->devAddr, pInfo->hhAttrMask, pInfo->subclass, pInfo->appID, desc);
     }
-
-    enabled = OSDisableInterrupts();
 
     if (pInfo->sync_type == 0 || pInfo->sync_type == 4 || pInfo->sync_type == 2 || pInfo->sync_type == 5) {
         p->devNums++;
@@ -1914,29 +2451,18 @@ void WUDiRegisterDevice(BD_ADDR addr) {
 void WUDiRemoveDevice(BD_ADDR addr) {
     WUDControlBlock* p = &_wcb;
     WUDDevInfo* pInfo;
-    tBTM_STATUS status;
     BOOL enabled = OSDisableInterrupts();
-
-    DEBUGPrint("WUDiRemoveDevice : \n");
 
     pInfo = WUDiGetDevInfo(addr);
 
     if (pInfo != NULL) {
-        DEBUGPrint(" handle : %d,  addr : %02x:%02x:%02x:%02x:%02x:%02x\n", pInfo->devHandle, pInfo->devAddr[0], pInfo->devAddr[1], pInfo->devAddr[2],
-                   pInfo->devAddr[3], pInfo->devAddr[4], pInfo->devAddr[5]);
-
-        DEBUGPrint("remove device info from database.\n");
-
-        if (WUD_DEV_NAME_IS_CNT(pInfo->conf.devName)) {
-            DEBUGPrint("BTA_HhRemoveDev()\n");
-            DEBUGPrint(" handle : %d\n", pInfo->devHandle);
+        if (WUD_DEV_NAME_IS_CNT(pInfo->conf.devName) || (WUD_DEV_NAME_IS_WBC(pInfo->conf.devName) && _wbcEnabled)) {
             BTA_HhRemoveDev(pInfo->devHandle);
         }
 
-        status = BTA_DmRemoveDevice(pInfo->devAddr);
-        DEBUGPrint("BTA_DmRemoveDevice(): %d\n", status);
+        BTA_DmRemoveDevice(pInfo->devAddr);
 
-        if (pInfo->sync_type == 0) {
+        if (pInfo->sync_type == 0 || pInfo->sync_type == 2 || pInfo->sync_type == 4 || pInfo->sync_type == 5) {
             p->devNums--;
         } else {
             p->devSmpNums--;
@@ -1984,7 +2510,7 @@ WUDDevInfo* WUDiGetDevInfoIndex(int idx) {
 
     enabled = OSDisableInterrupts();
 
-    if (0 <= idx && idx < WUD_MAX_DEV_ENTRY_FOR_STD) {
+    if (idx >= 0 && idx < WUD_MAX_DEV_ENTRY_FOR_STD) {
         pInfo = &p->stdDevs[idx];
     } else {
         pInfo = &p->smpDevs[idx - WUD_MAX_DEV_ENTRY_FOR_STD];
@@ -1994,25 +2520,32 @@ WUDDevInfo* WUDiGetDevInfoIndex(int idx) {
     return pInfo;
 }
 
+static WUDDevInfo* WUDiGetEmptyStdDevInfo(void) {
+    WUDControlBlock* p = &_wcb;
+    WUDDevInfo* pInfo = NULL;
+    int i;
+
+    for (i = 0; i < WUD_MAX_DEV_ENTRY_FOR_STD; i++) {
+        if (p->stdDevs[i].status == 0) {
+            pInfo = &p->stdDevs[i];
+            break;
+        }
+    }
+
+    return pInfo;
+}
+
 WUDDevInfo* WUDiGetNewDevInfo(void) {
     WUDControlBlock* p = &_wcb;
     WUDDevInfo* pInfo;
     BOOL enabled;
-    int i;
 
-    pInfo = NULL;
     enabled = OSDisableInterrupts();
 
     if (p->syncType == WUD_SYNC_TYPE_STANDARD) {
-        for (i = 0; i < WUD_MAX_DEV_ENTRY_FOR_STD; i++) {
-            if (p->stdDevs[i].status == 0) {
-                DEBUGPrint("new entry index is %d\n", i);
-                pInfo = &p->stdDevs[i];
-                break;
-            }
-        }
+        pInfo = WUDiGetEmptyStdDevInfo();
     } else {
-        pInfo = p->smpListTail->devInfo;
+        pInfo = WUDiGetRemoveSmpDevice();
     }
 
     OSRestoreInterrupts(enabled);
@@ -2223,7 +2756,6 @@ void WUDiMoveTopOfDisconnectedSmpDevice(WUDDevInfo* pInfo) {
     OSRestoreInterrupts(enabled);
 }
 
-#if SDK_AUG2010
 void WUDiMoveTopStdDevInfoPtr(WUDDevInfo* pInfo) {
     WUDControlBlock* p = &_wcb;
     BOOL enabled;
@@ -2319,7 +2851,13 @@ void WUDiMoveTopOfDisconnectedStdDevice(WUDDevInfo* pInfo) {
             }
 
             if (pIt->devInfo->status > 1) {
-                continue;
+                if (WUD_DEV_NAME_IS_CNT(pIt->devInfo->conf.devName)) {
+                    continue;
+                }
+
+                if (!_wbcEnabled) {
+                    continue;
+                }
             }
 
             if (WUD_BDCMP(p->stdListHead->devInfo->devAddr, p->stdList[i].devInfo->devAddr) == 0) {
@@ -2353,7 +2891,68 @@ void WUDiMoveTopOfDisconnectedStdDevice(WUDDevInfo* pInfo) {
 
     OSRestoreInterrupts(enabled);
 }
-#endif
+
+// Moves a device above the first empty entry, or to the very bottom when every entry is in use.
+void WUDiMoveTopOfUnusedStdDevice(WUDDevInfo* pInfo) {
+    WUDControlBlock* p = &_wcb;
+    int i;
+    BOOL enabled;
+    WUDDevInfoList* pIt;
+
+    enabled = OSDisableInterrupts();
+
+    for (i = 0; i < WUD_MAX_DEV_ENTRY_FOR_STD; i++) {
+        if (WUD_BDCMP(p->stdList[i].devInfo->devAddr, pInfo->devAddr) != 0) {
+            continue;
+        }
+
+        for (pIt = p->stdListHead; pIt; pIt = pIt->next) {
+            if (WUD_BDCMP(pIt->devInfo->devAddr, pInfo->devAddr) == 0) {
+                continue;
+            }
+
+            if (pIt->devInfo->status != 0 && pIt != p->stdListTail) {
+                continue;
+            }
+
+            if (WUD_BDCMP(p->stdListHead->devInfo->devAddr, p->stdList[i].devInfo->devAddr) == 0) {
+                if (pIt == p->stdListHead->next) {
+                    break;
+                }
+
+                p->stdListHead = p->stdList[i].next;
+            } else {
+                p->stdList[i].prev->next = p->stdList[i].next;
+            }
+
+            p->stdList[i].next->prev = p->stdList[i].prev;
+
+            if (pIt == p->stdListTail && pIt->devInfo->status != 0) {
+                p->stdList[i].prev = pIt;
+                p->stdList[i].next = NULL;
+
+                pIt->next = &p->stdList[i];
+                p->stdListTail = &p->stdList[i];
+            } else if (pIt != p->stdListHead) {
+                p->stdList[i].prev = pIt->prev;
+                p->stdList[i].next = pIt;
+
+                pIt->prev->next = &p->stdList[i];
+                pIt->prev = &p->stdList[i];
+            } else {
+                p->stdList[i].prev = pIt;
+                p->stdList[i].next = pIt->next;
+
+                pIt->next->prev = &p->stdList[i];
+                pIt->next = &p->stdList[i];
+            }
+
+            break;
+        }
+    }
+
+    OSRestoreInterrupts(enabled);
+}
 
 BOOL WUDIsBusy(void) {
     WUDControlBlock* p = &_wcb;
@@ -2364,7 +2963,7 @@ BOOL WUDIsBusy(void) {
     if (p->syncState == WUD_STATE_SYNC_START &&
         p->deleteState == WUD_STATE_DELETE_START &&
         p->stackState == WUD_STATE_STACK_INITIALIZED &&
-        p->initState == 4) {
+        p->initState == WUD_STATE_INIT_INITIALIZED) {
         OSRestoreInterrupts(enabled);
         return FALSE;
     }
@@ -2381,8 +2980,6 @@ static void CleanupCallback(tBTA_STATUS status) {
         p->libStatus = WUD_LIB_STATUS_0;
         return;
     }
-
-    DEBUGPrint("WARNING: USB_CLOSE_FAILURE!\n");
 }
 
 void WUDSecurityCallback(tBTA_DM_SEC_EVT event, tBTA_DM_SEC* pData) {
@@ -2396,16 +2993,10 @@ void WUDSecurityCallback(tBTA_DM_SEC_EVT event, tBTA_DM_SEC* pData) {
     tBTA_DM_PIN_REQ* pPinReq;
     tBTA_DM_AUTH_CMPL* pAuthCmpl;
 
-    DEBUGPrint("WUDSecurityCallback: ");
-
     switch (event) {
     case BTA_DM_ENABLE_EVT: {
         pEnable = &pData->enable;
         WUD_BDCPY(p->hostAddr, pEnable->bd_addr);
-
-        DEBUGPrint("BTA_ENABLE_EVT\n");
-        DEBUGPrint("host : %02x:%02x:%02x:%02x:%02x:%02x\n", p->hostAddr[0], p->hostAddr[1], p->hostAddr[2], p->hostAddr[3], p->hostAddr[4],
-                   p->hostAddr[5]);
 
         WUDiEnableStack();
         p->libStatus = WUD_LIB_STATUS_2;
@@ -2413,8 +3004,6 @@ void WUDSecurityCallback(tBTA_DM_SEC_EVT event, tBTA_DM_SEC* pData) {
     }
 
     case BTA_DM_DISABLE_EVT: {
-        DEBUGPrint("BTA_DISABLE_EVT\n");
-
         BTA_CleanUp(CleanupCallback);
         break;
     }
@@ -2422,29 +3011,12 @@ void WUDSecurityCallback(tBTA_DM_SEC_EVT event, tBTA_DM_SEC* pData) {
     case BTA_DM_PIN_REQ_EVT: {
         pPinReq = &pData->pin_req;
 
-        DEBUGPrint("BTA_DM_PIN_REQ_EVT\n");
-
         WUDiSetPinCode(pPinReq->bd_addr);
         break;
     }
 
     case BTA_DM_AUTH_CMPL_EVT: {
         pAuthCmpl = &pData->auth_cmpl;
-
-        DEBUGPrint("BTA_DM_AUTH_CMPL_EVT\n");
-
-        DEBUGPrint("  addr : %02x:%02x:%02x:%02x:%02x:%02x\n", pAuthCmpl->bd_addr[0], pAuthCmpl->bd_addr[1], pAuthCmpl->bd_addr[2],
-                   pAuthCmpl->bd_addr[3], pAuthCmpl->bd_addr[4], pAuthCmpl->bd_addr[5]);
-
-        // clang-format off
-        DEBUGPrint("  key  : %02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x\n",
-                   pAuthCmpl->key[0],  pAuthCmpl->key[1],  pAuthCmpl->key[2],  pAuthCmpl->key[3],
-                   pAuthCmpl->key[4],  pAuthCmpl->key[5],  pAuthCmpl->key[6],  pAuthCmpl->key[7],
-                   pAuthCmpl->key[8],  pAuthCmpl->key[9],  pAuthCmpl->key[10], pAuthCmpl->key[11],
-                   pAuthCmpl->key[12], pAuthCmpl->key[13], pAuthCmpl->key[14], pAuthCmpl->key[15]);
-        // clang-format on
-
-        DEBUGPrint("  result = %d\n", pAuthCmpl->key_type);
 
         if (pAuthCmpl->key_type == HCI_LKEY_TYPE_COMBINATION) {
             break;
@@ -2465,17 +3037,11 @@ void WUDSecurityCallback(tBTA_DM_SEC_EVT event, tBTA_DM_SEC* pData) {
     }
 
     case BTA_DM_AUTHORIZE_EVT: {
-        DEBUGPrint("BTA_DM_AUTHORIZE_EVT\n");
         break;
     }
 
     case BTA_DM_LINK_UP_EVT: {
         pLinkUp = &pData->link_up;
-
-        DEBUGPrint("BTA_DM_LINK_UP_EVT\n");
-
-        DEBUGPrint("   addr : %02x:%02x:%02x:%02x:%02x:%02x\n", pLinkUp->bd_addr[0], pLinkUp->bd_addr[1], pLinkUp->bd_addr[2], pLinkUp->bd_addr[3],
-                   pLinkUp->bd_addr[4], pLinkUp->bd_addr[5]);
 
         pInfo = WUDiGetDevInfo(pLinkUp->bd_addr);
         if (pInfo == NULL && WUD_BDCMP(pLinkUp->bd_addr, _work.devAddr) == 0) {
@@ -2485,8 +3051,6 @@ void WUDSecurityCallback(tBTA_DM_SEC_EVT event, tBTA_DM_SEC* pData) {
         if (pInfo == NULL || WUDiGetLinkNum() == WUD_MAX_CHANNELS) {
             btm_remove_acl(pLinkUp->bd_addr);
 
-            DEBUGPrint("%s --> %02x:%02x:%02x:%02x:%02x:%02x\n", pInfo == NULL ? "not paired" : "4 links exist", pLinkUp->bd_addr[0],
-                       pLinkUp->bd_addr[1], pLinkUp->bd_addr[2], pLinkUp->bd_addr[3], pLinkUp->bd_addr[4], pLinkUp->bd_addr[5]);
             break;
         }
 
@@ -2497,13 +3061,6 @@ void WUDSecurityCallback(tBTA_DM_SEC_EVT event, tBTA_DM_SEC* pData) {
 
     case BTA_DM_LINK_DOWN_EVT: {
         pLinkDown = &pData->link_down;
-
-        DEBUGPrint("BTA_DM_LINK_DOWN_EVT\n");
-
-        DEBUGPrint("   addr : %02x:%02x:%02x:%02x:%02x:%02x\n", pLinkDown->bd_addr[0], pLinkDown->bd_addr[1], pLinkDown->bd_addr[2],
-                   pLinkDown->bd_addr[3], pLinkDown->bd_addr[4], pLinkDown->bd_addr[5]);
-
-        DEBUGPrint("result: %d\n", pLinkDown->status);
 
         pInfo = WUDiGetDevInfo(pLinkDown->bd_addr);
         if (pInfo != NULL) {
@@ -2516,8 +3073,8 @@ void WUDSecurityCallback(tBTA_DM_SEC_EVT event, tBTA_DM_SEC* pData) {
 
             if (pLinkDown->status == HCI_ERR_PEER_POWER_OFF) {
                 for (i = 0; i < WUD_MAX_CHANNELS; i++) {
-                    if (WUD_BDCMP(_scArray.regist[WUD_MAX_DEV_ENTRY_FOR_STD + i].addr, pLinkDown->bd_addr) == 0) {
-                        memset(&_scArray.regist[WUD_MAX_DEV_ENTRY_FOR_STD + i], 0, sizeof(SCBtDeviceInfo));
+                    if (WUD_BDCMP(_scArray.info[WUD_MAX_DEV_ENTRY_FOR_STD + i].bd_addr, pLinkDown->bd_addr) == 0) {
+                        memset(&_scArray.info[WUD_MAX_DEV_ENTRY_FOR_STD + i], 0, sizeof(SCBtDeviceInfoSingle));
 
                         _scFlush = TRUE;
                     }
@@ -2527,7 +3084,6 @@ void WUDSecurityCallback(tBTA_DM_SEC_EVT event, tBTA_DM_SEC* pData) {
             p->syncState = WUD_STATE_SYNC_ERROR;
             p->linkedNum--;
         } else {
-            DEBUGPrint("this device in not paired\n");
         }
 
         if (p->linkedNum <= 255 && p->linkedNum >= 250) {
@@ -2538,12 +3094,10 @@ void WUDSecurityCallback(tBTA_DM_SEC_EVT event, tBTA_DM_SEC* pData) {
     }
 
     case BTA_DM_SIG_STRENGTH_EVT: {
-        DEBUGPrint("BTA_DM_SIG_STRENGTH_EVT\n");
         break;
     }
 
     case BTA_DM_BUSY_LEVEL_EVT: {
-        DEBUGPrint("BTA_DM_BUSY_LEVEL_EVT\n");
         break;
     }
     }
@@ -2556,18 +3110,10 @@ void WUDSearchCallback(tBTA_DM_SEARCH_EVT event, tBTA_DM_SEARCH* pData) {
     case BTA_DM_INQ_RES_EVT: {
         tBTA_DM_INQ_RES* pResp = &pData->inq_res;
 
-        // clang-format off
-        DEBUGPrint("INQUIRY RESULT: %02x:%02x:%02x:%02x:%02x:%02x   %02x%02x%02x   %d\n",
-                   pResp->bd_addr[0], pResp->bd_addr[1], pResp->bd_addr[2],
-                   pResp->bd_addr[3], pResp->bd_addr[4], pResp->bd_addr[5],
-                   pResp->dev_class[0], pResp->dev_class[1], pResp->dev_class[2],
-                   pResp->rssi);
-        // clang-format on
-
         _discRssi = pResp->rssi;
 
         if (_wcb.syncSkipChecks == TRUE || (_wcb.syncSkipChecks == FALSE && WUDiGetLinkNum() < WUD_MAX_CHANNELS - 1)) {
-            timeout = 4800;
+            timeout = 6400;
         } else {
             timeout = 32768;
         }
@@ -2577,7 +3123,6 @@ void WUDSearchCallback(tBTA_DM_SEARCH_EVT event, tBTA_DM_SEARCH* pData) {
     }
 
     case BTA_DM_INQ_CMPL_EVT: {
-        DEBUGPrint("INQUIRY_COMPLETED\n");
         break;
     }
 
@@ -2590,34 +3135,23 @@ void WUDSearchCallback(tBTA_DM_SEARCH_EVT event, tBTA_DM_SEARCH* pData) {
         _discResp.services = dmDiscRes->services;
         _discNumResps++;
 
-        // clang-format off
-        DEBUGPrint("DISCOVER RESULT:  %02x:%02x:%02x:%02x:%02x:%02x   %s (%04x)\n",
-                   _discResp.devAddr[0], _discResp.devAddr[1], _discResp.devAddr[2],
-                   _discResp.devAddr[3], _discResp.devAddr[4], _discResp.devAddr[5],
-                   _discResp.devName, _discResp.services);
-        // clang-format on
         break;
     }
 
     case BTA_DM_DISC_CMPL_EVT: {
-        DEBUGPrint("DISCOVER COMPLETED\n");
-
         _wcb.syncState = WUD_STATE_SYNC_CHECK_SEARCH_RESULT;
         break;
     }
 
     case BTA_DM_SEARCH_CANCEL_CMPL_EVT: {
-        DEBUGPrint("SEARCH CANCEL\n\n");
-
-        _discNumResps = 0;
-        memset(&_discResp, 0, sizeof(WUDDiscResp));
+        BTM_VendorSpecificCommand(BT_VSC_NINTENDO_WRITE_PATCH, sizeof(clear_command), clear_command, NULL);
+        ClearDiscoverResult();
 
         _wcb.syncState = WUD_STATE_SYNC_CHECK_SEARCH_RESULT;
         break;
     }
 
     default: {
-        DEBUGPrint("Warning: Search Callback returns invalid event\n");
         break;
     }
     }
@@ -2631,28 +3165,23 @@ void WUDVendorSpecificCallback(UINT8 len, UINT8* pData) {
 
     switch (event) {
     case WUD_VSE_INITIATE_PAIRING: {
-        DEBUGPrint("VSE:- INITIATE_PAIRING\n");
         WUDiAutoSync();
         break;
     }
 
     case WUD_VSE_DELETE_ALL_KEYS: {
-        DEBUGPrint("VSE:- DELETE_ALL_KEYS\n");
         WUDiDeleteAllLinkKeys();
         break;
     }
 
     case WUD_VSE_SI_PORT_STATUS: {
-        DEBUGPrint("VSE:- SI_PORT_STATUS  status = %d\n", pData[1]);
         p->serialPortStatus = pData[1];
         break;
     }
 
     case WUD_VSE_WATCH_DOG_RESET_HW: {
-        DEBUGPrint("VSE:- WATCH_DOG_RESET  HW error = %d\n", pData[1]);
-
         // clang-format off
-        OSPanic(__FILE__, 3484, "MODULE FATAL ERROR\n");
+        OSPanic(__FILE__, 5387, "MODULE FATAL ERROR\n");
         // clang-format on
         break;
     }
@@ -2660,8 +3189,6 @@ void WUDVendorSpecificCallback(UINT8 len, UINT8* pData) {
 }
 
 void WUDDeviceStatusCallback(tBTM_DEV_STATUS status) {
-    DEBUGPrint("WUDDeviceStatusCallback\n");
-
     if (status == BTM_DEV_STATUS_CMD_TOUT) {
         OSReport("---- WARNING: USB FATAL ERROR! ----\n");
     }
@@ -2683,28 +3210,13 @@ void WUDStoredLinkKeyCallback(void* p1) {
     case BTM_CB_EVT_RETURN_LINK_KEYS: {
         pReturn = p1;
 
-        DEBUGPrint("BTM_CB_EVT_RETURN_LINK_KEYS\n");
-
         pPair = (tBTM_BD_ADDR_LINK_KEY_PAIR*)(pReturn + 1);
         i = 0;
 
         while (i < pReturn->num_keys) {
             pInfo = WUDiGetDevInfo(pPair->bd_addr);
 
-            DEBUGPrint("BD_ADDR:  %02x:%02x:%02x:%02x:%02x:%02x\n", pPair->bd_addr[0], pPair->bd_addr[1], pPair->bd_addr[2], pPair->bd_addr[3],
-                       pPair->bd_addr[4], pPair->bd_addr[5]);
-
-            // clang-format off
-            DEBUGPrint("LINKKEY: %02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x\n",
-                       pPair->link_key[0],  pPair->link_key[1],  pPair->link_key[2],  pPair->link_key[3],
-                       pPair->link_key[4],  pPair->link_key[5],  pPair->link_key[6],  pPair->link_key[7],
-                       pPair->link_key[8],  pPair->link_key[9],  pPair->link_key[10], pPair->link_key[11],
-                       pPair->link_key[12], pPair->link_key[13], pPair->link_key[14], pPair->link_key[15]);
-            // clang-format on
-
             if (pInfo == NULL) {
-                DEBUGPrint("this device is not stored in NAND\n");
-
                 pInfo = WUDiGetNewDevInfo();
 
                 if (pInfo == NULL) {
@@ -2732,8 +3244,6 @@ void WUDStoredLinkKeyCallback(void* p1) {
                 }
 
                 WUD_BDCPY(p->pairAddr, pPair->bd_addr);
-                DEBUGPrint("   LAST: %02x:%02x:%02x:%02x:%02x:%02x\n", p->pairAddr[0], p->pairAddr[1], p->pairAddr[2], p->pairAddr[3], p->pairAddr[4],
-                           p->pairAddr[5]);
             }
 
             pPair++;
@@ -2746,18 +3256,12 @@ void WUDStoredLinkKeyCallback(void* p1) {
     case BTM_CB_EVT_READ_STORED_LINK_KEYS: {
         pRead = p1;
 
-        DEBUGPrint("BTM_CB_EVT_READ_STORED_LINK_KEYS\n");
-        DEBUGPrint("  status: %d  max_keys: %d  num_keys: %d\n", pRead->status, pRead->max_keys, pRead->read_keys);
-
         p->linkKeyState = WUD_STATE_LINK_KEY_START;
         break;
     }
 
     case BTM_CB_EVT_WRITE_STORED_LINK_KEYS: {
         pWrite = p1;
-
-        DEBUGPrint("BTM_CB_EVT_WRITE_STORED_LINK_KEYS\n");
-        DEBUGPrint("  status: %d  num_keys: %d\n", pWrite->status, pWrite->num_keys);
 
         p->linkKeyState = WUD_STATE_LINK_KEY_START;
         break;
@@ -2766,11 +3270,7 @@ void WUDStoredLinkKeyCallback(void* p1) {
     case BTM_CB_EVT_DELETE_STORED_LINK_KEYS: {
         pDelete = p1;
 
-        DEBUGPrint("BTM_CB_EVT_DELETE_STORED_LINK_KEYS\n");
-        DEBUGPrint("  status: %d  num_keys: %d\n", pDelete->status, pDelete->num_keys);
-
         if (pDelete->num_keys == 0) {
-            DEBUGPrint("WARNING: no entry is deleted\n");
         }
 
         p->linkKeyState = WUD_STATE_LINK_KEY_START;
@@ -2779,7 +3279,7 @@ void WUDStoredLinkKeyCallback(void* p1) {
 
     default: {
         // clang-format off
-        OSPanic(__FILE__, 3636, "Unknown event\n");
+        OSPanic(__FILE__, 5544, "Unknown event\n");
         // clang-format on
     }
     }
@@ -2790,13 +3290,12 @@ void WUDPowerManagerCallback(BD_ADDR addr, tBTM_PM_STATUS status, UINT16 value, 
 
     WUDDevInfo* pInfo;
 
-    DEBUGPrint("WUDPowerManagerCallback\n");
-    DEBUGPrint("hci_status = %d", hciStatus);
-
     pInfo = WUDiGetDevInfo(addr);
     if (pInfo == NULL) {
         if (WUD_BDCMP(_work.devAddr, addr) == 0) {
             pInfo = &_work;
+        } else {
+            return;
         }
     }
 
@@ -2811,9 +3310,6 @@ void WUDPowerManagerCallback(BD_ADDR addr, tBTM_PM_STATUS status, UINT16 value, 
         break;
     }
     }
-
-    DEBUGPrint(" addr = %02x:%02x:%02x:%02x:%02x:%02x,  status = %d\n", pInfo->devAddr[0], pInfo->devAddr[1], pInfo->devAddr[2], pInfo->devAddr[3],
-               pInfo->devAddr[4], pInfo->devAddr[5], pInfo->status);
 }
 
 BD_ADDR_PTR _WUDGetDevAddr(UINT8 handle) {
@@ -2822,7 +3318,6 @@ BD_ADDR_PTR _WUDGetDevAddr(UINT8 handle) {
 
     if (handle < WUD_MAX_DEV_ENTRY) {
         pAddr = _dev_handle_to_bda[handle];
-
     } else {
         pAddr = NULL;
     }
@@ -2869,33 +3364,55 @@ u8 _WUDGetLinkNumber(void) {
     return num;
 }
 
-// not sure if this is a fakematch or an actual version difference of some kind
-#if SDK_AUG2010
-inline u16 WUDiGetQueueSizeForHandle(u8 dev_handle) {
-#else
-inline u16 WUDiGetQueueSizeForHandle(u32 dev_handle) {
-#endif
-    return _dev_handle_queue_size[dev_handle];
+WUDDevInfo* WUDiGetDiscoverDevice(void) {
+    return &_work;
 }
 
-// see comment for WUDiGetQueueSizeForHandle
-#if SDK_AUG2010
-inline u16 WUDiGetNotAckNumForHandle(u8 dev_handle) {
-#else
-inline u16 WUDiGetNotAckNumForHandle(u32 dev_handle) {
-#endif
-    return _dev_handle_notack_num[dev_handle];
+void WUDSetDeviceHistory(int index, BD_ADDR_PTR pAddr) {
+    if (pAddr == NULL) {
+        memset(&_scArray.info[WUD_MAX_DEV_ENTRY_FOR_STD + index], 0, sizeof(SCBtDeviceInfoSingle));
+    } else {
+        WUD_BDCPY(_scArray.info[WUD_MAX_DEV_ENTRY_FOR_STD + index].bd_addr, pAddr);
+    }
+
+    _scFlush = TRUE;
 }
 
-void _WUDEnableTestMode() {
-    DEBUGPrint("_WUDEnableTestMode\n");
+BOOL WUDIsLatestDevice(int index, BD_ADDR_PTR pAddr) {
+    if (pAddr == NULL) {
+        return FALSE;
+    }
+
+    return WUD_BDCMP(_scArray.info[WUD_MAX_DEV_ENTRY_FOR_STD + index].bd_addr, pAddr) == 0;
 }
 
-void _WUDStartSyncDevice() {
-    DEBUGPrint("_WUDStartSyncDevice()\n");
+void WUDUpdateSCSetting(void) {
+    if (_scFlush && SCSetBtDeviceInfoArray(&_scArray)) {
+        SCFlushAsync(NULL);
+        _scFlush = FALSE;
+    }
 }
 
-void _WUDDeleteStoreDevice() {
-    DEBUGPrint("_WUDDeleteStoreDevice()\n");
-    DEBUGPrint("dev number = %d\n", 0);
+void WUDiSetDevAddrForHandle(u8 handle, BD_ADDR_PTR pAddr) {
+    _dev_handle_to_bda[handle] = pAddr;
+}
+
+BD_ADDR_PTR WUDiGetDevAddrForHandle(u8 handle) {
+    return _dev_handle_to_bda[handle];
+}
+
+void WUDiSetQueueSizeForHandle(u8 handle, u16 size) {
+    _dev_handle_queue_size[handle] = size;
+}
+
+u16 WUDiGetQueueSizeForHandle(u8 handle) {
+    return _dev_handle_queue_size[handle];
+}
+
+void WUDiSetNotAckNumForHandle(u8 handle, u16 num) {
+    _dev_handle_notack_num[handle] = num;
+}
+
+u16 WUDiGetNotAckNumForHandle(u8 handle) {
+    return _dev_handle_notack_num[handle];
 }

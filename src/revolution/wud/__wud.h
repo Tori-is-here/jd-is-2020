@@ -22,7 +22,16 @@ extern "C" {
 
 #define WUD_DEV_NAME_IS_CNT_01(NAME)                                           \
     WUD_DEV_NAME_IS(NAME, "Nintendo RVL-CNT-01")
+
+#define WUD_DEV_NAME_IS_WBC(NAME)                                              \
+    WUD_DEV_NAME_IS(NAME, "Nintendo RVL-WBC")
 // clang-format on
+
+#define WUD_HH_ATTR_MASK                                                       \
+    (BTA_HH_SEC_REQUIRED | BTA_HH_BATTERY_POWER | BTA_HH_REMOTE_WAKE | BTA_HH_SUP_TOUT_AVLBL | BTA_HH_RECONN_INIT)
+
+// Settings entry reserved for the balance board
+#define WUD_WBC_ENTRY 14
 
 typedef enum {
     WUD_STATE_SYNC_START = 0,
@@ -52,6 +61,10 @@ typedef enum {
     WUD_STATE_SYNC_SC_FLUSH = 25,
     WUD_STATE_SYNC_CANCEL_SEARCH = 26,
     WUD_STATE_SYNC_WAIT_FOR_START_SEARCH = 29,
+    WUD_STATE_SYNC_WBC_OPEN = 100,
+    WUD_STATE_SYNC_WBC_SEEK = 101,
+    WUD_STATE_SYNC_WBC_WRITE = 102,
+    WUD_STATE_SYNC_WBC_CLOSE = 103,
     WUD_STATE_SYNC_ERROR = 255,
 } WUDSyncState;
 
@@ -63,7 +76,11 @@ typedef enum {
     WUD_STATE_DELETE_CLEANUP_SETTING = 5,
     WUD_STATE_DELETE_6 = 6,
     WUD_STATE_DELETE_7 = 7,
-    WUD_STATE_DELETE_DONE = 8
+    WUD_STATE_DELETE_DONE = 8,
+    WUD_STATE_DELETE_WBC_OPEN = 100,
+    WUD_STATE_DELETE_WBC_SEEK = 101,
+    WUD_STATE_DELETE_WBC_WRITE = 102,
+    WUD_STATE_DELETE_WBC_CLOSE = 103,
 } WUDDeleteState;
 
 typedef enum {
@@ -92,11 +109,25 @@ typedef enum {
 typedef enum {
     WUD_STATE_INIT_START = 0,
     WUD_STATE_INIT_WAIT_FOR_INITIALIZATION = 1,
-    WUD_STATE_INIT_GET_DEV_INFO = 2,
-    WUD_STATE_INIT_DONE = 3,
-    WUD_STATE_INIT_INITIALIZED = 4,
+    WUD_STATE_INIT_WAIT_FOR_SC = 2,
+    WUD_STATE_INIT_IMPORT_WBC = 3,
+    WUD_STATE_INIT_GET_DEV_INFO = 4,
+    WUD_STATE_INIT_FLUSH = 5,
+    WUD_STATE_INIT_DONE = 6,
+    WUD_STATE_INIT_INITIALIZED = 7,
     WUD_STATE_INIT_ERROR = 255,
 } WUDInitState;
+
+typedef enum {
+    WUD_STATE_WBC_START = 0,
+    WUD_STATE_WBC_OPEN = 1,
+    WUD_STATE_WBC_SEEK = 2,
+    WUD_STATE_WBC_READ = 3,
+    WUD_STATE_WBC_CHECK = 4,
+    WUD_STATE_WBC_CLOSE = 5,
+    WUD_STATE_WBC_DONE = 6,
+    WUD_STATE_WBC_ERROR = 255,
+} WUDWBCState;
 
 typedef enum {
     WUD_STATE_SHUTDOWN_START = 0,
@@ -138,6 +169,16 @@ typedef struct WUDPatchList {
 
 #define WUD_PATCH_BUFFER_SIZE 0xFF
 #define WUD_MAX_PATCHES (WUD_PATCH_BUFFER_SIZE / (s32)sizeof(WUDPatchCmd))
+
+// Balance board pairing, as stored in the save file of one title
+typedef struct WUDWBCInfo {
+    /* 0x00 */ BD_ADDR devAddr;
+    /* 0x06 */ LINK_KEY linkKey;
+    /* 0x16 */ char devName[64];
+    /* 0x56 */ u8 unk_0x56[0x80 - 0x56];
+    /* 0x80 */ u32 checkSum;
+    /* 0x84 */ u8 pad[0xA0 - 0x84];
+} WUDWBCInfo;
 
 typedef struct WUDCB {
     /* 0x000 */ WUDSyncDeviceCallback syncStdCB;
@@ -198,7 +239,10 @@ typedef struct WUDCB {
     /* 0x6C4 */ u16 bufferStatus0;
     /* 0x6C6 */ u16 bufferStatus1;
 #if SDK_AUG2010
-    /* 0x748 */ u8 unk_0x748[0x750 - 0x748];
+    /* 0x748 */ u8 initWait;
+    /* 0x749 */ s8 searchWait;
+    /* 0x74A */ s16 incomingWait;
+    /* 0x74C */ u8 unk_0x74C[0x750 - 0x74C];
 #endif
 } WUDControlBlock;
 
@@ -216,13 +260,15 @@ extern BD_ADDR_PTR _dev_handle_to_bda[WUD_MAX_DEV_ENTRY];
 extern u16 _dev_handle_queue_size[WUD_MAX_DEV_ENTRY];
 extern u16 _dev_handle_notack_num[WUD_MAX_DEV_ENTRY];
 
-#if SDK_AUG2010
-u16 WUDiGetQueueSizeForHandle(u8 dev_handle);
-u16 WUDiGetNotAckNumForHandle(u8 dev_handle);
-#else
-u16 WUDiGetQueueSizeForHandle(u32 dev_handle);
-u16 WUDiGetNotAckNumForHandle(u32 dev_handle);
-#endif
+BOOL WUDiIsWBCEnabled(void);
+WUDDevInfo* WUDiGetDiscoverDevice(void);
+
+void WUDiSetDevAddrForHandle(u8 handle, BD_ADDR_PTR pAddr);
+BD_ADDR_PTR WUDiGetDevAddrForHandle(u8 handle);
+void WUDiSetQueueSizeForHandle(u8 handle, u16 size);
+u16 WUDiGetQueueSizeForHandle(u8 handle);
+void WUDiSetNotAckNumForHandle(u8 handle, u16 num);
+u16 WUDiGetNotAckNumForHandle(u8 handle);
 
 /* wud/WUDHidHost.c */
 void WUDHidHostCallback(tBTA_HH_EVT event, tBTA_HH *p_data);

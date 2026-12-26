@@ -99,7 +99,7 @@ BOOL OnShutdown(BOOL final, u32 event) {
                     }
                     OSCancelAlarm(&_managerAlarm);
                     WUDSetHidRecvCallback(NULL);
-                    WUDShutdown();
+                    WUDShutdown(FALSE);
                 }
                 ret = FALSE;
                 break;
@@ -112,7 +112,7 @@ BOOL OnShutdown(BOOL final, u32 event) {
                     BTA_DmSendHciReset();
                     OSCancelAlarm(&_managerAlarm);
                     WUDSetHidRecvCallback(NULL);
-                    WUDShutdown();
+                    WUDShutdown(FALSE);
                 }
                 ret = FALSE;
                 break;
@@ -2538,7 +2538,7 @@ void __WPADShutdown() {
 void WPADiShutdown() {
     OSCancelAlarm(&_managerAlarm);
     WUDSetHidRecvCallback(NULL);
-    WUDShutdown();
+    WUDShutdown(FALSE);
 }
 
 BOOL WPADCancelSyncDevice() {
