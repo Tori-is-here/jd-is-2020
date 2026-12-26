@@ -456,7 +456,7 @@ def write(owner, rows, called, dol_sections, only=None):
                     end = (s[1] + 7) & ~7
                 limit = [x for x in claims[sec] if x > r["extents"][sec][0]]
                 end = min([end, dol_sections[sec][1], *limit])
-            extra = " align:16" if sec == ".text" and r["name"].startswith("revolution/") else ""
+            extra = " align:16" if sec == ".text" and r["name"].startswith(("revolution/", "homebuttonLib/")) else ""
             lines.append(f"\t{sec:<11} start:0x{lo:08X} end:0x{end:08X}{extra}")
         units[r["name"]] = (f"{r['name']}:", lines)
         replaced.update(r["names"])
@@ -467,7 +467,9 @@ def write(owner, rows, called, dol_sections, only=None):
     begin = [s[0] for s in spans]
     placed_names = {v[1] for v in replaced.values() if v[3] != 0}
     labels = {r["name"] for r in rows if "type:label" in r["attrs"]}
-    rename = {a: n for n, a in called.items() if a not in replaced and n not in placed_names | labels}
+    # Only generated names change: identical functions from two files share one copy.
+    named = {r["addr"] for r in rows if not re.match(r"(fn|lbl|gap|jumptable)_", r["name"])}
+    rename = {a: n for n, a in called.items() if a not in replaced and a not in named and n not in placed_names | labels}
     placed_names |= set(rename.values())
     taken = {}
     out = []

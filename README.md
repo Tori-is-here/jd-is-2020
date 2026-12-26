@@ -38,7 +38,7 @@ On Windows, `tools/backup.ps1` saves the source, configuration and git history t
 Credits
 -------
 
-The Wii SDK, C library, runtime and MetroTRK sources under `src/revolution`, `src/PowerPC_EABI_Support`, `src/TRK_MINNOW_DOLPHIN` and the matching headers are adapted from [zeldaret/tp](https://github.com/zeldaret/tp), which is released under CC0-1.0. The project layout comes from [dtk-template](https://github.com/encounter/dtk-template), also CC0-1.0.
+The Wii SDK, C library, runtime and MetroTRK sources under `src/revolution`, `src/homebuttonLib`, `src/PowerPC_EABI_Support`, `src/TRK_MINNOW_DOLPHIN` and the matching headers are adapted from [zeldaret/tp](https://github.com/zeldaret/tp), which is released under CC0-1.0. The project layout comes from [dtk-template](https://github.com/encounter/dtk-template), also CC0-1.0.
 
 `src/zlib` is [zlib](https://zlib.net) 1.2.3 by Jean-loup Gailly and Mark Adler, under the zlib license (see `src/zlib/zlib.h`). `gzio.c`, `uncompr.c`, `zlib.h`, `zutil.c` and `zutil.h` have been altered to match the game, and each says so at the top.
 

@@ -28,6 +28,91 @@ revolution/mem/mem_allocator.c:
 revolution/mem/mem_list.c:
 	.text       start:0x8000FF70 end:0x80010090 align:16
 
+homebuttonLib/nw4hbm/lyt/lyt_animation.cpp:
+	.text       start:0x8001C530 end:0x8001D0E0 align:16
+	.rodata     start:0x806A4838 end:0x806A4858
+	.data       start:0x806D8400 end:0x806D8480
+
+homebuttonLib/nw4hbm/lyt/lyt_arcResourceAccessor.cpp:
+	.text       start:0x8001D0E0 end:0x8001D480 align:16
+	.data       start:0x806D8480 end:0x806D8500
+
+homebuttonLib/nw4hbm/lyt/lyt_drawInfo.cpp:
+	.text       start:0x8001E440 end:0x8001E4C0 align:16
+	.rodata     start:0x806A4868 end:0x806A4870
+	.data       start:0x806D85E8 end:0x806D8618
+
+homebuttonLib/nw4hbm/lyt/lyt_group.cpp:
+	.text       start:0x8001E4C0 end:0x8001E810 align:16
+	.data       start:0x806D8618 end:0x806D8640
+
+homebuttonLib/nw4hbm/lyt/lyt_layout.cpp:
+	.text       start:0x8001E810 end:0x8001F4AC align:16
+	.rodata     start:0x806A4870 end:0x806A4878
+	.data       start:0x806D8640 end:0x806D8690
+	.bss        start:0x80732458 end:0x80732460
+
+homebuttonLib/nw4hbm/lyt/lyt_material.cpp:
+	.text       start:0x8001F7E0 end:0x80022720 align:16
+	.rodata     start:0x806A4878 end:0x806A48A8
+	.data       start:0x806D8690 end:0x806D8718
+
+homebuttonLib/nw4hbm/math/math_triangular.cpp:
+	.text       start:0x800277F0 end:0x800278DC align:16
+	.rodata     start:0x806A4900 end:0x806A4928
+	.data       start:0x806D89D0 end:0x806D9AE8
+
+homebuttonLib/nw4hbm/ut/ut_binaryFileFormat.cpp:
+	.text       start:0x80027AA0 end:0x80027B20 align:16
+
+homebuttonLib/nw4hbm/ut/ut_CharStrmReader.cpp:
+	.text       start:0x80027B20 end:0x80027C40 align:16
+
+homebuttonLib/nw4hbm/ut/ut_CharWriter.cpp:
+	.text       start:0x80027C40 end:0x80029600 align:16
+	.rodata     start:0x806A4928 end:0x806A4948
+	.bss        start:0x80732480 end:0x80732498
+
+homebuttonLib/nw4hbm/ut/ut_Font.cpp:
+	.text       start:0x80029600 end:0x800296B0 align:16
+	.data       start:0x806D9AE8 end:0x806D9B18
+
+homebuttonLib/nw4hbm/ut/ut_LinkList.cpp:
+	.text       start:0x800296B0 end:0x800297BC align:16
+
+homebuttonLib/sound/syn.cpp:
+	.text       start:0x800319C0 end:0x80031E60 align:16
+	.bss        start:0x80732B88 end:0x80733058
+
+homebuttonLib/sound/synctrl.cpp:
+	.text       start:0x80031E60 end:0x80032300 align:16
+	.data       start:0x806DA8D8 end:0x806DAAD8
+
+homebuttonLib/sound/synenv.cpp:
+	.text       start:0x80032300 end:0x800326E0 align:16
+	.rodata     start:0x806A4968 end:0x806A4988
+
+homebuttonLib/sound/synmix.cpp:
+	.text       start:0x800326E0 end:0x80032820 align:16
+	.data       start:0x806DAAD8 end:0x806DAE68
+
+homebuttonLib/sound/synpitch.cpp:
+	.text       start:0x80032820 end:0x80032998 align:16
+	.rodata     start:0x806A4988 end:0x806A49A0
+	.data       start:0x806DAE68 end:0x806DB258
+
+homebuttonLib/sound/synsample.cpp:
+	.text       start:0x80032EE0 end:0x80032F20 align:16
+
+homebuttonLib/sound/synvoice.cpp:
+	.text       start:0x80032F20 end:0x800330D0 align:16
+
+homebuttonLib/sound/seq.cpp:
+	.text       start:0x800330D0 end:0x800339F8 align:16
+	.rodata     start:0x806A49A0 end:0x806A49C8
+	.data       start:0x806DB258 end:0x806DB2D8
+	.bss        start:0x80733058 end:0x80733060
+
 revolution/base/PPCArch.c:
 	.text       start:0x8003B5D0 end:0x8003B7F0 align:16
 	.data       start:0x806DB410 end:0x806DB448
