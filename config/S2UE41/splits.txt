@@ -773,8 +773,11 @@ revolution/wpad/WPAD.c:
 
 revolution/wpad/WPADHIDParser.c:
 	.text       start:0x80083DE0 end:0x80089040 align:16
+	.rodata     start:0x806A4FF8 end:0x806A5028
 	.data       start:0x806F2528 end:0x806F2628
 	.sbss       start:0x8072CA80 end:0x8072CA98
+	.sdata2     start:0x8072DC58 end:0x8072DCD0
+	.bss        start:0x807605C0 end:0x80760610
 
 revolution/wpad/WPADEncrypt.c:
 	.text       start:0x80089040 end:0x80089F00 align:16
@@ -793,7 +796,7 @@ revolution/wud/WUD.c:
 	.sdata      start:0x8072ACC0 end:0x8072ACD0
 	.sbss       start:0x8072CAA0 end:0x8072CAD8
 	.sdata2     start:0x8072DCD0 end:0x8072DCD8
-	.bss        start:0x80760620 end:0x807627C8
+	.bss        start:0x80760620 end:0x807627C8 align:32
 
 revolution/usb/usb.c:
 	.text       start:0x800BD9F0 end:0x800BEF30 align:16

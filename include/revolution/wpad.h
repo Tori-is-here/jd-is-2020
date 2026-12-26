@@ -65,6 +65,8 @@ extern "C" {
 #define WPAD_DEV_BULK_7           27
 #define WPAD_DEV_BULK_8           28
 
+#define WPAD_DEV_DRAWING          29
+
 #define WPAD_DEV_MPLS_PT_FUTURE     250
 #define WPAD_DEV_FUTURE             251
 #define WPAD_DEV_NOT_SUPPORTED      252 // invalid device mode?
