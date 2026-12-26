@@ -386,7 +386,7 @@ config.libs = [
             Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/arith.c"),
             Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/buffer_io.c"),
             Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/direct_io.c"),
-            Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/extras.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/extras.c"),
             Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/file_io.c"),
             Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/math_api.c"),
             Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/mbstring.c"),
@@ -398,7 +398,7 @@ config.libs = [
             Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/signal.c"),
             Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/string.c"),
             Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/strtold.c"),
-            Object(NonMatching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/strtoul.c"),
+            Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/strtoul.c"),
             Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/wchar_io.c"),
             Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/wmem.c"),
             Object(Matching, "PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/wprintf.c"),
@@ -456,21 +456,21 @@ config.libs = [
         "axfx",
         [
             Object(Matching, "revolution/axfx/AXFXReverbHi.c"),
-            Object(NonMatching, "revolution/axfx/AXFXReverbHiExp.c"),
+            Object(Matching, "revolution/axfx/AXFXReverbHiExp.c"),
         ],
     ),
     RevolutionLib(
         "base",
         [
-            Object(NonMatching, "revolution/base/PPCArch.c"),
+            Object(Matching, "revolution/base/PPCArch.c"),
         ],
     ),
     RevolutionLib(
         "dsp",
         [
-            Object(NonMatching, "revolution/dsp/dsp.c"),
+            Object(Matching, "revolution/dsp/dsp.c"),
             Object(Matching, "revolution/dsp/dsp_debug.c"),
-            Object(NonMatching, "revolution/dsp/dsp_task.c"),
+            Object(Matching, "revolution/dsp/dsp_task.c"),
         ],
     ),
     RevolutionLib(
@@ -522,7 +522,7 @@ config.libs = [
         [
             Object(Matching, "revolution/gx/GXAttr.c"),
             Object(Matching, "revolution/gx/GXBump.c"),
-            Object(NonMatching, "revolution/gx/GXDisplayList.c"),
+            Object(Matching, "revolution/gx/GXDisplayList.c"),
             Object(NonMatching, "revolution/gx/GXFifo.c"),
             Object(Matching, "revolution/gx/GXFrameBuf.c"),
             Object(NonMatching, "revolution/gx/GXGeometry.c"),
@@ -576,7 +576,7 @@ config.libs = [
         [
             Object(NonMatching, "revolution/os/OS.c"),
             Object(NonMatching, "revolution/os/OSAlarm.c"),
-            Object(NonMatching, "revolution/os/OSAlloc.c"),
+            Object(Matching, "revolution/os/OSAlloc.c"),
             Object(Matching, "revolution/os/OSAudioSystem.c"),
             Object(NonMatching, "revolution/os/OSCache.c"),
             Object(Matching, "revolution/os/OSContext.c"),
@@ -597,12 +597,12 @@ config.libs = [
             Object(Matching, "revolution/os/OSPlayTime.c"),
             Object(Matching, "revolution/os/OSReboot.c"),
             Object(NonMatching, "revolution/os/OSReset.c"),
-            Object(NonMatching, "revolution/os/OSRtc.c"),
+            Object(Matching, "revolution/os/OSRtc.c"),
             Object(Matching, "revolution/os/OSStateFlags.c"),
             Object(NonMatching, "revolution/os/OSStateTM.c"),
             Object(Matching, "revolution/os/OSSync.c"),
             Object(NonMatching, "revolution/os/OSThread.c"),
-            Object(NonMatching, "revolution/os/OSTime.c"),
+            Object(Matching, "revolution/os/OSTime.c"),
             Object(NonMatching, "revolution/os/OSUtf.c"),
             Object(NonMatching, "revolution/os/__ppc_eabi_init.cpp", extra_cflags=["-ipa off"]),
             Object(NonMatching, "revolution/os/__start.c"),
@@ -618,7 +618,7 @@ config.libs = [
         "sc",
         [
             Object(NonMatching, "revolution/sc/scapi.c"),
-            Object(NonMatching, "revolution/sc/scapi_prdinfo.c"),
+            Object(Matching, "revolution/sc/scapi_prdinfo.c"),
             Object(NonMatching, "revolution/sc/scsystem.c"),
         ],
     ),
@@ -638,7 +638,7 @@ config.libs = [
     RevolutionLib(
         "usb",
         [
-            Object(NonMatching, "revolution/usb/usb.c"),
+            Object(Matching, "revolution/usb/usb.c"),
         ],
     ),
     RevolutionLib(
