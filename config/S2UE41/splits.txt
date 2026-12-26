@@ -577,6 +577,20 @@ TRK_MINNOW_DOLPHIN/gamedev/cust_connection/utils/common/CircleBuffer.c:
 TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Processor/ppc/Generic/flush_cache.c:
 	.text       start:0x80068B3C end:0x80068B74
 
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/main_TRK.c:
+	.text       start:0x80068B74 end:0x80068BB0
+	.sbss       start:0x8072C910 end:0x8072C918
+
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/mainloop.c:
+	.text       start:0x80068BB0 end:0x80068C9C
+
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/mem_TRK.c:
+	.text       start:0x80068C9C end:0x80068F00
+
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/dispatch.c:
+	.text       start:0x80068F00 end:0x80069020
+	.data       start:0x806EFD88 end:0x806EFDF8
+
 TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk.c:
 	.text       start:0x80069020 end:0x80069344
 	.data       start:0x806EFDF8 end:0x806EFE38
@@ -589,16 +603,50 @@ TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/dolphin_trk_glue.c:
 	.sdata2     start:0x8072DC10 end:0x8072DC18
 	.bss        start:0x80751E88 end:0x80751EB0
 
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/notify.c:
+	.text       start:0x800696DC end:0x8006976C
+
 TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/nubevent.c:
 	.text       start:0x8006976C end:0x80069908
 	.data       start:0x806EFF20 end:0x806EFF40
 	.bss        start:0x80751EB0 end:0x80751ED8
 
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/nubinit.c:
+	.text       start:0x80069908 end:0x80069A58
+	.data       start:0x806EFF40 end:0x806EFF60
+	.sbss       start:0x8072C928 end:0x8072C930
+
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/serpoll.c:
+	.text       start:0x80069A58 end:0x80069B90
+	.sbss       start:0x8072C930 end:0x8072C938
+
 TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/string_TRK.c:
 	.text       start:0x80069B90 end:0x80069BAC
 
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/support.c:
+	.text       start:0x80069BAC end:0x8006A1D0
+	.data       start:0x806EFF60 end:0x806EFFA8
+
 TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Os/dolphin/targcont.c:
 	.text       start:0x8006A1D0 end:0x8006A204
+
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Processor/ppc/Generic/mpc_7xx_603e.c:
+	.text       start:0x8006A204 end:0x8006A52C
+
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/msg.c:
+	.text       start:0x8006A52C end:0x8006A590
+	.data       start:0x806EFFA8 end:0x806EFFD0
+	.sbss       start:0x8072C938 end:0x8072C940
+
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/msgbuf.c:
+	.text       start:0x8006A590 end:0x8006AD9C
+	.data       start:0x806EFFD0 end:0x806EFFF8
+	.bss        start:0x80751ED8 end:0x80753880
+
+TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Portable/msghndlr.c:
+	.text       start:0x8006AD9C end:0x8006BD20
+	.data       start:0x806EFFF8 end:0x806F0060
+	.sbss       start:0x8072C940 end:0x8072C948
 
 TRK_MINNOW_DOLPHIN/debugger/embedded/MetroTRK/Export/mslsupp.c:
 	.text       start:0x8006BD20 end:0x8006C13C
