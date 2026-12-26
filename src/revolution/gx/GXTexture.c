@@ -707,6 +707,7 @@ u16 GXGetTlutObjNumEntries(const GXTlutObj* tlut_obj) {
 void GXLoadTlut(GXTlutObj* tlut_obj, u32 tlut_name) {
     __GXTlutRegionInt* r;
     u32 tlut_offset;
+    u32 tlut;
     __GXTlutObjInt* t = (__GXTlutObjInt *)tlut_obj;
 
     ASSERTMSGLINE(1434, tlut_obj, "TLut Object Pointer is null");
@@ -720,8 +721,13 @@ void GXLoadTlut(GXTlutObj* tlut_obj, u32 tlut_name) {
     GX_WRITE_RAS_REG(r->loadTlut1);
     __GXFlushTextureState();
     tlut_offset = r->loadTlut1 & 0x3FF;
-    SET_REG_FIELD(1455, t->tlut, 10, 0, tlut_offset);
-    r->tlutObj = *t;
+    tlut = t->tlut;
+    SET_REG_FIELD(1455, tlut, 10, 0, tlut_offset);
+    r->tlutObj.tlut = tlut;
+    r->tlutObj.loadTlut0 = t->loadTlut0;
+    // Copies the padding after numEntries as well
+    *(u32*)&r->tlutObj.numEntries = *(u32*)&t->numEntries;
+    t->tlut = tlut;
 }
 
 void GXInitTexCacheRegion(GXTexRegion* region, u8 is_32b_mipmap, u32 tmem_even, GXTexCacheSize size_even, u32 tmem_odd, GXTexCacheSize size_odd) {

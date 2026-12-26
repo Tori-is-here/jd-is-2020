@@ -413,7 +413,7 @@ int OSCreateThread(OSThread* thread, void* (*func)(void*), void* param, void* st
     ASSERTMSGLINE(910, ((priority >= OS_PRIORITY_MIN) && (priority <= OS_PRIORITY_MAX)), "OSCreateThread(): priority out of range (0 <= priority <= 31).");
 
     // why check this for an assert just to check it again right after?
-    if ((priority < OS_PRIORITY_MIN) || (priority > OS_PRIORITY_MAX)) {
+    if (!(OS_PRIORITY_MIN <= priority && priority <= OS_PRIORITY_MAX)) {
         return 0;
     }
 

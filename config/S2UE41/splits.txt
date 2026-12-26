@@ -227,7 +227,7 @@ revolution/dvd/dvdDeviceError.c:
 	.bss        start:0x8073AC40 end:0x8073AC60
 
 revolution/dvd/dvd_broadway.c:
-	.text       start:0x800509E0 end:0x80052EEC align:16
+	.text       start:0x800509E0 end:0x80053058 align:16
 	.data       start:0x806EA3A0 end:0x806EB2A8
 	.sdata      start:0x8072AA28 end:0x8072AA38
 	.sbss       start:0x8072C5D8 end:0x8072C600
@@ -527,7 +527,8 @@ PowerPC_EABI_Support/Runtime/Src/NMWException.cp:
 	.sdata      start:0x8072B758 end:0x8072B760
 
 PowerPC_EABI_Support/Runtime/Src/runtime.c:
-	.text       start:0x803AFF34 end:0x803B0754
+	.text       start:0x803AFED8 end:0x803B0754
+	.rodata     start:0x806AB2B8 end:0x806AB2D0
 
 Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
 	.text       start:0x803B07FC end:0x803B086C

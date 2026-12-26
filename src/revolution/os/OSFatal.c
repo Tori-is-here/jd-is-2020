@@ -111,8 +111,8 @@ static void ConfigureVideo(u16 xfbW, u16 xfbH) {
     mode.viHeight = xfbH;
 
     switch (VIGetTvFormat()) {
-    case 2:
     case 0:
+    case 2:
         if (__VIRegs[54] & 1) {
             mode.viTVmode = 2;
             mode.viYOrigin = 0;

@@ -301,6 +301,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("manifest")
     p.add_argument("--write", action="store_true")
+    p.add_argument("--only", nargs="+", metavar="NAME", help="with --write, change only these files")
     p.add_argument("--report")
     args = p.parse_args()
 
@@ -395,10 +396,10 @@ def main():
     if args.report:
         Path(args.report).write_text(json.dumps(results, indent=1))
     if args.write:
-        write(owner, rows, placer.known, dol_sections)
+        write(owner, rows, placer.known, dol_sections, args.only)
 
 
-def write(owner, rows, called, dol_sections):
+def write(owner, rows, called, dol_sections, only=None):
     split_path = CONFIG / "splits.txt"
     blocks = [b for b in split_path.read_text().strip().split("\n\n")]
     header, units = blocks[0], {}
@@ -428,9 +429,12 @@ def write(owner, rows, called, dol_sections):
         return known[sec][k] if k >= 0 and addr < known[sec][k][1] else None
 
     replaced = {}
-    for r in owner.values():
+    chosen = [r for r in owner.values() if not only or r["name"] in only]
+    if only and (absent := set(only) - {r["name"] for r in chosen}):
+        raise SystemExit(f"not placed: {sorted(absent)}")
+    for r in chosen:
         lines = []
-        for sec, (lo, hi) in r["extents"].items():
+        for sec, (lo, hi) in sorted(r["extents"].items()):
             if sec in ("extab", "extabindex", ".ctors", ".dtors"):
                 end = hi
             elif sec in (".text", ".init"):
@@ -491,7 +495,7 @@ def write(owner, rows, called, dol_sections):
         rank.setdefault(r["sec"], len(rank))
     out.sort(key=lambda x: (rank.get(x[1], 99), x[0]))
     (CONFIG / "symbols.txt").write_text("".join(f"{n} = {s}:0x{a:08X}; // {t}\n" for a, s, n, t in out), newline="\n")
-    print(f"wrote {len(owner)} splits and {len(replaced)} symbols")
+    print(f"wrote {len(chosen)} splits and {len(replaced)} symbols")
 
 
 if __name__ == "__main__":

@@ -50,7 +50,7 @@ static void WriteProjPS(const __REGISTER f32 proj[6], __REGISTER volatile void* 
 static void Copy6Floats(const __REGISTER f32 src[6], __REGISTER volatile f32* dest) {
     __REGISTER f32 ps01, ps23, ps45;
 
-    asm {
+    asm volatile {
         psq_l  ps01,  0(src), 0, 0
         psq_l  ps23,  8(src), 0, 0
         psq_l  ps45, 16(src), 0, 0

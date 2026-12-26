@@ -225,8 +225,7 @@ void GXSetCullMode(GXCullMode mode) {
     default:            hwMode = mode;          break;
     }
 #else
-    hwMode = (mode >> 1) & 1;
-    __rlwimi(hwMode, mode, 1, 30, 30);
+    hwMode = ((mode << 1) & 2) | ((mode >> 1) & 1);
 #endif
 
     SC_GEN_MODE_SET_REJECT_EN(577, __GXData->genMode, hwMode);

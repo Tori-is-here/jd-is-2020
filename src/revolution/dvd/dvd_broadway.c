@@ -6,19 +6,17 @@ IOSFd DiFD = -1;
 
 static volatile u8 requestInProgress = FALSE;
 static u8 breakRequested;
-static u8 callbackInProgress;
+static u8 callbackInProgress = FALSE;
 
 static u32 registerBuf[8] ATTRIBUTE_ALIGN(32);
 static u32 statusRegister[8] ATTRIBUTE_ALIGN(32);
 static u32 controlRegister[8] ATTRIBUTE_ALIGN(32);
 static s32 lastTicketError[8] ATTRIBUTE_ALIGN(32);
-
-static u32 readLength;
-static u32 spinUpValue;
+// Names unknown: only used by functions that are not in the game
+static u32 coverStatus[8] ATTRIBUTE_ALIGN(32);
+static u32 coverReg[8] ATTRIBUTE_ALIGN(32);
 
 static diRegVals_t diRegValCache ATTRIBUTE_ALIGN(32);
-
-static u8 DVDLowInitCalled = FALSE;
 
 typedef enum callbackType {
     BOGUS_TYPE = 0,
@@ -30,6 +28,8 @@ typedef enum callbackType {
 static int freeCommandBuf = 0;
 static diCommand_t* diCommand;
 static char* pathBuf;
+static u32 readLength;
+static u32 spinUpValue;
 
 typedef struct dvdContext {
     DVDLowCallback callback;
@@ -42,6 +42,7 @@ typedef struct dvdContext {
 
 static int freeDvdContext = 0;
 static u8 dvdContextsInited = FALSE;
+static u8 DVDLowInitCalled = FALSE;
 static dvdContext_t dvdContexts[4] ATTRIBUTE_ALIGN(32);
 static IOSIoVector ioVec[10] ATTRIBUTE_ALIGN(32);
 
@@ -82,7 +83,7 @@ static BOOL allocateStructures(void) {
     return TRUE;    
 }
 
-static void initDvdContexts(void) {
+void initDvdContexts(void) {
     {
         u32 i;
 
@@ -644,9 +645,13 @@ BOOL DVDLowRequestError(DVDLowCallback callback) {
     return TRUE;
 }
 
-BOOL DVDLowSetSpinupFlag(u32 spinUp) {
-    "(DVDLowSetSpinupFlag): Synch functions can't be called in callbacks\n";  // dead string
+// NOTE: not in the game and name unknown, needed for string data
+BOOL DVDLowSetSpinupFlagSync() {
+    OSReport("(DVDLowSetSpinupFlag): Synch functions can't be called in callbacks\n");
+    return TRUE;
+}
 
+BOOL DVDLowSetSpinupFlag(u32 spinUp) {
     spinUpValue = spinUp;
     return TRUE;
 }
@@ -702,6 +707,7 @@ BOOL DVDLowAudioBufferConfig(u8 enable, u32 size, DVDLowCallback callback) {
 u32 DVDLowGetCoverStatus() {
     OSReport("(DVDLowGetCoverStatus): Synch functions can't be called in callbacks\n");
     OSReport("@@@ (DVDLowGetCoverStatus) IOS_Ioctl returned error: %d\n");
+    coverStatus[0] = 0;
     return TRUE;
 }
 
@@ -864,6 +870,7 @@ BOOL DVDLowSeek(u32 wordOffset, DVDLowCallback callback) {
 BOOL DVDLowGetCoverReg() {
     OSReport("(DVDLowGetCoverReg): Synch functions can't be called in callbacks\n");
     OSReport("@@@ (DVDLowGetCoverReg) IOS_Ioctl returned error: %d\n");
+    coverReg[0] = 0;
     return TRUE;
 }
 
@@ -887,7 +894,7 @@ BOOL DVDLowPrepareCoverRegister(DVDLowCallback callback) {
     diCommand[freeCommandBuf].theCommand = 0x7A;
     requestInProgress = TRUE;
     dvdContext = newContext(callback, 1);
-    rv = IOS_IoctlAsync(DiFD, 0x7A, &diCommand[freeCommandBuf], sizeof(diCommand_t), registerBuf, sizeof(registerBuf), doTransactionCallback, dvdContext);
+    rv = IOS_IoctlAsync(DiFD, 0x7A, &diCommand[freeCommandBuf], sizeof(diCommand_t), registerBuf, sizeof(registerBuf), doPrepareCoverRegisterCallback, dvdContext);
 
     if (rv != IOS_ERROR_OK) {
         OSReport("@@@ (DVDLowPrepareCoverRegsiter) IOS_IoctlAsync returned error: %d\n", rv);
