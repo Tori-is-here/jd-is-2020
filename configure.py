@@ -355,6 +355,14 @@ cflags_libwebm = [
 ]
 
 # libvpx 1.2.0 flags
+cflags_engine = [
+    *cflags_thirdparty,
+    "-i src/engine",
+    "-lang=c++",
+    # Only functions marked with ALWAYS_INLINE are inlined
+    '-pragma "inline_max_size(0)"',
+]
+
 cflags_videodecoder = [
     *cflags_thirdparty,
     "-i src/videodecoder",
@@ -1003,13 +1011,25 @@ config.libs = [
         ],
     },
     {
+        "lib": "engine",
+        "mw_version": "Wii/1.7",
+        "cflags": cflags_engine,
+        "progress_category": "game",
+        "objects": [
+            Object(Matching, "engine/ApplicationFramework.cpp"),
+            Object(Matching, "engine/ApplicationFramework_Draw.cpp"),
+            Object(Matching, "engine/WiiApplication.cpp"),
+            Object(Matching, "engine/main.cpp"),
+        ],
+    },
+    {
         "lib": "videodecoder",
         "mw_version": "Wii/1.7",
         "cflags": cflags_videodecoder,
         "progress_category": "game",
         "objects": [
             Object(Matching, "videodecoder/ConsumerImpl.cpp"),
-            Object(NonMatching, "videodecoder/Decoder.cpp"),
+            Object(Matching, "videodecoder/Decoder.cpp"),
             Object(Matching, "videodecoder/DecoderCommandExecutor.cpp"),
             Object(Matching, "videodecoder/DecoderList.cpp"),
             Object(NonMatching, "videodecoder/DecoderManager.cpp"),

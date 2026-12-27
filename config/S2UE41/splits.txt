@@ -13,6 +13,30 @@ Sections:
 	.sbss2      type:bss align:32
 	.bss        type:bss align:64
 
+engine/ApplicationFramework.cpp:
+	.text       start:0x80009AA0 end:0x8000E7FC
+	.rodata     start:0x806A3E60 end:0x806A4428
+	.data       start:0x806D6F80 end:0x806D6FD0
+	.sbss       start:0x8072C2C0 end:0x8072C338
+	.sdata2     start:0x8072D8C0 end:0x8072D8F0
+	.bss        start:0x807320C0 end:0x807321A8
+
+engine/ApplicationFramework_Draw.cpp:
+	.text       start:0x8000E7FC end:0x8000EC8C
+	.data       start:0x806D6FD0 end:0x806D6FE8
+
+engine/WiiApplication.cpp:
+	.text       start:0x8000EC8C end:0x8000EE48
+	.rodata     start:0x806A4428 end:0x806A4450
+	.data       start:0x806D6FE8 end:0x806D7038
+
+engine/main.cpp:
+	.text       start:0x8000EE48 end:0x8000F2E8
+	.ctors      start:0x806A3B84 end:0x806A3B88
+	.rodata     start:0x806A4450 end:0x806A4458
+	.sbss       start:0x8072C338 end:0x8072C340
+	.bss        start:0x807321A8 end:0x807321B8
+
 revolution/mem/mem_heapCommon.c:
 	.text       start:0x8000F2F0 end:0x8000F760 align:16
 	.sbss       start:0x8072C340 end:0x8072C348

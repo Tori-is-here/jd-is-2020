@@ -21,6 +21,7 @@ struct tm {
     int tm_isdst;
 };
 
+time_t time(time_t* timer);
 struct tm* gmtime(const time_t* timer);
 
 #ifdef __cplusplus

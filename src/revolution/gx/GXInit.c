@@ -37,7 +37,7 @@ GXData* const __GXData = &gxData;
 // these are supposed to be in-function static, but it messed up sbss order
 u32 shutdownFuncRegistered;
 u32 calledOnce;
-OSTime time;
+static OSTime time;
 u32 peCount;
 
 volatile void* __memReg;

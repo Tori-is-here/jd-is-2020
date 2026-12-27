@@ -100,6 +100,7 @@ OSThread* OSGetIdleFunction(void);
 s32 OSCheckActiveThreads(void);
 void OSSetThreadSpecific(s32 index, void* ptr);
 void* OSGetThreadSpecific(s32 index);
+void OSSleepTicks(s64 ticks);
 
 OSSwitchThreadCallback OSSetSwitchThreadCallback(OSSwitchThreadCallback callback);
 
