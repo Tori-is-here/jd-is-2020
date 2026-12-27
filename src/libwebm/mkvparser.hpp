@@ -18,6 +18,9 @@
 
 #define assert(x) ((void)0)
 
+#include <new>
+#include <vector>
+
 namespace mkvparser
 {
 
@@ -82,6 +85,47 @@ struct EBMLHeader
     void Init();
 };
 
+
+// Allocates a container's memory with the functions above
+template <class T>
+class Allocator
+{
+public:
+    size_t max_size() const;
+    T* allocate(size_t n) { return static_cast<T*>(Alloc(n * sizeof(T))); }
+    void deallocate(T* p, size_t) { if (p) Free(p); }
+    void construct(T* p, const T& x) { new (p) T(x); }
+    void destroy(T* p);
+};
+
+template <class T>
+size_t Allocator<T>::max_size() const
+{
+    return static_cast<size_t>(-1) / sizeof(T);
+}
+
+template <class T>
+void Allocator<T>::destroy(T* p)
+{
+    p->~T();
+}
+
+// An element's ID and size, and where it is in the file
+class ElementHeader
+{
+public:
+    ElementHeader();
+    long long Parse(IMkvReader* pReader, long long pos);
+    void Reset();
+
+    long long GetEnd() const { return m_payload + m_size; }
+    long long GetTotalSize() const { return m_payload - m_start + m_size; }
+
+    long long m_id;
+    long long m_start;
+    long long m_payload;
+    long long m_size;
+};
 
 class Segment;
 class Track;
@@ -562,19 +606,12 @@ class SeekHead
 
 public:
     Segment* const m_pSegment;
-    const long long m_start;
-    const long long m_size;
-    const long long m_element_start;
-    const long long m_element_size;
+    const ElementHeader m_header;
 
-    SeekHead(
-        Segment*,
-        long long start,
-        long long size,
-        long long element_start,
-        long long element_size);
-
+    SeekHead(Segment*, const ElementHeader& header);
     ~SeekHead();
+
+    static void operator delete(void* ptr) { Free(ptr); }
 
     long Parse();
 
@@ -591,7 +628,6 @@ public:
         long long element_size;
     };
 
-    int GetCount() const;
     const Entry* GetEntry(int idx) const;
 
     struct VoidElement
@@ -603,22 +639,11 @@ public:
         long long element_size;
     };
 
-    int GetVoidElementCount() const;
-    const VoidElement* GetVoidElement(int idx) const;
-
 private:
-    Entry* m_entries;
-    int m_entry_count;
+    std::vector<Entry, Allocator<Entry> > m_entries;
+    std::vector<VoidElement, Allocator<VoidElement> > m_void_elements;
 
-    VoidElement* m_void_elements;
-    int m_void_element_count;
-
-    static bool ParseEntry(
-        IMkvReader*,
-        long long pos,  //payload
-        long long size,
-        Entry*);
-
+    static long long ParseEntry(IMkvReader*, const ElementHeader& header, Entry* pEntry);
 };
 
 class Cues;

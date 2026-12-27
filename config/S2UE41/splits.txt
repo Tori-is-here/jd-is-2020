@@ -1337,6 +1337,9 @@ libvpx/vpx_scale/generic/yv12config.c:
 libvpx/vpx_scale/generic/yv12extend.c:
 	.text       start:0x80106E7C end:0x801071CC
 
+libwebm/elementheader.cpp:
+	.text       start:0x8010E2D0 end:0x8010E76C
+
 libwebm/ebmlheader.cpp:
 	.text       start:0x8010E76C end:0x8010F0B8
 
@@ -1346,6 +1349,9 @@ libwebm/mkvparser.cpp:
 libwebm/mkvmemory.cpp:
 	.text       start:0x8010F92C end:0x8010F984
 	.sbss       start:0x8072CCD8 end:0x8072CCE0
+
+libwebm/seekhead.cpp:
+	.text       start:0x8010F984 end:0x8011111C
 
 PowerPC_EABI_Support/Runtime/Src/__va_arg.c:
 	.text       start:0x803AF6C8 end:0x803AF790

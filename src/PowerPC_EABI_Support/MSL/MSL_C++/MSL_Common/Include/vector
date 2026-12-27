@@ -1,0 +1,284 @@
+#ifndef _MSL_VECTOR
+#define _MSL_VECTOR
+
+// The compiler library's vector, reconstructed from the game's code. The names
+// of the internal classes and functions are guesses.
+
+#include <stddef.h>
+
+namespace std
+{
+
+struct __fast_tag {};
+
+template <class T>
+inline const T& max(const T& a, const T& b)
+{
+    return a < b ? b : a;
+}
+
+template <class T>
+inline void swap(T& a, T& b)
+{
+    T tmp = a;
+    a = b;
+    b = tmp;
+}
+
+void __throw_length_error(const char* what);
+void __msl_vector_length_error();
+
+template <class T>
+void __fill_n_imp(T* p, size_t n, const T& x)
+{
+    for (; n != 0; ++p, --n)
+        *p = x;
+}
+
+template <class T>
+void __uninitialized_fill_n(T* p, size_t n, const T& x)
+{
+    __fill_n_imp(p, n, x);
+}
+
+struct __less
+{
+    bool operator()(size_t a, size_t b) const { return a < b; }
+};
+
+// Keeps a size together with an allocator, which takes no room if it is empty
+template <class A, class S>
+class __compressed_pair_imp
+{
+public:
+    explicit __compressed_pair_imp(S s);
+    A& first() { return *(A*)this; }
+    S& second() { return second_; }
+
+private:
+    S second_;
+};
+
+template <class A, class S>
+__compressed_pair_imp<A, S>::__compressed_pair_imp(S s) : second_(s)
+{
+}
+
+template <class A, class S>
+class __compressed_pair_imp<A&, S>
+{
+public:
+    __compressed_pair_imp(S s, A& a) : second_(s), first_(a) {}
+    A& first() { return first_; }
+    S& second() { return second_; }
+
+private:
+    S second_;
+    A& first_;
+};
+
+template <class A, class S>
+class __compressed_pair : private __compressed_pair_imp<A, S>
+{
+    typedef __compressed_pair_imp<A, S> base;
+
+public:
+    explicit __compressed_pair(S s) : base(s) {}
+    A& first() { return base::first(); }
+    S& second() { return base::second(); }
+};
+
+template <class A, class S>
+class __compressed_pair<A&, S> : private __compressed_pair_imp<A&, S>
+{
+    typedef __compressed_pair_imp<A&, S> base;
+
+public:
+    __compressed_pair(S s, A& a) : base(s, a) {}
+    A& first() { return base::first(); }
+    S& second() { return base::second(); }
+};
+
+template <class A> struct __remove_ref { typedef A type; };
+template <class A> struct __remove_ref<A&> { typedef A type; };
+
+template <class T, class A>
+class __vector_deleter
+{
+public:
+    typedef typename __remove_ref<A>::type alloc_type;
+
+    __vector_deleter() : begin_(0), size_(0), cap_(0) {}
+    explicit __vector_deleter(alloc_type& a) : begin_(0), size_(0), cap_(0, a) {}
+    ~__vector_deleter()
+    {
+        if (begin_)
+        {
+            clear();
+            alloc().deallocate(begin_, cap());
+        }
+    }
+
+    size_t& cap() { return cap_.second(); }
+    alloc_type& alloc() { return cap_.first(); }
+    size_t max_size() { return alloc().max_size(); }
+    void clear() { erase_at_end(size_); }
+    void erase_at_end(size_t n) { size_ -= n; }
+    void allocate(size_t n, __fast_tag)
+    {
+        if (n > max_size())
+            __msl_vector_length_error();
+        begin_ = alloc().allocate(n);
+        cap() = n;
+    }
+
+    T* begin_;
+    size_t size_;
+    __compressed_pair<A, size_t> cap_;
+};
+
+template <class T, class A>
+class __split_buffer : private __vector_deleter<T, A&>
+{
+    typedef __vector_deleter<T, A&> base;
+
+public:
+    explicit __split_buffer(A& a) : base(a), front_(0) {}
+    ~__split_buffer()
+    {
+        T* first = base::begin_ + front_;
+        T* last = first + base::size_;
+        while (last > first)
+            base::alloc().destroy(--last);
+        base::size_ = 0;
+    }
+
+    using base::begin_;
+    using base::size_;
+    size_t& cap() { return base::cap(); }
+
+    void reserve(size_t n, size_t c) { reserve(n, c, __fast_tag()); }
+    void reserve(size_t, size_t c, __fast_tag t) { base::allocate(c, t); }
+
+    void append(size_t n, const T& x) { append(n, x, __fast_tag()); }
+    void append(size_t n, const T& x, __fast_tag)
+    {
+        __uninitialized_fill_n(begin_ + front_ + size_, n, x);
+        size_ += n;
+    }
+
+    void prepend(T* first, T* last) { prepend(first, last, __fast_tag()); }
+    void prepend(T* first, T* last, __fast_tag)
+    {
+        T* p = begin_ + front_;
+        while (last > first)
+        {
+            --last;
+            base::alloc().construct(--p, *last);
+            --front_;
+            ++size_;
+        }
+    }
+
+    size_t front_;
+};
+
+template <class T, class A>
+class __vector_imp : protected __vector_deleter<T, A>
+{
+    typedef __vector_deleter<T, A> base;
+
+public:
+    __vector_imp() {}
+    ~__vector_imp() {}
+
+    size_t size() const { return base::size_; }
+    T* begin() { return base::begin_; }
+    T* end() { return base::begin_ + base::size_; }
+    const T* data() const { return base::begin_; }
+    T& back() { return base::begin_[base::size_ - 1]; }
+    size_t& cap() { return base::cap(); }
+    A& alloc() { return base::alloc(); }
+    size_t max_size() { return alloc().max_size(); }
+
+    void push_back(const T& x) { push_back(x, __fast_tag()); }
+    void push_back(const T& x, __fast_tag)
+    {
+        if (__less()(base::size_, cap()))
+        {
+            ++base::size_;
+            back() = x;
+        }
+        else
+            push_back_grow(x);
+    }
+
+private:
+    void push_back_grow(const T& x) { push_back_grow(x, __fast_tag()); }
+    void push_back_grow(const T& x, __fast_tag)
+    {
+        if (grow_in_place(1))
+        {
+            ++base::size_;
+            back() = x;
+        }
+        else
+            append_realloc(1, x);
+    }
+
+    bool grow_in_place(size_t n);
+
+    size_t grow_by(size_t n)
+    {
+        size_t m = max_size();
+        size_t c = cap();
+        if (n > m - c)
+            __msl_vector_length_error();
+        if (c < m / 3)
+            return c + max((c + 1) * 3 / 5, n);
+        if (c < m / 3 * 2)
+            return c + max((c + 1) / 2, n);
+        return m;
+    }
+
+    void append_realloc(size_t n, const T& x)
+    {
+        __split_buffer<T, A> buf(alloc());
+        size_t c = grow_by(base::size_ + n - cap());
+        buf.reserve(base::size_ + n, c);
+        buf.front_ = size();
+        buf.append(n, x);
+        buf.prepend(begin(), end());
+        erase_all();
+        swap(cap(), buf.cap());
+        swap(base::begin_, buf.begin_);
+        swap(base::size_, buf.size_);
+    }
+
+    void erase_all() { base::size_ = 0; }
+};
+
+template <class T, class A>
+bool __vector_imp<T, A>::grow_in_place(size_t n)
+{
+    grow_by(n);
+    return false;
+}
+
+template <class T, class A>
+class vector : private __vector_imp<T, A>
+{
+    typedef __vector_imp<T, A> base;
+
+public:
+    vector() {}
+    ~vector() {}
+
+    size_t size() const { return base::size(); }
+    const T& operator[](size_t i) const { return base::begin_[i]; }
+    using base::push_back;
+};
+
+} // namespace std
+
+#endif
