@@ -994,6 +994,7 @@ config.libs = [
         "cflags": cflags_libwebm,
         "progress_category": "thirdparty",
         "objects": [
+            Object(Matching, "libwebm/audiotrack.cpp"),
             Object(NonMatching, "libwebm/cuepoint.cpp"),
             Object(NonMatching, "libwebm/cues.cpp"),
             Object(Matching, "libwebm/elementheader.cpp"),
@@ -1004,6 +1005,7 @@ config.libs = [
             Object(Matching, "libwebm/segmentinfo.cpp"),
             Object(NonMatching, "libwebm/track.cpp"),
             Object(NonMatching, "libwebm/tracks.cpp"),
+            Object(Matching, "libwebm/videotrack.cpp"),
         ],
     },
     {

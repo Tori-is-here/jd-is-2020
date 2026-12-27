@@ -1337,6 +1337,11 @@ libvpx/vpx_scale/generic/yv12config.c:
 libvpx/vpx_scale/generic/yv12extend.c:
 	.text       start:0x80106E7C end:0x801071CC
 
+libwebm/audiotrack.cpp:
+	.text       start:0x801071CC end:0x80107544
+	.data       start:0x806FB5D8 end:0x806FB5E8
+	.sdata2     start:0x8072DEA0 end:0x8072DEB0
+
 libwebm/cuepoint.cpp:
 	.text       start:0x8010CC10 end:0x8010DB0C
 
@@ -1369,6 +1374,11 @@ libwebm/track.cpp:
 
 libwebm/tracks.cpp:
 	.text       start:0x80113300 end:0x80114378
+
+libwebm/videotrack.cpp:
+	.text       start:0x80114378 end:0x80114700
+	.data       start:0x806FB658 end:0x806FB668
+	.sdata2     start:0x8072DEC0 end:0x8072DEC8
 
 PowerPC_EABI_Support/Runtime/Src/__va_arg.c:
 	.text       start:0x803AF6C8 end:0x803AF790
