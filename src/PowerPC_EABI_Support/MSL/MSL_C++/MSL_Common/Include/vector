@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <stddef.h>
+#include <string.h>
 
 namespace std
 {
@@ -164,6 +165,13 @@ public:
     void reserve(size_t n, size_t c) { reserve(n, c, __fast_tag()); }
     void reserve(size_t, size_t c, __fast_tag t) { base::allocate(c, t); }
 
+    void append(size_t n) { append(n, __fast_tag()); }
+    void append(size_t n, __fast_tag)
+    {
+        memset(begin_ + front_ + size_, 0, n * sizeof(T));
+        size_ += n;
+    }
+
     void append(size_t n, const T& x) { append(n, x, __fast_tag()); }
     void append(size_t n, const T& x, __fast_tag)
     {
@@ -245,6 +253,16 @@ public:
             reserve_grow(n);
     }
 
+    size_t capacity() const { return const_cast<__vector_imp*>(this)->cap(); }
+
+    void resize(size_t n)
+    {
+        if (n > base::size_)
+            append_default(n - base::size_);
+        else if (n < base::size_)
+            base::erase_at_end(base::size_ - n);
+    }
+
     void push_back(const T& x) { push_back(x, __fast_tag()); }
     void push_back(const T& x, __fast_tag)
     {
@@ -258,6 +276,19 @@ public:
     }
 
 private:
+    void append_default(size_t n) { append_default(n, __fast_tag()); }
+    void append_default(size_t n, __fast_tag)
+    {
+        if ((n <= cap() && base::size_ <= cap() - n)
+            || grow_in_place(base::size_ + n - cap()))
+        {
+            memset(end(), 0, n * sizeof(T));
+            base::size_ += n;
+        }
+        else
+            append_default_realloc(n);
+    }
+
     void push_back_grow(const T& x) { push_back_grow(x, __fast_tag()); }
     void push_back_grow(const T& x, __fast_tag)
     {
@@ -308,6 +339,20 @@ private:
         buf.reserve(base::size_ + n, c);
         buf.front_ = size();
         buf.append(n, x);
+        buf.prepend(begin(), end());
+        erase_all();
+        swap(cap(), buf.cap());
+        swap(base::begin_, buf.begin_);
+        swap(base::size_, buf.size_);
+    }
+
+    void append_default_realloc(size_t n)
+    {
+        __split_buffer<T, A> buf(alloc());
+        size_t c = grow_by(base::size_ + n - cap());
+        buf.reserve(base::size_ + n, c);
+        buf.front_ = size();
+        buf.append(n);
         buf.prepend(begin(), end());
         erase_all();
         swap(cap(), buf.cap());
@@ -410,11 +455,14 @@ public:
     iterator end() { return make_iter(base::end()); }
     const_iterator begin() const { return make_iter(base::begin()); }
     const_iterator end() const { return make_iter(base::end()); }
+    T& operator[](size_t i) { return base::begin_[i]; }
     const T& operator[](size_t i) const { return base::begin_[i]; }
     using base::push_back;
     using base::empty;
     using base::reserve;
     using base::clear;
+    using base::capacity;
+    using base::resize;
 
 private:
     iterator make_iter(T* const& p) { return iterator(p); }

@@ -1003,6 +1003,7 @@ config.libs = [
             Object(NonMatching, "libwebm/seekhead.cpp"),
             Object(Matching, "libwebm/segmentinfo.cpp"),
             Object(NonMatching, "libwebm/track.cpp"),
+            Object(NonMatching, "libwebm/tracks.cpp"),
         ],
     },
     {

@@ -372,6 +372,8 @@ private:
 
 class Track
 {
+    friend class Tracks;
+
     Track(const Track&);
     Track& operator=(const Track&);
 
@@ -395,7 +397,7 @@ public:
     const long long m_element_start;
     const long long m_element_size;
 
-    long GetType() const;
+    long GetType() const { return m_info.type; }
     long GetNumber() const { return m_info.number; }
     unsigned long long GetUid() const;
     const char* GetNameAsUTF8() const;
@@ -538,38 +540,25 @@ class Tracks
 
 public:
     Segment* const m_pSegment;
-    const long long m_start;
-    const long long m_size;
-    const long long m_element_start;
-    const long long m_element_size;
+    const ElementHeader m_header;
 
-    Tracks(
-        Segment*,
-        long long start,
-        long long size,
-        long long element_start,
-        long long element_size);
-
+    Tracks(Segment*, const ElementHeader& header);
     ~Tracks();
+
+    static void* operator new(size_t size) { return Alloc(size); }
+    static void operator delete(void* ptr) { Free(ptr); }
 
     long Parse();
 
-    unsigned long GetTracksCount() const;
-
     const Track* GetTrackByNumber(long tn) const;
     const Track* GetTrackByIndex(unsigned long idx) const;
+    const Track* GetTrackByType(long type) const;  //first of its type
 
 private:
-    Track** m_trackEntries;
-    Track** m_trackEntriesEnd;
+    typedef std::vector<Track*, Allocator<Track*> > tracks_t;
+    tracks_t m_tracks;
 
-    long ParseTrackEntry(
-        long long payload_start,
-        long long payload_size,
-        long long element_start,
-        long long element_size,
-        Track*&) const;
-
+    long ParseTrackEntry(const ElementHeader& header, Track*&) const;
 };
 
 
@@ -829,6 +818,7 @@ private:
 
 class Segment
 {
+    friend class Tracks;
     friend class CuePoint;
     friend class Cues;
     friend class VideoTrack;

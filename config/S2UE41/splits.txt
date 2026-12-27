@@ -1367,6 +1367,9 @@ libwebm/track.cpp:
 	.text       start:0x80112878 end:0x80113300
 	.data       start:0x806FB630 end:0x806FB658
 
+libwebm/tracks.cpp:
+	.text       start:0x80113300 end:0x80114378
+
 PowerPC_EABI_Support/Runtime/Src/__va_arg.c:
 	.text       start:0x803AF6C8 end:0x803AF790
 
