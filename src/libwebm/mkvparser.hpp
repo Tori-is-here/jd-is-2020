@@ -102,7 +102,9 @@ public:
     size_t max_size() const
     {
         size_t bytes = std::numeric_limits<size_t>::max();
-        return bytes / sizeof(T);
+        size_t size = sizeof(T);
+        size_t count = bytes / size;
+        return count;
     }
 
     T* allocate(size_t n)
@@ -308,7 +310,7 @@ public:
     // ContentCompression element names
     struct ContentCompression {
         ContentCompression();
-        ~ContentCompression();
+        ~ContentCompression() {}
 
         unsigned long long algo;
         buffer_t settings;
@@ -325,7 +327,7 @@ public:
     // ContentEncryption element names
     struct ContentEncryption {
         ContentEncryption();
-        ~ContentEncryption();
+        ~ContentEncryption() {}
 
         static void* operator new(size_t size) { return Alloc(size); }
         static void operator delete(void* ptr) { Free(ptr); }

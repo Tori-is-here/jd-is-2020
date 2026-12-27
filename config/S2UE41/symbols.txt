@@ -5527,11 +5527,11 @@ __ct__Q23std46__split_buffer<Uc,Q29mkvparser13Allocator<Uc>>FRQ29mkvparser13Allo
 __ct__Q23std45__vector_imp<Uc,RQ29mkvparser13Allocator<Uc>>FRQ29mkvparser13Allocator<Uc> = .text:0x8010C8BC; // type:function size:0x48
 __ct__Q23std50__compressed_pair<RQ29mkvparser13Allocator<Uc>,Ul>FUlRQ29mkvparser13Allocator<Uc> = .text:0x8010C904; // type:function size:0x30
 grow_by__Q23std44__vector_imp<Uc,Q29mkvparser13Allocator<Uc>>FUl = .text:0x8010C934; // type:function size:0xC4
-max_size__Q23std45__vector_imp<Uc,RQ29mkvparser13Allocator<Uc>>Fv = .text:0x8010C9F8; // type:function size:0x24
+max_size__Q23std44__vector_imp<Uc,Q29mkvparser13Allocator<Uc>>Fv = .text:0x8010C9F8; // type:function size:0x24
 allocate__Q23std44__vector_imp<Uc,Q29mkvparser13Allocator<Uc>>FUlQ23std10__fast_tag = .text:0x8010CA1C; // type:function size:0x5C
 __dt__Q23std46__split_buffer<Uc,Q29mkvparser13Allocator<Uc>>Fv = .text:0x8010CA78; // type:function size:0x94
 allocate__Q23std45__vector_imp<Uc,RQ29mkvparser13Allocator<Uc>>FUlQ23std10__fast_tag = .text:0x8010CB0C; // type:function size:0x5C
-max_size__Q23std44__vector_imp<Uc,Q29mkvparser13Allocator<Uc>>Fv = .text:0x8010CB68; // type:function size:0x24
+max_size__Q23std45__vector_imp<Uc,RQ29mkvparser13Allocator<Uc>>Fv = .text:0x8010CB68; // type:function size:0x24
 __dt__Q23std45__vector_imp<Uc,RQ29mkvparser13Allocator<Uc>>Fv = .text:0x8010CB8C; // type:function size:0x7C
 clear__Q23std45__vector_imp<Uc,RQ29mkvparser13Allocator<Uc>>Fv = .text:0x8010CC08; // type:function size:0x8
 __ct__Q29mkvparser8CuePointFlx = .text:0x8010CC10; // type:function size:0x5C

@@ -139,6 +139,8 @@ template <class T, class A>
 class __vector_imp
 {
 public:
+    friend class __split_buffer<T, A>;
+
     typedef typename __remove_ref<A>::type alloc_type;
 
     __vector_imp() : begin_(0), size_(0), cap_(0) {}
@@ -156,8 +158,8 @@ public:
 
     void allocate(size_t n, __fast_tag);
     void reallocate(size_t n, size_t c);
-    void append_default_realloc(size_t n);
     size_t grow_by(size_t n);
+    void append_default_realloc(size_t n);
     void append_realloc(size_t n, const T& x);
     T* move_around(T* old, size_t at, size_t n, size_t old_cap);
     void allocate_for(size_t, size_t c, __fast_tag t);
@@ -267,24 +269,7 @@ private:
     // Moves the old elements over, leaving n places free at an index
 
     void append_default(size_t n) { append_default(n, __fast_tag()); }
-    void append_default(size_t n, __fast_tag)
-    {
-        if (n <= cap())
-        {
-            size_t c = cap();
-            c -= n;
-            if (size_ <= c)
-                goto in_place;
-        }
-        if (grow_in_place(size_ + n - cap()))
-        {
-        in_place:
-            memset(end(), 0, n * sizeof(T));
-            size_ += n;
-        }
-        else
-            append_default_realloc(n);
-    }
+    void append_default(size_t n, __fast_tag);
 
     void push_back_grow(const T& x) { push_back_grow(x, __fast_tag()); }
 
@@ -424,6 +409,26 @@ T* __vector_imp<T, A>::erase(T* first, T* last, __fast_tag)
         size_ -= last - first;
     }
     return first;
+}
+
+template <class T, class A>
+void __vector_imp<T, A>::append_default(size_t n, __fast_tag)
+{
+    if (n <= cap())
+    {
+        size_t c = cap();
+        c -= n;
+        if (size_ <= c)
+            goto in_place;
+    }
+    if (grow_in_place(size_ + n - cap()))
+    {
+    in_place:
+        memset(end(), 0, n * sizeof(T));
+        size_ += n;
+    }
+    else
+        append_default_realloc(n);
 }
 
 template <class T, class A>

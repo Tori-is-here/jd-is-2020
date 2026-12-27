@@ -19,16 +19,10 @@ ContentEncoding::ContentCompression::ContentCompression()
     : algo(0) {
 }
 
-ContentEncoding::ContentCompression::~ContentCompression() {
-}
-
 ContentEncoding::ContentEncryption::ContentEncryption()
     : algo(0),
       sig_algo(0),
       sig_hash_algo(0) {
-}
-
-ContentEncoding::ContentEncryption::~ContentEncryption() {
 }
 
 ContentEncoding::ContentEncoding()
