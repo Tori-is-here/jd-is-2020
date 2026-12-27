@@ -1180,6 +1180,152 @@ revolution/tpl/TPL.c:
 	.data       start:0x806F9C08 end:0x806F9C38
 	.sdata      start:0x8072AD90 end:0x8072AD98
 
+libvpx/vp8/common/alloccommon.c:
+	.text       start:0x800DFA78 end:0x800DFE18
+
+libvpx/vp8/common/dequantize.c:
+	.text       start:0x800DFE18 end:0x800DFFE4
+
+libvpx/vp8/common/entropy.c:
+	.text       start:0x800DFFE4 end:0x800DFFF8
+	.rodata     start:0x806A7B90 end:0x806A8410
+	.sdata2     start:0x8072DE48 end:0x8072DE50
+
+libvpx/vp8/common/entropymode.c:
+	.text       start:0x800DFFF8 end:0x800E0060
+	.rodata     start:0x806A8410 end:0x806A87C8
+	.sdata2     start:0x8072DE50 end:0x8072DE80
+
+libvpx/vp8/common/entropymv.c:
+	.rodata     start:0x806A87C8 end:0x806A8820
+
+libvpx/vp8/common/filter.c:
+	.rodata     start:0x806A8820 end:0x806A8840
+
+libvpx/vp8/common/findnearmv.c:
+	.rodata     start:0x806A8840 end:0x806A8880
+
+libvpx/vp8/common/modecont.c:
+	.rodata     start:0x806A8880 end:0x806A88E0
+
+libvpx/vp8/common/extend.c:
+	.text       start:0x800E0060 end:0x800E0154
+
+libvpx/vp8/common/idctllm.c:
+	.text       start:0x800E0154 end:0x800E0A50
+
+libvpx/vp8/common/loopfilter.c:
+	.text       start:0x800E0A50 end:0x800E11F4
+
+libvpx/vp8/common/loopfilter_filters.c:
+	.text       start:0x800E11F4 end:0x800E42F8
+
+libvpx/vp8/common/mbpitch.c:
+	.text       start:0x800E42F8 end:0x800E45FC
+
+libvpx/vp8/common/mfqe.c:
+	.text       start:0x800E45FC end:0x800E48AC
+
+libvpx/vp8/common/postproc.c:
+	.text       start:0x800E48AC end:0x800E52FC
+	.rodata     start:0x806A88E0 end:0x806A8C50
+
+libvpx/vp8/common/quant_common.c:
+	.text       start:0x800E52FC end:0x800E545C
+	.rodata     start:0x806A8C50 end:0x806A9050
+
+libvpx/vp8/common/reconinter.c:
+	.text       start:0x800E545C end:0x800E63E4
+
+libvpx/vp8/common/reconintra.c:
+	.text       start:0x800E63E4 end:0x800E68D0
+
+libvpx/vp8/common/reconintra4x4.c:
+	.text       start:0x800E68D0 end:0x800E73C0
+	.data       start:0x806FB448 end:0x806FB470
+
+libvpx/vp8/common/rtcd.c:
+	.text       start:0x800E73C0 end:0x800E7834
+	.sbss       start:0x8072CB68 end:0x8072CCD0
+
+libvpx/vp8/common/sad_c.c:
+	.text       start:0x800E7834 end:0x800F3358
+
+libvpx/vp8/common/setupintrarecon.c:
+	.text       start:0x800F3358 end:0x800F33E0
+
+libvpx/vp8/common/variance_c.c:
+	.text       start:0x800F33E0 end:0x800F5360
+
+libvpx/vp8/common/idct_blk.c:
+	.text       start:0x800F9CBC end:0x800F9ED0
+
+libvpx/vp8/decoder/decodemv.c:
+	.text       start:0x800FA4D8 end:0x800FE680
+	.rodata     start:0x806A9070 end:0x806A90C8
+	.sdata2     start:0x8072DE80 end:0x8072DE88
+
+libvpx/vp8/decoder/decodframe.c:
+	.text       start:0x800FE680 end:0x80101780
+	.rodata     start:0x806A90C8 end:0x806A91E8
+
+libvpx/vp8/decoder/detokenize.c:
+	.text       start:0x80101780 end:0x801032B8
+	.rodata     start:0x806A91E8 end:0x806A9228
+	.sdata2     start:0x8072DE88 end:0x8072DEA0
+
+libvpx/vp8/decoder/onyxd_if.c:
+	.text       start:0x801032B8 end:0x80103D14
+	.rodata     start:0x806A9228 end:0x806A9260
+
+libvpx/vp8/encoder/dct.c:
+	.text       start:0x80103D14 end:0x80104078
+
+libvpx/vp8/encoder/denoising.c:
+	.text       start:0x80104078 end:0x801041FC
+	.rodata     start:0x806A9260 end:0x806A9270
+
+libvpx/vp8/encoder/encodemb.c:
+	.text       start:0x801041FC end:0x8010455C
+
+libvpx/vp8/encoder/mcomp.c:
+	.text       start:0x8010455C end:0x80104ED0
+	.rodata     start:0x806A9270 end:0x806A9280
+
+libvpx/vp8/encoder/pickinter.c:
+	.text       start:0x80104ED0 end:0x80104FC0
+
+libvpx/vp8/encoder/quantize.c:
+	.text       start:0x80104FC0 end:0x80105298
+
+libvpx/vp8/encoder/rdopt.c:
+	.text       start:0x80105298 end:0x80105644
+
+libvpx/vp8/encoder/temporal_filter.c:
+	.text       start:0x80105644 end:0x80105700
+
+libvpx/vp8/vp8_dx_iface.c:
+	.text       start:0x80105700 end:0x801066E4
+	.rodata     start:0x806A9280 end:0x806A93C0
+
+libvpx/vpx/src/vpx_codec.c:
+	.text       start:0x801066E4 end:0x80106844
+	.rodata     start:0x806A93C0 end:0x806A9518
+	.data       start:0x806FB5B0 end:0x806FB5D8
+
+libvpx/vpx/src/vpx_decoder.c:
+	.text       start:0x80106844 end:0x80106AD8
+
+libvpx/vpx_mem/vpx_mem.c:
+	.text       start:0x80106AD8 end:0x80106CD4
+	.sbss       start:0x8072CCD0 end:0x8072CCD8
+
+libvpx/vpx_scale/generic/yv12config.c:
+	.text       start:0x80106CD4 end:0x80106E7C
+
+libvpx/vpx_scale/generic/yv12extend.c:
+	.text       start:0x80106E7C end:0x801071CC
+
 PowerPC_EABI_Support/Runtime/Src/__va_arg.c:
 	.text       start:0x803AF6C8 end:0x803AF790
 

@@ -51,6 +51,8 @@ The HOME Menu in this game is a newer version than the one in zeldaret/tp. `HBMA
 
 `src/libjpeg` is the decompression part of the Independent JPEG Group's [libjpeg](https://ijg.org) version 6, under the IJG license (see `src/libjpeg/README`, which is unaltered). This software is based in part on the work of the Independent JPEG Group. `jconfig.h` was written for this project, and `jdatasrc.c`, `jddctmgr.c`, `jerror.c`, `jidctred.c`, `jmemnobs.c`, `jpegint.h` and `jutils.c` have been altered to match the game, and each says how at the top. The game compiles these files as C++.
 
+`src/libvpx` is part of [libvpx](https://www.webmproject.org/code/) 1.2.0, the VP8 video library by the WebM Project authors, under a BSD-style license (see `LICENSE`, `PATENTS` and `AUTHORS` in the folder). Only the files the game uses are included. Files altered to match the game say so in their first line. `vpx_config.h`, `vpx_rtcd.h`, `vpx_version.h` and the small headers in `compat` were written for this project, in place of files that the library's own build scripts create.
+
 `src/libvorbis` is [libvorbis](https://xiph.org/vorbis/) 1.3.3 and `src/libogg` is part of [libogg](https://xiph.org/ogg/) 1.3.0, both by the Xiph.Org Foundation, unmodified, under BSD-style licenses (see `COPYING` in each folder). Only the files the game uses are included. `src/libogg/include/ogg/config_types.h` was written for this project.
 
 Placing library code
