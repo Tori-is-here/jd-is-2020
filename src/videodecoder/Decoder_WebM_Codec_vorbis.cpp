@@ -127,14 +127,14 @@ void Codec_Vorbis::Shutdown()
     m_initialized = false;
 }
 
-bool Codec_Vorbis::Decode(unsigned char* data, unsigned int size)
+bool Codec_Vorbis::Decode(const unsigned char* data, unsigned int size)
 {
     bool result = m_initialized;
 
     if (result)
     {
         m_packet.bytes = size;
-        m_packet.packet = data;
+        m_packet.packet = const_cast<unsigned char*>(data);
         result = result && vorbis_synthesis(&m_block, &m_packet) == 0;
         result = result && vorbis_synthesis_blockin(&m_dsp, &m_block) == 0;
 

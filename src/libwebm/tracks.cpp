@@ -344,6 +344,12 @@ long Tracks::ParseTrackEntry(const ElementHeader& header, Track*& pTrack) const
 }
 
 
+unsigned long Tracks::GetTracksCount() const
+{
+    return m_tracks.size();
+}
+
+
 const Track* Tracks::GetTrackByNumber(long tn) const
 {
     if (tn < 0)

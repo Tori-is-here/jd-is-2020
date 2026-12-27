@@ -13,7 +13,7 @@ public:
 
     bool Init(const unsigned char* header, unsigned int size);
     void Shutdown();
-    bool Decode(unsigned char* data, unsigned int size);
+    bool Decode(const unsigned char* data, unsigned int size);
     bool GetFrame(AudioFrame* frame);
     bool ReleaseFrame(AudioFrame* frame);
     void OnSeek();

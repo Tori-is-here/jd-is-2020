@@ -18,7 +18,6 @@ enum TrackType {
 };
 
 struct WebMInfo {
-    WebMInfo() { Clear(); }
     void Clear();
 
     float m_duration;
@@ -33,23 +32,30 @@ struct WebMInfo {
 // Reads the file, or the files if the video has several versions
 class Decoder_WebM_Stream {
 public:
-    virtual void Unk08() = 0;
-    virtual void Unk0C() = 0;
+    enum SeekResult {
+        SeekResult_Ok,
+        SeekResult_Failed,
+        SeekResult_EndOfStream
+    };
+
+    virtual ~Decoder_WebM_Stream() {}
+    virtual bool Init(InStream* stream, const DecoderConfig* config) = 0;
     virtual void Shutdown() = 0;
     virtual void Update() = 0;
-    virtual void Unk18() = 0;
-    virtual void Unk1C() = 0;
-    virtual void Unk20() = 0;
+    virtual bool AdvanceToNextBlock() = 0;
+    virtual SeekResult Seek(int frame, bool unk, int track, int* found) = 0;
+    virtual const mkvparser::Segment* GetSegment() = 0;
     virtual void Unk24() = 0;
-    virtual void Unk28() = 0;
-    virtual void Unk2C() = 0;
+    virtual const mkvparser::Cues* GetCues() = 0;
+    virtual const mkvparser::BlockEntry* GetCurrentBlock() = 0;
     virtual void Resume() = 0;
     virtual void Pause() = 0;
     virtual bool CanSeek() = 0;
     virtual int Unk3C() = 0;
-    virtual void Unk40() = 0;
+    virtual const char* GetName() = 0;
     virtual bool IsStarving() = 0;
     virtual bool Unk48() = 0;
+    virtual mkvparser::IMkvReader* GetReader() = 0;
 };
 
 class Decoder_WebM_Parser {
@@ -58,16 +64,17 @@ public:
 
     bool Init(InStream* stream, const DecoderConfig* config);
     void Shutdown();
-    bool RegisterVideo(Decoder* decoder);
-    void UnregisterVideo();
-    bool RegisterAudio(Decoder* decoder);
-    void UnregisterAudio();
+    bool InitVideo(Decoder* decoder);
+    void ShutdownVideo();
+    bool InitAudio(Decoder* decoder);
+    void ShutdownAudio();
     bool HasAudio();
-    const unsigned char* GetAudioHeader(unsigned int& size);
-    bool Parse();
-    bool AcquireFrame(int track, int index, unsigned char** data, unsigned int* size);
-    void ReleaseFrame(int track, int index);
-    bool Seek(int frame, int* found, bool unk);
+    const unsigned char* GetAudioHeader(size_t& size);
+    // Goes to the next picture or packet of sound. Returns false at the end.
+    bool AdvanceToNextFrame();
+    bool AcquireFrame(int track, int index, const unsigned char** data, unsigned int* size);
+    void DiscardFrame(int track, int index);
+    bool SeekRequest(int frame, int* found, bool unk);
 
     void Update()
     {
@@ -86,8 +93,24 @@ public:
     const WebMInfo& GetInfo() const { return m_info; }
 
 private:
+    bool InitInfos();
+    int DoParse(bool restart);
+    void ParseCurrentBlock(int track);
+    bool DoSeek(int frame, int* found, bool unk);
+
     struct Track {
-        Track() : m_frame(NULL), m_consumer(NULL), m_number(-1), m_index(-1), m_data(NULL), m_time(0.0) {}
+        void Clear()
+        {
+            m_frame = NULL;
+            m_consumer = NULL;
+            m_number = -1;
+            m_index = -1;
+            m_data = NULL;
+            m_time = 0.0;
+        }
+
+        bool IsPresent() const { return m_number != -1; }
+        bool HasConsumer() const { return m_consumer != NULL; }
 
         const mkvparser::Block::Frame* m_frame;
         Decoder* m_consumer;
@@ -98,13 +121,18 @@ private:
     };
 
     struct State {
-        State() : m_unk0(0), m_track(TrackType_None), m_unk18(false) {}
+        void Clear()
+        {
+            m_frameInBlock = 0;
+            m_track = TrackType_None;
+            m_endOfStream = false;
+        }
 
-        int m_unk0;
+        int m_frameInBlock;
         double m_time;
         int m_track;
         int m_unk14;
-        bool m_unk18;
+        volatile bool m_endOfStream;
     };
 
     Decoder_WebM_Stream* m_stream;

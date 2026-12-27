@@ -581,6 +581,7 @@ public:
 
     long Parse();
 
+    unsigned long GetTracksCount() const;
     const Track* GetTrackByNumber(long tn) const;
     const Track* GetTrackByIndex(unsigned long idx) const;
     const Track* GetTrackByType(long type) const;  //first of its type
@@ -621,7 +622,7 @@ public:
     long long GetDuration() const;  //scaled
     const char* GetMuxingAppAsUTF8() const;
     const char* GetWritingAppAsUTF8() const;
-    const char* GetTitleAsUTF8() const;
+    const char* GetTitleAsUTF8() const { return m_pTitleAsUTF8; }
 
 private:
     long long m_timecodeScale;
@@ -890,7 +891,7 @@ public:
     long ParseNext(const Cluster* const& pCurr, const Cluster*& pNext);
 
     long long GetPayload() const;  //absolute position of the contents
-    const Tracks* GetTracks() const;
+    const Tracks* GetTracks() const { return m_pTracks; }
     const SegmentInfo* GetInfo() const { return m_pInfo; }
 
     long long GetDuration() const;

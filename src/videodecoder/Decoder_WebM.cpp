@@ -80,7 +80,7 @@ void Decoder_WebM::Open()
         bool ready = m_video.Init(&config) && InitParser();
         if (m_parser.HasAudio())
         {
-            unsigned int size = 0;
+            size_t size = 0;
             const unsigned char* header = m_parser.GetAudioHeader(size);
             ready = ready && m_audio.Init(header, size);
         }
@@ -142,8 +142,8 @@ void Decoder_WebM::Pause()
 void Decoder_WebM::Shutdown()
 {
     RemoveConsumer();
-    m_parser.UnregisterAudio();
-    m_parser.UnregisterVideo();
+    m_parser.ShutdownAudio();
+    m_parser.ShutdownVideo();
     m_audio.Shutdown();
     m_parser.Shutdown();
     m_video.Shutdown();
@@ -264,14 +264,14 @@ void Decoder_WebM::Decode()
                     DoSeek(m_startTime, false);
                 }
                 else
-                    m_parser.Parse();
+                    m_parser.AdvanceToNextFrame();
             }
             break;
         case TrackType_Audio:
             if (DecodeAudioPacket(m_parser.GetTime(), true))
             {
                 ScopedProfiler profiler(m_consumer, ProfilerEvent_Parse);
-                m_parser.Parse();
+                m_parser.AdvanceToNextFrame();
             }
             break;
         case TrackType_None:
@@ -279,7 +279,7 @@ void Decoder_WebM::Decode()
             ScopedProfiler profiler(m_consumer, ProfilerEvent_Parse);
             bool parsed = true;
             if (!m_parser.Unk48())
-                parsed = m_parser.Parse();
+                parsed = m_parser.AdvanceToNextFrame();
             if (m_parser.GetTrack() == TrackType_None && parsed)
                 Pause();
             else if (!parsed)
@@ -300,8 +300,8 @@ void Decoder_WebM::Update()
 bool Decoder_WebM::InitParser()
 {
     bool ready = m_parser.Init(m_stream, m_config);
-    ready = ready && m_parser.RegisterVideo(this);
-    ready = ready && m_parser.RegisterAudio(this);
+    ready = ready && m_parser.InitVideo(this);
+    ready = ready && m_parser.InitAudio(this);
     return ready;
 }
 
@@ -439,7 +439,7 @@ bool Decoder_WebM::DecodeAudioPacket(double time, bool decode)
     {
         if (m_consumer->WantsAudio() && decode)
         {
-            unsigned char* data = NULL;
+            const unsigned char* data = NULL;
             unsigned int size = 0;
             bool decoded = false;
             int packet = m_audio.GetPacketCount();
@@ -455,15 +455,15 @@ bool Decoder_WebM::DecodeAudioPacket(double time, bool decode)
                 CopyFrameToAudioPacket(time);
             }
             if (done)
-                m_parser.ReleaseFrame(TrackType_Audio, packet);
+                m_parser.DiscardFrame(TrackType_Audio, packet);
             done = done && decoded;
         }
         else
         {
-            unsigned char* data = NULL;
+            const unsigned char* data = NULL;
             unsigned int size = 0;
             if (m_parser.AcquireFrame(TrackType_Audio, 0, &data, &size))
-                m_parser.ReleaseFrame(TrackType_Audio, 0);
+                m_parser.DiscardFrame(TrackType_Audio, 0);
             done = true;
         }
     }
@@ -472,7 +472,7 @@ bool Decoder_WebM::DecodeAudioPacket(double time, bool decode)
 
 Decoder_WebM::DecodeResult Decoder_WebM::DecodeAndShowFrame(double time, int frame, bool show)
 {
-    unsigned char* data = NULL;
+    const unsigned char* data = NULL;
     unsigned int size = 0;
     bool acquired = m_parser.AcquireFrame(TrackType_Video, frame, &data, &size);
     DecodeResult result = DecodeResult_DecodeFailed;
@@ -495,7 +495,7 @@ Decoder_WebM::DecodeResult Decoder_WebM::DecodeAndShowFrame(double time, int fra
     }
 
     if (acquired)
-        m_parser.ReleaseFrame(TrackType_Video, frame);
+        m_parser.DiscardFrame(TrackType_Video, frame);
 
     ClientProfiler* profiler = m_consumer->GetProfiler();
     if (profiler)
@@ -514,7 +514,7 @@ bool Decoder_WebM::SkipToKeyframe(int step)
     {
         target += step;
         target = std::min(target, last);
-        ok = m_parser.Seek(target, &found, true);
+        ok = m_parser.SeekRequest(target, &found, true);
         current = GetCurrentDisplayFrame();
     } while (ok && found <= current);
     return ok;
@@ -577,7 +577,7 @@ void Decoder_WebM::DoSeek(double time, bool notify)
             DECODER_INFO(LogLevel_Low, "DecoderWebM seeking to %d", m_seekTargetFrame);
 
             int found = 0;
-            if (m_parser.Seek(m_seekTargetFrame, &found, false))
+            if (m_parser.SeekRequest(m_seekTargetFrame, &found, false))
             {
                 if (notify)
                     m_consumer->Seek(m_seekTargetFrame);

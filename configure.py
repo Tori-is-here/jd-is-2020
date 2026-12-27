@@ -1020,6 +1020,7 @@ config.libs = [
             Object(Matching, "videodecoder/Decoder_WebM_Memory.cpp"),
             Object(NonMatching, "videodecoder/Decoder_WebM_MkvReaderCache.cpp"),
             Object(NonMatching, "videodecoder/Decoder_WebM_MkvReaderCacheAdaptive.cpp"),
+            Object(NonMatching, "videodecoder/Decoder_WebM_Parser.cpp"),
             Object(Matching, "videodecoder/Decoder_WebM_Streamer.cpp"),
             Object(Matching, "videodecoder/FacadeImpl.cpp"),
             Object(Matching, "videodecoder/Factory.cpp"),
