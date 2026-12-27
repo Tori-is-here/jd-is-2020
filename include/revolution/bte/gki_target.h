@@ -252,7 +252,6 @@ If BTA_HL_INCLUDED is FALSE then Pool ID 7 is uncessary and set the following to
 If BLE_INCLUDED is FALSE then Pool ID 8 is uncessary and set the following to 8, otherwise set to 9
 POOL_ID 9 is a public pool meant for large buffer needs such as SDP_DB
 */
-// btla-specific ++
 #ifndef GKI_NUM_FIXED_BUF_POOLS
 #define GKI_NUM_FIXED_BUF_POOLS     10
 #endif
@@ -262,7 +261,6 @@ POOL_ID 9 is a public pool meant for large buffer needs such as SDP_DB
 /* Setting POOL_ID 9 as a public pool meant for large buffers such as SDP_DB */
 #define GKI_DEF_BUFPOOL_PERM_MASK   0xfdf0
 #endif
-// btla-specific --
 
 /* The number of fixed and dynamic buffer pools */
 #ifndef GKI_NUM_TOTAL_BUF_POOLS
@@ -389,7 +387,6 @@ over HCI data and intentionally kept out of order */
 #define GKI_BUF8_MAX                30
 #endif
 
-// btla-specific ++
 /* The following pool is  meant for large allocations such as SDP_DB */
 #ifndef GKI_POOL_ID_9
 #define GKI_POOL_ID_9              9
@@ -402,7 +399,6 @@ over HCI data and intentionally kept out of order */
 #ifndef GKI_BUF9_MAX
 #define GKI_BUF9_MAX           5
 #endif
-// btla-specific --
 
 /* GKI Trace Macros */
 #define GKI_TRACE_0(m)                          LogMsg(TRACE_CTRL_GENERAL | TRACE_LAYER_GKI | TRACE_ORG_GKI | TRACE_TYPE_GENERIC,m)

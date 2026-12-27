@@ -59,6 +59,8 @@ compile_commands.json
 *.pcm
 *.wt
 *.tpl
+# Linker script template (text, not a texture)
+!/config/*/ldscript.tpl
 *.ckd
 *.gf
 *.rso

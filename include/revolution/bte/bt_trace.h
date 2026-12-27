@@ -124,7 +124,6 @@
 #define BTTRC_ID_AVDT_SCB                  80         /* avdt scb */
 #define BTTRC_ID_AVDT_CCB                  81         /* avdt ccb */
 
-// btla-specific ++
 /* LayerIDs added for BTL-A. Probably should modify bte_logmsg.c in future. */
 #define BTTRC_ID_STK_RFCOMM                82
 #define BTTRC_ID_STK_RFCOMM_DATA           83
@@ -137,7 +136,6 @@
 #define BTTRC_ID_BT_PROTOCOL               88         /* this is a temporary solution to allow dynamic
                                                          enable/disable of BT_PROTOCOL_TRACE */
 #define BTTRC_ID_MAX_ID                    BTTRC_ID_BT_PROTOCOL
-// btla-specific --
 #define BTTRC_ID_ALL_LAYERS                0xFF       /* all trace layers */
 typedef UINT8 tBTTRC_LAYER_ID;
 
@@ -164,7 +162,6 @@ typedef UINT8 tBTTRC_PARAM_TYPE;
 /* Special token definitions */
 #define BTTRC_TOKEN_SM_STATE               0xFFFF     /* Token indicating the State of a State m/c */
 
-// btla-specific ++
 typedef struct {
     tBTTRC_LAYER_ID layer_id;
     tBTTRC_TYPE     type;      /* TODO: use tBTTRC_TYPE instead of "classical level 0-5" */
@@ -183,7 +180,6 @@ typedef struct {
 extern tBTTRC_FUNC_MAP bttrc_set_level_map[];
 extern const UINT16 bttrc_map_size;
 extern BT_API tBTTRC_LEVEL * BTA_SysSetTraceLevel( tBTTRC_LEVEL * p_levels );
-// btla-specific --
 
 
 #ifdef __cplusplus
@@ -193,9 +189,7 @@ extern "C" {
 /* External declaration for appl_trace_level here to avoid to add the declaration in all the files using APPL_TRACExxx macros */
 extern UINT8 appl_trace_level ;
 
-// btla-specific ++
 EXPORT_API extern void BTE_InitTraceLevels( void );
-// btla-specific --
 
 /* Prototype for message logging function. */
 EXPORT_API extern void LogMsg (UINT32 trace_set_mask, const char *fmt_str, ...);
@@ -255,10 +249,8 @@ EXPORT_API extern void BTTRC_StackTrace6(tBTTRC_LAYER_ID layer_id,
                                    tBTTRC_PARAM_TYPE p5_type, UINT32 p5_val,
                                    tBTTRC_PARAM_TYPE p6_type, UINT32 p6_val);
 
-// btla-specific ++
 /* p_levels must be a 0 terminated list ! */
 //EXPORT_API extern tBTTRC_LEVEL * BTA_SysSetTraceLevel( tBTTRC_LEVEL * p_levels );
-// btla-specific --
 
 #ifdef __cplusplus
 }
@@ -294,7 +286,6 @@ EXPORT_API extern void BTTRC_StackTrace6(tBTTRC_LAYER_ID layer_id,
 **      BT_TRACE_LEVEL_DEBUG   5        * Debug messages (general)
 ******************************************************************************/
 
-// btla-specific ++
 /* Core Stack default trace levels */
 #ifndef HCI_INITIAL_TRACE_LEVEL
 #define HCI_INITIAL_TRACE_LEVEL             BT_TRACE_LEVEL_WARNING
@@ -457,7 +448,6 @@ EXPORT_API extern void BTTRC_StackTrace6(tBTTRC_LAYER_ID layer_id,
 #ifndef SMP_INITIAL_TRACE_LEVEL
 #define SMP_INITIAL_TRACE_LEVEL             BT_TRACE_LEVEL_WARNING
 #endif
-// btla-specific --
 
 
 #if (BTTRC_INCLUDED == TRUE)

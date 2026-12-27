@@ -1605,10 +1605,8 @@ and USER_HW_DISABLE_API macros */
 #endif
 
 /* The maximum simultaneous links to different devices. */
-#ifndef MAX_ACL_CONNECTIONS
+#ifndef MAX_BD_CONNECTIONS
 #define MAX_BD_CONNECTIONS          7
-#else
-#define MAX_BD_CONNECTIONS          MAX_ACL_CONNECTIONS
 #endif
 
 /* The port receive queue low watermark level, in bytes. */

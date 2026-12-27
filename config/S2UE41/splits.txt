@@ -824,7 +824,7 @@ revolution/bte/uusb_ppc.c:
 	.text       start:0x80092730 end:0x800933A0 align:16
 	.sdata      start:0x8072ACD0 end:0x8072ACE0
 	.sbss       start:0x8072CAD8 end:0x8072CAF0
-	.bss        start:0x8078B2E0 end:0x8078D340
+	.bss        start:0x8078B2E0 end:0x8078D340 align:32
 
 revolution/bte/bta_dm_cfg.c:
 	.rodata     start:0x806A5040 end:0x806A50D0
@@ -840,7 +840,7 @@ revolution/bte/bta_sys_cfg.c:
 
 revolution/bte/bte_hcisu.c:
 	.text       start:0x800933A0 end:0x80093470 align:16
-	.sbss       start:0x8072CAF0 end:0x8072CAFC
+	.sbss       start:0x8072CAF0 end:0x8072CAF8
 
 revolution/bte/bte_init.c:
 	.text       start:0x80093470 end:0x800934A0 align:16
@@ -852,14 +852,14 @@ revolution/bte/bte_logmsg.c:
 
 revolution/bte/bte_main.c:
 	.text       start:0x80093580 end:0x800936F0 align:16
-	.sdata      start:0x8072AD18 end:0x8072AD24
-	.sbss       start:0x8072CAFC end:0x8072CB00 align:4
-	.bss        start:0x8078DB20 end:0x8078EB50
+	.sdata      start:0x8072AD18 end:0x8072AD20
+	.sbss       start:0x8072CAF8 end:0x8072CB00
+	.bss        start:0x8078DB20 end:0x8078EB50 align:32
 
 revolution/bte/btu_task1.c:
 	.text       start:0x800936F0 end:0x80093B34 align:16
-	.sdata      start:0x8072AD24 end:0x8072AD28 align:4
-	.sbss       start:0x8072CB00 end:0x8072CB10
+	.sdata      start:0x8072AD20 end:0x8072AD28
+	.sbss       start:0x8072CB00 end:0x8072CB08
 	.bss        start:0x8078EB50 end:0x8078EBD8
 
 revolution/bte/bd.c:
@@ -871,6 +871,7 @@ revolution/bte/bta_sys_conn.c:
 revolution/bte/bta_sys_main.c:
 	.text       start:0x80093E5C end:0x800940A0
 	.data       start:0x806F3DC8 end:0x806F3E00
+	.sbss       start:0x8072CB08 end:0x8072CB10
 	.bss        start:0x8078EBD8 end:0x8078EC68
 
 revolution/bte/ptim.c:
