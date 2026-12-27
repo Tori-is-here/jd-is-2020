@@ -23,7 +23,16 @@
     value |= value << 8; \
     value |= value << 16
 
-#define CLAMP255(value) ((unsigned char)(~((value) >> 31) & (((255 - (value)) >> 31) | (value))))
+/* Limits a value to 0-255 without branching */
+#define CLAMP(value, low, high) \
+    high = (255 - (value)) >> 31; \
+    low = (value) >> 31; \
+    low = ~low; \
+    high |= (value); \
+    low &= high
+
+#define PACK(b0, b1, b2, b3) \
+    ((((unsigned char)(b0) << 8) | (unsigned char)(b1)) << 16) | (((unsigned char)(b2) << 8) | (unsigned char)(b3))
 
 /* 128 repeated, used when there are no neighbouring pixels */
 const unsigned char vp8_gray8_wii[16] = {
@@ -99,18 +108,22 @@ void vp8_predict_8x8_horizontal_wii(unsigned char *dst, int stride, unsigned cha
 
 void vp8_predict_uv_tm_wii(unsigned char *u, unsigned char *v, int stride, unsigned char *uabove, unsigned char *vabove, unsigned char *uleft, unsigned char *vleft, int left_stride)
 {
+    int vtop = vabove[-1];
+    int offset = 0;
+    int utop = uabove[-1];
+    int i;
+    int j;
     unsigned int uline[2];
     unsigned int vline[2];
-    int utop, vtop;
-    int offset = 0;
-    int i, j;
+    unsigned int uword0 = ((unsigned int *)uabove)[0];
+    unsigned int uword1 = ((unsigned int *)uabove)[1];
+    unsigned int vword0 = ((unsigned int *)vabove)[0];
+    unsigned int vword1 = ((unsigned int *)vabove)[1];
 
-    uline[0] = ((unsigned int *)uabove)[0];
-    uline[1] = ((unsigned int *)uabove)[1];
-    vline[0] = ((unsigned int *)vabove)[0];
-    vline[1] = ((unsigned int *)vabove)[1];
-    utop = uabove[-1];
-    vtop = vabove[-1];
+    uline[0] = uword0;
+    uline[1] = uword1;
+    vline[0] = vword0;
+    vline[1] = vword1;
 
     for (i = 0; i < 8; i++)
     {
@@ -123,21 +136,36 @@ void vp8_predict_uv_tm_wii(unsigned char *u, unsigned char *v, int stride, unsig
             register unsigned int vw = *(unsigned int *)((unsigned char *)vline + j);
             register int u0, u1, u2, u3;
             register int v0, v1, v2, v3;
+            int sum_u0, sum_u1, sum_u2, sum_u3;
+            int high_u0, high_u1, high_u2, high_u3;
+            int low_u0, low_u1, low_u2, low_u3;
+            int sum_v0, sum_v1, sum_v2, sum_v3;
+            int high_v0, high_v1, high_v2, high_v3;
+            int low_v0, low_v1, low_v2, low_v3;
 
             UNPACK(uw, u0, u1, u2, u3)
             UNPACK(vw, v0, v1, v2, v3)
 
-            u0 += udiff;
-            u1 += udiff;
-            u2 += udiff;
-            u3 += udiff;
-            v0 += vdiff;
-            v1 += vdiff;
-            v2 += vdiff;
-            v3 += vdiff;
+            sum_u0 = udiff + u0;
+            sum_u1 = udiff + u1;
+            sum_u2 = udiff + u2;
+            sum_u3 = udiff + u3;
+            sum_v0 = vdiff + v0;
+            sum_v1 = vdiff + v1;
+            sum_v2 = vdiff + v2;
+            sum_v3 = vdiff + v3;
 
-            *(unsigned int *)(u + j) = (((CLAMP255(u0) << 8) | CLAMP255(u1)) << 16) | ((CLAMP255(u2) << 8) | CLAMP255(u3));
-            *(unsigned int *)(v + j) = (((CLAMP255(v0) << 8) | CLAMP255(v1)) << 16) | ((CLAMP255(v2) << 8) | CLAMP255(v3));
+            CLAMP(sum_u0, low_u0, high_u0);
+            CLAMP(sum_u1, low_u1, high_u1);
+            CLAMP(sum_u2, low_u2, high_u2);
+            CLAMP(sum_u3, low_u3, high_u3);
+            CLAMP(sum_v0, low_v0, high_v0);
+            CLAMP(sum_v1, low_v1, high_v1);
+            CLAMP(sum_v2, low_v2, high_v2);
+            CLAMP(sum_v3, low_v3, high_v3);
+
+            *(unsigned int *)(u + j) = PACK(low_u0, low_u1, low_u2, low_u3);
+            *(unsigned int *)(v + j) = PACK(low_v0, low_v1, low_v2, low_v3);
         }
 
         u += stride;
@@ -235,33 +263,49 @@ void vp8_predict_8x8_dc_wii(unsigned char *dst, int stride, unsigned char *above
 {
     register unsigned int word0, word1;
     register unsigned int a0, a1, a2, a3, a4, a5, a6, a7;
-    unsigned int sum, value;
+    unsigned int above0, above1, left0, left1;
+    unsigned int value, value16, value32;
+    int left_stride2 = left_stride * 2;
+    int left_stride3 = left_stride * 3;
+    int left_stride4 = left_stride * 4;
+    int left_stride6 = left_stride3 * 2;
+    int left_stride7 = left_stride3 + left_stride4;
+    int stride2 = stride * 2;
+    int stride3 = stride * 3;
+    int stride4 = stride * 4;
+    int stride6 = stride4 + stride2;
+    int stride7 = stride4 + stride3;
 
     word0 = ((unsigned int *)above)[0];
     word1 = ((unsigned int *)above)[1];
     UNPACK(word0, a0, a1, a2, a3)
     UNPACK(word1, a4, a5, a6, a7)
-    sum = ((a0 + a1) + (a2 + a3)) + ((a4 + a5) + (a6 + a7));
-    sum += ((left[0] + left[left_stride]) + (left[left_stride * 2] + left[left_stride * 3])) + ((left[left_stride * 4] + left[left_stride * 4 + left_stride]) + (left[left_stride * 3 * 2] + left[left_stride * 3 + left_stride * 4]));
 
-    value = (sum + 8) >> 4;
-    SPREAD(value);
-    ((unsigned int *)dst)[0] = value;
-    ((unsigned int *)dst)[1] = value;
-    ((unsigned int *)(dst + stride))[0] = value;
-    ((unsigned int *)(dst + stride))[1] = value;
-    ((unsigned int *)(dst + stride * 2))[0] = value;
-    ((unsigned int *)(dst + stride * 2))[1] = value;
-    ((unsigned int *)(dst + stride * 3))[0] = value;
-    ((unsigned int *)(dst + stride * 3))[1] = value;
-    ((unsigned int *)(dst + stride * 4))[0] = value;
-    ((unsigned int *)(dst + stride * 4))[1] = value;
-    ((unsigned int *)(dst + (stride * 4 + stride)))[0] = value;
-    ((unsigned int *)(dst + (stride * 4 + stride)))[1] = value;
-    ((unsigned int *)(dst + (stride * 4 + stride * 2)))[0] = value;
-    ((unsigned int *)(dst + (stride * 4 + stride * 2)))[1] = value;
-    ((unsigned int *)(dst + (stride * 4 + stride * 3)))[0] = value;
-    ((unsigned int *)(dst + (stride * 4 + stride * 3)))[1] = value;
+    above0 = (a0 + a1) + (a2 + a3);
+    above1 = (a4 + a5) + (a6 + a7);
+    left0 = (left[0] + left[left_stride]) + (left[left_stride2] + left[left_stride3]);
+    left1 = (left[left_stride4] + *(unsigned char *)((int)left + (left_stride + left_stride4))) + (left[left_stride6] + left[left_stride7]);
+
+    value = ((left0 + left1) + (above0 + above1) + 8) >> 4;
+    value16 = value | (value << 8);
+    value32 = value16 | (value16 << 16);
+
+    ((unsigned int *)(dst))[0] = value32;
+    ((unsigned int *)(dst))[1] = value32;
+    ((unsigned int *)(dst + stride))[0] = value32;
+    ((unsigned int *)(dst + stride))[1] = value32;
+    ((unsigned int *)(dst + stride2))[0] = value32;
+    ((unsigned int *)(dst + stride2))[1] = value32;
+    ((unsigned int *)(dst + stride3))[0] = value32;
+    ((unsigned int *)(dst + stride3))[1] = value32;
+    ((unsigned int *)(dst + stride4))[0] = value32;
+    ((unsigned int *)(dst + stride4))[1] = value32;
+    ((unsigned int *)((int)dst + (stride + stride4)))[0] = value32;
+    ((unsigned int *)((int)dst + (stride + stride4)))[1] = value32;
+    ((unsigned int *)(dst + stride6))[0] = value32;
+    ((unsigned int *)(dst + stride6))[1] = value32;
+    ((unsigned int *)(dst + stride7))[0] = value32;
+    ((unsigned int *)(dst + stride7))[1] = value32;
 }
 
 void vp8_predict_uv_gray_wii(unsigned char *u, unsigned char *v, int stride)
