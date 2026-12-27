@@ -1257,6 +1257,10 @@ libvpx/vp8/common/setupintrarecon.c:
 libvpx/vp8/common/variance_c.c:
 	.text       start:0x800F33E0 end:0x800F5360
 
+libvpx/vp8/common/wii/reconintra_wii.c:
+	.text       start:0x800F5360 end:0x800F6590
+	.rodata     start:0x806A9050 end:0x806A9070
+
 libvpx/vp8/common/idct_blk.c:
 	.text       start:0x800F9CBC end:0x800F9ED0
 
