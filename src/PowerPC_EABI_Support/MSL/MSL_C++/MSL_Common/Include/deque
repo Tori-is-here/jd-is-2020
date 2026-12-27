@@ -49,20 +49,11 @@ public:
         --p_;
         return *this;
     }
-    __cdeque_iterator& operator+=(ptrdiff_t n)
-    {
-        ptrdiff_t size = end_ - begin_;
-        n += p_ - begin_;
-        if (n < 0)
-            n += size;
-        else if (n >= size)
-            n -= size;
-        p_ = begin_ + n;
-        return *this;
-    }
+    __cdeque_iterator& operator+=(ptrdiff_t n);
     __cdeque_iterator& operator-=(ptrdiff_t n) { return *this += -n; }
     __cdeque_iterator operator+(ptrdiff_t n) const { return __cdeque_iterator(*this) += n; }
     __cdeque_iterator operator-(ptrdiff_t n) const { return __cdeque_iterator(*this) -= n; }
+    ptrdiff_t operator-(const __cdeque_iterator& x) const;
 
     bool operator==(const __cdeque_iterator& x) const { return p_ == x.p_; }
     bool operator!=(const __cdeque_iterator& x) const { return !(*this == x); }
@@ -85,19 +76,32 @@ __cdeque_iterator<T, Q>::__cdeque_iterator(const __cdeque_imp<T, A>& c, Q* p)
 }
 
 template <class T, class Q>
-ptrdiff_t operator-(const __cdeque_iterator<T, Q>& a, const __cdeque_iterator<T, Q>& b)
+__cdeque_iterator<T, Q>& __cdeque_iterator<T, Q>::operator+=(ptrdiff_t n)
 {
-    Q* first = a.first_;
-    ptrdiff_t n = a.p_ - b.p_;
-    if (a.p_ >= first)
+    ptrdiff_t size = end_ - begin_;
+    n += p_ - begin_;
+    if (n < 0)
+        n += size;
+    else if (n >= size)
+        n -= size;
+    p_ = begin_ + n;
+    return *this;
+}
+
+template <class T, class Q>
+ptrdiff_t __cdeque_iterator<T, Q>::operator-(const __cdeque_iterator& x) const
+{
+    Q* first = first_;
+    ptrdiff_t n = p_ - x.p_;
+    if (p_ >= first)
     {
-        if (b.p_ < first)
-            n -= a.end_ - a.begin_;
+        if (x.p_ < first)
+            n -= end_ - begin_;
     }
     else
     {
-        if (b.p_ >= first)
-            n += a.end_ - a.begin_;
+        if (x.p_ >= first)
+            n += end_ - begin_;
     }
     return n;
 }
@@ -246,8 +250,8 @@ public:
             start_ = 0;
         --size_;
     }
-    void push_back(const T& x);
     void reserve(size_t n);
+    void push_back(const T& x);
     void swap(__cdeque_imp& x) { swap_all(x); }
     void swap_all(__cdeque_imp& x)
     {
@@ -545,6 +549,7 @@ public:
     __cdeque_ptr_iterator& operator-=(ptrdiff_t n) { return *this += -n; }
     __cdeque_ptr_iterator operator+(ptrdiff_t n) const { return __cdeque_ptr_iterator(*this) += n; }
     __cdeque_ptr_iterator operator-(ptrdiff_t n) const { return __cdeque_ptr_iterator(*this) -= n; }
+    using base::operator-;
 };
 
 template <class T, class A>
@@ -670,29 +675,11 @@ public:
         --p_;
         return *this;
     }
-    __deque_iterator& operator+=(ptrdiff_t n)
-    {
-        if (n != 0)
-        {
-            ptrdiff_t blocks;
-            ptrdiff_t at = n + (p_ - *block_);
-            if (at >= 0)
-                blocks = at / block;
-            else
-                blocks = -(block - 1 - at) / block;
-            if (blocks != 0)
-            {
-                block_ += blocks;
-                p_ = *block_ + at - blocks * block;
-            }
-            else
-                p_ += n;
-        }
-        return *this;
-    }
+    __deque_iterator& operator+=(ptrdiff_t n);
     __deque_iterator& operator-=(ptrdiff_t n) { return *this += -n; }
     __deque_iterator operator+(ptrdiff_t n) const { return __deque_iterator(*this) += n; }
     __deque_iterator operator-(ptrdiff_t n) const { return __deque_iterator(*this) -= n; }
+    ptrdiff_t operator-(const __deque_iterator& x) const;
 
     Q* block_begin() const { return p_ ? *block_ : p_; }
     Q* block_end() const { return p_ ? *block_ + block : p_; }
@@ -700,6 +687,34 @@ public:
     M block_;
     Q* p_;
 };
+
+template <class T, class Q>
+__deque_iterator<T, Q>& __deque_iterator<T, Q>::operator+=(ptrdiff_t n)
+{
+    if (n != 0)
+    {
+        ptrdiff_t blocks;
+        ptrdiff_t at = n + (p_ - *block_);
+        if (at >= 0)
+            blocks = at / block;
+        else
+            blocks = -(block - 1 - at) / block;
+        if (blocks != 0)
+        {
+            block_ += blocks;
+            p_ = *block_ + at - blocks * block;
+        }
+        else
+            p_ += n;
+    }
+    return *this;
+}
+
+template <class T, class Q>
+ptrdiff_t __deque_iterator<T, Q>::operator-(const __deque_iterator& x) const
+{
+    return (p_ - block_begin()) + __deque_block<T>::elements(block_ - x.block_) - (x.p_ - x.block_begin());
+}
 
 template <class T, class Q>
 inline bool operator==(const __deque_iterator<T, Q>& a, const __deque_iterator<T, Q>& b)
@@ -711,12 +726,6 @@ template <class T, class Q>
 inline bool operator!=(const __deque_iterator<T, Q>& a, const __deque_iterator<T, Q>& b)
 {
     return !(a == b);
-}
-
-template <class T, class Q>
-ptrdiff_t operator-(const __deque_iterator<T, Q>& a, const __deque_iterator<T, Q>& b)
-{
-    return (a.p_ - a.block_begin()) + __deque_block<T>::elements(a.block_ - b.block_) - (b.p_ - b.block_begin());
 }
 
 template <class T>
@@ -801,11 +810,7 @@ public:
 
     size_t size() const { return size_; }
     bool empty() const { return size_ == 0; }
-    size_t max_size() const
-    {
-        static size_t n = (numeric_limits<size_t>::max() / block - 1) * block;
-        return n;
-    }
+    size_t max_size() const;
     size_t capacity() const
     {
         if (map().empty())
@@ -876,6 +881,13 @@ typename __deque_imp<T, A>::const_iterator __deque_imp<T, A>::make_iter(size_t i
     const map_type& m = map();
     typename map_type::const_iterator b = m.begin() + i / block;
     return const_iterator(b, (m.empty() ? 0 : *b) + i % block);
+}
+
+template <class T, class A>
+size_t __deque_imp<T, A>::max_size() const
+{
+    static size_t n = (numeric_limits<size_t>::max() / block - 1) * block;
+    return n;
 }
 
 template <class T, class A>
