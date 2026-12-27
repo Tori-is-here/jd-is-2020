@@ -20,7 +20,7 @@ class Allocator {
 public:
     Allocator() ALWAYS_INLINE {}
 
-    T* Allocate(u32 count, const void*, bbool unk) { return static_cast<T*>(engine::AllocateArray(count * sizeof(T), unk)); }
+    T* Allocate(u32 count, const void*, bbool unk) { return static_cast<T*>(engine::Allocate(count * sizeof(T), unk)); }
     void Deallocate(T*& data) { Free(data); }
 };
 

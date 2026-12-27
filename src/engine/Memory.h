@@ -58,29 +58,34 @@ public:
     static void Destroy();
     static MemoryManager* Get() ALWAYS_INLINE { return s_instance; }
 
-    static u32 GetId(void* p, u32 id);
+    // Which heaps the memory may come from
+    static u32 GetHeap(size_t size, u32 id);
 
-    void* Allocate(size_t size, u32 id) { return Allocate(size, id, 0); }
-    void* Allocate(size_t size, u32 id, u32 alignment);
-    void* Reallocate(void* p, size_t size, u32 id);
+    void* Allocate(size_t size, u32 alignment, u32 heap);
+    void* Reallocate(void* p, size_t size) { return Reallocate(p, size, 0); }
+    void* Reallocate(void* p, size_t size, u32 alignment);
     void Free(void* p);
 
     static MemoryManager* s_instance;
 };
 
-typedef void* (*AllocateCallback)(size_t size, u32 id);
+typedef void* (*AllocateCallback)(size_t size);
+typedef void* (*AllocateIdCallback)(size_t size, u32 id);
 typedef void* (*ReallocateCallback)(void* p, size_t size);
-typedef void* (*ReallocateIdCallback)(void* p, size_t size, u32 id, u32 unk);
-typedef void* (*AllocateAlignedCallback)(size_t size, u32 id, u32 alignment);
 typedef void (*FreeCallback)(void* p);
+typedef void* (*AllocateAlignedCallback)(size_t size, u32 alignment);
+typedef void* (*AllocateAlignedIdCallback)(size_t size, u32 alignment, u32 id, u32 unk);
+typedef void* (*ReallocateAlignedCallback)(void* p, size_t size, u32 alignment);
 
-void SetAllocateCallback(AllocateCallback callback);
 void SetReallocateCallback(ReallocateCallback callback);
-void SetReallocateIdCallback(ReallocateIdCallback callback);
 void SetAllocateAlignedCallback(AllocateAlignedCallback callback);
-void SetFreeCallback(FreeCallback callback);
+void SetAllocateAlignedIdCallback(AllocateAlignedIdCallback callback);
+void SetReallocateAlignedCallback(ReallocateAlignedCallback callback);
+void SetFreeAlignedCallback(FreeCallback callback);
 
 }  // namespace engine
+
+extern "C" void* realloc(void* p, size_t size);
 
 extern "C" inline void free(void* p)
 {
@@ -107,20 +112,20 @@ private:
     static void CreateManager()
     {
         MemoryManager::Create();
-        SetAllocateCallback(Allocate);
         SetReallocateCallback(Reallocate);
-        SetReallocateIdCallback(ReallocateId);
         SetAllocateAlignedCallback(AllocateAligned);
-        SetFreeCallback(free);
+        SetAllocateAlignedIdCallback(AllocateAlignedId);
+        SetReallocateAlignedCallback(ReallocateAligned);
+        SetFreeAlignedCallback(free);
     }
 
-    static void* Allocate(size_t size, u32 id) { return MemoryManager::Get()->Allocate(size, id); }
-    static void* Reallocate(void* p, size_t size) { return ReallocateId(p, size, 1, 0); }
-    static void* ReallocateId(void* p, size_t size, u32 id, u32 unk)
+    static void* Reallocate(void* p, size_t size) { return MemoryManager::Get()->Reallocate(p, size); }
+    static void* AllocateAligned(size_t size, u32 alignment) { return AllocateAlignedId(size, alignment, 1, 0); }
+    static void* AllocateAlignedId(size_t size, u32 alignment, u32 id, u32 unk)
     {
-        return MemoryManager::Get()->Reallocate(p, size, MemoryManager::GetId(p, id));
+        return MemoryManager::Get()->Allocate(size, alignment, MemoryManager::GetHeap(size, id));
     }
-    static void* AllocateAligned(size_t size, u32 id, u32 alignment) { return MemoryManager::Get()->Allocate(size, id, alignment); }
+    static void* ReallocateAligned(void* p, size_t size, u32 alignment) { return MemoryManager::Get()->Reallocate(p, size, alignment); }
 };
 
 }  // namespace engine

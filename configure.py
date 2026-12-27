@@ -363,6 +363,9 @@ cflags_engine = [
     '-pragma "inline_max_size(0)"',
 ]
 
+# The engine's core files are optimized for speed
+cflags_engine_core = ["-O4,p" if f == "-O4,s" else f for f in cflags_engine]
+
 cflags_videodecoder = [
     *cflags_thirdparty,
     "-i src/videodecoder",
@@ -1020,6 +1023,7 @@ config.libs = [
             Object(Matching, "engine/ApplicationFramework_Draw.cpp"),
             Object(Matching, "engine/WiiApplication.cpp"),
             Object(Matching, "engine/main.cpp"),
+            Object(Matching, "engine/Memory.cpp", cflags=cflags_engine_core),
         ],
     },
     {

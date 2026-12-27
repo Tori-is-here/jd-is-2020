@@ -11,6 +11,11 @@ namespace engine {
 void CopyMemory(void* to, const void* from, size_t size);
 void FillMemory(void* to, int value, size_t size);
 
+template <class T>
+inline T Min(const T& a, const T& b) ALWAYS_INLINE;
+template <class T>
+inline T Min(const T& a, const T& b) { return b < a ? b : a; }
+
 // The engine's own boolean, as large as a register
 typedef s32 bbool;
 
@@ -21,14 +26,19 @@ enum MemoryId {
     MemoryId_World = 23
 };
 
+void* Allocate(size_t size);
 void* Allocate(size_t size, u32 id);
-void* AllocateArray(size_t size, u32 id);
 void Free(void* p);
+void* AllocateAligned(size_t size, u32 alignment);
+void* AllocateAligned(size_t size, u32 alignment, u32 id, u32 unk);
+void* ReallocateAligned(void* p, size_t size, u32 alignment);
+void FreeAligned(void* p);
 
 }  // namespace engine
 
 inline void* operator new(size_t, void* p) ALWAYS_INLINE;
 inline void* operator new(size_t, void* p) { return p; }
 void* operator new(size_t size, engine::MemoryId id);
+void* operator new(size_t size, engine::MemoryId id, u32 alignment);
 
 #endif  // ENGINE_ENGINE_TYPES_H
