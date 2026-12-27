@@ -711,9 +711,9 @@ namespace homebutton {
             mpHBInfo->sound_callback(0, 0);
         }
 
-        mAppVolume[0] = AXGetMasterVolume();
-        mAppVolume[1] = AXGetAuxAReturnVolume();
-        mAppVolume[2] = AXGetAuxBReturnVolume();
+        mAppVolume[0] = AXGetAuxAReturnVolume();
+        mAppVolume[1] = AXGetAuxBReturnVolume();
+        mAppVolume[2] = AXGetAuxCReturnVolume();
 
         AXFXGetHooks(&mAxFxAlloc, &mAxFxFree);
         AXGetAuxACallback(&mAuxCallback, &mpAuxContext);
@@ -728,9 +728,9 @@ namespace homebutton {
 
         AXFXReverbHiInit(&mAxFxReverb);
         AXRegisterAuxACallback(&AXFXReverbHiCallback, &mAxFxReverb);
-        AXSetMasterVolume(0x8000);
-        AXSetAuxAReturnVolume(0);
+        AXSetAuxAReturnVolume(0x8000);
         AXSetAuxBReturnVolume(0);
+        AXSetAuxCReturnVolume(0);
 
         if (mpHBInfo->sound_callback != NULL) {
             mpHBInfo->sound_callback(1, 0);
@@ -2612,7 +2612,7 @@ namespace homebutton {
     void HomeButton::fadeout_sound(f32 gain) {
         if (mSelectBtnNum != HBM_SELECT_BTN3) {
             if (mEndInitSoundFlag) {
-                AXSetMasterVolume(gain * 32768.0f);
+                AXSetAuxAReturnVolume(gain * 32768.0f);
             }
 
             SetVolumeAllSeq(gain);
@@ -2623,9 +2623,9 @@ namespace homebutton {
         AXFXReverbHiShutdown(&mAxFxReverb);
         AXRegisterAuxACallback(mAuxCallback, mpAuxContext);
         AXFXSetHooks(mAxFxAlloc, mAxFxFree);
-        AXSetMasterVolume(mAppVolume[0]);
-        AXSetAuxAReturnVolume(mAppVolume[1]);
-        AXSetAuxBReturnVolume(mAppVolume[2]);
+        AXSetAuxAReturnVolume(mAppVolume[0]);
+        AXSetAuxBReturnVolume(mAppVolume[1]);
+        AXSetAuxCReturnVolume(mAppVolume[2]);
     }
 
     void HomeButton::setForcusSE() {

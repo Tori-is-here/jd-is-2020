@@ -466,10 +466,24 @@ config.libs = [
         ],
     ),
     RevolutionLib(
+        "ax",
+        [
+            Object(Matching, "revolution/ax/AX.c"),
+            Object(Matching, "revolution/ax/AXAlloc.c"),
+            Object(Matching, "revolution/ax/AXAux.c"),
+            Object(Matching, "revolution/ax/AXCL.c"),
+            Object(Matching, "revolution/ax/AXOut.c"),
+            Object(Matching, "revolution/ax/AXSPB.c"),
+            Object(Matching, "revolution/ax/AXVPB.c"),
+            Object(Matching, "revolution/ax/AXProf.c"),
+        ],
+    ),
+    RevolutionLib(
         "axfx",
         [
             Object(Matching, "revolution/axfx/AXFXReverbHi.c"),
             Object(Matching, "revolution/axfx/AXFXReverbHiExp.c"),
+            Object(Matching, "revolution/axfx/AXFXHooks.c"),
         ],
     ),
     RevolutionLib(

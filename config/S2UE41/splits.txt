@@ -244,6 +244,7 @@ revolution/os/OSAlarm.c:
 
 revolution/os/OSAlloc.c:
 	.text       start:0x8003D580 end:0x8003D7A8 align:16
+	.sdata      start:0x8072A978 end:0x8072A980
 	.sbss       start:0x8072C3F8 end:0x8072C400
 
 revolution/os/OSArena.c:
@@ -478,6 +479,48 @@ revolution/ai/ai.c:
 	.sdata      start:0x8072AA70 end:0x8072AA78
 	.sbss       start:0x8072C6D8 end:0x8072C718
 
+revolution/ax/AX.c:
+	.text       start:0x80058150 end:0x80058290 align:16
+	.data       start:0x806EBE58 end:0x806EBEA0
+	.sdata      start:0x8072AA78 end:0x8072AA80
+	.sbss       start:0x8072C718 end:0x8072C720
+
+revolution/ax/AXAlloc.c:
+	.text       start:0x80058290 end:0x800586E0 align:16
+	.sbss       start:0x8072C720 end:0x8072C728
+	.bss        start:0x8073AFB0 end:0x8073B0C0
+
+revolution/ax/AXAux.c:
+	.text       start:0x800586E0 end:0x80058F60 align:16
+	.sbss       start:0x8072C728 end:0x8072C770
+	.bss        start:0x8073B0C0 end:0x8073E240
+
+revolution/ax/AXCL.c:
+	.text       start:0x80058F60 end:0x80059A20 align:16
+	.sbss       start:0x8072C770 end:0x8072C798
+	.bss        start:0x8073E240 end:0x8073E340
+
+revolution/ax/AXOut.c:
+	.text       start:0x80059A20 end:0x8005A290 align:16
+	.sbss       start:0x8072C798 end:0x8072C7D8
+	.bss        start:0x8073E340 end:0x8073F140
+
+revolution/ax/AXSPB.c:
+	.text       start:0x8005A290 end:0x8005A6C0 align:16
+	.sbss       start:0x8072C7D8 end:0x8072C828
+	.bss        start:0x8073F140 end:0x8073F1C0
+
+revolution/ax/AXVPB.c:
+	.text       start:0x8005A6C0 end:0x8005BD10 align:16
+	.data       start:0x806EBEA0 end:0x806EBF30
+	.sbss       start:0x8072C828 end:0x8072C848
+	.sdata2     start:0x8072DB08 end:0x8072DB10
+	.bss        start:0x8073F1C0 end:0x807508C0
+
+revolution/ax/AXProf.c:
+	.text       start:0x8005BD10 end:0x8005BD50 align:16
+	.sbss       start:0x8072C848 end:0x8072C858
+
 revolution/dsp/dsp.c:
 	.text       start:0x8005BD50 end:0x8005BFF0 align:16
 	.data       start:0x806EEF00 end:0x806EEF80
@@ -564,6 +607,10 @@ revolution/axfx/AXFXReverbHiExp.c:
 	.text       start:0x800648D0 end:0x800656F4 align:16
 	.data       start:0x806EFA98 end:0x806EFC38
 	.sdata2     start:0x8072DBC8 end:0x8072DC08
+
+revolution/axfx/AXFXHooks.c:
+	.text       start:0x80065700 end:0x80065750 align:16
+	.sdata      start:0x8072AAE8 end:0x8072AAF0
 
 revolution/exi/EXIBios.c:
 	.text       start:0x80065750 end:0x80067048 align:16

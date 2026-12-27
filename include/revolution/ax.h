@@ -61,18 +61,18 @@ typedef struct _AXPBUPDATE {
 } AXPBUPDATE;
 
 typedef struct _AXPBDPOP {
-    /* 0x00 */ u16 aL;
-    /* 0x02 */ u16 aR;
-    /* 0x04 */ u16 aAuxAL;
-    /* 0x06 */ u16 aAuxAR;
-    /* 0x08 */ u16 aAuxBL;
-    /* 0x0A */ u16 aAuxBR;
-    /* 0x0C */ u16 aAuxCL;
-    /* 0x0E */ u16 aAuxCR;
-    /* 0x10 */ u16 aS;
-    /* 0x12 */ u16 aAuxAS;
-    /* 0x14 */ u16 aAuxBS;
-    /* 0x16 */ u16 aAuxCS;
+    /* 0x00 */ s16 aL;
+    /* 0x02 */ s16 aAuxAL;
+    /* 0x04 */ s16 aAuxBL;
+    /* 0x06 */ s16 aAuxCL;
+    /* 0x08 */ s16 aR;
+    /* 0x0A */ s16 aAuxAR;
+    /* 0x0C */ s16 aAuxBR;
+    /* 0x0E */ s16 aAuxCR;
+    /* 0x10 */ s16 aS;
+    /* 0x12 */ s16 aAuxAS;
+    /* 0x14 */ s16 aAuxBS;
+    /* 0x16 */ s16 aAuxCS;
 } AXPBDPOP;
 
 typedef struct _AXPBVE {
@@ -163,14 +163,14 @@ typedef union __AXPBRMTIIR {
 } AXPBRMTIIR;
 
 typedef struct _AXPBRMTDPOP {
-    /* 0x00 */ u16 aMain0;
-    /* 0x02 */ u16 aAux0;
-    /* 0x04 */ u16 aMain1;
-    /* 0x06 */ u16 aAux1;
-    /* 0x08 */ u16 aMain2;
-    /* 0x0A */ u16 aAux2;
-    /* 0x0C */ u16 aMain3;
-    /* 0x0E */ u16 aAux3;
+    /* 0x00 */ s16 aMain0;
+    /* 0x02 */ s16 aMain1;
+    /* 0x04 */ s16 aMain2;
+    /* 0x06 */ s16 aMain3;
+    /* 0x08 */ s16 aAux0;
+    /* 0x0A */ s16 aAux1;
+    /* 0x0C */ s16 aAux2;
+    /* 0x0E */ s16 aAux3;
 } AXPBRMTDPOP;
 
 typedef struct _AXPBRMTSRC {
@@ -225,10 +225,6 @@ typedef struct _AXPBITDBUFFER {
     /* 0x00 */ s16 data[32];
 } AXPBITDBUFFER;
 
-typedef struct _AXPBU {
-    /* 0x00 */ u16 data[128];
-} AXPBU;
-
 typedef struct _AXSPB {
     /* 0x00 */ u16 dpopLHi;
     /* 0x02 */ u16 dpopLLo;
@@ -257,6 +253,39 @@ typedef struct _AXSPB {
     /* 0x30 */ u16 dpopBSHi;
     /* 0x32 */ u16 dpopBSLo;
     /* 0x34 */ s16 dpopBSDelta;
+    /* 0x36 */ u16 dpopCLHi;
+    /* 0x38 */ u16 dpopCLLo;
+    /* 0x3A */ s16 dpopCLDelta;
+    /* 0x3C */ u16 dpopCRHi;
+    /* 0x3E */ u16 dpopCRLo;
+    /* 0x40 */ s16 dpopCRDelta;
+    /* 0x42 */ u16 dpopCSHi;
+    /* 0x44 */ u16 dpopCSLo;
+    /* 0x46 */ s16 dpopCSDelta;
+    /* 0x48 */ u16 dpopMain0Hi;
+    /* 0x4A */ u16 dpopMain0Lo;
+    /* 0x4C */ s16 dpopMain0Delta;
+    /* 0x4E */ u16 dpopAux0Hi;
+    /* 0x50 */ u16 dpopAux0Lo;
+    /* 0x52 */ s16 dpopAux0Delta;
+    /* 0x54 */ u16 dpopMain1Hi;
+    /* 0x56 */ u16 dpopMain1Lo;
+    /* 0x58 */ s16 dpopMain1Delta;
+    /* 0x5A */ u16 dpopAux1Hi;
+    /* 0x5C */ u16 dpopAux1Lo;
+    /* 0x5E */ s16 dpopAux1Delta;
+    /* 0x60 */ u16 dpopMain2Hi;
+    /* 0x62 */ u16 dpopMain2Lo;
+    /* 0x64 */ s16 dpopMain2Delta;
+    /* 0x66 */ u16 dpopAux2Hi;
+    /* 0x68 */ u16 dpopAux2Lo;
+    /* 0x6A */ s16 dpopAux2Delta;
+    /* 0x6C */ u16 dpopMain3Hi;
+    /* 0x6E */ u16 dpopMain3Lo;
+    /* 0x70 */ s16 dpopMain3Delta;
+    /* 0x72 */ u16 dpopAux3Hi;
+    /* 0x74 */ u16 dpopAux3Lo;
+    /* 0x76 */ s16 dpopAux3Delta;
 } AXSPB;
 
 typedef struct _AXPROFILE {
@@ -286,7 +315,7 @@ typedef void (*AXCallback)();
 typedef void (*AXAuxCallback)(void* chans, void* context);
 
 #define AX_DSP_SLAVE_LENGTH 0xF80
-#define AX_MAX_VOICES 64
+#define AX_MAX_VOICES 96
 
 #define AX_SRC_TYPE_NONE     0
 #define AX_SRC_TYPE_LINEAR   1
@@ -324,7 +353,8 @@ typedef void (*AXAuxCallback)(void* chans, void* context);
 #define AX_SYNC_FLAG_COPYRMTDPOP      (1 << 26)
 #define AX_SYNC_FLAG_COPYRMTSRC       (1 << 27)
 #define AX_SYNC_FLAG_COPYRMTIIR       (1 << 28)
-#define AX_SYNC_FLAG_COPYRMTIIRCOEFS  (1 << 29)
+#define AX_SYNC_FLAG_COPYRMTIIRLPFCOEFS    (1 << 29)
+#define AX_SYNC_FLAG_COPYRMTIIRBIQUADCOEFS (1 << 30)
 #define AX_SYNC_FLAG_COPYALL          (1 << 31)
 
 // Names used by the Home Button Menu library
@@ -372,7 +402,7 @@ typedef void (*AXAuxCallback)(void* chans, void* context);
 
 // AX
 void AXInit(void);
-void AXInitEx(u32 outputBufferMode);
+void AXInitSpecifyMem(u32 nVoices, void* pMemory);
 void AXQuit(void);
 BOOL AXIsInit(void);
 
@@ -383,17 +413,21 @@ void AXSetVoicePriority(AXVPB* p, u32 priority);
 
 // AXAux
 void AXRegisterAuxACallback(AXAuxCallback callback, void* context);
-void AXRegisterAuxBCallback(void (*callback)(void*, void*), void* context);
+void AXRegisterAuxBCallback(AXAuxCallback callback, void* context);
+void AXRegisterAuxCCallback(AXAuxCallback callback, void* context);
 
 // AXCL
 void AXSetMode(u32 mode);
 u32 AXGetMode(void);
+void AXSetCompressor(u32 i);
 
 // AXOut
 extern AXPROFILE __AXLocalProfile;
 
 void AXSetStepMode(u32 i);
 AXCallback AXRegisterCallback(AXCallback callback);
+s32 AXRmtGetSamples(s32 chan, s16* p, s32 samples);
+s32 AXRmtAdvancePtr(s32 samples);
 
 // AXProf
 void AXInitProfile(AXPROFILE* profile, u32 maxProfiles);
@@ -404,29 +438,17 @@ void AXSetVoiceSrcType(AXVPB* p, u32 type);
 void AXSetVoiceState(AXVPB* p, u16 state);
 void AXSetVoiceType(AXVPB* p, u16 type);
 void AXSetVoiceMix(AXVPB* p, AXPBMIX* mix);
-void AXSetVoiceItdOn(AXVPB* p);
-void AXSetVoiceItdTarget(AXVPB* p, u16 lShift, u16 rShift);
-void AXSetVoiceUpdateIncrement(AXVPB* p);
-void AXSetVoiceUpdateWrite(AXVPB* p, u16 param, u16 data);
-void AXSetVoiceDpop(AXVPB* p, AXPBDPOP* dpop);
 void AXSetVoiceVe(AXVPB* p, AXPBVE* ve);
-void AXSetVoiceVeDelta(AXVPB* p, s16 delta);
-void AXSetVoiceFir(AXVPB* p, AXPBFIR* fir);
 void AXSetVoiceAddr(AXVPB* p, AXPBADDR* addr);
 void AXSetVoiceLoop(AXVPB* p, u16 loop);
 void AXSetVoiceLoopAddr(AXVPB* p, u32 addr);
 void AXSetVoiceEndAddr(AXVPB* p, u32 addr);
-void AXSetVoiceCurrentAddr(AXVPB* p, u32 addr);
 void AXSetVoiceAdpcm(AXVPB* p, AXPBADPCM* adpcm);
 void AXSetVoiceSrc(AXVPB* p, AXPBSRC* src_);
 void AXSetVoiceSrcRatio(AXVPB* p, f32 ratio);
 void AXSetVoiceAdpcmLoop(AXVPB* p, AXPBADPCMLOOP* adpcmloop);
-void AXSetMaxDspCycles(u32 cycles);
-u32 AXGetMaxDspCycles(void);
-u32 AXGetDspCycles(void);
-void AXSetVoiceLpf(AXVPB* p, AXPBLPF* lpf);
-void AXSetVoiceLpfCoefs(AXVPB* p, u16 a0, u16 b0);
-void AXGetLpfCoefs(u16 freq, u16* a0, u16* b0);
+void AXSetVoiceRmtOn(AXVPB* p, u16 on);
+void AXSetVoiceRmtMix(AXVPB* p, AXPBRMTMIX* mix);
 
 void AXGetAuxACallback(AXAuxCallback* cbOut, void** contextOut);
 u16 AXGetAuxAReturnVolume(void);
@@ -435,12 +457,6 @@ u16 AXGetAuxCReturnVolume(void);
 void AXSetAuxAReturnVolume(u16 volume);
 void AXSetAuxBReturnVolume(u16 volume);
 void AXSetAuxCReturnVolume(u16 volume);
-void AXSetMasterVolume(u16 volume);
-u16 AXGetMasterVolume(void);
-
-// DSPCode
-extern u16 axDspSlaveLength;
-extern u16 axDspSlave[AX_DSP_SLAVE_LENGTH];
 
 #ifdef __cplusplus
 }
