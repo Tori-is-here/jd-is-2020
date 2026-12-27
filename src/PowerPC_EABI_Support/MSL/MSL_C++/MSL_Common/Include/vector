@@ -16,6 +16,7 @@ struct __bits_tag {};  // the elements can be copied as plain memory
 
 template <class T> struct __copy_tag { typedef __fast_tag type; };
 template <class T> struct __copy_tag<T*> { typedef __bits_tag type; };
+template <> struct __copy_tag<unsigned char> { typedef __bits_tag type; };
 
 template <class T>
 inline const T& max(const T& a, const T& b)
@@ -238,6 +239,8 @@ class __vector_imp : protected __vector_deleter<T, A>
     typedef __vector_deleter<T, A> base;
 
 public:
+    typedef __vector_imp root;
+
     __vector_imp() {}
     ~__vector_imp() {}
 
@@ -372,9 +375,16 @@ private:
     void append_default(size_t n) { append_default(n, __fast_tag()); }
     void append_default(size_t n, __fast_tag)
     {
-        if ((n <= cap() && base::size_ <= cap() - n)
-            || grow_in_place(base::size_ + n - cap()))
+        if (n <= cap())
         {
+            size_t c = cap();
+            c -= n;
+            if (base::size_ <= c)
+                goto in_place;
+        }
+        if (grow_in_place(base::size_ + n - cap()))
+        {
+        in_place:
             memset(end(), 0, n * sizeof(T));
             base::size_ += n;
         }
@@ -511,8 +521,18 @@ public:
     T* erase(T* pos) { return (T*)base::erase((void**)pos); }
 };
 
+// Vectors of numbers have the layer too, but store the numbers as they are
+template <class T, class A>
+class __vector_num : public __vector_imp<T, A>
+{
+public:
+    __vector_num() {}
+    ~__vector_num() {}
+};
+
 template <class T, class A> struct __vector_base { typedef __vector_imp<T, A> type; };
 template <class T, class A> struct __vector_base<T*, A> { typedef __vector_ptr<T*, A> type; };
+template <class A> struct __vector_base<unsigned char, A> { typedef __vector_num<unsigned char, A> type; };
 
 // An iterator that is a pointer inside, so that it can't be mixed up with one
 template <class C, class P>
@@ -575,7 +595,7 @@ public:
 
     vector& operator=(const vector& x)
     {
-        base::operator=(x);
+        base::root::operator=(x);
         return *this;
     }
 

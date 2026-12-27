@@ -296,13 +296,15 @@ public:
     static void operator delete(void* ptr) { Free(ptr); }
 
 
+    typedef std::vector<unsigned char, Allocator<unsigned char> > buffer_t;
+
     // ContentCompression element names
     struct ContentCompression {
         ContentCompression();
         ~ContentCompression();
 
         unsigned long long algo;
-        unsigned char* settings;
+        buffer_t settings;
     };
 
     // ContentEncAESSettings element names
@@ -318,13 +320,14 @@ public:
         ContentEncryption();
         ~ContentEncryption();
 
+        static void* operator new(size_t size) { return Alloc(size); }
+        static void operator delete(void* ptr) { Free(ptr); }
+
         unsigned long long algo;
-        unsigned char* key_id;
-        long long key_id_len;
-        unsigned char* signature;
-        long long signature_len;
-        unsigned char* sig_key_id;
-        long long sig_key_id_len;
+        buffer_t key_id;
+        buffer_t signature;
+        buffer_t sig_key_id;
+        long long unused;  // never set
         unsigned long long sig_algo;
         unsigned long long sig_hash_algo;
 
@@ -378,10 +381,12 @@ public:
 
 private:
     // Member variables for list of ContentCompression elements.
-    std::vector<ContentCompression*, Allocator<ContentCompression*> > compression_entries_;
+    typedef std::vector<ContentCompression*, Allocator<ContentCompression*> > compression_entries_t;
+    compression_entries_t compression_entries_;
 
     // Member variables for list of ContentEncryption elements.
-    std::vector<ContentEncryption*, Allocator<ContentEncryption*> > encryption_entries_;
+    typedef std::vector<ContentEncryption*, Allocator<ContentEncryption*> > encryption_entries_t;
+    encryption_entries_t encryption_entries_;
 
     // ContentEncoding element names
     unsigned long long encoding_order_;
