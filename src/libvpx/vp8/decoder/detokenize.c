@@ -50,39 +50,45 @@ static const uint8_t kZigzag[16] = {
   0, 1, 4, 8,  5, 2, 3, 6,  9, 12, 13, 10,  7, 11, 14, 15
 };
 
-#define VP8GetBit vp8dx_decode_bool
+/* The reader state is in local variables of GetCoeffs */
+#define VP8GetBit(br, prob) \
+    vp8dx_read_bool(&bufptr, bufend, &value, &count, &range, prob)
 #define NUM_PROBAS  11
 #define NUM_CTX  3
 
 /* for const-casting */
 typedef const uint8_t (*ProbaArray)[NUM_CTX][NUM_PROBAS];
 
-static int GetSigned(BOOL_DECODER *br, int value_to_sign)
+static inline int GetSigned(const unsigned char **bufptr,
+                            const unsigned char *bufend,
+                            VP8_BD_VALUE *pvalue, int *pcount,
+                            unsigned int *prange, int value_to_sign)
 {
-    int split = (br->range + 1) >> 1;
+    int split = (*prange + 1) >> 1;
     VP8_BD_VALUE bigsplit = (VP8_BD_VALUE)split << (VP8_BD_VALUE_SIZE - 8);
     int v;
 
-    if(br->count < 0)
-        vp8dx_bool_decoder_fill(br);
+    if(*pcount < 0)
+        vp8dx_fill_bits(bufptr, bufend, pvalue, pcount);
 
-    if ( br->value < bigsplit )
+    if ( *pvalue < bigsplit )
     {
-        br->range = split;
+        *prange = split;
         v= value_to_sign;
     }
     else
     {
-        br->range = br->range-split;
-        br->value = br->value-bigsplit;
+        *prange = *prange-split;
+        *pvalue = *pvalue-bigsplit;
         v = -value_to_sign;
     }
-    br->range +=br->range;
-    br->value +=br->value;
-    br->count--;
+    *prange +=*prange;
+    *pvalue +=*pvalue;
+    (*pcount)--;
 
     return v;
 }
+
 /*
    Returns the position of the last non-zero coeff plus one
    (and 0 if there's no coeff at all)
@@ -90,10 +96,17 @@ static int GetSigned(BOOL_DECODER *br, int value_to_sign)
 static int GetCoeffs(BOOL_DECODER *br, ProbaArray prob,
                      int ctx, int n, int16_t* out)
 {
+    int ret;
+    const unsigned char *bufend = br->user_buffer_end;
+    const unsigned char *bufptr = br->user_buffer;
+    VP8_BD_VALUE value = br->value;
+    int count = br->count;
+    unsigned int range = br->range;
     const uint8_t* p = prob[n][ctx];
     if (!VP8GetBit(br, p[0]))
     {   /* first EOB is more a 'CBP' bit. */
-        return 0;
+        ret = 0;
+        goto end;
     }
     while (1)
     {
@@ -154,18 +167,29 @@ static int GetCoeffs(BOOL_DECODER *br, ProbaArray prob,
             }
             j = kZigzag[n - 1];
 
-            out[j] = GetSigned(br, v);
+            out[j] = GetSigned(&bufptr, bufend, &value, &count, &range, v);
 
             if (n == 16 || !VP8GetBit(br, p[0]))
             {   /* EOB */
-                return n;
+                ret = n;
+                goto end;
             }
         }
         if (n == 16)
         {
-            return 16;
+            ret = 16;
+            goto end;
         }
     }
+
+end:
+    br->user_buffer_end = bufend;
+    br->user_buffer = bufptr;
+    br->value = value;
+    br->count = count;
+    br->range = range;
+
+    return ret;
 }
 
 int vp8_decode_mb_tokens(VP8D_COMP *dx, MACROBLOCKD *x)
