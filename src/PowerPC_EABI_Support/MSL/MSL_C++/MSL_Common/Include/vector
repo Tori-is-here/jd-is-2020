@@ -351,58 +351,14 @@ public:
     }
 
     T* insert(T* pos, const T& x) { return insert(pos, x, __fast_tag()); }
-    T* insert(T* pos, const T& x, __fast_tag)
-    {
-        // Not written with ||, whose result the compiler would store here
-        if (__less()(base::size_, cap()))
-            goto in_place;
-        if (grow_in_place(1))
-        {
-        in_place:
-            const T* p = &x;
-            T* last = end();
-            if (pos <= p)
-                if (p < last)
-                    ++p;
-            ++base::size_;
-            copy_backward(pos, last, last + 1);
-            *pos = *p;
-        }
-        else
-        {
-            T* old = base::begin_;
-            size_t old_cap = cap();
-            size_t at = pos - base::begin_;
-            size_t c = grow_by(1);
-            allocate_for(base::size_ + 1, c);
-            base::begin_[at] = x;
-            pos = move_around(old, at, 1, old_cap);
-        }
-        return pos;
-    }
+    T* insert(T* pos, const T& x, __fast_tag);
 
     T* erase(T* pos) { return erase(pos, __fast_tag()); }
-    T* erase(T* pos, __fast_tag)
-    {
-        memmove(pos, pos + 1, (end() - pos - 1) * sizeof(T));
-        --base::size_;
-        return pos;
-    }
+    T* erase(T* pos, __fast_tag);
 
 private:
     // Moves the old elements over, leaving n places free at an index
-    T* move_around(T* old, size_t at, size_t n, size_t old_cap)
-    {
-        if (old)
-        {
-            T* mid = old + at;
-            T* out = copy(old, mid, base::begin_) + n;
-            copy(mid, old + base::size_, out);
-            alloc().deallocate(old, old_cap);
-        }
-        base::size_ += n;
-        return base::begin_ + at;
-    }
+    T* move_around(T* old, size_t at, size_t n, size_t old_cap);
 
     void append_default(size_t n) { append_default(n, __fast_tag()); }
     void append_default(size_t n, __fast_tag)
@@ -428,22 +384,16 @@ private:
     void push_back_grow(const T& x, __fast_tag);
 
     bool grow_in_place(size_t n);
-    bool grow_in_place(size_t n, size_t& c);
-
-    void reallocate(size_t n, size_t c)
+    bool grow_in_place(size_t n, size_t& c)
     {
-        clear();
-        if (base::begin_)
-        {
-            alloc().deallocate(base::begin_, cap());
-            base::begin_ = 0;
-            cap() = 0;
-        }
-        allocate_for(n, c);
+        c = grow_by(n);
+        return false;
     }
 
-    void allocate_for(size_t n, size_t c) { allocate_for(n, c, __fast_tag()); }
-    void allocate_for(size_t, size_t c, __fast_tag t) { base::allocate(c, t); }
+    void reallocate(size_t n, size_t c);
+
+    void allocate_for(size_t n, size_t c);
+    void allocate_for(size_t, size_t c, __fast_tag t);
 
     size_t grow_by(size_t n);
 
@@ -455,6 +405,84 @@ private:
 
     void erase_all() { base::size_ = 0; }
 };
+
+template <class T, class A>
+T* __vector_imp<T, A>::erase(T* pos, __fast_tag)
+{
+    memmove(pos, pos + 1, (end() - pos - 1) * sizeof(T));
+    --base::size_;
+    return pos;
+}
+
+template <class T, class A>
+T* __vector_imp<T, A>::move_around(T* old, size_t at, size_t n, size_t old_cap)
+{
+    if (old)
+    {
+        T* mid = old + at;
+        T* out = copy(old, mid, base::begin_) + n;
+        copy(mid, old + base::size_, out);
+        alloc().deallocate(old, old_cap);
+    }
+    base::size_ += n;
+    return base::begin_ + at;
+}
+
+template <class T, class A>
+T* __vector_imp<T, A>::insert(T* pos, const T& x, __fast_tag)
+{
+    // Not written with ||, whose result the compiler would store here
+    if (__less()(base::size_, cap()))
+        goto in_place;
+    if (grow_in_place(1))
+    {
+    in_place:
+        const T* p = &x;
+        T* last = end();
+        if (pos <= p)
+            if (p < last)
+                ++p;
+        ++base::size_;
+        copy_backward(pos, last, last + 1);
+        *pos = *p;
+    }
+    else
+    {
+        T* old = base::begin_;
+        size_t old_cap = cap();
+        size_t at = pos - base::begin_;
+        size_t c = grow_by(1);
+        allocate_for(base::size_ + 1, c);
+        base::begin_[at] = x;
+        pos = move_around(old, at, 1, old_cap);
+    }
+    return pos;
+}
+
+template <class T, class A>
+void __vector_imp<T, A>::allocate_for(size_t, size_t c, __fast_tag t)
+{
+    base::allocate(c, t);
+}
+
+template <class T, class A>
+void __vector_imp<T, A>::allocate_for(size_t n, size_t c)
+{
+    allocate_for(n, c, __fast_tag());
+}
+
+template <class T, class A>
+void __vector_imp<T, A>::reallocate(size_t n, size_t c)
+{
+    clear();
+    if (base::begin_)
+    {
+        alloc().deallocate(base::begin_, cap());
+        base::begin_ = 0;
+        cap() = 0;
+    }
+    allocate_for(n, c);
+}
 
 template <class T, class A>
 void __vector_imp<T, A>::reserve_grow(size_t n)
@@ -528,13 +556,6 @@ template <class T, class A>
 bool __vector_imp<T, A>::grow_in_place(size_t n)
 {
     grow_by(n);
-    return false;
-}
-
-template <class T, class A>
-bool __vector_imp<T, A>::grow_in_place(size_t n, size_t& c)
-{
-    c = grow_by(n);
     return false;
 }
 
