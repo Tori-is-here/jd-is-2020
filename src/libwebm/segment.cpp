@@ -253,9 +253,9 @@ long Segment::ParseCues(long long offset)
 
 long Segment::ParseFirst(const Cluster*& pFirst)
 {
-    const Cluster* const pCluster = GetFirst();
+    const Cluster* const& pCluster = GetFirst();
 
-    if (pCluster && (pCluster->GetElementStart() == m_pos))
+    if (pCluster && (m_pos == pCluster->GetElementStart()))
     {
         pFirst = pCluster;
         return 0;
@@ -268,9 +268,9 @@ long Segment::ParseFirst(const Cluster*& pFirst)
 long Segment::ParseNext(const Cluster* const& pCurr, const Cluster*& pNext)
 {
     const long long pos = pCurr->GetElementStart() + pCurr->GetElementSize();
-    const Cluster* const pCluster = GetNext(pCurr);
+    const Cluster* const& pCluster = GetNext(pCurr);
 
-    if (pCluster && (pCluster->GetElementStart() == pos))
+    if (pCluster && (pos == pCluster->GetElementStart()))
     {
         pNext = pCluster;
         return 0;

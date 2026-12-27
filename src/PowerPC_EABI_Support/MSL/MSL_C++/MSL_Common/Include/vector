@@ -303,7 +303,9 @@ T* __vector_imp<T, A>::move_around(T* old, size_t at, size_t n, size_t old_cap)
         T* mid = old + at;
         T* out = copy(old, mid, begin_) + n;
         copy(mid, old + size_, out);
-        alloc().deallocate(old, old_cap);
+        // A reference to a copy keeps this call from being inlined
+        T* const& p = static_cast<T*>(old);
+        alloc().deallocate(p, old_cap);
     }
     size_ += n;
     return begin_ + at;
@@ -686,7 +688,7 @@ public:
     __wrap_iterator operator++(int) { __wrap_iterator i = *this; ++p_; return i; }
     __wrap_iterator& operator--() { --p_; return *this; }
     __wrap_iterator& operator+=(ptrdiff_t n) { p_ += n; return *this; }
-    __wrap_iterator operator+(ptrdiff_t n) const { __wrap_iterator i = *this; return i += n; }
+    __wrap_iterator operator+(ptrdiff_t n) const { return __wrap_iterator(*this) += n; }
     P base() const { return p_; }
 
 private:

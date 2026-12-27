@@ -84,8 +84,8 @@ bool ClusterCache::TryRemove(size_t index)
 {
     bool bRemove = true;
 
-    clients_t::iterator i = m_clients.begin();
-    const clients_t::iterator j = m_clients.end();
+    clients_t::const_iterator i(m_clients.begin().base());
+    const clients_t::const_iterator j(m_clients.end().base());
 
     for (; i != j; ++i)
         bRemove = bRemove && (*i)->CanRemove(m_clusters[index]);
