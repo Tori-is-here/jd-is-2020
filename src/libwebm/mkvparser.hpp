@@ -19,6 +19,7 @@
 #define assert(x) ((void)0)
 
 #include <new>
+#include <limits>
 #include <vector>
 
 namespace mkvparser
@@ -115,7 +116,8 @@ void Allocator<T>::deallocate(T* p, size_t)
 template <class T>
 size_t Allocator<T>::max_size() const
 {
-    return static_cast<size_t>(-1) / sizeof(T);
+    size_t bytes = std::numeric_limits<size_t>::max();
+    return bytes / sizeof(T);
 }
 
 template <class T>

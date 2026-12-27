@@ -1,0 +1,26 @@
+#ifndef _MSL_LIMITS
+#define _MSL_LIMITS
+
+// Only what the game's code needs
+
+namespace std
+{
+
+template <class T>
+struct __numeric_limits;
+
+template <>
+struct __numeric_limits<unsigned long>
+{
+    static unsigned long max() { return 0xFFFFFFFF; }
+};
+
+template <class T>
+struct numeric_limits : __numeric_limits<T>
+{
+    static T max() { return __numeric_limits<T>::max(); }
+};
+
+} // namespace std
+
+#endif

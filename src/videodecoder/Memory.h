@@ -1,22 +1,99 @@
 #ifndef VIDEODECODER_MEMORY_H
 #define VIDEODECODER_MEMORY_H
 
+#include <limits>
+#include <new>
 #include <stddef.h>
 
 namespace videodecoder {
 
 // What an allocation is for
 enum MemoryTag {
+    MemoryTag_Decoder = 3,
+    MemoryTag_Container = 4,
     MemoryTag_Cache = 5,
     MemoryTag_Codec = 7,
     MemoryTag_Parser = 8
 };
 
-unsigned int GetDefaultAlignment();
+class MemoryManager {
+public:
+    virtual ~MemoryManager();
+    virtual void* Alloc(size_t size, unsigned int alignment, const char* file, int line, int tag);
+    virtual void* Realloc(void* ptr, size_t size, unsigned int alignment, const char* file, int line);
+    virtual void Free(void* ptr, const char* file, int line);
+    virtual unsigned int GetDefaultAlignment();
+};
+
+extern MemoryManager* g_memoryManager;
 
 void* Alloc(size_t size, unsigned int alignment, const char* file, int line, int tag);
 void* Realloc(void* ptr, size_t size, unsigned int alignment, const char* file, int line);
 void Free(void* ptr, const char* file, int line);
+
+inline unsigned int GetDefaultAlignment()
+{
+    return g_memoryManager->GetDefaultAlignment();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void* Alloc(size_t size, int tag)
+{
+    return Alloc(size, GetDefaultAlignment(), __FILE__, __LINE__, tag);
+}
+
+
+inline void Free(void* ptr)
+{
+    Free(ptr, __FILE__, __LINE__);
+}
+
+// Allocates a container's memory
+template <class T>
+class Allocator {
+public:
+    template <class U> struct rebind { typedef Allocator<U> other; };
+
+
+    size_t max_size() const
+    {
+        size_t bytes = std::numeric_limits<size_t>::max();
+        return bytes / sizeof(T);
+    }
+
+    T* allocate(size_t n) { return static_cast<T*>(Alloc(n * sizeof(T), MemoryTag_Container)); }
+
+    void deallocate(T* p, size_t)
+    {
+        if (p)
+            Free(p);
+    }
+
+    void construct(T* p, const T& x) { new (p) T(x); }
+    void destroy(T* p) { p->~T(); }
+};
 
 }  // namespace videodecoder
 
