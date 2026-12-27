@@ -1266,11 +1266,11 @@ libvpx/vp8/decoder/decodemv.c:
 	.sdata2     start:0x8072DE80 end:0x8072DE88
 
 libvpx/vp8/decoder/decodframe.c:
-	.text       start:0x800FE680 end:0x80101780
+	.text       start:0x800FE680 end:0x80101918
 	.rodata     start:0x806A90C8 end:0x806A91E8
 
 libvpx/vp8/decoder/detokenize.c:
-	.text       start:0x80101780 end:0x801032B8
+	.text       start:0x80101918 end:0x801032B8
 	.rodata     start:0x806A91E8 end:0x806A9228
 	.sdata2     start:0x8072DE88 end:0x8072DEA0
 

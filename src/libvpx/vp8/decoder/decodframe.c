@@ -974,6 +974,12 @@ static void init_frame(VP8D_COMP *pbi)
 
 }
 
+/* The game stops expanding nested inline functions part of the way through
+ * this function, as MWCC does once a function has grown past its limit. What
+ * made the game's version larger is not known, so the limit is lowered here.
+ */
+#pragma push
+#pragma inline_max_total_size(5000)
 int vp8_decode_frame(VP8D_COMP *pbi)
 {
     vp8_reader *const bc = & pbi->mbc[8];
@@ -1287,8 +1293,14 @@ int vp8_decode_frame(VP8D_COMP *pbi)
         fclose(z);
     }
 
+    pbi->independent_partitions = 1;
+
     {
-        pbi->independent_partitions = 1;
+        const unsigned char *bufend = bc->user_buffer_end;
+        const unsigned char *bufptr = bc->user_buffer;
+        VP8_BD_VALUE value = bc->value;
+        int count = bc->count;
+        unsigned int range = bc->range;
 
         /* read coef probability tree */
         for (i = 0; i < BLOCK_TYPES; i++)
@@ -1299,15 +1311,21 @@ int vp8_decode_frame(VP8D_COMP *pbi)
 
                         vp8_prob *const p = pc->fc.coef_probs [i][j][k] + l;
 
-                        if (vp8_read(bc, vp8_coef_update_probs [i][j][k][l]))
+                        if (vp8dx_read_bool(&bufptr, bufend, &value, &count, &range, vp8_coef_update_probs [i][j][k][l]))
                         {
-                            *p = (vp8_prob)vp8_read_literal(bc, 8);
+                            *p = (vp8_prob)vp8dx_read_value(&bufptr, bufend, &value, &count, &range, 8);
 
                         }
                         if (k > 0 && *p != pc->fc.coef_probs[i][j][k-1][l])
                             pbi->independent_partitions = 0;
 
                     }
+
+        bc->user_buffer_end = bufend;
+        bc->user_buffer = bufptr;
+        bc->value = value;
+        bc->count = count;
+        bc->range = range;
     }
 
     /* clear out the coeff buffer */
@@ -1380,3 +1398,4 @@ int vp8_decode_frame(VP8D_COMP *pbi)
 
     return 0;
 }
+#pragma pop

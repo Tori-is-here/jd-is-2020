@@ -465,10 +465,7 @@ struct vpx_internal_error_info
     vpx_codec_err_t  error_code;
 };
 
-/* Weak instead of static, so that it can stand for the copy in the original
- * code while decodframe.c does not match yet. */
-__declspec(weak)
-void vpx_internal_error(struct vpx_internal_error_info *info,
+static void vpx_internal_error(struct vpx_internal_error_info *info,
                                vpx_codec_err_t                 error,
                                const char                     *fmt,
                                ...)

@@ -37,12 +37,6 @@ typedef struct
 
 DECLARE_ALIGNED(16, extern const unsigned char, vp8_norm[256]);
 
-int vp8dx_start_decode(BOOL_DECODER *br,
-                       const unsigned char *source,
-                       unsigned int source_sz);
-
-void vp8dx_bool_decoder_fill(BOOL_DECODER *br);
-
 /*The refill loop is used in several places, so define it in a macro to make
    sure they're all consistent.
   An inline function would be cleaner, but has a significant penalty, because
@@ -74,6 +68,43 @@ void vp8dx_bool_decoder_fill(BOOL_DECODER *br);
     while(0) \
 
 
+static inline void vp8dx_bool_decoder_fill(BOOL_DECODER *br)
+{
+    const unsigned char *bufptr;
+    const unsigned char *bufend;
+    VP8_BD_VALUE         value;
+    int                  count;
+    bufend = br->user_buffer_end;
+    bufptr = br->user_buffer;
+    value = br->value;
+    count = br->count;
+
+    VP8DX_BOOL_DECODER_FILL(count, value, bufptr, bufend);
+
+    br->user_buffer = bufptr;
+    br->value = value;
+    br->count = count;
+}
+
+static inline int vp8dx_start_decode(BOOL_DECODER *br,
+                       const unsigned char *source,
+                       unsigned int source_sz)
+{
+    br->user_buffer_end = source+source_sz;
+    br->user_buffer     = source;
+    br->value    = 0;
+    br->count    = -8;
+    br->range    = 255;
+
+    if (source_sz && !source)
+        return 1;
+
+    /* Populate the buffer */
+    vp8dx_bool_decoder_fill(br);
+
+    return 0;
+}
+
 /* The game reworked the reader so that callers can keep the state in local
  * variables: the two functions below take its fields one by one.
  */
@@ -92,7 +123,9 @@ static inline void vp8dx_fill_bits(const unsigned char **pbufptr,
     *pcount = count;
 }
 
-static inline int vp8dx_read_bool(const unsigned char **bufptr,
+/* Weak instead of static, so that it can stand for the copy in the original
+ * code while decodemv.c does not match yet. */
+__declspec(weak) inline int vp8dx_read_bool(const unsigned char **bufptr,
                                   const unsigned char *bufend,
                                   VP8_BD_VALUE *pvalue, int *pcount,
                                   unsigned int *prange, int probability)
@@ -136,7 +169,24 @@ static inline int vp8dx_read_bool(const unsigned char **bufptr,
     return bit;
 }
 
-static int vp8dx_decode_bool(BOOL_DECODER *br, int probability)
+/* As vp8_decode_value, with the state in local variables */
+static inline int vp8dx_read_value(const unsigned char **bufptr,
+                                   const unsigned char *bufend,
+                                   VP8_BD_VALUE *pvalue, int *pcount,
+                                   unsigned int *prange, int bits)
+{
+    int z = 0;
+    int bit;
+
+    for (bit = bits - 1; bit >= 0; bit--)
+    {
+        z |= (vp8dx_read_bool(bufptr, bufend, pvalue, pcount, prange, 0x80) << bit);
+    }
+
+    return z;
+}
+
+static inline int vp8dx_decode_bool(BOOL_DECODER *br, int probability)
 {
     const unsigned char *bufend = br->user_buffer_end;
     const unsigned char *bufptr = br->user_buffer;
@@ -154,7 +204,7 @@ static int vp8dx_decode_bool(BOOL_DECODER *br, int probability)
     return bit;
 }
 
-static int vp8_decode_value(BOOL_DECODER *br, int bits)
+static inline int vp8_decode_value(BOOL_DECODER *br, int bits)
 {
     int z = 0;
     int bit;
