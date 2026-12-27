@@ -557,6 +557,8 @@ private:
 
 class Tracks
 {
+    friend class Segment;
+
     Tracks(const Tracks&);
     Tracks& operator=(const Tracks&);
 
@@ -586,6 +588,10 @@ private:
 
 class SegmentInfo
 {
+    friend class Segment;
+
+    static void* operator new(size_t size) { return Alloc(size); }
+
     friend class Block;
     friend class CuePoint;
 
@@ -621,6 +627,10 @@ private:
 
 class SeekHead
 {
+    friend class Segment;
+
+    static void* operator new(size_t size) { return Alloc(size); }
+
     SeekHead(const SeekHead&);
     SeekHead& operator=(const SeekHead&);
 
@@ -715,6 +725,8 @@ class Cues
 {
     friend class Segment;
 
+    static void* operator new(size_t size) { return Alloc(size); }
+
     Cues(Segment*, const ElementHeader& header);
     ~Cues();
 
@@ -770,6 +782,8 @@ public:
     long Load() const;   //finds the timecode
     long Parse() const;  //parses one more block
 
+    long long GetElementStart() const;  //absolute position
+    long long GetElementSize() const;
     long long GetPosition() const;  //offset relative to segment
     long long GetTimeCode() const;  //absolute, but not scaled
 
@@ -850,6 +864,8 @@ class Segment
 private:
     Segment(IMkvReader*, const ElementHeader& header);
 
+    static void* operator new(size_t size) { return Alloc(size); }
+
 public:
     IMkvReader* const m_pReader;
     const ElementHeader m_header;
@@ -857,55 +873,31 @@ public:
     static long long CreateInstance(IMkvReader*, long long, Segment*&);
     ~Segment();
 
-    long Load();  //loads headers and all clusters
+    static void operator delete(void* ptr) { Free(ptr); }
 
-    //for incremental loading
-    //long long Unparsed() const;
-    bool DoneParsing() const;
     long long ParseHeaders();  //stops when first cluster is found
-    //long FindNextCluster(long long& pos, long& size) const;
-    long LoadCluster(long long& pos, long& size);  //load one cluster
-    long LoadCluster();
+    long ParseCues(long long offset);  //relative to start of segment
 
-    long ParseNext(
-            const Cluster* pCurr,
-            const Cluster*& pNext,
-            long long& pos,
-            long& size);
-
-#if 0
-    //This pair parses one cluster, but only changes the state of the
-    //segment object when the cluster is actually added to the index.
-    long ParseCluster(long long& cluster_pos, long long& new_pos) const;
-    bool AddCluster(long long cluster_pos, long long new_pos);
-#endif
+    //These return a cluster that is loaded, or else load it
+    long ParseFirst(const Cluster*& pFirst);
+    long ParseNext(const Cluster* const& pCurr, const Cluster*& pNext);
 
     long long GetPayload() const;  //absolute position of the contents
-    const SeekHead* GetSeekHead() const;
     const Tracks* GetTracks() const;
     const SegmentInfo* GetInfo() const { return m_pInfo; }
-    const Cues* GetCues() const;
 
     long long GetDuration() const;
 
-    unsigned long GetCount() const;
+    //These only look at the clusters that are loaded
     const Cluster* GetFirst() const;
-    const Cluster* GetLast() const;
-    const Cluster* GetNext(const Cluster*);
+    const Cluster* GetNext(const Cluster*) const;
 
-    const Cluster* FindCluster(long long time_nanoseconds) const;
-    //const BlockEntry* Seek(long long time_nanoseconds, const Track*) const;
-
-    const Cluster* FindOrPreloadCluster(long long pos);
-
-    long ParseCues(
-        long long cues_off,  //offset relative to start of segment
-        long long& parse_pos,
-        long& parse_len);
+    const BlockEntry* GetBlock(
+        const CuePoint&,
+        const CuePoint::TrackPosition&);
 
 private:
-
-    long long m_pos;  //absolute file posn; what has been consumed so far
+    long long m_pos;  //absolute position of the first cluster
 
     SeekHead* m_pSeekHead;
     SegmentInfo* m_pInfo;
@@ -913,31 +905,9 @@ private:
     Cues* m_pCues;
     ClusterCache m_clusters;
 
-    long DoLoadCluster(long long&, long&);
-    long DoLoadClusterUnknownSize(long long&, long&);
-    long DoParseNext(const Cluster*&, long long&, long&);
-
-    void AppendCluster(Cluster*);
-    void PreloadCluster(Cluster*, ptrdiff_t);
-
-    //void ParseSeekHead(long long pos, long long size);
-    //void ParseSeekEntry(long long pos, long long size);
-    //void ParseCues(long long);
-
-    const BlockEntry* GetBlock(
-        const CuePoint&,
-        const CuePoint::TrackPosition&);
-
+    long ParseCluster(long long pos, const Cluster*& pCluster);
 };
 
 }  //end namespace mkvparser
-
-inline long mkvparser::Segment::LoadCluster()
-{
-    long long pos;
-    long size;
-
-    return LoadCluster(pos, size);
-}
 
 #endif  //MKVPARSER_HPP
