@@ -96,9 +96,9 @@ inline unsigned int Logger::GetCurrentLevel()
         }                                                                                  \
     }
 
-#define DECODER_ASSERT(condition, message)                                                 \
+#define DECODER_ASSERT(condition, ...)                                                     \
     if (!(condition) && videodecoder::g_logger) {                                          \
-        videodecoder::GetLogger()->Print(__FILE__, __FUNCTION__, __LINE__, message);       \
+        videodecoder::GetLogger()->Print(__FILE__, __FUNCTION__, __LINE__, __VA_ARGS__);   \
         if (videodecoder::g_logger->ShouldBreak())                                         \
             DECODER_BREAK();                                                               \
     }

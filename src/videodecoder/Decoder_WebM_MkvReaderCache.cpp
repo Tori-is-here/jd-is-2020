@@ -40,7 +40,7 @@ bool Decoder_WebM_MkvReaderCache::Init(InStream* stream, const DecoderConfig& co
     m_keepSize = 256;
     m_stream = stream;
     m_size = m_stream->GetSize();
-    if (!m_pool.Init<CacheBufferAllocator>(config, !m_stream->HasBuffers()))
+    if (!m_pool.Init(config, !m_stream->HasBuffers()))
     {
         DECODER_LOG(LogLevel_Low, "Cache line pool init failed!");
         return false;
@@ -195,7 +195,7 @@ void Decoder_WebM_MkvReaderCache::LaunchRead(long long position, long long size)
 
 
 
-    Line* line = m_pool.ReserveLine<CacheBufferAllocator>(position, size);
+    Line* line = m_pool.ReserveLine(position, size);
     line->m_request = request;
     if (m_pool.OwnsBuffers())
         request->m_buffer = line->m_buffer;
@@ -296,7 +296,7 @@ bool Decoder_WebM_MkvReaderCache::HeavyRead(long long position, void* data, long
     return remaining == 0;
 }
 
-bool Decoder_WebM_MkvReaderCache::LockRead(long long position, const unsigned char** data, long long size)
+bool Decoder_WebM_MkvReaderCache::HeavyLockRead(long long position, const unsigned char** data, long long size)
 {
     bool result;
     long long missed = -1;

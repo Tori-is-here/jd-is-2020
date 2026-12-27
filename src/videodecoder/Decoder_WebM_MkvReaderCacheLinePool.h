@@ -20,7 +20,7 @@ typedef std::pair<void*, unsigned int> CacheBuffer;
 
 
 
-// The memory for the lines
+// The memory for the lines of a cache whose lines all have the same size
 struct CacheBufferAllocator {
     static CacheBuffer Allocate(unsigned int size) { return CacheBuffer(Alloc(size, 64, __FILE__, __LINE__, MemoryTag_Buffer), size); }
 
@@ -29,7 +29,28 @@ struct CacheBufferAllocator {
 
     static void Release(void* data) { Free(data, __FILE__, __LINE__); }
 
-    static CacheBuffer Resize(unsigned int, void* data, unsigned int size) { return CacheBuffer(data, size); }
+    static CacheBuffer UpdateLineBuffer(unsigned int, void* data, unsigned int oldSize) { return CacheBuffer(data, oldSize); }
+};
+
+// The memory for the lines of a cache whose lines are as big as what is read
+struct AdaptiveCacheBufferAllocator {
+    static CacheBuffer Allocate(unsigned int) { return CacheBuffer(NULL, 0u); }
+
+
+
+
+    static CacheBuffer UpdateLineBuffer(unsigned int size, void* data, unsigned int oldSize)
+    {
+        if (oldSize != size)
+        {
+            Release(data);
+            void* buffer = Alloc(size, 64, __FILE__, __LINE__, MemoryTag_Buffer);
+            DECODER_ASSERT(buffer, "Failed to allocate a read buffer with size %u", size);
+            return CacheBuffer(buffer, size);
+        }
+        return CacheBuffer(data, oldSize);
+    }
+    static void Release(void* data) { Free(data, __FILE__, __LINE__); }
 };
 
 inline bool IsPowerOfTwo(unsigned int x)
@@ -55,6 +76,11 @@ struct Decoder_WebM_MkvReaderCacheLine {
         return 0;
     }
     bool IsLoaded() const { return m_buffer && !m_request; }
+    bool IsFree() const { return m_position == -1; }
+    bool HasPointer(const void* p) const
+    {
+        return m_buffer->GetData() <= p && p < static_cast<char*>(m_buffer->GetData()) + m_buffer->GetSize();
+    }
     bool Contains(long long position) const { return m_position <= position && position < m_position + GetSize(); }
     bool Contains(long long position, long long size) const
     {
@@ -97,39 +123,13 @@ inline bool CompareCacheLines(const Decoder_WebM_MkvReaderCacheLine* a, const De
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class BufferAllocator>
 struct DeleteCacheLine {
     DeleteCacheLine(bool ownsBuffers) : m_ownsBuffers(ownsBuffers) {}
-
-
     void operator()(Decoder_WebM_MkvReaderCacheLine* line) const
     {
         if (m_ownsBuffers)
-            CacheBufferAllocator::Release(line->m_buffer->GetData());
+            BufferAllocator::Release(line->m_buffer->GetData());
         Delete(line, __FILE__, __LINE__);
     }
 
@@ -139,16 +139,16 @@ struct DeleteCacheLine {
 
 
 // The lines of a cache, sorted by position, and the ones that are free
+template <class BufferAllocator>
 class Decoder_WebM_MkvReaderCacheLinePool {
 public:
     typedef Decoder_WebM_MkvReaderCacheLine Line;
     typedef std::vector<Line*, Allocator<Line*, MemoryTag_Buffer> > Lines;
-    typedef Lines::iterator iterator;
-    typedef Lines::const_iterator const_iterator;
+    typedef typename Lines::iterator iterator;
+    typedef typename Lines::const_iterator const_iterator;
 
     Decoder_WebM_MkvReaderCacheLinePool() : m_locked(NULL), m_lineCount(0), m_lineSize(0), m_ownsBuffers(false) {}
 
-    template <class BufferAllocator>
     bool Init(const DecoderConfig& _config, bool ownsBuffers)
     {
         DECODER_ASSERT(IsPowerOfTwo(_config.m_loadBuffering.m_bufferSize), "_config.m_loadBuffering.m_bufferSize must be a power of two");
@@ -176,9 +176,9 @@ public:
     void Shutdown()
     {
         m_locked = NULL;
-        ForEach(m_lines, DeleteCacheLine(m_ownsBuffers));
+        ForEach(m_lines, DeleteCacheLine<BufferAllocator>(m_ownsBuffers));
         m_lines.clear();
-        ForEach(m_free, DeleteCacheLine(m_ownsBuffers));
+        ForEach(m_free, DeleteCacheLine<BufferAllocator>(m_ownsBuffers));
         m_free.clear();
     }
 
@@ -186,7 +186,7 @@ public:
 
 
 
-    template <class BufferAllocator>
+
     Line* ReserveLine(long long position, long long size)
     {
         Line* line = m_free.back();
@@ -196,7 +196,7 @@ public:
         {
             DECODER_ASSERT(line->m_buffer, "Line does not contain a memory buffer!");
             void* data = line->m_buffer->GetData();
-            CacheBuffer buffer = BufferAllocator::Resize(size, data, line->m_buffer->GetSize());
+            CacheBuffer buffer = BufferAllocator::UpdateLineBuffer(size, data, line->m_buffer->GetSize());
             line->m_buffer->Set(buffer.first, buffer.second);
         }
         iterator i = std::lower_bound(m_lines.begin(), m_lines.end(), line, CompareCacheLines);
@@ -249,6 +249,13 @@ public:
             DECODER_ERROR("Calling LockLine() but UnlockLine() was not called!");
         DECODER_ASSERT(_line, "Invalid input parameter, _line is expected to exist!");
         m_locked = _line;
+    }
+
+
+    void UnlockLine()
+    {
+        DECODER_ASSERT(m_locked, "Calling UnlockLine() but LockLine() was never called!");
+        m_locked = NULL;
     }
 
     void DiscardLine(const iterator& i)
@@ -311,6 +318,7 @@ public:
         return std::pair<const_iterator, bool>(i, i != end);
     }
 
+    Line* GetLockedLine() const { return m_locked; }
     bool HasFreeLine() const { return !m_free.empty(); }
     bool OwnsBuffers() const { return m_ownsBuffers; }
     unsigned int GetLineCount() const { return m_lineCount; }

@@ -21,9 +21,6 @@ public:
     void SetPosition(long long position);
     void Update();
 
-    // Gives a pointer to the data, which stays valid until it is unlocked
-    bool LockRead(long long position, const unsigned char** data, long long size);
-
     bool Read(long long position, void* data, long long size)
     {
         bool result;
@@ -43,8 +40,145 @@ public:
         return result;
     }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // Gives a pointer to the data, which stays valid until it is unlocked
+    bool LockRead(long long position, const unsigned char** data, long long size)
+    {
+        DECODER_ASSERT(!m_pool.GetLockedLine() && !m_lockBuffer, "2 calls to LockRead() without calling UnlockRead()!");
+        bool result;
+        if (m_line && m_line->Contains(position, size) && m_line->IsLoaded())
+        {
+            m_pool.LockLine(m_line);
+            *data = static_cast<unsigned char*>(m_line->m_buffer->GetData()) + (position - m_line->m_position);
+            m_position = position + size;
+            result = true;
+        }
+        else
+        {
+            result = HeavyLockRead(position, data, size);
+            ++m_stats.m_heavyLockReads;
+        }
+        ++m_stats.m_lockReads;
+        return result;
+    }
+
+
+
+
+
+    // Returns whether the pointer came from the last LockRead()
+    bool UnLockRead(const unsigned char* data)
+    {
+        DECODER_ASSERT(m_pool.GetLockedLine() || m_lockBuffer, "Call to UnlockRead() without calling LockRead()!");
+        bool result;
+        Line* line = m_pool.GetLockedLine();
+        if (line)
+        {
+            result = line->HasPointer(data);
+            m_pool.UnlockLine();
+        }
+        else
+        {
+
+            result = m_lockBuffer == data;
+            Free(m_lockBuffer, __FILE__, __LINE__);
+            m_lockBuffer = NULL;
+        }
+        return result;
+    }
+
 private:
-    typedef Decoder_WebM_MkvReaderCacheLinePool LinePool;
+    typedef Decoder_WebM_MkvReaderCacheLinePool<CacheBufferAllocator> LinePool;
     typedef LinePool::Line Line;
     typedef Decoder_WebM_ReadRequest Request;
     typedef std::vector<Request*, Allocator<Request*, MemoryTag_Buffer> > Requests;
@@ -56,6 +190,7 @@ private:
     long long LaunchReads(long long position);
     void LaunchReads();
     bool HeavyRead(long long position, void* data, long long size);
+    bool HeavyLockRead(long long position, const unsigned char** data, long long size);
     void OnCacheMiss(long long position);
 
     Decoder_WebM_Streamer* m_streamer;
