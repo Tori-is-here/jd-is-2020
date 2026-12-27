@@ -1016,6 +1016,8 @@ config.libs = [
             Object(Matching, "videodecoder/Decoder_WebM_Codec_vorbis.cpp"),
             Object(Matching, "videodecoder/Decoder_WebM_Codec_vp8.cpp"),
             Object(Matching, "videodecoder/Decoder_WebM_Memory.cpp"),
+            Object(Matching, "videodecoder/ClientProfiler.cpp"),
+            Object(NonMatching, "videodecoder/Consumer.cpp"),
         ],
     },
     {

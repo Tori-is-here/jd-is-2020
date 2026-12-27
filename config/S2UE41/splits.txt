@@ -1239,6 +1239,17 @@ videodecoder/Decoder_WebM_Memory.cpp:
 	.text       start:0x800C6808 end:0x800C69F8
 	.rodata     start:0x806A5D00 end:0x806A5D18
 
+videodecoder/ClientProfiler.cpp:
+	.text       start:0x800DE840 end:0x800DE964
+	.rodata     start:0x806A7A68 end:0x806A7AA0
+	.sdata      start:0x8072AEC8 end:0x8072AED0
+
+videodecoder/Consumer.cpp:
+	.text       start:0x800DE964 end:0x800DF3A0
+	.rodata     start:0x806A7AA0 end:0x806A7AD8
+	.data       start:0x806FB1D8 end:0x806FB448
+	.sdata      start:0x8072AED0 end:0x8072AEF0
+
 libvpx/vp8/common/alloccommon.c:
 	.text       start:0x800DFA78 end:0x800DFE18
 

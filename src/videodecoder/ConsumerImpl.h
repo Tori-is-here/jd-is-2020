@@ -29,6 +29,12 @@ struct ConsumerQuery {
     const void* m_arg;
 };
 
+struct ConsumerSeek {
+    ConsumerSeek(int position = 0) : m_position(position) {}
+
+    int m_position;
+};
+
 enum ConsumerCommandType {
     ConsumerCommand_Bind,
     ConsumerCommand_Unbind,
@@ -39,21 +45,21 @@ enum ConsumerCommandType {
 
 // A request from the game to the thread that decodes
 struct ConsumerCommand {
-    explicit ConsumerCommand(ConsumerCommandType type = ConsumerCommand_None) : m_type(type), m_seek(0) {}
+    explicit ConsumerCommand(ConsumerCommandType type = ConsumerCommand_None) : m_type(type) {}
     ConsumerCommand(ConsumerCommandType type, const ImageFormat& imageFormat, int unk30, const AudioFormat& audioFormat,
                     Decoder* decoder, Clock* clock, const PlaybackRange& range)
-        : m_type(type), m_binding(imageFormat, unk30, audioFormat, decoder, clock, range), m_seek(0)
+        : m_type(type), m_binding(imageFormat, unk30, audioFormat, decoder, clock, range)
     {
     }
     ConsumerCommand(ConsumerCommandType type, int seek) : m_type(type), m_seek(seek) {}
-    ConsumerCommand(ConsumerCommandType type, int what, const void* arg) : m_type(type), m_query(what, arg), m_seek(0)
+    ConsumerCommand(ConsumerCommandType type, int what, const void* arg) : m_type(type), m_query(what, arg)
     {
     }
 
     ConsumerCommandType m_type;
     ConsumerBinding m_binding;
     ConsumerQuery m_query;
-    int m_seek;
+    ConsumerSeek m_seek;
 };
 
 // The queues between the thread that decodes and the game, which shows the result
@@ -69,6 +75,29 @@ public:
 
     ClientProfiler* SetProfiler(ClientProfiler* profiler);
     ClientProfiler* GetProfiler() const;
+
+    VideoFrame PopFreeVideo() { return m_freeVideo.pop(); }
+    bool IsFreeVideoEmpty() { return m_freeVideo.IsEmpty(); }
+    void PushFreeVideo(const VideoFrame& frame) { m_freeVideo.push(frame); }
+    bool IsFreeVideoFull() { return m_freeVideo.IsFull(); }
+
+    VideoFrame PopVideo() { return m_video.pop(); }
+    bool IsVideoEmpty() { return m_video.IsEmpty(); }
+    void PushVideo(const VideoFrame& frame) { m_video.push(frame); }
+    bool IsVideoFull() { return m_video.IsFull(); }
+
+    AudioFrame PopFreeAudio() { return m_freeAudio.pop(); }
+    bool IsFreeAudioEmpty() { return m_freeAudio.IsEmpty(); }
+    void PushFreeAudio(const AudioFrame& frame) { m_freeAudio.push(frame); }
+    bool IsFreeAudioFull() { return m_freeAudio.IsFull(); }
+
+    AudioFrame PopAudio() { return m_audio.pop(); }
+    bool IsAudioEmpty() { return m_audio.IsEmpty(); }
+    void PushAudio(const AudioFrame& frame) { m_audio.push(frame); }
+    bool IsAudioFull() { return m_audio.IsFull(); }
+
+    ConsumerCommand PopCommand() { return m_cmdQueue.pop(); }
+    bool IsCommandQueueEmpty() { return m_cmdQueue.IsEmpty(); }
 
 private:
     LLQueue<VideoFrame, 64> m_freeVideo;

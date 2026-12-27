@@ -37,6 +37,7 @@ struct AudioFrame {
     float** m_samples;
     int m_sampleCount;
     int m_sampleOffset;
+    int m_unk14;
 };
 
 // The part of a video to play, in seconds

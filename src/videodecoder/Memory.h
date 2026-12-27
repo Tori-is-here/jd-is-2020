@@ -13,7 +13,8 @@ enum MemoryTag {
     MemoryTag_Container = 4,
     MemoryTag_Cache = 5,
     MemoryTag_Codec = 7,
-    MemoryTag_Parser = 8
+    MemoryTag_Parser = 8,
+    MemoryTag_Consumer = 9
 };
 
 class MemoryManager {
