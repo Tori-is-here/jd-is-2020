@@ -8,6 +8,11 @@
 /* The game calls every helper here, even the short ones */
 #pragma dont_inline on
 
+typedef struct
+{
+    unsigned char pixels[8];
+} PixelRow8;
+
 /* Splits a word into its four bytes */
 #define UNPACK(word, b0, b1, b2, b3) \
     asm \
@@ -106,34 +111,26 @@ void vp8_predict_8x8_horizontal_wii(unsigned char *dst, int stride, unsigned cha
     ((unsigned int *)(dst + (stride * 4 + stride * 3)))[1] = row7;
 }
 
-void vp8_predict_uv_tm_wii(unsigned char *u, unsigned char *v, int stride, unsigned char *uabove, unsigned char *vabove, unsigned char *uleft, unsigned char *vleft, int left_stride)
+void vp8_predict_uv_tm_wii(unsigned char *__restrict u, unsigned char *__restrict v, int stride, unsigned char *__restrict uabove, unsigned char *__restrict vabove, unsigned char *__restrict uleft, unsigned char *__restrict vleft, int left_stride)
 {
-    int vtop = vabove[-1];
-    int offset = 0;
-    int utop = uabove[-1];
-    int i;
-    int j;
-    unsigned int uline[2];
-    unsigned int vline[2];
-    unsigned int uword0 = ((unsigned int *)uabove)[0];
-    unsigned int uword1 = ((unsigned int *)uabove)[1];
-    unsigned int vword0 = ((unsigned int *)vabove)[0];
-    unsigned int vword1 = ((unsigned int *)vabove)[1];
+    int offset, utop, vtop, i, j;
+    PixelRow8 uline = *(PixelRow8 *)uabove;
+    PixelRow8 vline = *(PixelRow8 *)vabove;
 
-    uline[0] = uword0;
-    uline[1] = uword1;
-    vline[0] = vword0;
-    vline[1] = vword1;
+    i = 0;
+    offset = 0;
+    utop = uabove[-1];
+    vtop = vabove[-1];
 
-    for (i = 0; i < 8; i++)
+    for (; i < 8; i++)
     {
         int udiff = uleft[offset] - utop;
         int vdiff = vleft[offset] - vtop;
 
         for (j = 0; j < 8; j += 4)
         {
-            register unsigned int uw = *(unsigned int *)((unsigned char *)uline + j);
-            register unsigned int vw = *(unsigned int *)((unsigned char *)vline + j);
+            register unsigned int uw = *(unsigned int *)((unsigned char *)&uline + j);
+            register unsigned int vw = *(unsigned int *)((unsigned char *)&vline + j);
             register int u0, u1, u2, u3;
             register int v0, v1, v2, v3;
             int sum_u0, sum_u1, sum_u2, sum_u3;
