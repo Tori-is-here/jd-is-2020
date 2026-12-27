@@ -22,9 +22,11 @@ struct DecoderConfig {
     int m_unk8;
     unsigned int m_threads;
     unsigned int m_cores[7];
-    unsigned int m_unk2C;
-    unsigned int m_unk30;
-    unsigned int m_unk34;
+    struct {
+        unsigned int m_priority;
+        unsigned int m_bufferCount;
+        unsigned int m_bufferSize;
+    } m_loadBuffering;
     int m_unk38;
 };
 

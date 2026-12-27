@@ -123,14 +123,41 @@ template <class A> struct __remove_ref { typedef A type; };
 template <class A> struct __remove_ref<A&> { typedef A type; };
 
 template <class T, class A>
-class __vector_deleter
+class __split_buffer;
+
+template <class T, class A>
+class __vector_imp
 {
 public:
     typedef typename __remove_ref<A>::type alloc_type;
 
-    __vector_deleter() : begin_(0), size_(0), cap_(0) {}
-    explicit __vector_deleter(alloc_type& a) : begin_(0), size_(0), cap_(0, a) {}
-    ~__vector_deleter();
+    __vector_imp() : begin_(0), size_(0), cap_(0) {}
+    explicit __vector_imp(alloc_type& a) : begin_(0), size_(0), cap_(0, a) {}
+    ~__vector_imp();
+
+    __vector_imp& operator=(const __vector_imp& x)
+    {
+        if (this != &x)
+        {
+            assign(x.begin(), x.end(), __fast_tag(__tag_of(x.begin())));
+        }
+        return *this;
+    }
+
+    void allocate(size_t n, __fast_tag);
+    void reallocate(size_t n, size_t c);
+    void append_default_realloc(size_t n);
+    size_t grow_by(size_t n);
+    void append_realloc(size_t n, const T& x);
+    T* move_around(T* old, size_t at, size_t n, size_t old_cap);
+    void allocate_for(size_t, size_t c, __fast_tag t);
+    void allocate_for(size_t n, size_t c);
+    T* insert(T* pos, const T& x, __fast_tag);
+    T* erase(T* pos, __fast_tag);
+    T* erase(T* first, T* last, __fast_tag);
+    void reserve_grow(size_t n);
+    void push_back_grow(const T& x, __fast_tag);
+    bool grow_in_place(size_t n) { size_t c = grow_by(n); return false; }
 
     size_t& cap() { return cap_.second(); }
     alloc_type& alloc() { return cap_.first(); }
@@ -155,15 +182,271 @@ public:
             ++size_;
         }
     }
-    void allocate(size_t n, __fast_tag);
 
+    size_t size() const { return size_; }
+    bool empty() const { return size_ == 0; }
+    T* begin() { return begin_; }
+    T* end() { return begin_ + size_; }
+    const T* begin() const { return begin_; }
+    const T* end() const { return begin_ + size_; }
+    const T* data() const { return begin_; }
+    T& back() { return begin_[size_ - 1]; }
+    T& operator[](size_t i) { return begin_[i]; }
+    const T& operator[](size_t i) const { return begin_[i]; }
+
+    void assign(const T* first, const T* last, const __fast_tag&)
+    {
+        assign_range(first, last, __fast_tag());
+    }
+
+    void assign_range(const T* first, const T* last, __fast_tag)
+    {
+        size_t n = distance(first, last);
+        if (n > cap())
+        {
+            size_t c;
+            size_t extra = n;
+            extra -= cap();
+            if (!grow_in_place(extra, c))
+                reallocate(n, c);
+        }
+        copy(first, last, begin_);
+        size_ = n;
+    }
+
+    void reserve(size_t n)
+    {
+        if (n > cap())
+            reserve_grow(n);
+    }
+
+    size_t capacity() const { return const_cast<__vector_imp*>(this)->cap(); }
+
+    void resize(size_t n)
+    {
+        if (n > size_)
+            append_default(n - size_);
+        else if (n < size_)
+            erase_at_end(size_ - n);
+    }
+
+    void push_back(const T& x) { push_back(x, __fast_tag()); }
+    void pop_back() { --size_; }
+    void emplace_back(const T& x) { push_back(x); }  // for temporaries
+    void push_back(const T& x, __fast_tag)
+    {
+        if (__less()(size_, cap()))
+        {
+            ++size_;
+            back() = x;
+        }
+        else
+            push_back_grow(x);
+    }
+
+    T* insert(T* pos, const T& x) { return insert(pos, x, __fast_tag()); }
+
+    T* erase(T* pos) { return erase(pos, __fast_tag()); }
+    T* erase(T* first, T* last) { return erase(first, last, __fast_tag()); }
+
+private:
+    // Moves the old elements over, leaving n places free at an index
+
+    void append_default(size_t n) { append_default(n, __fast_tag()); }
+    void append_default(size_t n, __fast_tag)
+    {
+        if (n <= cap())
+        {
+            size_t c = cap();
+            c -= n;
+            if (size_ <= c)
+                goto in_place;
+        }
+        if (grow_in_place(size_ + n - cap()))
+        {
+        in_place:
+            memset(end(), 0, n * sizeof(T));
+            size_ += n;
+        }
+        else
+            append_default_realloc(n);
+    }
+
+    void push_back_grow(const T& x) { push_back_grow(x, __fast_tag()); }
+
+    bool grow_in_place(size_t n, size_t& c)
+    {
+        c = grow_by(n);
+        return false;
+    }
+
+    void erase_all() { size_ = 0; }
+
+public:
     T* begin_;
     size_t size_;
     __compressed_pair<A, size_t> cap_;
 };
 
 template <class T, class A>
-void __vector_deleter<T, A>::allocate(size_t n, __fast_tag)
+T* __vector_imp<T, A>::erase(T* pos, __fast_tag)
+{
+    memmove(pos, pos + 1, (end() - pos - 1) * sizeof(T));
+    --size_;
+    return pos;
+}
+
+template <class T, class A>
+T* __vector_imp<T, A>::move_around(T* old, size_t at, size_t n, size_t old_cap)
+{
+    if (old)
+    {
+        T* mid = old + at;
+        T* out = copy(old, mid, begin_) + n;
+        copy(mid, old + size_, out);
+        alloc().deallocate(old, old_cap);
+    }
+    size_ += n;
+    return begin_ + at;
+}
+
+template <class T, class A>
+T* __vector_imp<T, A>::insert(T* pos, const T& x, __fast_tag)
+{
+    // Not written with ||, whose result the compiler would store here
+    if (__less()(size_, cap()))
+        goto in_place;
+    if (grow_in_place(1))
+    {
+    in_place:
+        const T* p = &x;
+        T* last = end();
+        if (pos <= p)
+            if (p < last)
+                ++p;
+        ++size_;
+        copy_backward(pos, last, last + 1);
+        *pos = *p;
+    }
+    else
+    {
+        T* old = begin_;
+        size_t old_cap = cap();
+        size_t at = pos - begin_;
+        size_t c = grow_by(1);
+        allocate_for(size_ + 1, c);
+        begin_[at] = x;
+        pos = move_around(old, at, 1, old_cap);
+    }
+    return pos;
+}
+
+template <class T, class A>
+inline void __vector_imp<T, A>::allocate_for(size_t, size_t c, __fast_tag t)
+{
+    allocate(c, t);
+}
+
+template <class T, class A>
+inline void __vector_imp<T, A>::allocate_for(size_t n, size_t c)
+{
+    allocate_for(n, c, __fast_tag());
+}
+
+template <class T, class A>
+void __vector_imp<T, A>::reallocate(size_t n, size_t c)
+{
+    clear();
+    if (begin_)
+    {
+        alloc().deallocate(begin_, cap());
+        begin_ = 0;
+        cap() = 0;
+    }
+    allocate_for(n, c);
+}
+
+template <class T, class A>
+T* __vector_imp<T, A>::erase(T* first, T* last, __fast_tag)
+{
+    if (first != last)
+    {
+        memmove(first, last, (end() - last) * sizeof(T));
+        size_ -= last - first;
+    }
+    return first;
+}
+
+template <class T, class A>
+void __vector_imp<T, A>::reserve_grow(size_t n)
+{
+    __vector_imp buf(alloc());
+    buf.allocate(n);
+    buf.append(begin(), end());
+    erase_all();
+    swap(cap(), buf.cap());
+    swap(begin_, buf.begin_);
+    swap(size_, buf.size_);
+}
+
+template <class T, class A>
+void __vector_imp<T, A>::append_default_realloc(size_t n)
+{
+    __split_buffer<T, A> buf(alloc());
+    size_t c = grow_by(size_ + n - cap());
+    buf.reserve(size_ + n, c);
+    buf.front_ = size();
+    buf.append(n);
+    buf.prepend(begin(), end());
+    erase_all();
+    swap(cap(), buf.cap());
+    swap(begin_, buf.begin_);
+    swap(size_, buf.size_);
+}
+
+template <class T, class A>
+void __vector_imp<T, A>::append_realloc(size_t n, const T& x)
+{
+    __split_buffer<T, A> buf(alloc());
+    size_t c = grow_by(size_ + n - cap());
+    buf.reserve(size_ + n, c);
+    buf.front_ = size();
+    buf.append(n, x);
+    buf.prepend(begin(), end());
+    erase_all();
+    swap(cap(), buf.cap());
+    swap(begin_, buf.begin_);
+    swap(size_, buf.size_);
+}
+
+template <class T, class A>
+size_t __vector_imp<T, A>::grow_by(size_t n)
+{
+    size_t m = max_size();
+    size_t c = cap();
+    if (n > m - c)
+        __vector_common<true>::throw_length_error();
+    if (c < m / 3)
+        return c + max((c + 1) * 3 / 5, n);
+    if (c < m / 3 * 2)
+        return c + max((c + 1) / 2, n);
+    return m;
+}
+
+template <class T, class A>
+void __vector_imp<T, A>::push_back_grow(const T& x, __fast_tag)
+{
+    if (grow_in_place(1))
+    {
+        ++size_;
+        back() = x;
+    }
+    else
+        append_realloc(1, x);
+}
+
+template <class T, class A>
+void __vector_imp<T, A>::allocate(size_t n, __fast_tag)
 {
     if (n > max_size())
         __vector_common<true>::throw_length_error();
@@ -172,7 +455,7 @@ void __vector_deleter<T, A>::allocate(size_t n, __fast_tag)
 }
 
 template <class T, class A>
-__vector_deleter<T, A>::~__vector_deleter()
+__vector_imp<T, A>::~__vector_imp()
 {
     if (begin_)
     {
@@ -182,9 +465,9 @@ __vector_deleter<T, A>::~__vector_deleter()
 }
 
 template <class T, class A>
-class __split_buffer : private __vector_deleter<T, A&>
+class __split_buffer : private __vector_imp<T, A&>
 {
-    typedef __vector_deleter<T, A&> base;
+    typedef __vector_imp<T, A&> base;
 
 public:
     explicit __split_buffer(A& a) : base(a), front_(0) {}
@@ -245,319 +528,43 @@ __split_buffer<T, A>::~__split_buffer()
     base::size_ = 0;
 }
 
+// What the vectors are made from
 template <class T, class A>
-class __vector_imp : protected __vector_deleter<T, A>
+class __vector_root : protected __vector_imp<T, A>
 {
-    typedef __vector_deleter<T, A> base;
+    typedef __vector_imp<T, A> base;
 
 public:
-    typedef __vector_imp root;
+    typedef __vector_imp<T, A> root;
 
-    __vector_imp() {}
-    ~__vector_imp() {}
+    __vector_root() {}
+    ~__vector_root() {}
 
-    __vector_imp& operator=(const __vector_imp& x)
-    {
-        if (this != &x)
-        {
-            assign(x.begin(), x.end(), __fast_tag(__tag_of(x.begin())));
-        }
-        return *this;
-    }
-
+    using base::size;
+    using base::empty;
+    using base::begin;
+    using base::end;
+    using base::back;
+    using base::cap;
+    using base::capacity;
+    using base::max_size;
+    using base::reserve;
+    using base::resize;
     using base::clear;
-
-    void push_back_grow(const T& x, __fast_tag);
-    T* erase(T* first, T* last, __fast_tag);
-    T* erase(T* pos, __fast_tag);
-    T* insert(T* pos, const T& x, __fast_tag);
-    void allocate_for(size_t n, size_t c);
-    void allocate_for(size_t, size_t c, __fast_tag t);
-    T* move_around(T* old, size_t at, size_t n, size_t old_cap);
-
-    size_t size() const { return base::size_; }
-    bool empty() const { return base::size_ == 0; }
-    T* begin() { return base::begin_; }
-    T* end() { return base::begin_ + base::size_; }
-    const T* begin() const { return base::begin_; }
-    const T* end() const { return base::begin_ + base::size_; }
-    const T* data() const { return base::begin_; }
-    T& back() { return base::begin_[base::size_ - 1]; }
-    T& operator[](size_t i) { return base::begin_[i]; }
-    const T& operator[](size_t i) const { return base::begin_[i]; }
-    size_t& cap() { return base::cap(); }
-    A& alloc() { return base::alloc(); }
-    size_t max_size() { return alloc().max_size(); }
-
-    void assign(const T* first, const T* last, const __fast_tag&)
-    {
-        assign_range(first, last, __fast_tag());
-    }
-
-    void assign_range(const T* first, const T* last, __fast_tag)
-    {
-        size_t n = distance(first, last);
-        if (n > cap())
-        {
-            size_t c;
-            size_t extra = n;
-            extra -= cap();
-            if (!grow_in_place(extra, c))
-                reallocate(n, c);
-        }
-        copy(first, last, base::begin_);
-        base::size_ = n;
-    }
-
-    void reserve(size_t n)
-    {
-        if (n > cap())
-            reserve_grow(n);
-    }
-
-    size_t capacity() const { return const_cast<__vector_imp*>(this)->cap(); }
-
-    void resize(size_t n)
-    {
-        if (n > base::size_)
-            append_default(n - base::size_);
-        else if (n < base::size_)
-            base::erase_at_end(base::size_ - n);
-    }
-
-    void push_back(const T& x) { push_back(x, __fast_tag()); }
-    void emplace_back(const T& x) { push_back(x); }  // for temporaries
-    void push_back(const T& x, __fast_tag)
-    {
-        if (__less()(base::size_, cap()))
-        {
-            ++base::size_;
-            back() = x;
-        }
-        else
-            push_back_grow(x);
-    }
-
-    T* insert(T* pos, const T& x) { return insert(pos, x, __fast_tag()); }
-
-    T* erase(T* pos) { return erase(pos, __fast_tag()); }
-    T* erase(T* first, T* last) { return erase(first, last, __fast_tag()); }
-
-private:
-    // Moves the old elements over, leaving n places free at an index
-
-    void append_default(size_t n) { append_default(n, __fast_tag()); }
-    void append_default(size_t n, __fast_tag)
-    {
-        if (n <= cap())
-        {
-            size_t c = cap();
-            c -= n;
-            if (base::size_ <= c)
-                goto in_place;
-        }
-        if (grow_in_place(base::size_ + n - cap()))
-        {
-        in_place:
-            memset(end(), 0, n * sizeof(T));
-            base::size_ += n;
-        }
-        else
-            append_default_realloc(n);
-    }
-
-    void push_back_grow(const T& x) { push_back_grow(x, __fast_tag()); }
-
-    bool grow_in_place(size_t n);
-    bool grow_in_place(size_t n, size_t& c)
-    {
-        c = grow_by(n);
-        return false;
-    }
-
-    void reallocate(size_t n, size_t c);
-
-
-    size_t grow_by(size_t n);
-
-    void append_realloc(size_t n, const T& x);
-
-    void append_default_realloc(size_t n);
-
-    void reserve_grow(size_t n);
-
-    void erase_all() { base::size_ = 0; }
+    using base::push_back;
+    using base::pop_back;
+    using base::emplace_back;
+    using base::insert;
+    using base::erase;
+    using base::operator[];
+    using base::operator=;
 };
-
-template <class T, class A>
-T* __vector_imp<T, A>::erase(T* pos, __fast_tag)
-{
-    memmove(pos, pos + 1, (end() - pos - 1) * sizeof(T));
-    --base::size_;
-    return pos;
-}
-
-template <class T, class A>
-T* __vector_imp<T, A>::move_around(T* old, size_t at, size_t n, size_t old_cap)
-{
-    if (old)
-    {
-        T* mid = old + at;
-        T* out = copy(old, mid, base::begin_) + n;
-        copy(mid, old + base::size_, out);
-        alloc().deallocate(old, old_cap);
-    }
-    base::size_ += n;
-    return base::begin_ + at;
-}
-
-template <class T, class A>
-T* __vector_imp<T, A>::insert(T* pos, const T& x, __fast_tag)
-{
-    // Not written with ||, whose result the compiler would store here
-    if (__less()(base::size_, cap()))
-        goto in_place;
-    if (grow_in_place(1))
-    {
-    in_place:
-        const T* p = &x;
-        T* last = end();
-        if (pos <= p)
-            if (p < last)
-                ++p;
-        ++base::size_;
-        copy_backward(pos, last, last + 1);
-        *pos = *p;
-    }
-    else
-    {
-        T* old = base::begin_;
-        size_t old_cap = cap();
-        size_t at = pos - base::begin_;
-        size_t c = grow_by(1);
-        allocate_for(base::size_ + 1, c);
-        base::begin_[at] = x;
-        pos = move_around(old, at, 1, old_cap);
-    }
-    return pos;
-}
-
-template <class T, class A>
-void __vector_imp<T, A>::allocate_for(size_t, size_t c, __fast_tag t)
-{
-    base::allocate(c, t);
-}
-
-template <class T, class A>
-void __vector_imp<T, A>::allocate_for(size_t n, size_t c)
-{
-    allocate_for(n, c, __fast_tag());
-}
-
-template <class T, class A>
-void __vector_imp<T, A>::reallocate(size_t n, size_t c)
-{
-    clear();
-    if (base::begin_)
-    {
-        alloc().deallocate(base::begin_, cap());
-        base::begin_ = 0;
-        cap() = 0;
-    }
-    allocate_for(n, c);
-}
-
-template <class T, class A>
-T* __vector_imp<T, A>::erase(T* first, T* last, __fast_tag)
-{
-    if (first != last)
-    {
-        memmove(first, last, (end() - last) * sizeof(T));
-        base::size_ -= last - first;
-    }
-    return first;
-}
-
-template <class T, class A>
-void __vector_imp<T, A>::reserve_grow(size_t n)
-{
-    __vector_deleter<T, A> buf(alloc());
-    buf.allocate(n);
-    buf.append(begin(), end());
-    erase_all();
-    swap(base::cap(), buf.cap());
-    swap(base::begin_, buf.begin_);
-    swap(base::size_, buf.size_);
-}
-
-template <class T, class A>
-void __vector_imp<T, A>::append_default_realloc(size_t n)
-{
-    __split_buffer<T, A> buf(alloc());
-    size_t c = grow_by(base::size_ + n - cap());
-    buf.reserve(base::size_ + n, c);
-    buf.front_ = size();
-    buf.append(n);
-    buf.prepend(begin(), end());
-    erase_all();
-    swap(cap(), buf.cap());
-    swap(base::begin_, buf.begin_);
-    swap(base::size_, buf.size_);
-}
-
-template <class T, class A>
-void __vector_imp<T, A>::append_realloc(size_t n, const T& x)
-{
-    __split_buffer<T, A> buf(alloc());
-    size_t c = grow_by(base::size_ + n - cap());
-    buf.reserve(base::size_ + n, c);
-    buf.front_ = size();
-    buf.append(n, x);
-    buf.prepend(begin(), end());
-    erase_all();
-    swap(cap(), buf.cap());
-    swap(base::begin_, buf.begin_);
-    swap(base::size_, buf.size_);
-}
-
-template <class T, class A>
-size_t __vector_imp<T, A>::grow_by(size_t n)
-{
-    size_t m = max_size();
-    size_t c = cap();
-    if (n > m - c)
-        __vector_common<true>::throw_length_error();
-    if (c < m / 3)
-        return c + max((c + 1) * 3 / 5, n);
-    if (c < m / 3 * 2)
-        return c + max((c + 1) / 2, n);
-    return m;
-}
-
-template <class T, class A>
-void __vector_imp<T, A>::push_back_grow(const T& x, __fast_tag)
-{
-    if (grow_in_place(1))
-    {
-        ++base::size_;
-        back() = x;
-    }
-    else
-        append_realloc(1, x);
-}
-
-template <class T, class A>
-bool __vector_imp<T, A>::grow_in_place(size_t n)
-{
-    grow_by(n);
-    return false;
-}
 
 // Vectors of pointers all share the code of a vector of void*
 template <class T, class A>
-class __vector_ptr : protected __vector_imp<void*, typename A::template rebind<void*>::other>
+class __vector_ptr : protected __vector_root<void*, typename A::template rebind<void*>::other>
 {
-    typedef __vector_imp<void*, typename A::template rebind<void*>::other> base;
+    typedef __vector_root<void*, typename A::template rebind<void*>::other> base;
 
 public:
     __vector_ptr() {}
@@ -569,6 +576,7 @@ public:
     using base::reserve;
     using base::capacity;
     using base::resize;
+    using base::pop_back;
 
     T* begin() { return (T*)base::begin(); }
     T* end() { return (T*)base::end(); }
@@ -586,14 +594,14 @@ public:
 
 // Vectors of numbers have the layer too, but store the numbers as they are
 template <class T, class A>
-class __vector_num : public __vector_imp<T, A>
+class __vector_num : public __vector_root<T, A>
 {
 public:
     __vector_num() {}
     ~__vector_num() {}
 };
 
-template <class T, class A> struct __vector_base { typedef __vector_imp<T, A> type; };
+template <class T, class A> struct __vector_base { typedef __vector_root<T, A> type; };
 template <class T, class A> struct __vector_base<T*, A> { typedef __vector_ptr<T*, A> type; };
 template <class A> struct __vector_base<unsigned char, A> { typedef __vector_num<unsigned char, A> type; };
 
@@ -612,22 +620,24 @@ public:
     __wrap_iterator& operator++() { ++p_; return *this; }
     __wrap_iterator operator++(int) { __wrap_iterator i = *this; ++p_; return i; }
     __wrap_iterator& operator--() { --p_; return *this; }
-    __wrap_iterator& operator+=(ptrdiff_t n);
+    __wrap_iterator& operator+=(ptrdiff_t n) { p_ += n; return *this; }
     __wrap_iterator operator+(ptrdiff_t n) const { __wrap_iterator i = *this; return i += n; }
     P base() const { return p_; }
-
-    friend bool operator==(const __wrap_iterator& a, const __wrap_iterator& b) { return a.base() == b.base(); }
-    friend bool operator!=(const __wrap_iterator& a, const __wrap_iterator& b) { return !(a == b); }
 
 private:
     P p_;
 };
 
-template <class C, class P>
-__wrap_iterator<C, P>& __wrap_iterator<C, P>::operator+=(ptrdiff_t n)
+template <class C, class P, class Q>
+inline bool operator==(const __wrap_iterator<C, P>& a, const __wrap_iterator<C, Q>& b)
 {
-    p_ += n;
-    return *this;
+    return a.base() == b.base();
+}
+
+template <class C, class P, class Q>
+inline bool operator!=(const __wrap_iterator<C, P>& a, const __wrap_iterator<C, Q>& b)
+{
+    return !(a == b);
 }
 
 template <class C, class P>
@@ -650,7 +660,7 @@ public:
 
     vector& operator=(const vector& x)
     {
-        base::root::operator=(x);
+        base::operator=(x);
         return *this;
     }
 
@@ -664,6 +674,7 @@ public:
     iterator erase(iterator first, iterator last) { return make_iter(base::erase(first.base(), last.base())); }
     using base::operator[];
     using base::push_back;
+    using base::pop_back;
     using base::back;
     using base::emplace_back;
     using base::empty;

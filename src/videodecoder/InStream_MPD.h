@@ -29,13 +29,13 @@ public:
     virtual int Unk0C() { return 0; }
     virtual void Unk10() {}
     virtual int Unk14();
-    virtual unsigned long long Unk18();
-    virtual int Unk1C() { return 0; }
-    virtual int Unk20() { return 0; }
+    virtual long long GetSize();
+    virtual bool Seek(long long) { return false; }
+    virtual bool Read(void*, long long, long long*) { return false; }
     virtual const char* GetName();
-    virtual int Unk28() { return 0; }
-    virtual int Unk2C() { return 0; }
-    virtual int Unk30() { return 0; }
+    virtual bool HasBuffers() { return false; }
+    virtual bool ReadBuffer(long long, FBuff**) { return false; }
+    virtual bool IsAsync() { return false; }
     virtual void Unk34();
     virtual bool Unk38();
     virtual unsigned long long Unk3C() { return 0; }

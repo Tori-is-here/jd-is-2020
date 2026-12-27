@@ -358,6 +358,8 @@ cflags_libwebm = [
 cflags_videodecoder = [
     *cflags_thirdparty,
     "-i src/videodecoder",
+    # Every copy of a template function has its own strings
+    "-iso_templates off",
     "-i src/libwebm",
     "-i src/libvpx",
     "-i src/libvpx/vpx",
@@ -1008,7 +1010,7 @@ config.libs = [
         "objects": [
             Object(Matching, "videodecoder/ConsumerImpl.cpp"),
             Object(NonMatching, "videodecoder/Decoder.cpp"),
-            Object(NonMatching, "videodecoder/DecoderCommandExecutor.cpp"),
+            Object(Matching, "videodecoder/DecoderCommandExecutor.cpp"),
             Object(Matching, "videodecoder/DecoderList.cpp"),
             Object(NonMatching, "videodecoder/DecoderManager.cpp"),
             Object(NonMatching, "videodecoder/InStream_MPD.cpp"),
@@ -1016,6 +1018,8 @@ config.libs = [
             Object(Matching, "videodecoder/Decoder_WebM_Codec_vorbis.cpp"),
             Object(Matching, "videodecoder/Decoder_WebM_Codec_vp8.cpp"),
             Object(Matching, "videodecoder/Decoder_WebM_Memory.cpp"),
+            Object(NonMatching, "videodecoder/Decoder_WebM_MkvReaderCache.cpp"),
+            Object(Matching, "videodecoder/Decoder_WebM_Streamer.cpp"),
             Object(Matching, "videodecoder/FacadeImpl.cpp"),
             Object(Matching, "videodecoder/Factory.cpp"),
             Object(Matching, "videodecoder/Memory.cpp"),

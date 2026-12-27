@@ -1,0 +1,61 @@
+#ifndef _MSL_FUNCTIONAL
+#define _MSL_FUNCTIONAL
+
+// Reconstructed from the game's code, like <vector>
+
+namespace std
+{
+
+template <class A1, class A2, class R>
+struct binary_function
+{
+    typedef A1 first_argument_type;
+    typedef A2 second_argument_type;
+    typedef R result_type;
+};
+
+template <class A, class R>
+struct unary_function
+{
+    typedef A argument_type;
+    typedef R result_type;
+};
+
+template <class R, class C, class A>
+class mem_fun1_t : public binary_function<C*, A, R>
+{
+public:
+    explicit mem_fun1_t(R (C::*f)(A)) : f_(f) {}
+    R operator()(C* p, A x) const { return (p->*f_)(x); }
+
+private:
+    R (C::*f_)(A);
+};
+
+template <class R, class C, class A>
+inline mem_fun1_t<R, C, A> mem_fun(R (C::*f)(A))
+{
+    return mem_fun1_t<R, C, A>(f);
+}
+
+template <class Op>
+class binder1st : public unary_function<typename Op::second_argument_type, typename Op::result_type>
+{
+public:
+    binder1st(const Op& op, typename Op::first_argument_type x) : op_(op), x_(x) {}
+    typename Op::result_type operator()(const typename Op::second_argument_type& y) const { return op_(x_, y); }
+
+private:
+    Op op_;
+    typename Op::first_argument_type x_;
+};
+
+template <class Op, class T>
+inline binder1st<Op> bind1st(const Op& op, const T& x)
+{
+    return binder1st<Op>(op, x);
+}
+
+} // namespace std
+
+#endif

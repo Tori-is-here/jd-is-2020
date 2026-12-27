@@ -1239,6 +1239,18 @@ videodecoder/Decoder_WebM_Memory.cpp:
 	.text       start:0x800C6808 end:0x800C69F8
 	.rodata     start:0x806A5D00 end:0x806A5D18
 
+videodecoder/Decoder_WebM_MkvReaderCache.cpp:
+	.text       start:0x800C69F8 end:0x800CAAC8
+	.rodata     start:0x806A5D18 end:0x806A5F90
+	.data       start:0x806F9FF0 end:0x806FA610
+	.sdata      start:0x8072AE20 end:0x8072AE40
+
+videodecoder/Decoder_WebM_Streamer.cpp:
+	.text       start:0x800DB048 end:0x800DB8FC
+	.rodata     start:0x806A75F8 end:0x806A7780
+	.data       start:0x806FB170 end:0x806FB188
+	.sdata      start:0x8072AEA8 end:0x8072AEB8
+
 videodecoder/FacadeImpl.cpp:
 	.text       start:0x800DB8FC end:0x800DBE80
 	.rodata     start:0x806A7780 end:0x806A7790

@@ -43,6 +43,12 @@ inline ptrdiff_t distance(I first, I last)
     return __distance(first, last, random_access_iterator_tag());
 }
 
+template <class I>
+inline void advance(I& i, ptrdiff_t n)
+{
+    i += n;
+}
+
 template <class I, class T, class C>
 I lower_bound(I first, I last, const T& value, C comp)
 {
@@ -51,7 +57,7 @@ I lower_bound(I first, I last, const T& value, C comp)
     {
         I i = first;
         ptrdiff_t len2 = len / 2;
-        i += len2;
+        advance(i, len2);
         if (comp(*i, value))
         {
             first = ++i;
@@ -66,23 +72,21 @@ I lower_bound(I first, I last, const T& value, C comp)
 template <class T>
 struct less
 {
-    bool operator()(const T& a, const T& b) const;
+    bool operator()(const T& a, const T& b) const
+    {
+        bool result = a < b;
+        return result;
+    }
 };
 
-template <class T>
-bool less<T>::operator()(const T& a, const T& b) const
-{
-    return a < b;
-}
-
 template <class I, class T>
-I lower_bound(I first, I last, const T& value)
+inline I lower_bound(I first, I last, const T& value)
 {
     return lower_bound(first, last, value, less<T>());
 }
 
 template <class I, class F>
-F for_each(I first, I last, F f)
+inline F for_each(I first, I last, F f)
 {
     for (; first != last; ++first)
         f(*first);
@@ -123,7 +127,7 @@ T* copy(const T* first, const T* last, T* out)
 }
 
 template <class T>
-T* copy_backward(const T* first, const T* last, T* out)
+inline T* copy_backward(const T* first, const T* last, T* out)
 {
     while (last > first)
         *--out = *--last;
@@ -132,7 +136,7 @@ T* copy_backward(const T* first, const T* last, T* out)
 
 // Pointers are moved all at once
 template <class T>
-T** copy_backward(T* const* first, T* const* last, T** out)
+inline T** copy_backward(T* const* first, T* const* last, T** out)
 {
     size_t n = last - first;
     out -= n;
@@ -163,6 +167,26 @@ test:
     if (first != last)
         if (!pred(*first))
             goto next;
+    return first;
+}
+
+// Moves everything but one value to the front
+template <class I, class T>
+inline I remove(I first, I last, const T& value)
+{
+    first = find(first, last, value);
+    if (first != last)
+    {
+        I i = first;
+        for (++i; i != last; ++i)
+        {
+            if (*i != value)
+            {
+                *first = *i;
+                ++first;
+            }
+        }
+    }
     return first;
 }
 

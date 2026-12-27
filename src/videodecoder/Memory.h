@@ -57,18 +57,19 @@ inline unsigned int GetDefaultAlignment()
 
 
 
+// The memory functions that containers use
+struct ContainerMemory {
+    static void* Alloc(size_t size, int tag)
+    {
+        return videodecoder::Alloc(size, GetDefaultAlignment(), __FILE__, __LINE__, tag);
+    }
 
 
-inline void* Alloc(size_t size, int tag)
-{
-    return Alloc(size, GetDefaultAlignment(), __FILE__, __LINE__, tag);
-}
-
-
-inline void Free(void* ptr)
-{
-    Free(ptr, __FILE__, __LINE__);
-}
+    static void Free(void* ptr)
+    {
+        videodecoder::Free(ptr, __FILE__, __LINE__);
+    }
+};
 
 // Allocates a container's memory
 template <class T, int Tag = MemoryTag_Container>
@@ -83,20 +84,18 @@ public:
         return bytes / sizeof(T);
     }
 
-    T* allocate(size_t n) { return static_cast<T*>(Alloc(n * sizeof(T), Tag)); }
+    T* allocate(size_t n) { return static_cast<T*>(ContainerMemory::Alloc(n * sizeof(T), Tag)); }
 
-    void deallocate(T* p, size_t);
+    void deallocate(T* p, size_t)
+    {
+        void* data = p;
+        if (data)
+            ContainerMemory::Free(data);
+    }
 
     void construct(T* p, const T& x) { new (p) T(x); }
     void destroy(T* p) { p->~T(); }
 };
-
-template <class T, int Tag>
-void Allocator<T, Tag>::deallocate(T* p, size_t)
-{
-    if (p)
-        Free(p);
-}
 
 // Destroys an object made with new and Alloc
 template <class T>

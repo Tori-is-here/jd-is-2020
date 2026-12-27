@@ -14,7 +14,7 @@ Facade* Facade::s_instance;
 void Facade::Create(MemoryManager* memoryManager, ThreadManager* threadManager, Logger* logger)
 {
     if (s_instance)
-        DECODER_WARN(LogLevel_Low, "Calling Facade::Create() on already created facade. Ignoring");
+        DECODER_WARN(LogLevel_Low, "Calling Facade::Create() on already created facade. Ignoring the call.");
     if (!s_instance)
     {
         g_memoryManager = memoryManager;

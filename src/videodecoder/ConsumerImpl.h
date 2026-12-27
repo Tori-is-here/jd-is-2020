@@ -76,25 +76,25 @@ public:
     ClientProfiler* SetProfiler(ClientProfiler* profiler);
     ClientProfiler* GetProfiler() const;
 
-    VideoFrame PopFreeVideo() { return m_freeVideo.pop(); }
-    bool IsFreeVideoEmpty() { return m_freeVideo.IsEmpty(); }
     void PushFreeVideo(const VideoFrame& frame) { m_freeVideo.push(frame); }
     bool IsFreeVideoFull() { return m_freeVideo.IsFull(); }
+    VideoFrame PopFreeVideo() { return m_freeVideo.pop(); }
+    bool IsFreeVideoEmpty() { return m_freeVideo.IsEmpty(); }
 
-    VideoFrame PopVideo() { return m_video.pop(); }
-    bool IsVideoEmpty() { return m_video.IsEmpty(); }
     void PushVideo(const VideoFrame& frame) { m_video.push(frame); }
     bool IsVideoFull() { return m_video.IsFull(); }
+    VideoFrame PopVideo() { return m_video.pop(); }
+    bool IsVideoEmpty() { return m_video.IsEmpty(); }
 
-    AudioFrame PopFreeAudio() { return m_freeAudio.pop(); }
-    bool IsFreeAudioEmpty() { return m_freeAudio.IsEmpty(); }
     void PushFreeAudio(const AudioFrame& frame) { m_freeAudio.push(frame); }
     bool IsFreeAudioFull() { return m_freeAudio.IsFull(); }
+    AudioFrame PopFreeAudio() { return m_freeAudio.pop(); }
+    bool IsFreeAudioEmpty() { return m_freeAudio.IsEmpty(); }
 
-    AudioFrame PopAudio() { return m_audio.pop(); }
-    bool IsAudioEmpty() { return m_audio.IsEmpty(); }
     void PushAudio(const AudioFrame& frame) { m_audio.push(frame); }
     bool IsAudioFull() { return m_audio.IsFull(); }
+    AudioFrame PopAudio() { return m_audio.pop(); }
+    bool IsAudioEmpty() { return m_audio.IsEmpty(); }
 
     ConsumerCommand PopCommand() { return m_cmdQueue.pop(); }
     bool IsCommandQueueEmpty() { return m_cmdQueue.IsEmpty(); }

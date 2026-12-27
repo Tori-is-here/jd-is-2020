@@ -1,0 +1,77 @@
+#ifndef VIDEODECODER_DECODER_WEBM_MKVREADERCACHE_H
+#define VIDEODECODER_DECODER_WEBM_MKVREADERCACHE_H
+
+#include "Decoder_WebM_Streamer.h"
+#include "Decoder_WebM_MkvReaderCacheStats.h"
+#include "Decoder_WebM_MkvReaderCacheLinePool.h"
+#include "InStream.h"
+
+#include <string.h>
+
+namespace videodecoder {
+
+// Reads a file ahead, and keeps the parts around the current position
+class Decoder_WebM_MkvReaderCache {
+public:
+    Decoder_WebM_MkvReaderCache();
+    ~Decoder_WebM_MkvReaderCache();
+
+    bool Init(InStream* stream, const DecoderConfig& config);
+    void Shutdown();
+    void SetPosition(long long position);
+    void Update();
+
+    // Gives a pointer to the data, which stays valid until it is unlocked
+    bool LockRead(long long position, const unsigned char** data, long long size);
+
+    bool Read(long long position, void* data, long long size)
+    {
+        bool result;
+        if (m_line && m_line->Contains(position, size) && m_line->IsLoaded())
+        {
+            const unsigned char* source = static_cast<unsigned char*>(m_line->m_buffer->GetData()) + (position - m_line->m_position);
+            memcpy(data, source, size);
+            m_position = position + size;
+            result = true;
+        }
+        else
+        {
+            result = HeavyRead(position, data, size);
+            ++m_stats.m_heavyReads;
+        }
+        ++m_stats.m_reads;
+        return result;
+    }
+
+private:
+    typedef Decoder_WebM_MkvReaderCacheLinePool LinePool;
+    typedef LinePool::Line Line;
+    typedef Decoder_WebM_ReadRequest Request;
+    typedef std::vector<Request*, Allocator<Request*, MemoryTag_Buffer> > Requests;
+
+    bool DiscardLinePredicate(Line* line);
+    void DiscardLines();
+    void ProcessFinishedReads();
+    void LaunchRead(long long position, long long size);
+    long long LaunchReads(long long position);
+    void LaunchReads();
+    bool HeavyRead(long long position, void* data, long long size);
+    void OnCacheMiss(long long position);
+
+    Decoder_WebM_Streamer* m_streamer;
+    InStream* m_stream;
+    long long m_size;
+    long long m_position;
+    Line* m_line;
+    void* m_lockBuffer;
+    unsigned int m_keepSize;  // how much to keep before the current position
+    bool m_readAhead;
+    LinePool m_pool;
+    Requests m_freeRequests;
+    Requests m_requests;
+    Decoder_WebM_MkvReaderCacheStats m_stats;
+};
+
+}  // namespace videodecoder
+
+#endif

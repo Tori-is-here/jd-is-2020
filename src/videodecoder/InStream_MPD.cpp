@@ -1,4 +1,5 @@
 #include "InStream_MPD.h"
+#include "ForEach.h"
 #include "Log.h"
 
 #include <algorithm>
@@ -6,11 +7,10 @@
 
 namespace videodecoder {
 
-template <class C, class F>
-void ForEach(C& container, F f)
-{
-    std::for_each(container.begin(), container.end(), f);
-}
+
+
+
+
 
 
 
@@ -58,7 +58,7 @@ int InStream_MPD::Unk14()
     return m_representations[0].m_stream->Unk14();
 }
 
-unsigned long long InStream_MPD::Unk18()
+long long InStream_MPD::GetSize()
 {
     return 0;
 }

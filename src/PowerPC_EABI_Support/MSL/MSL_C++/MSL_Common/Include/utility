@@ -1,0 +1,23 @@
+#ifndef _MSL_UTILITY
+#define _MSL_UTILITY
+
+// Reconstructed from the game's code, like <vector>
+
+namespace std
+{
+
+template <class T1, class T2>
+struct pair
+{
+    pair() : first(), second() {}
+    pair(const T1& a, const T2& b) : first(a), second(b) {}
+    template <class U1, class U2>
+    pair(const pair<U1, U2>& p) : first(p.first), second(p.second) {}
+
+    T1 first;
+    T2 second;
+};
+
+} // namespace std
+
+#endif
