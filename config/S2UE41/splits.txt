@@ -1260,6 +1260,9 @@ libvpx/vp8/common/variance_c.c:
 libvpx/vp8/common/idct_blk.c:
 	.text       start:0x800F9CBC end:0x800F9ED0
 
+libvpx/vp8/common/wii/copy_wii.c:
+	.text       start:0x800F9ED0 end:0x800FA4D8
+
 libvpx/vp8/decoder/decodemv.c:
 	.text       start:0x800FA4D8 end:0x800FE680
 	.rodata     start:0x806A9070 end:0x806A90C8
