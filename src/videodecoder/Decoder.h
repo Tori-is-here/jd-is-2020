@@ -2,6 +2,7 @@
 #define VIDEODECODER_DECODER_H
 
 #include "Frame.h"
+#include "Params.h"
 
 #include <stddef.h>
 
@@ -31,7 +32,7 @@ struct VideoInfo {
 
 class Decoder {
 public:
-    Decoder(Clock* clock, InStream* stream, const PlaybackRange& range);
+    Decoder(Clock* clock, InStream* stream, const VideoClipInfo& info);
     virtual ~Decoder() {}
     virtual void Open() = 0;
     virtual void Seek(double time) = 0;
@@ -45,12 +46,15 @@ public:
     virtual bool CanDecode() = 0;
     virtual void Decode() = 0;
     virtual void Update() = 0;
-    virtual void Unk3C() = 0;
-    virtual double Unk40() = 0;
+    virtual bool IsStarving() = 0;
+    // How many seconds before its start a video is opened
+    virtual double GetPreloadTime() = 0;
     virtual double Unk44() = 0;
 
     Clock* GetClock() const { return m_clock; }
     int GetState() const { return m_state; }
+    bool IsOpen() const { return m_state != DecoderState_Closed; }
+    int GetError() const { return m_error; }
 
 protected:
     int GetCurrentDisplayFrame();

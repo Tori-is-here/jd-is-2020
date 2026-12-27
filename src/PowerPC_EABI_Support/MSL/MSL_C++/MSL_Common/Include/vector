@@ -581,6 +581,7 @@ public:
     void emplace_back(const T& x) { base::emplace_back((void* const&)x); }
     T* insert(T* pos, const T& x) { return (T*)base::insert((void**)pos, (void* const&)x); }
     T* erase(T* pos) { return (T*)base::erase((void**)pos); }
+    T* erase(T* first, T* last) { return (T*)base::erase((void**)first, (void**)last); }
 };
 
 // Vectors of numbers have the layer too, but store the numbers as they are

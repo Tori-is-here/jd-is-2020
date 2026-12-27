@@ -9,9 +9,12 @@ namespace videodecoder {
 
 // What an allocation is for
 enum MemoryTag {
+    MemoryTag_Facade = 1,
+    MemoryTag_VideoClip = 2,
     MemoryTag_Decoder = 3,
     MemoryTag_Container = 4,
     MemoryTag_Cache = 5,
+    MemoryTag_Buffer = 6,
     MemoryTag_Codec = 7,
     MemoryTag_Parser = 8,
     MemoryTag_Consumer = 9
@@ -36,10 +39,6 @@ inline unsigned int GetDefaultAlignment()
 {
     return g_memoryManager->GetDefaultAlignment();
 }
-
-
-
-
 
 
 
@@ -101,7 +100,7 @@ void Allocator<T, Tag>::deallocate(T* p, size_t)
 
 // Destroys an object made with new and Alloc
 template <class T>
-void Delete(T* p, const char* file, int line)
+inline void Delete(T* p, const char* file, int line)
 {
     if (p) {
         p->~T();

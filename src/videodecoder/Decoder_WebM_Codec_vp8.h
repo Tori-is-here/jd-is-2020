@@ -2,14 +2,10 @@
 #define VIDEODECODER_DECODER_WEBM_CODEC_VP8_H
 
 #include "Frame.h"
+#include "Params.h"
 #include "vpx/vpx_decoder.h"
 
 namespace videodecoder {
-
-struct CodecConfig {
-    int m_unk0;
-    unsigned char m_unk4[8];
-};
 
 class Codec_VP8 {
 public:

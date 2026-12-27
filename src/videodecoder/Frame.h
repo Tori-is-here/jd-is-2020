@@ -16,9 +16,12 @@ struct ImageFormat {
 
 struct AudioFormat {
     int m_present;
-    int m_channels;
+    unsigned int m_channels;
     unsigned int m_sampleRate;
 };
+
+bool operator!=(const ImageFormat& a, const ImageFormat& b);
+bool operator!=(const AudioFormat& a, const AudioFormat& b);
 
 struct VideoFrame {
     void Clear();

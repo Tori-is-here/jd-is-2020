@@ -1,9 +1,9 @@
 #include "DecoderManager.h"
+#include "VideoClip.h"
 
 #include <algorithm>
 
 namespace videodecoder {
-
 
 
 
@@ -37,7 +37,7 @@ void DecoderManager::AddDecoder(DecoderHandle handle, Decoder* decoder) {
 
     const VideoClip* clip = GetVideoClip(handle);
     DecoderListEntry entry;
-    entry.Create(handle, decoder, clip->m_priority, clip->m_unk10, clip->m_unk8);
+    entry.Create(handle, decoder, clip->GetConfig().m_priority, clip->GetConfig().m_unk8, clip->GetConfig().m_unk0);
     m_lists.m_active.push_back(entry);
 }
 

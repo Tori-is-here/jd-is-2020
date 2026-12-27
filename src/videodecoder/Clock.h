@@ -6,7 +6,7 @@ namespace videodecoder {
 // Tells the decoder how far the game is into the video
 class Clock {
 public:
-    virtual ~Clock() {}
+    virtual void Release() = 0;
     virtual double GetTime() = 0;
 };
 

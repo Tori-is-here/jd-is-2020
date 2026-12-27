@@ -1239,6 +1239,45 @@ videodecoder/Decoder_WebM_Memory.cpp:
 	.text       start:0x800C6808 end:0x800C69F8
 	.rodata     start:0x806A5D00 end:0x806A5D18
 
+videodecoder/FacadeImpl.cpp:
+	.text       start:0x800DB8FC end:0x800DBE80
+	.rodata     start:0x806A7780 end:0x806A7790
+
+videodecoder/Factory.cpp:
+	.text       start:0x800DBE80 end:0x800DBF94
+	.rodata     start:0x806A7790 end:0x806A77A0
+
+videodecoder/Memory.cpp:
+	.text       start:0x800DBF94 end:0x800DC02C
+	.sbss       start:0x8072CB48 end:0x8072CB50
+
+videodecoder/Thread.cpp:
+	.text       start:0x800DC02C end:0x800DC054
+	.sbss       start:0x8072CB50 end:0x8072CB58
+
+videodecoder/VideoClip.cpp:
+	.text       start:0x800DC054 end:0x800DC620
+	.rodata     start:0x806A77A0 end:0x806A77C8
+	.sbss       start:0x8072CB58 end:0x8072CB60
+	.sdata2     start:0x8072DE28 end:0x8072DE38
+
+videodecoder/VideoClipDirector.cpp:
+	.text       start:0x800DC620 end:0x800DE5BC
+	.rodata     start:0x806A77C8 end:0x806A7988
+	.data       start:0x806FB188 end:0x806FB1D8
+	.sdata      start:0x8072AEB8 end:0x8072AEC0
+	.sdata2     start:0x8072DE38 end:0x8072DE40
+
+videodecoder/VideoClipStreamingControl.cpp:
+	.text       start:0x800DE5BC end:0x800DE800
+	.rodata     start:0x806A7988 end:0x806A7A58
+	.sdata      start:0x8072AEC0 end:0x8072AEC8
+	.sdata2     start:0x8072DE40 end:0x8072DE48
+
+videodecoder/AudioFormat.cpp:
+	.text       start:0x800DE800 end:0x800DE840
+	.rodata     start:0x806A7A58 end:0x806A7A68
+
 videodecoder/ClientProfiler.cpp:
 	.text       start:0x800DE840 end:0x800DE964
 	.rodata     start:0x806A7A68 end:0x806A7AA0
@@ -1249,6 +1288,24 @@ videodecoder/Consumer.cpp:
 	.rodata     start:0x806A7AA0 end:0x806A7AD8
 	.data       start:0x806FB1D8 end:0x806FB448
 	.sdata      start:0x8072AED0 end:0x8072AEF0
+
+videodecoder/InStreamCreator_MPD.cpp:
+	.text       start:0x800DF3A0 end:0x800DF3FC
+	.rodata     start:0x806A7AD8 end:0x806A7AF0
+
+videodecoder/Facade.cpp:
+	.text       start:0x800DF3FC end:0x800DF864
+	.rodata     start:0x806A7AF0 end:0x806A7B48
+	.sdata      start:0x8072AEF0 end:0x8072AEF8
+	.sbss       start:0x8072CB60 end:0x8072CB68
+
+videodecoder/FBuff.cpp:
+	.text       start:0x800DF864 end:0x800DFA1C
+	.rodata     start:0x806A7B48 end:0x806A7B58
+
+videodecoder/ImageFormat.cpp:
+	.text       start:0x800DFA1C end:0x800DFA78
+	.rodata     start:0x806A7B58 end:0x806A7B90
 
 libvpx/vp8/common/alloccommon.c:
 	.text       start:0x800DFA78 end:0x800DFE18

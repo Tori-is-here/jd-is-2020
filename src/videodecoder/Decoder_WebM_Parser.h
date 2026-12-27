@@ -1,6 +1,7 @@
 #ifndef VIDEODECODER_DECODER_WEBM_PARSER_H
 #define VIDEODECODER_DECODER_WEBM_PARSER_H
 
+#include "Params.h"
 #include "mkvparser.hpp"
 
 #include <stddef.h>
@@ -9,14 +10,6 @@ namespace videodecoder {
 
 class Decoder;
 class InStream;
-
-struct DecoderConfig {
-    int m_unk0;
-    int m_unk4;
-    int m_unk8;
-    unsigned int m_threads;
-    unsigned int m_cores[8];
-};
 
 enum TrackType {
     TrackType_None = -1,
@@ -55,7 +48,7 @@ public:
     virtual bool CanSeek() = 0;
     virtual int Unk3C() = 0;
     virtual void Unk40() = 0;
-    virtual void Unk44() = 0;
+    virtual bool IsStarving() = 0;
     virtual bool Unk48() = 0;
 };
 
@@ -85,7 +78,7 @@ public:
     void Pause() { m_stream->Pause(); }
     bool CanSeek() { return m_stream->CanSeek(); }
     int Unk3C() { return m_stream->Unk3C(); }
-    void Unk44() { m_stream->Unk44(); }
+    bool IsStarving() { return m_stream->IsStarving(); }
     bool Unk48() { return m_stream->Unk48(); }
 
     double GetTime() const { return m_state.m_time; }

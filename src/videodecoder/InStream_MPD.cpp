@@ -34,7 +34,7 @@ static void DeleteRepresentationRuntimeData(RepresentationRuntimeData& data) {
 
 
 
-InStream_MPD::InStream_MPD(MPD* mpd, InStreamFactory* factory)
+InStream_MPD::InStream_MPD(MPD* mpd, InStreamCreator* factory)
 {
     DECODER_ASSERT(mpd != NULL, "MPD is expected to exist!");
     Init(mpd, factory);
@@ -83,18 +83,18 @@ bool InStream_MPD::Unk38()
     return m_representations[0].m_stream->Unk38();
 }
 
-void InStream_MPD::Unk4C(int* result) const
+void InStream_MPD::GetError(DecoderError& error) const
 {
     for (List::const_iterator i = m_representations.begin(), end = m_representations.end(); i != end; ++i)
     {
-        i->m_stream->Unk4C(result);
-        if (*result != 0)
+        i->m_stream->GetError(error);
+        if (error.m_code != 0)
             break;
     }
 }
 
 // Opens a stream for each version of the video in WebM format
-void InStream_MPD::Init(MPD* mpd, InStreamFactory* factory)
+void InStream_MPD::Init(MPD* mpd, InStreamCreator* factory)
 {
     Period* period = mpd->GetPeriod();
     if (period)

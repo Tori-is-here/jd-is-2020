@@ -12,7 +12,7 @@ namespace videodecoder {
 // Plays a WebM video: VP8 pictures with Vorbis sound
 class Decoder_WebM : public Decoder {
 public:
-    Decoder_WebM(Clock* clock, InStream* stream, const PlaybackRange& range, const DecoderConfig* config);
+    Decoder_WebM(Clock* clock, InStream* stream, const VideoClipInfo& info, const DecoderConfig* config);
 
     virtual ~Decoder_WebM() {}
     virtual void Open();
@@ -27,9 +27,9 @@ public:
     virtual bool CanDecode();
     virtual void Decode();
     virtual void Update();
-    virtual double Unk40() { return m_unk260; }
+    virtual double GetPreloadTime() { return m_unk260; }
     virtual double Unk44() { return m_unk268; }
-    virtual void Unk3C() { m_parser.Unk44(); }
+    virtual bool IsStarving() { return m_parser.IsStarving(); }
 
 private:
     enum DecodeResult {

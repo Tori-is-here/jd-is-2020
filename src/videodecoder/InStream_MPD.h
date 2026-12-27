@@ -23,7 +23,7 @@ struct RepresentationRuntimeData {
 // Reads a video that has several versions, sorted from low to high bandwidth
 class InStream_MPD : public InStream {
 public:
-    InStream_MPD(MPD* mpd, InStreamFactory* factory);
+    InStream_MPD(MPD* mpd, InStreamCreator* factory);
 
     virtual void Release();
     virtual int Unk0C() { return 0; }
@@ -42,11 +42,11 @@ public:
     virtual int Unk40() { return 0; }
     virtual int Unk44() { return 0; }
     virtual bool Unk48() { return true; }
-    virtual void Unk4C(int* result) const;
+    virtual void GetError(DecoderError& error) const;
     virtual ~InStream_MPD();
 
 private:
-    void Init(MPD* mpd, InStreamFactory* factory);
+    void Init(MPD* mpd, InStreamCreator* factory);
 
     typedef std::vector<RepresentationRuntimeData, Allocator<RepresentationRuntimeData, MemoryTag_Cache> > List;
 

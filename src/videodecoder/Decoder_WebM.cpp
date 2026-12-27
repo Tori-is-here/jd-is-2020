@@ -28,8 +28,8 @@ static void MakeCodecConfig(vpx_codec_dec_cfg_t& result, const DecoderConfig* co
 
 }
 
-Decoder_WebM::Decoder_WebM(Clock* clock, InStream* stream, const PlaybackRange& range, const DecoderConfig* config)
-    : Decoder(clock, stream, range), m_consumer(NULL), m_bound(false), m_unk260(2.0), m_unk268(2.0), m_endFrame(-1),
+Decoder_WebM::Decoder_WebM(Clock* clock, InStream* stream, const VideoClipInfo& info, const DecoderConfig* config)
+    : Decoder(clock, stream, info), m_consumer(NULL), m_bound(false), m_unk260(2.0), m_unk268(2.0), m_endFrame(-1),
       m_seekTargetFrame(-1), m_pauseCount(1), m_config(config)
 {
 }
