@@ -896,12 +896,11 @@ BOOLEAN btsnd_hcic_delete_stored_key (BD_ADDR bd_addr, BOOLEAN delete_all_flag)
     return (TRUE);
 }
 
-void btsnd_hcic_change_name (BT_HDR *p, BD_NAME name)
+void btsnd_hcic_change_name (void *buffer, BD_NAME name)
 {
-    UINT8 *pp;
+    BT_HDR *p = (BT_HDR *)buffer;
+    UINT8 *pp = (UINT8 *)(p + 1);
     UINT16 len = strlen ((char *)name) + 1;
-
-    pp = (UINT8 *)(p + 1);
 
     p->len    = HCIC_PREAMBLE_SIZE + HCIC_PARAM_SIZE_CHANGE_NAME;
     p->offset = 0;
