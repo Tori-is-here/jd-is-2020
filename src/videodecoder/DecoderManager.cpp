@@ -37,7 +37,7 @@ void DecoderManager::AddDecoder(DecoderHandle handle, Decoder* decoder) {
 
     const VideoClip* clip = GetVideoClip(handle);
     DecoderListEntry entry;
-    entry.Create(handle, decoder, clip->GetConfig().m_priority, clip->GetConfig().m_unk8, clip->GetConfig().m_unk0);
+    entry.Create(handle, decoder, clip->GetConfig().m_threading.m_priority, clip->GetConfig().m_threading.m_unk8, clip->GetConfig().m_threading.m_unk0);
     m_lists.m_active.push_back(entry);
 }
 

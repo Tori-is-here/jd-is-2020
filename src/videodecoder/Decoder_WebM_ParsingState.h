@@ -15,6 +15,9 @@ public:
     bool Init(mkvparser::IMkvReader* reader);
     void Shutdown();
 
+    mkvparser::Segment* GetSegment() const { return m_segment; }
+    const mkvparser::BlockEntry* GetCurrentBlock() const { return m_block; }
+
     mkvparser::Segment* m_segment;
     const mkvparser::BlockEntry* m_block;
     bool m_endOfFile;

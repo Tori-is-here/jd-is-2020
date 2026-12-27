@@ -1,0 +1,1091 @@
+#ifndef _MSL_DEQUE
+#define _MSL_DEQUE
+
+// The compiler library's deque, reconstructed from the game's code. The names of
+// the internal classes and functions are guesses.
+
+#include <algorithm>
+#include <iterator>
+#include <limits>
+#include <vector>
+
+namespace std
+{
+
+// ---------------------------------------------------------------------------
+// A circular buffer. One place always stays empty.
+
+template <class T, class A>
+class __cdeque_imp;
+
+// Makes the tag without setting its byte
+template <class Tag>
+inline Tag __make_tag() { Tag t; return t; }
+
+// How to pass an allocator, which can be a reference already
+template <class A> struct __alloc_param { typedef const A& type; };
+template <class A> struct __alloc_param<A&> { typedef A& type; };
+
+template <class T, class Q>
+class __cdeque_iterator
+{
+public:
+    __cdeque_iterator() {}
+    template <class A>
+    __cdeque_iterator(const __cdeque_imp<T, A>& c, Q* p);
+    __cdeque_iterator(const __cdeque_iterator<T, T>& x) : p_(x.p_), begin_(x.begin_), first_(x.first_), end_(x.end_) {}
+
+    Q& operator*() const { return *p_; }
+    __cdeque_iterator& operator++()
+    {
+        if (++p_ == end_)
+            p_ = begin_;
+        return *this;
+    }
+    __cdeque_iterator& operator--()
+    {
+        if (p_ == begin_)
+            p_ = end_;
+        --p_;
+        return *this;
+    }
+    __cdeque_iterator& operator+=(ptrdiff_t n)
+    {
+        ptrdiff_t size = end_ - begin_;
+        n += p_ - begin_;
+        if (n < 0)
+            n += size;
+        else if (n >= size)
+            n -= size;
+        p_ = begin_ + n;
+        return *this;
+    }
+    __cdeque_iterator& operator-=(ptrdiff_t n) { return *this += -n; }
+    __cdeque_iterator operator+(ptrdiff_t n) const { return __cdeque_iterator(*this) += n; }
+    __cdeque_iterator operator-(ptrdiff_t n) const { return __cdeque_iterator(*this) -= n; }
+
+    bool operator==(const __cdeque_iterator& x) const { return p_ == x.p_; }
+    bool operator!=(const __cdeque_iterator& x) const { return !(*this == x); }
+
+    // Whether both are before the end of the memory, or both after it
+    bool is_same_part(const __cdeque_iterator& x) const { return (p_ >= first_) == (x.p_ >= x.first_); }
+    Q* part_begin() const { return p_ >= first_ ? first_ : begin_; }
+
+    Q* p_;
+    Q* begin_;
+    Q* first_;
+    Q* end_;
+};
+
+template <class T, class Q>
+template <class A>
+__cdeque_iterator<T, Q>::__cdeque_iterator(const __cdeque_imp<T, A>& c, Q* p)
+    : p_(p), begin_(c.begin_), first_(begin_ + c.start_), end_(begin_ + c.cap())
+{
+}
+
+template <class T, class Q>
+ptrdiff_t operator-(const __cdeque_iterator<T, Q>& a, const __cdeque_iterator<T, Q>& b)
+{
+    Q* first = a.first_;
+    ptrdiff_t n = a.p_ - b.p_;
+    if (a.p_ >= first)
+    {
+        if (b.p_ < first)
+            n -= a.end_ - a.begin_;
+    }
+    else
+    {
+        if (b.p_ >= first)
+            n += a.end_ - a.begin_;
+    }
+    return n;
+}
+
+template <class T, class Q>
+__cdeque_iterator<T, T> copy(__cdeque_iterator<T, Q> first, __cdeque_iterator<T, Q> last, __cdeque_iterator<T, T> out)
+{
+    while (first != last)
+    {
+        ptrdiff_t room = out.end_ - out.p_;
+        ptrdiff_t n;
+        if (first.is_same_part(last))
+            n = min(last.p_ - first.p_, room);
+        else
+            n = min(first.end_ - first.p_, room);
+        copy(first.p_, first.p_ + n, out.p_);
+        first.p_ += n - 1;
+        ++first;
+        out.p_ += n - 1;
+        ++out;
+    }
+    return out;
+}
+
+template <class T, class Q>
+T* copy(__cdeque_iterator<T, Q> first, __cdeque_iterator<T, Q> last, T* out)
+{
+    while (first != last)
+    {
+        ptrdiff_t n;
+        if (first.is_same_part(last))
+            n = last.p_ - first.p_;
+        else
+            n = first.end_ - first.p_;
+        out = copy(first.p_, first.p_ + n, out);
+        first.p_ += n - 1;
+        ++first;
+    }
+    return out;
+}
+
+template <class T>
+T* __copy_part_backward(T* first, T* last, T* out)
+{
+    return copy_backward(first, last, out);
+}
+
+template <class T, class Q>
+__cdeque_iterator<T, T> copy_backward(__cdeque_iterator<T, Q> first, __cdeque_iterator<T, Q> last,
+                                      __cdeque_iterator<T, T> out)
+{
+    while (first != last)
+    {
+        --last;
+        --out;
+        T* p = out.p_;
+        ptrdiff_t room = p - out.part_begin();
+        ptrdiff_t n;
+        if (first.is_same_part(last))
+            n = min(last.p_ - first.p_, room);
+        else
+        {
+            Q* q = last.p_;
+            n = min(q - last.part_begin(), room);
+        }
+        last.p_ -= n;
+        __copy_part_backward(last.p_, last.p_ + (n + 1), out.p_ + 1);
+        out.p_ -= n;
+    }
+    return out;
+}
+
+template <class I, class F, class T>
+__cdeque_iterator<T, T> __copy_each(__transform_iterator<I, F> first, __transform_iterator<I, F> last,
+                                    __cdeque_iterator<T, T> out)
+{
+    if (first != last)
+    {
+        ptrdiff_t n = last - first;
+        while (true)
+        {
+            ptrdiff_t room = out.end_ - out.p_;
+            ptrdiff_t count = min(n, room);
+            __transform_iterator<I, F> next = first + count;
+            __copy_each(first, next, out.p_);
+            n -= count;
+            out.p_ += count - 1;
+            ++out;
+            if (n == 0)
+                break;
+            first = next;
+        }
+    }
+    return out;
+}
+
+template <class T, class A>
+class __cdeque_imp
+{
+public:
+    typedef typename __remove_ref<A>::type alloc_type;
+    typedef __cdeque_iterator<T, T> iterator;
+    typedef __cdeque_iterator<T, const T> const_iterator;
+
+    __cdeque_imp() : begin_(0), start_(0), size_(0), cap_(0) {}
+    explicit __cdeque_imp(typename __alloc_param<A>::type a) : begin_(0), start_(0), size_(0), cap_(0, a) {}
+    ~__cdeque_imp();
+
+    size_t& cap() { return cap_.second(); }
+    const size_t& cap() const { return const_cast<__cdeque_imp*>(this)->cap_.second(); }
+    alloc_type& alloc() { return cap_.first(); }
+    const alloc_type& alloc() const { return const_cast<__cdeque_imp*>(this)->cap_.first(); }
+
+    size_t size() const { return size_; }
+    bool empty() const { return size_ == 0; }
+    size_t max_size() const
+    {
+        static size_t n = min(alloc().max_size(), numeric_limits<size_t>::max() / sizeof(T)) - 1;
+        return n;
+    }
+    size_t capacity() const
+    {
+        if (cap() == 0)
+            return 0;
+        return cap() - 1;
+    }
+
+    iterator begin() { return iterator(*this, begin_ + start_); }
+    iterator end() { return iterator(*this, begin_ + (cap() != 0 ? (start_ + size_) % cap() : 0)); }
+    const_iterator begin() const { return const_iterator(*this, begin_ + start_); }
+    const_iterator end() const { return const_iterator(*this, begin_ + (cap() != 0 ? (start_ + size_) % cap() : 0)); }
+
+    T& operator[](size_t i) { return begin_[(start_ + i) % cap()]; }
+    const T& operator[](size_t i) const { return begin_[(start_ + i) % cap()]; }
+    T& front() { return begin_[start_]; }
+    T& back() { return begin_[(start_ + size_ - 1) % cap()]; }
+
+    void clear() { erase_at_end(size_); }
+    void erase_at_end(size_t n) { size_ -= n; }
+    void erase_all() { size_ = 0; }
+    void pop_back() { --size_; }
+    void pop_front() { pop_front(__fast_tag()); }
+    void pop_front(__fast_tag)
+    {
+        if (++start_ == cap())
+            start_ = 0;
+        --size_;
+    }
+    void push_back(const T& x);
+    void reserve(size_t n);
+    void swap(__cdeque_imp& x) { swap_all(x); }
+    void swap_all(__cdeque_imp& x)
+    {
+        std::swap(begin_, x.begin_);
+        std::swap(start_, x.start_);
+        std::swap(size_, x.size_);
+        std::swap(cap_, x.cap_);
+    }
+
+    template <class I>
+    void insert(const iterator& pos, I first, I last, const random_access_iterator_tag&)
+    {
+        insert_range(pos, first, last, __fast_tag());
+    }
+    template <class I>
+    void insert_range(const iterator& pos, I& first, I& last, __fast_tag);
+
+    template <class I>
+    void assign(I first, const I& last, const random_access_iterator_tag&);
+
+    void allocate(size_t n) { allocate(n, __fast_tag()); }
+    void allocate(size_t n, __fast_tag);
+    void allocate_for(size_t n, size_t c) { allocate_for(n, c, __fast_tag()); }
+    void allocate_for(size_t, size_t c, __fast_tag t) { allocate(c, t); }
+    size_t grow_by(size_t n) const;
+
+    void append(const iterator& first, const iterator& last) { append(first, last, __bits_tag()); }
+    void append(const iterator& first, const iterator& last, __bits_tag);
+    void prepend(const iterator& first, const iterator& last) { prepend(first, last, __bits_tag()); }
+    void prepend(const iterator& first, const iterator& last, __bits_tag);
+    template <class I>
+    void construct(const I& first, const I& last) { construct(first, last, __bits_tag()); }
+    template <class I>
+    void construct(const I& first, const I& last, __bits_tag);
+
+    T* begin_;
+    size_t start_;
+    size_t size_;
+    __compressed_pair<A, size_t> cap_;
+};
+
+template <bool dummy>
+struct __cdeque_common
+{
+    static void throw_length_error();
+};
+
+template <bool dummy>
+void __cdeque_common<dummy>::throw_length_error()
+{
+    __vector_common<true>::error("cdeque length error");
+}
+
+template <class T, class A>
+size_t __cdeque_imp<T, A>::grow_by(size_t n) const
+{
+    size_t m = max_size();
+    size_t c = capacity();
+    if (n > m - c)
+        __cdeque_common<true>::throw_length_error();
+    if (c < m / 3)
+        return c + max((c + 1) * 3 / 5, n);
+    if (c < m / 3 * 2)
+        return c + max((c + 1) / 2, n);
+    return m;
+}
+
+template <class T, class A>
+void __cdeque_imp<T, A>::allocate(size_t n, __fast_tag)
+{
+    if (n > max_size())
+        __cdeque_common<true>::throw_length_error();
+    begin_ = alloc().allocate(n + 1);
+    cap() = n + 1;
+}
+
+template <class T, class A>
+__cdeque_imp<T, A>::~__cdeque_imp()
+{
+    if (begin_)
+    {
+        clear();
+        alloc().deallocate(begin_, cap());
+    }
+}
+
+template <class T, class A>
+void __cdeque_imp<T, A>::append(const iterator& first, const iterator& last, __bits_tag)
+{
+    T* out = begin_ + (start_ + size_) % cap();
+    if (first.p_ <= last.p_)
+    {
+        copy(first.p_, last.p_, out);
+        size_ += last.p_ - first.p_;
+    }
+    else
+    {
+        out = copy(first.p_, first.end_, out);
+        copy(last.begin_, last.p_, out);
+        size_ = size_ + (first.end_ - first.p_) + (last.p_ - last.begin_);
+    }
+}
+
+template <class T, class A>
+void __cdeque_imp<T, A>::prepend(const iterator& first, const iterator& last, __bits_tag)
+{
+    T* out = begin_ + start_;
+    if (first.p_ <= last.p_)
+    {
+        __copy_part_backward(first.p_, last.p_, out);
+        ptrdiff_t n = last.p_ - first.p_;
+        size_ += n;
+        start_ -= n;
+    }
+    else
+    {
+        out = __copy_part_backward(last.begin_, last.p_, out);
+        __copy_part_backward(first.p_, first.end_, out);
+        ptrdiff_t n = (last.p_ - last.begin_) + (first.end_ - first.p_);
+        start_ -= n;
+        size_ += n;
+    }
+}
+
+template <class T, class A>
+template <class I>
+void __cdeque_imp<T, A>::construct(const I& first, const I& last, __bits_tag)
+{
+    if (begin_)
+    {
+        T* out = begin_ + (start_ + size_) % cap();
+        ptrdiff_t n = last - first;
+        ptrdiff_t count = begin_ + cap() - out;
+        count = min(count, n);
+        size_ += n;
+        copy(first, first + count, out);
+        n -= count;
+        if (n != 0)
+            copy(first + count, last, begin_);
+    }
+}
+
+template <class T, class A>
+template <class I>
+void __cdeque_imp<T, A>::assign(I first, const I& last, const random_access_iterator_tag&)
+{
+    size_t n = distance(first, last);
+    if (n != 0)
+    {
+        allocate(n);
+        construct(first, last);
+    }
+}
+
+template <class T, class A>
+void __cdeque_imp<T, A>::push_back(const T& x)
+{
+    if (size_ + 1 < cap())
+    {
+        alloc().construct(begin_ + (start_ + size_) % cap(), x);
+        ++size_;
+    }
+    else
+    {
+        __cdeque_imp<T, A&> buf(alloc());
+        size_t c = grow_by(1);
+        buf.allocate_for(size_ + 1, c);
+        buf.start_ = size_;
+        buf.alloc().construct(buf.begin_ + buf.start_, x);
+        ++buf.size_;
+        buf.prepend(begin(), end());
+        erase_all();
+        std::swap(begin_, buf.begin_);
+        std::swap(start_, buf.start_);
+        std::swap(size_, buf.size_);
+        std::swap(cap(), buf.cap());
+    }
+}
+
+template <class T, class A>
+void __cdeque_imp<T, A>::reserve(size_t n)
+{
+    if (n > capacity())
+    {
+        __cdeque_imp<T, A&> buf(alloc());
+        buf.allocate(n);
+        buf.append(begin(), end());
+        erase_all();
+        std::swap(begin_, buf.begin_);
+        std::swap(start_, buf.start_);
+        std::swap(size_, buf.size_);
+        std::swap(cap(), buf.cap());
+    }
+}
+
+template <class T, class A>
+template <class I>
+void __cdeque_imp<T, A>::insert_range(const iterator& pos, I& first, I& last, __fast_tag)
+{
+    size_t n = distance(first, last);
+    if (n != 0)
+    {
+        size_t at = pos.p_ - (begin_ + start_);
+        if (pos.p_ < begin_ + start_)
+            at += cap();
+        size_t c = capacity();
+        if (n <= c && size_ <= c - n)
+        {
+            iterator i = begin();
+            size_t after = size_ - at;
+            if (at < after)
+            {
+                iterator old = i;
+                i -= n;
+                start_ = i.p_ - begin_;
+                size_ += n;
+                if (at != 0)
+                    i = copy(old, old + at, i);
+            }
+            else
+            {
+                size_ += n;
+                i = end();
+                if (after != 0)
+                    i = copy_backward(i - (n + after), i - n, i);
+                i -= n;
+            }
+            __copy_each(first, last, i);
+        }
+        else
+        {
+            __cdeque_imp<T, A&> buf(alloc());
+            size_t c = grow_by(n);
+            buf.allocate_for(size_ + n, c);
+            buf.start_ = at;
+            T* p = buf.begin_ + at;
+            for (; n != 0; --n, ++p, ++first)
+            {
+                buf.alloc().construct(p, *first);
+                ++buf.size_;
+            }
+            buf.append(pos, end());
+            buf.prepend(begin(), pos);
+            erase_all();
+            std::swap(begin_, buf.begin_);
+            std::swap(start_, buf.start_);
+            std::swap(size_, buf.size_);
+            std::swap(cap(), buf.cap());
+        }
+    }
+}
+
+template <class T, class A>
+class __cdeque_root : public __cdeque_imp<T, A>
+{
+    typedef __cdeque_imp<T, A> base;
+
+public:
+    __cdeque_root() {}
+    explicit __cdeque_root(const A& a) : base(a) {}
+    __cdeque_root(const __cdeque_root& x) : base(x.alloc())
+    {
+        base::assign(x.begin(), x.end(), random_access_iterator_tag(__make_tag<random_access_iterator_tag>()));
+    }
+    ~__cdeque_root() {}
+};
+
+// An iterator of a buffer of pointers, which is a buffer of void* inside
+template <class T, class Q>
+class __cdeque_ptr_iterator : public __cdeque_iterator<void*, Q>
+{
+    typedef __cdeque_iterator<void*, Q> base;
+
+public:
+    __cdeque_ptr_iterator() {}
+    __cdeque_ptr_iterator(const base& x) : base(x) {}
+    __cdeque_ptr_iterator(const __cdeque_ptr_iterator<T, void*>& x) : base(x) {}
+
+    T& operator*() const { return (T&)base::operator*(); }
+    __cdeque_ptr_iterator& operator++() { base::operator++(); return *this; }
+    __cdeque_ptr_iterator& operator--() { base::operator--(); return *this; }
+    __cdeque_ptr_iterator& operator+=(ptrdiff_t n) { base::operator+=(n); return *this; }
+    __cdeque_ptr_iterator& operator-=(ptrdiff_t n) { return *this += -n; }
+    __cdeque_ptr_iterator operator+(ptrdiff_t n) const { return __cdeque_ptr_iterator(*this) += n; }
+    __cdeque_ptr_iterator operator-(ptrdiff_t n) const { return __cdeque_ptr_iterator(*this) -= n; }
+};
+
+template <class T, class A>
+class __cdeque_ptr : protected __cdeque_root<void*, typename A::template rebind<void*>::other>
+{
+    typedef typename A::template rebind<void*>::other void_alloc;
+    typedef __cdeque_root<void*, void_alloc> base;
+
+public:
+    typedef __cdeque_ptr_iterator<T, void*> iterator;
+    typedef __cdeque_ptr_iterator<T, void* const> const_iterator;
+
+    __cdeque_ptr() {}
+    explicit __cdeque_ptr(const A& a) : base(void_alloc(a)) {}
+    __cdeque_ptr(const __cdeque_ptr& x) : base(x) {}
+    ~__cdeque_ptr() {}
+
+    using base::size;
+    using base::empty;
+    using base::capacity;
+    using base::reserve;
+    using base::clear;
+    using base::pop_back;
+    using base::pop_front;
+
+    iterator begin() { return iterator(base::begin()); }
+    iterator end() { return iterator(base::end()); }
+    const_iterator begin() const { return const_iterator(base::begin()); }
+    const_iterator end() const { return const_iterator(base::end()); }
+    T& operator[](size_t i) { return (T&)base::operator[](i); }
+    const T& operator[](size_t i) const { return (const T&)base::operator[](i); }
+    T& front() { return (T&)base::front(); }
+    T& back() { return (T&)base::back(); }
+    void push_back(const T& x) { base::push_back((void* const&)x); }
+    void swap(__cdeque_ptr& x) { base::swap(x); }
+
+    template <class I>
+    void insert(const iterator& pos, I first, I last, const random_access_iterator_tag&) { insert(pos, first, last, __fast_tag(), __fast_tag()); }
+    template <class I>
+    void insert(const iterator& pos, I first, I last, __fast_tag, __fast_tag)
+    {
+        typedef __transform_iterator<I, __pointer_cast<void*> > cast;
+        base::insert(iterator(pos), cast(first), cast(last), random_access_iterator_tag(__make_tag<random_access_iterator_tag>()));
+    }
+};
+
+template <class T, class A>
+class __cdeque : private __cdeque_ptr<T, A>
+{
+    typedef __cdeque_ptr<T, A> base;
+
+public:
+    typedef typename base::iterator iterator;
+    typedef typename base::const_iterator const_iterator;
+
+    __cdeque() {}
+    explicit __cdeque(const A& a) : base(a) {}
+    __cdeque(const __cdeque& x) : base(x) {}
+    ~__cdeque() {}
+
+    using base::size;
+    using base::empty;
+    using base::capacity;
+    using base::reserve;
+    using base::clear;
+    using base::pop_back;
+    using base::pop_front;
+    using base::begin;
+    using base::end;
+    using base::front;
+    using base::back;
+    using base::push_back;
+    using base::operator[];
+    void swap(__cdeque& x) { base::swap(x); }
+    template <class I>
+    void insert(const iterator& pos, I first, I last, void* = 0) 
+    {
+        base::insert(pos, first, last, random_access_iterator_tag(__make_tag<random_access_iterator_tag>()));
+    }
+};
+
+// ---------------------------------------------------------------------------
+// A list of blocks of elements, which can grow at both ends
+
+template <class T>
+struct __deque_block
+{
+    static const size_t size = sizeof(T) > 512 ? 2 : 1024 / sizeof(T);
+
+    // How many elements are in n blocks
+    static ptrdiff_t elements(ptrdiff_t n) { return n * size; }
+};
+
+// The iterator of the list of blocks
+template <class T, class Q> struct __deque_map_iterator { typedef __cdeque_ptr_iterator<T*, void*> type; };
+template <class T> struct __deque_map_iterator<T, const T> { typedef __cdeque_ptr_iterator<T*, void* const> type; };
+
+template <class T, class Q>
+class __deque_iterator
+{
+public:
+    typedef typename __deque_map_iterator<T, Q>::type M;
+    typedef Q& reference;
+    typedef Q* pointer;
+    static const ptrdiff_t block = __deque_block<T>::size;
+
+    __deque_iterator() {}
+    __deque_iterator(const M& block, Q* p) : block_(block), p_(p) {}
+    __deque_iterator(const __deque_iterator<T, T>& x) : block_(x.block_), p_(x.p_) {}
+
+    Q& operator*() const { return *p_; }
+    Q* operator->() const { return p_; }
+    __deque_iterator& operator++()
+    {
+        if (++p_ == *block_ + block)
+            p_ = *++block_;
+        return *this;
+    }
+    __deque_iterator& operator--()
+    {
+        if (p_ == *block_)
+            p_ = *--block_ + block;
+        --p_;
+        return *this;
+    }
+    __deque_iterator& operator+=(ptrdiff_t n)
+    {
+        if (n != 0)
+        {
+            ptrdiff_t blocks;
+            ptrdiff_t at = n + (p_ - *block_);
+            if (at >= 0)
+                blocks = at / block;
+            else
+                blocks = -(block - 1 - at) / block;
+            if (blocks != 0)
+            {
+                block_ += blocks;
+                p_ = *block_ + at - blocks * block;
+            }
+            else
+                p_ += n;
+        }
+        return *this;
+    }
+    __deque_iterator& operator-=(ptrdiff_t n) { return *this += -n; }
+    __deque_iterator operator+(ptrdiff_t n) const { return __deque_iterator(*this) += n; }
+    __deque_iterator operator-(ptrdiff_t n) const { return __deque_iterator(*this) -= n; }
+
+    Q* block_begin() const { return p_ ? *block_ : p_; }
+    Q* block_end() const { return p_ ? *block_ + block : p_; }
+
+    M block_;
+    Q* p_;
+};
+
+template <class T, class Q>
+inline bool operator==(const __deque_iterator<T, Q>& a, const __deque_iterator<T, Q>& b)
+{
+    return a.p_ == b.p_;
+}
+
+template <class T, class Q>
+inline bool operator!=(const __deque_iterator<T, Q>& a, const __deque_iterator<T, Q>& b)
+{
+    return !(a == b);
+}
+
+template <class T, class Q>
+ptrdiff_t operator-(const __deque_iterator<T, Q>& a, const __deque_iterator<T, Q>& b)
+{
+    return (a.p_ - a.block_begin()) + __deque_block<T>::elements(a.block_ - b.block_) - (b.p_ - b.block_begin());
+}
+
+template <class T>
+T* __copy_part(T* first, T* last, T* out)
+{
+    return copy(first, last, out);
+}
+
+template <class T, class Q>
+__deque_iterator<T, T> copy(__deque_iterator<T, Q> first, __deque_iterator<T, Q> last,
+                                __deque_iterator<T, T> out)
+{
+    while (first != last)
+    {
+        T* p = out.p_;
+        ptrdiff_t room = out.block_end() - p;
+        ptrdiff_t n;
+        if (first.block_ == last.block_)
+            n = min(last.p_ - first.p_, room);
+        else
+        {
+            Q* q = first.p_;
+            n = min(first.block_end() - q, room);
+        }
+        __copy_part(first.p_, first.p_ + n, out.p_);
+        first.p_ += n - 1;
+        ++first;
+        out.p_ += n - 1;
+        ++out;
+    }
+    return out;
+}
+
+template <class T>
+T* __copy_elements_backward(T* first, T* last, T* out)
+{
+    return __copy_block_backward(first, last, out);
+}
+
+template <class T, class Q>
+__deque_iterator<T, T> copy_backward(__deque_iterator<T, Q> first, __deque_iterator<T, Q> last,
+                                         __deque_iterator<T, T> out)
+{
+    while (first != last)
+    {
+        --last;
+        --out;
+        T* p = out.p_;
+        ptrdiff_t room = p - out.block_begin();
+        ptrdiff_t n;
+        if (first.block_ == last.block_)
+            n = min(last.p_ - first.p_, room);
+        else
+        {
+            Q* q = last.p_;
+            n = min(q - last.block_begin(), room);
+        }
+        last.p_ -= n;
+        __copy_elements_backward(last.p_, last.p_ + (n + 1), out.p_ + 1);
+        out.p_ -= n;
+    }
+    return out;
+}
+
+template <class T, class A>
+class __deque_imp
+{
+public:
+    typedef typename A::template rebind<T*>::other map_alloc;
+    typedef __cdeque<T*, map_alloc> map_type;
+    typedef __deque_iterator<T, T> iterator;
+    typedef __deque_iterator<T, const T> const_iterator;
+    static const ptrdiff_t block = __deque_block<T>::size;
+
+    __deque_imp() : start_(0), size_(0) {}
+    explicit __deque_imp(const A& a) : start_(0), size_(0), map_(map_type(map_alloc(a)), a) {}
+    ~__deque_imp();
+
+    map_type& map() { return map_.second(); }
+    const map_type& map() const { return const_cast<__deque_imp*>(this)->map_.second(); }
+    A& alloc() { return map_.first(); }
+
+    size_t size() const { return size_; }
+    bool empty() const { return size_ == 0; }
+    size_t max_size() const
+    {
+        static size_t n = (numeric_limits<size_t>::max() / block - 1) * block;
+        return n;
+    }
+    size_t capacity() const
+    {
+        if (map().empty())
+            return 0;
+        return (map().size() - 1) * block;
+    }
+    size_t back_spare() const { return capacity() - (start_ + size_); }
+
+    iterator begin() { return make_iter(0); }
+    iterator end() { return make_iter(size_); }
+    const_iterator begin() const { return make_iter(0); }
+    const_iterator end() const { return make_iter(size_); }
+    T& operator[](size_t i)
+    {
+        size_t at = i + start_;
+        return map()[at / block][at % block];
+    }
+    const T& operator[](size_t i) const
+    {
+        size_t at = i + start_;
+        return map()[at / block][at % block];
+    }
+    T& back()
+    {
+        size_t at = start_ + size_ - 1;
+        return map()[at / block][at % block];
+    }
+    const T& back() const
+    {
+        size_t at = start_ + size_ - 1;
+        return map()[at / block][at % block];
+    }
+
+    void clear();
+    void push_back(const T& x) { push_back(x, __fast_tag()); }
+    void push_back(const T& x, __fast_tag);
+    iterator erase(iterator pos);
+    iterator erase(iterator first, iterator last);
+
+private:
+    iterator make_iter(size_t i);
+    const_iterator make_iter(size_t i) const;
+    void erase_all() { size_ = 0; }
+    void erase_at_begin(size_t n) { erase_at_begin(n, __fast_tag()); }
+    void erase_at_begin(size_t n, __fast_tag);
+    void erase_at_end(size_t n) { erase_at_end(n, __fast_tag()); }
+    void erase_at_end(size_t n, __fast_tag);
+    void add_back_blocks(size_t n);
+
+    size_t start_;
+    size_t size_;
+    __compressed_pair<A, map_type> map_;
+};
+
+template <class T, class A>
+typename __deque_imp<T, A>::iterator __deque_imp<T, A>::make_iter(size_t i)
+{
+    i += start_;
+    map_type& m = map();
+    typename map_type::iterator b = m.begin() + i / block;
+    return iterator(b, (m.empty() ? 0 : *b) + i % block);
+}
+
+template <class T, class A>
+typename __deque_imp<T, A>::const_iterator __deque_imp<T, A>::make_iter(size_t i) const
+{
+    i += start_;
+    const map_type& m = map();
+    typename map_type::const_iterator b = m.begin() + i / block;
+    return const_iterator(b, (m.empty() ? 0 : *b) + i % block);
+}
+
+template <class T, class A>
+__deque_imp<T, A>::~__deque_imp()
+{
+    erase_all();
+    map_type& m = map();
+    if (!m.empty())
+    {
+        A& a = alloc();
+        typename map_type::iterator e = m.end();
+        for (typename map_type::iterator i = m.begin(); i != e; ++i)
+            if (*i)
+                a.deallocate(*i, block);
+    }
+}
+
+template <class T, class A>
+void __deque_imp<T, A>::clear()
+{
+    erase_all();
+    A& a = alloc();
+    map_type& m = map();
+    while (m.size() > 2)
+    {
+        a.deallocate(m.front(), block);
+        m.pop_front();
+    }
+    if (m.size() != 0)
+        start_ = block / 2;
+}
+
+template <class T, class A>
+void __deque_imp<T, A>::push_back(const T& x, __fast_tag)
+{
+    if (back_spare() == 0)
+        add_back_blocks(1);
+    iterator i = end();
+    alloc().construct(i.p_, x);
+    ++size_;
+}
+
+template <class T, class A>
+typename __deque_imp<T, A>::iterator __deque_imp<T, A>::erase(iterator pos)
+{
+    iterator first = begin();
+    iterator next = pos;
+    ++next;
+    size_t at = pos - first;
+    if (at < size_ - at - 1)
+    {
+        copy_backward(first, pos, next);
+        erase_at_begin(1);
+    }
+    else
+    {
+        copy(next, end(), pos);
+        erase_at_end(1);
+    }
+    return begin() + at;
+}
+
+template <class T, class A>
+typename __deque_imp<T, A>::iterator __deque_imp<T, A>::erase(iterator first, iterator last)
+{
+    if (first == last)
+        return first;
+    iterator b = begin();
+    iterator e = end();
+    size_t at = first - b;
+    size_t after = e - last;
+    size_t n = size_ - at - after;
+    if (at < after)
+    {
+        copy_backward(b, first, last);
+        erase_at_begin(n);
+    }
+    else
+    {
+        b = copy(last, e, first);
+        erase_at_end(n);
+    }
+    return begin() + at;
+}
+
+template <class T, class A>
+void __deque_imp<T, A>::erase_at_begin(size_t n, __fast_tag)
+{
+    if (n != 0)
+    {
+        A& a = alloc();
+        map_type& m = map();
+        size_ -= n;
+        start_ += n;
+        while (start_ >= 2 * block)
+        {
+            a.deallocate(m.front(), block);
+            m.pop_front();
+            start_ -= block;
+        }
+        if (size_ == 0)
+            start_ = block / 2;
+    }
+}
+
+template <class T, class A>
+void __deque_imp<T, A>::erase_at_end(size_t n, __fast_tag)
+{
+    if (n != 0)
+    {
+        A& a = alloc();
+        map_type& m = map();
+        size_ -= n;
+        size_t spare = back_spare();
+        while (spare >= 2 * block)
+        {
+            m.pop_back();
+            T*& b = m.back();
+            a.deallocate(b, block);
+            b = 0;
+            spare -= block;
+        }
+    }
+}
+
+template <class T, class A>
+void __deque_imp<T, A>::add_back_blocks(size_t n)
+{
+    map_type& m = map();
+    A& a = alloc();
+    size_t blocks = n / block + (n % block != 0);
+    for (; blocks != 0 && start_ >= block; --blocks, start_ -= block)
+    {
+        T* b = m.front();
+        m.pop_front();
+        m.back() = b;
+        m.push_back(0);
+    }
+    if (blocks != 0)
+    {
+        if (blocks * block > max_size() || capacity() > max_size() - blocks * block)
+            __vector_common<true>::error("deque:: length error");
+        if (blocks + m.size() <= m.capacity())
+        {
+            while (blocks != 0)
+            {
+                m.back() = a.allocate(block);
+                m.push_back(0);
+                --blocks;
+            }
+        }
+        else
+        {
+            __deque_imp buf(a);
+            map_type& bm = buf.map();
+            bm.reserve(max<size_t>(m.capacity() * 2, m.size() + blocks + 1));
+            bm.push_back(0);
+            while (blocks != 0)
+            {
+                bm.back() = a.allocate(block);
+                bm.push_back(0);
+                --blocks;
+            }
+            if (!m.empty())
+                bm.insert(bm.begin(), m.begin(), m.end() - 1);
+            m.swap(bm);
+            bm.clear();
+        }
+    }
+}
+
+template <class T, class A>
+class __deque_root : protected __deque_imp<T, A>
+{
+    typedef __deque_imp<T, A> base;
+
+public:
+    __deque_root() {}
+    ~__deque_root() {}
+
+    using base::size;
+    using base::empty;
+    using base::begin;
+    using base::end;
+    using base::back;
+    using base::clear;
+    using base::push_back;
+    using base::erase;
+    using base::operator[];
+};
+
+template <class T, class A>
+class deque : private __deque_root<T, A>
+{
+    typedef __deque_root<T, A> base;
+
+public:
+    typedef typename __deque_imp<T, A>::iterator iterator;
+    typedef typename __deque_imp<T, A>::const_iterator const_iterator;
+    typedef std::reverse_iterator<iterator> reverse_iterator;
+    typedef std::reverse_iterator<const_iterator> const_reverse_iterator;
+
+    deque() {}
+    ~deque() {}
+
+    using base::size;
+    using base::empty;
+    using base::back;
+    using base::clear;
+    using base::push_back;
+    using base::operator[];
+    iterator begin() { return base::begin(); }
+    iterator end() { return base::end(); }
+    const_iterator begin() const { return base::begin(); }
+    const_iterator end() const { return base::end(); }
+    const_reverse_iterator rbegin() const { return const_reverse_iterator(end()); }
+    const_reverse_iterator rend() const { return const_reverse_iterator(begin()); }
+    const T& front() const { return (*this)[0]; }
+    iterator erase(iterator pos) { return base::erase(pos); }
+    iterator erase(iterator first, iterator last) { return base::erase(first, last); }
+};
+
+} // namespace std
+
+#endif

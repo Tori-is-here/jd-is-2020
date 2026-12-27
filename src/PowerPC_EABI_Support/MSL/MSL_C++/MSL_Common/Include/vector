@@ -5,6 +5,7 @@
 // of the internal classes and functions are guesses.
 
 #include <algorithm>
+#include <iterator>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -54,18 +55,26 @@ void __uninitialized_fill_n(T* p, size_t n, const T& x)
 template <class I>
 inline __fast_tag __tag_of(I) { __fast_tag t; return t; }
 
+template <class I>
+inline random_access_iterator_tag __category_of(I) { random_access_iterator_tag t; return t; }
+
 struct __less
 {
     bool operator()(size_t a, size_t b) const { return a < b; }
 };
 
-// Keeps a size together with an allocator, which takes no room if it is empty
+// How to pass a value: numbers are passed as they are
+template <class T> struct __param { typedef const T& type; };
+template <> struct __param<size_t> { typedef size_t type; };
+
+// Keeps a value together with an allocator, which takes no room if it is empty
 template <class A, class S>
 class __compressed_pair_imp
 {
 public:
-    explicit __compressed_pair_imp(S s);
-    __compressed_pair_imp(S s, const A& a);
+    __compressed_pair_imp() {}
+    explicit __compressed_pair_imp(typename __param<S>::type s);
+    __compressed_pair_imp(typename __param<S>::type s, const A& a);
     A& first() { return *(A*)this; }
     S& second() { return second_; }
 
@@ -74,12 +83,12 @@ private:
 };
 
 template <class A, class S>
-__compressed_pair_imp<A, S>::__compressed_pair_imp(S s) : second_(s)
+__compressed_pair_imp<A, S>::__compressed_pair_imp(typename __param<S>::type s) : second_(s)
 {
 }
 
 template <class A, class S>
-__compressed_pair_imp<A, S>::__compressed_pair_imp(S s, const A&) : second_(s)
+__compressed_pair_imp<A, S>::__compressed_pair_imp(typename __param<S>::type s, const A&) : second_(s)
 {
 }
 
@@ -102,8 +111,9 @@ class __compressed_pair : private __compressed_pair_imp<A, S>
     typedef __compressed_pair_imp<A, S> base;
 
 public:
-    explicit __compressed_pair(S s) : base(s) {}
-    __compressed_pair(S s, const A& a) : base(s, a) {}
+    __compressed_pair() {}
+    explicit __compressed_pair(typename __param<S>::type s) : base(s) {}
+    __compressed_pair(typename __param<S>::type s, const A& a) : base(s, a) {}
     A& first() { return base::first(); }
     S& second() { return base::second(); }
 };
@@ -157,6 +167,10 @@ public:
     T* erase(T* first, T* last, __fast_tag);
     void reserve_grow(size_t n);
     void push_back_grow(const T& x, __fast_tag);
+    template <class I>
+    void insert(T* pos, I first, I last, random_access_iterator_tag) { insert_range(pos, first, last, __fast_tag()); }
+    template <class I>
+    void insert_range(T* pos, I first, I last, __fast_tag);
     bool grow_in_place(size_t n) { size_t c = grow_by(n); return false; }
 
     size_t& cap() { return cap_.second(); }
@@ -339,6 +353,41 @@ T* __vector_imp<T, A>::insert(T* pos, const T& x, __fast_tag)
         pos = move_around(old, at, 1, old_cap);
     }
     return pos;
+}
+
+template <class T, class A>
+template <class I>
+void __vector_imp<T, A>::insert_range(T* pos, I first, I last, __fast_tag)
+{
+    size_t n = distance(first, last);
+    if (n != 0)
+    {
+        if (n <= cap())
+            if (size_ <= cap() - n)
+                goto in_place;
+        if (grow_in_place(size_ + n - cap()))
+        {
+        in_place:
+            size_t after = end() - pos;
+            T* out = end();
+            size_ += n;
+            out += n;
+            if (after != 0)
+                out = copy_backward(out - (n + after), out - n, out);
+            out -= n;
+            __copy_each(first, last, out);
+        }
+        else
+        {
+            T* old = begin_;
+            size_t old_cap = cap();
+            size_t at = pos - begin_;
+            size_t c = grow_by(size_ + n - cap());
+            allocate_for(size_ + n, c);
+            __copy_each(first, last, begin_ + at);
+            move_around(old, at, n, old_cap);
+        }
+    }
 }
 
 template <class T, class A>
@@ -588,6 +637,14 @@ public:
     void push_back(const T& x) { base::push_back((void* const&)x, __fast_tag()); }
     void emplace_back(const T& x) { base::emplace_back((void* const&)x); }
     T* insert(T* pos, const T& x) { return (T*)base::insert((void**)pos, (void* const&)x); }
+    template <class I>
+    void insert(T* pos, I first, I last, random_access_iterator_tag) { insert(pos, first, last, __fast_tag(), __fast_tag()); }
+    template <class I>
+    void insert(T* pos, I first, I last, __fast_tag, __fast_tag)
+    {
+        typedef __transform_iterator<I, __pointer_cast<void*> > cast;
+        base::insert((void**)pos, cast(first), cast(last), __category_of(first));
+    }
     T* erase(T* pos) { return (T*)base::erase((void**)pos); }
     T* erase(T* first, T* last) { return (T*)base::erase((void**)first, (void**)last); }
 };
@@ -610,6 +667,9 @@ template <class C, class P>
 class __wrap_iterator
 {
 public:
+    typedef P pointer;
+    typedef __typeof__(*(P)0)& reference;
+
     __wrap_iterator() {}
     explicit __wrap_iterator(P p) : p_(p) {}
     template <class Q>
@@ -654,6 +714,8 @@ class vector : private __vector_base<T, A>::type
 public:
     typedef __wrap_iterator<vector, T*> iterator;
     typedef __wrap_iterator<vector, const T*> const_iterator;
+    typedef std::reverse_iterator<iterator> reverse_iterator;
+    typedef std::reverse_iterator<const_iterator> const_reverse_iterator;
 
     vector() {}
     ~vector() {}
@@ -669,6 +731,12 @@ public:
     iterator end() { return make_iter(base::end()); }
     const_iterator begin() const { return make_iter(base::begin()); }
     const_iterator end() const { return make_iter(base::end()); }
+    reverse_iterator rbegin() { return reverse_iterator(end()); }
+    reverse_iterator rend() { return reverse_iterator(begin()); }
+    const_reverse_iterator rbegin() const { return const_reverse_iterator(end()); }
+    const_reverse_iterator rend() const { return const_reverse_iterator(begin()); }
+    template <class I>
+    void insert(iterator pos, I first, I last, void* = 0) { base::insert(pos.base(), first, last, __category_of(first)); }
     iterator insert(iterator pos, const T& x) { return make_iter(base::insert(pos.base(), x)); }
     iterator erase(iterator pos) { return make_iter(base::erase(pos.base())); }
     iterator erase(iterator first, iterator last) { return make_iter(base::erase(first.base(), last.base())); }

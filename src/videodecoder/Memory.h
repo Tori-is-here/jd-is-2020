@@ -77,6 +77,10 @@ class Allocator {
 public:
     template <class U> struct rebind { typedef Allocator<U, Tag> other; };
 
+    Allocator() {}
+    template <class U>
+    Allocator(const Allocator<U, Tag>&) {}
+
 
     size_t max_size() const
     {

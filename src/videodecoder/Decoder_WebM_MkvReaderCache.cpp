@@ -58,7 +58,7 @@ bool Decoder_WebM_MkvReaderCache::Init(InStream* stream, const DecoderConfig& co
         Request* request = new (Alloc(sizeof(Request), GetDefaultAlignment(), __FILE__, __LINE__, MemoryTag_Buffer)) Request;
         m_freeRequests.push_back(request);
     }
-    if (!m_streamer->Init(useThread, config.m_loadBuffering.m_priority))
+    if (!m_streamer->Init(useThread, config.m_threading.m_loadPriority))
     {
 
 

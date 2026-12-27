@@ -19,10 +19,10 @@ static void MakeCodecConfig(vpx_codec_dec_cfg_t& result, const DecoderConfig* co
     result.threads = 1;
     if (config)
     {
-        result.threads = config->m_threads + 1;
-        unsigned int count = std::min(config->m_threads, std::min(s_maxCores, s_maxThreads));
+        result.threads = config->m_threading.m_threads + 1;
+        unsigned int count = std::min(config->m_threading.m_threads, std::min(s_maxCores, s_maxThreads));
         for (unsigned int i = 0; i < count; ++i)
-            result.reserved[i] = config->m_cores[i];
+            result.reserved[i] = config->m_threading.m_cores[i];
     }
 
 

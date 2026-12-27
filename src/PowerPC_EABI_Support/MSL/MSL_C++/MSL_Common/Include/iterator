@@ -1,0 +1,97 @@
+#ifndef _MSL_ITERATOR
+#define _MSL_ITERATOR
+
+// Reconstructed from the game's code, like <vector>
+
+#include <stddef.h>
+
+namespace std
+{
+
+template <class I>
+class reverse_iterator
+{
+public:
+    reverse_iterator() {}
+    explicit reverse_iterator(I i) : current_(i) {}
+    template <class U>
+    reverse_iterator(const reverse_iterator<U>& x) : tmp_(x.tmp_), current_(x.current_) {}
+
+    I base() const { return current_; }
+    typename I::reference operator*() const { tmp_ = current_; return *--tmp_; }
+    typename I::pointer operator->() const { return &(operator*()); }
+    reverse_iterator& operator++() { --current_; return *this; }
+
+    mutable I tmp_;
+    I current_;
+};
+
+template <class I>
+inline bool operator==(const reverse_iterator<I>& a, const reverse_iterator<I>& b)
+{
+    return !(a.base() != b.base());
+}
+
+template <class I>
+inline bool operator!=(const reverse_iterator<I>& a, const reverse_iterator<I>& b)
+{
+    return !!(a.base() != b.base());
+}
+
+// Reads the elements of another iterator as another type of pointer
+template <class To>
+struct __pointer_cast
+{
+    struct __true {};
+
+    template <class I>
+    To operator()(I i) const { return cast(i, __true()); }
+
+private:
+    template <class I>
+    To cast(I i, __true) const;
+};
+
+template <class To>
+template <class I>
+To __pointer_cast<To>::cast(I i, __true) const
+{
+    return (To)*i;
+}
+
+template <class I, class F>
+class __transform_iterator
+{
+public:
+    explicit __transform_iterator(const I& i) : i_(i) {}
+
+    void* operator*() const { return f_(i_); }
+    __transform_iterator& operator++() { ++i_; return *this; }
+    __transform_iterator& operator+=(ptrdiff_t n) { i_ += n; return *this; }
+    __transform_iterator operator+(ptrdiff_t n) const { return __transform_iterator(*this) += n; }
+
+    I i_;
+    F f_;
+};
+
+template <class I, class F>
+inline bool operator==(const __transform_iterator<I, F>& a, const __transform_iterator<I, F>& b)
+{
+    return a.i_ == b.i_;
+}
+
+template <class I, class F>
+inline bool operator!=(const __transform_iterator<I, F>& a, const __transform_iterator<I, F>& b)
+{
+    return a.i_ != b.i_;
+}
+
+template <class I, class F>
+inline ptrdiff_t operator-(const __transform_iterator<I, F>& a, const __transform_iterator<I, F>& b)
+{
+    return a.i_ - b.i_;
+}
+
+} // namespace std
+
+#endif

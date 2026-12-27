@@ -32,7 +32,7 @@ public:
     virtual bool Unk38() = 0;
     virtual unsigned long long Unk3C() = 0;
     virtual unsigned int Unk40(int unk) = 0;
-    virtual int Unk44() = 0;
+    virtual unsigned int Unk44(int unk) = 0;
     virtual bool IsAdaptive() = 0;
     virtual void GetError(DecoderError& error) const = 0;
 

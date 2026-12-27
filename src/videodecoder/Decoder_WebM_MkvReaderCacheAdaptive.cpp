@@ -49,7 +49,7 @@ bool Decoder_WebM_MkvReaderCacheAdaptive::Init(InStream* stream, const DecoderCo
     }
 
 
-    if (!m_streamer->Init(useThread, config.m_loadBuffering.m_priority))
+    if (!m_streamer->Init(useThread, config.m_threading.m_loadPriority))
     {
         DECODER_LOG(LogLevel_Low, "Streamer init failed!");
         return false;

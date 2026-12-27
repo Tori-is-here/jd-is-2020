@@ -15,26 +15,40 @@ struct CodecConfig {
     unsigned char m_unk4[8];
 };
 
-// How to run a video's decoder
-struct DecoderConfig {
+// How to load a video
+struct LoadBufferingConfig {
+    unsigned int m_bufferCount;
+    unsigned int m_bufferSize;
+    int m_unkC;
+};
+
+// The threads which decode and load a video
+struct ThreadingConfig {
     int m_unk0;
     unsigned int m_priority;
     int m_unk8;
     unsigned int m_threads;
     unsigned int m_cores[7];
-    struct {
-        unsigned int m_priority;
-        unsigned int m_bufferCount;
-        unsigned int m_bufferSize;
-    } m_loadBuffering;
-    int m_unk38;
+    unsigned int m_loadPriority;
+};
+
+// How to run a video's decoder
+struct DecoderConfig {
+    void SetDefaults()
+    {
+        memset(this, 0, sizeof(*this));
+        m_threading.m_unk0 = 3;
+    }
+
+    ThreadingConfig m_threading;
+    LoadBufferingConfig m_loadBuffering;
 };
 
 struct FacadeParams {
     void SetDefaults()
     {
         memset(this, 0, sizeof(*this));
-        m_decoder.m_unk0 = 3;
+        m_decoder.m_threading.m_unk0 = 3;
     }
 
     CodecConfig m_codec;

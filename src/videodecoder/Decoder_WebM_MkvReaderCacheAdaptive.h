@@ -25,6 +25,8 @@ public:
     void Discard(long long position, unsigned int size);
     void Update();
 
+    bool IsLoaded(long long position, long long size) const { return m_pool.IsLoaded(position, size, m_size); }
+
     // Reads data that was prefetched
     bool Read(long long position, void* data, long long size);
 
@@ -93,8 +95,6 @@ inline bool Decoder_WebM_MkvReaderCacheAdaptive::Read(long long position, void* 
 
 
 
-
-
 inline bool Decoder_WebM_MkvReaderCacheAdaptive::LockRead(long long position, const unsigned char** data, long long size)
 {
     DECODER_ASSERT(!m_pool.GetLockedLine(), "2 calls to LockRead() without calling UnlockRead()!");
@@ -126,7 +126,7 @@ inline bool Decoder_WebM_MkvReaderCacheAdaptive::UnLockRead(const unsigned char*
     Line* line = m_pool.GetLockedLine();
     if (line)
     {
-        result = line->HasPointer(data);
+        result = line->m_buffer->GetData() <= data && data < static_cast<unsigned char*>(line->m_buffer->GetData()) + line->m_buffer->GetSize();
         m_pool.UnlockLine();
     }
     return result;

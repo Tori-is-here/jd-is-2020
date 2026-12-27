@@ -136,6 +136,7 @@ public:
 
     long long GetEnd() const { return m_payload + m_size; }
     long long GetTotalSize() const { return m_payload - m_start + m_size; }
+    long long GetStart() const { return m_start; }
 
     long long m_id;
     long long m_start;
@@ -791,8 +792,8 @@ public:
     long Load() const;   //finds the timecode
     long Parse() const;  //parses one more block
 
-    long long GetElementStart() const;  //absolute position
-    long long GetElementSize() const;
+    long long GetElementStart() const { return m_header.m_start; }  //absolute position
+    long long GetElementSize() const { return m_header.GetTotalSize(); }
     long long GetPosition() const;  //offset relative to segment
     long long GetTimeCode() const;  //absolute, but not scaled
 
@@ -891,7 +892,8 @@ public:
     long ParseFirst(const Cluster*& pFirst);
     long ParseNext(const Cluster* const& pCurr, const Cluster*& pNext);
 
-    long long GetPayload() const;  //absolute position of the contents
+    long long GetPayload() const { return m_header.m_payload; }  //absolute position of the contents
+    long long GetFirstClusterPos() const { return m_pos; }
     const Tracks* GetTracks() const { return m_pTracks; }
     const SegmentInfo* GetInfo() const { return m_pInfo; }
     const SeekHead* GetSeekHead() const { return m_pSeekHead; }

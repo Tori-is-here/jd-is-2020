@@ -207,18 +207,6 @@ long Cluster::ParseBlockGroup(const ElementHeader& element)
 }
 
 
-long long Cluster::GetElementStart() const
-{
-    return m_header.m_start;
-}
-
-
-long long Cluster::GetElementSize() const
-{
-    return m_header.GetTotalSize();
-}
-
-
 long long Cluster::GetPosition() const
 {
     const long long start = m_header.m_start;

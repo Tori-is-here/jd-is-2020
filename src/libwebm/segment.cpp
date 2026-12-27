@@ -438,9 +438,3 @@ long Segment::ParseCluster(long long pos, const Cluster*& pResult)
 }
 
 
-long long Segment::GetPayload() const
-{
-    return m_header.m_payload;
-}
-
-

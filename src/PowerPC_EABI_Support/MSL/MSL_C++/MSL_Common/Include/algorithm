@@ -93,6 +93,15 @@ inline F for_each(I first, I last, F f)
     return f;
 }
 
+// Copies one by one, for iterators that aren't pointers
+template <class I, class T>
+T* __copy_each(I first, I last, T* out)
+{
+    for (; first != last; ++first, ++out)
+        *out = *first;
+    return out;
+}
+
 // Whether elements are copied as plain memory, and not one by one
 template <class T> struct __copy_memory { enum { value = false }; };
 template <class T> struct __copy_memory<T*> { enum { value = true }; };
@@ -131,6 +140,19 @@ inline T* copy_backward(const T* first, const T* last, T* out)
 {
     while (last > first)
         *--out = *--last;
+    return out;
+}
+
+// The one for the blocks of a deque
+template <class T>
+inline T* __copy_block_backward(const T* first, const T* last, T* out)
+{
+    while (last > first)
+    {
+        --last;
+        --out;
+        *out = *last;
+    }
     return out;
 }
 

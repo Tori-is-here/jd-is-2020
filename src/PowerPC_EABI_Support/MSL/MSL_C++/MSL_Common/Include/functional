@@ -38,6 +38,41 @@ inline mem_fun1_t<R, C, A> mem_fun(R (C::*f)(A))
     return mem_fun1_t<R, C, A>(f);
 }
 
+template <class A1, class A2, class R>
+class pointer_to_binary_function : public binary_function<A1, A2, R>
+{
+public:
+    explicit pointer_to_binary_function(R (*f)(A1, A2)) : f_(f) {}
+    R operator()(A1 x, A2 y) const { return f_(x, y); }
+
+private:
+    R (*f_)(A1, A2);
+};
+
+template <class A1, class A2, class R>
+inline pointer_to_binary_function<A1, A2, R> ptr_fun(R (*f)(A1, A2))
+{
+    return pointer_to_binary_function<A1, A2, R>(f);
+}
+
+template <class Op>
+class binder2nd : public unary_function<typename Op::first_argument_type, typename Op::result_type>
+{
+public:
+    binder2nd(Op op, typename Op::second_argument_type y) : op_(op), y_(y) {}
+    typename Op::result_type operator()(const typename Op::first_argument_type& x) const { return op_(x, y_); }
+
+private:
+    Op op_;
+    typename Op::second_argument_type y_;
+};
+
+template <class Op, class T>
+inline binder2nd<Op> bind2nd(const Op& op, const T& y)
+{
+    return binder2nd<Op>(op, y);
+}
+
 template <class Op>
 class binder1st : public unary_function<typename Op::second_argument_type, typename Op::result_type>
 {
