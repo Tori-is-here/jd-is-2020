@@ -340,6 +340,13 @@ cflags_libpng = [
     "-i src/zlib",
 ]
 
+# libjpeg 6 flags
+cflags_libjpeg = [
+    *cflags_thirdparty,
+    "-i src/libjpeg",
+    "-lang=c++",
+]
+
 # libvorbis 1.3.3 and libogg 1.3.0 flags
 cflags_libvorbis = [
     # First, so that "os.h" is not the Revolution SDK's
@@ -902,6 +909,40 @@ config.libs = [
             Object(Matching, "homebuttonLib/sound/synsample.cpp"),
             Object(Matching, "homebuttonLib/sound/synvoice.cpp"),
             Object(Matching, "homebuttonLib/sound/seq.cpp"),
+        ],
+    },
+    {
+        "lib": "libjpeg",
+        "mw_version": "Wii/1.7",
+        "cflags": cflags_libjpeg,
+        "progress_category": "thirdparty",
+        "objects": [
+            Object(Matching, "libjpeg/jcomapi.c"),
+            Object(Matching, "libjpeg/jdapimin.c"),
+            Object(Matching, "libjpeg/jdapistd.c"),
+            Object(Matching, "libjpeg/jdatasrc.c"),
+            Object(Matching, "libjpeg/jdcoefct.c"),
+            Object(Matching, "libjpeg/jdcolor.c"),
+            Object(Matching, "libjpeg/jddctmgr.c"),
+            Object(Matching, "libjpeg/jdhuff.c"),
+            Object(Matching, "libjpeg/jdinput.c"),
+            Object(Matching, "libjpeg/jdmainct.c"),
+            Object(Matching, "libjpeg/jdmarker.c"),
+            Object(Matching, "libjpeg/jdmaster.c"),
+            Object(Matching, "libjpeg/jdmerge.c"),
+            Object(Matching, "libjpeg/jdphuff.c"),
+            Object(Matching, "libjpeg/jdpostct.c"),
+            Object(Matching, "libjpeg/jdsample.c"),
+            Object(Matching, "libjpeg/jerror.c"),
+            Object(Matching, "libjpeg/jidctflt.c"),
+            Object(Matching, "libjpeg/jidctfst.c"),
+            Object(Matching, "libjpeg/jidctint.c"),
+            Object(Matching, "libjpeg/jidctred.c"),
+            Object(Matching, "libjpeg/jmemmgr.c"),
+            Object(Matching, "libjpeg/jmemnobs.c"),
+            Object(Matching, "libjpeg/jquant1.c"),
+            Object(Matching, "libjpeg/jquant2.c"),
+            Object(Matching, "libjpeg/jutils.c"),
         ],
     },
     {

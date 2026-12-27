@@ -49,6 +49,8 @@ The HOME Menu in this game is a newer version than the one in zeldaret/tp. `HBMA
 
 `src/libpng` is [libpng](http://www.libpng.org/pub/png/libpng.html) 1.6.2, unmodified, under the libpng license (see `src/libpng/LICENSE`).
 
+`src/libjpeg` is the decompression part of the Independent JPEG Group's [libjpeg](https://ijg.org) version 6, under the IJG license (see `src/libjpeg/README`, which is unaltered). This software is based in part on the work of the Independent JPEG Group. `jconfig.h` was written for this project, and `jdatasrc.c`, `jddctmgr.c`, `jerror.c`, `jidctred.c`, `jmemnobs.c`, `jpegint.h` and `jutils.c` have been altered to match the game, and each says how at the top. The game compiles these files as C++.
+
 `src/libvorbis` is [libvorbis](https://xiph.org/vorbis/) 1.3.3 and `src/libogg` is part of [libogg](https://xiph.org/ogg/) 1.3.0, both by the Xiph.Org Foundation, unmodified, under BSD-style licenses (see `COPYING` in each folder). Only the files the game uses are included. `src/libogg/include/ogg/config_types.h` was written for this project.
 
 Placing library code

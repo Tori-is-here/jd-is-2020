@@ -1383,6 +1383,96 @@ PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_sqrt.
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/extras.c:
 	.text       start:0x803C386C end:0x803C390C
 
+libjpeg/jcomapi.c:
+	.text       start:0x806654C4 end:0x806655DC
+
+libjpeg/jdapimin.c:
+	.text       start:0x806655DC end:0x80665BF8
+	.sdata2     start:0x80731C80 end:0x80731C88
+
+libjpeg/jdapistd.c:
+	.text       start:0x80665BF8 end:0x80665F84
+
+libjpeg/jdatasrc.c:
+	.text       start:0x80665F84 end:0x8066618C
+	.sbss       start:0x8072D8A0 end:0x8072D8A8
+
+libjpeg/jdcoefct.c:
+	.text       start:0x8066618C end:0x80667198
+
+libjpeg/jdcolor.c:
+	.text       start:0x80667198 end:0x80667854
+
+libjpeg/jddctmgr.c:
+	.text       start:0x80667854 end:0x80667BE8
+	.rodata     start:0x806C19B8 end:0x806C1A58
+	.sdata2     start:0x80731C88 end:0x80731C90
+
+libjpeg/jdhuff.c:
+	.text       start:0x80667BE8 end:0x80668860
+	.rodata     start:0x806C1A58 end:0x806C1AD8
+
+libjpeg/jdinput.c:
+	.text       start:0x80668860 end:0x80669050
+
+libjpeg/jdmainct.c:
+	.text       start:0x80669050 end:0x8066986C
+
+libjpeg/jdmarker.c:
+	.text       start:0x8066986C end:0x8066BC88
+
+libjpeg/jdmaster.c:
+	.text       start:0x8066BC88 end:0x8066C6C8
+
+libjpeg/jdmerge.c:
+	.text       start:0x8066C6C8 end:0x8066CD64
+
+libjpeg/jdphuff.c:
+	.text       start:0x8066CD64 end:0x8066DD10
+	.rodata     start:0x806C1AD8 end:0x806C1B58
+
+libjpeg/jdpostct.c:
+	.text       start:0x8066DD10 end:0x8066E1F0
+
+libjpeg/jdsample.c:
+	.text       start:0x8066E1F0 end:0x8066EA24
+
+libjpeg/jerror.c:
+	.text       start:0x8066EA24 end:0x8066EC98
+	.rodata     start:0x806C1B58 end:0x806C2D88
+
+libjpeg/jidctflt.c:
+	.text       start:0x8066EC98 end:0x8066F140
+	.sdata2     start:0x80731C90 end:0x80731CA8
+
+libjpeg/jidctfst.c:
+	.text       start:0x8066F140 end:0x8066F4AC
+
+libjpeg/jidctint.c:
+	.text       start:0x8066F4AC end:0x8066F8B8
+
+libjpeg/jidctred.c:
+	.text       start:0x8066F8B8 end:0x8066FD5C
+
+libjpeg/jmemmgr.c:
+	.text       start:0x8066FD5C end:0x80670F18
+	.rodata     start:0x806C2D88 end:0x806C2D98
+	.sdata2     start:0x80731CA8 end:0x80731CB8
+
+libjpeg/jmemnobs.c:
+	.text       start:0x80670F18 end:0x80670F44
+
+libjpeg/jquant1.c:
+	.text       start:0x80670F44 end:0x80671C8C
+	.rodata     start:0x806C2D98 end:0x806C2EA8
+
+libjpeg/jquant2.c:
+	.text       start:0x80671C8C end:0x806732D4
+
+libjpeg/jutils.c:
+	.text       start:0x806732D4 end:0x80673384
+	.rodata     start:0x806C2EA8 end:0x806C30E8
+
 libogg/src/bitwise.c:
 	.text       start:0x80673384 end:0x80673888
 	.rodata     start:0x806C30E8 end:0x806C3170
