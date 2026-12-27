@@ -1,3 +1,4 @@
+/* Altered from the original libvpx 1.2.0 file to match the game. */
 /*
  *  Copyright (c) 2010 The WebM project authors. All Rights Reserved.
  *
@@ -18,73 +19,66 @@
 #if CONFIG_DEBUG
 #include <assert.h>
 #endif
-static B_PREDICTION_MODE read_bmode(vp8_reader *bc, const vp8_prob *p)
+/* The game keeps the state of the bit reader in local variables while it reads
+ * the modes of a macroblock. These are the parameters and the arguments that
+ * pass that state on.
+ */
+#define READER_PARAMS const unsigned char *bufend, \
+                      const unsigned char **bufptr, \
+                      VP8_BD_VALUE *value, int *count, unsigned int *range
+#define READER_ARGS   bufend, bufptr, value, count, range
+#define READER_LOCALS bufend, &bufptr, &value, &count, &range
+#define read_bool(p)  vp8dx_read_bool(bufptr, bufend, value, count, range, p)
+
+static int treed_read(READER_PARAMS, vp8_tree t, const vp8_prob *const p)
 {
-    const int i = vp8_treed_read(bc, vp8_bmode_tree, p);
+    register vp8_tree_index i = 0;
+
+    while ((i = t[i + read_bool(p[i>>1])]) > 0) ;
+
+    return -i;
+}
+
+static B_PREDICTION_MODE read_bmode(READER_PARAMS, const vp8_prob *p)
+{
+    const int i = treed_read(READER_ARGS, vp8_bmode_tree, p);
 
     return (B_PREDICTION_MODE)i;
 }
 
-static MB_PREDICTION_MODE read_ymode(vp8_reader *bc, const vp8_prob *p)
+static MB_PREDICTION_MODE read_ymode(READER_PARAMS, const vp8_prob *p)
 {
-    const int i = vp8_treed_read(bc, vp8_ymode_tree, p);
+    const int i = treed_read(READER_ARGS, vp8_ymode_tree, p);
 
     return (MB_PREDICTION_MODE)i;
 }
 
-static MB_PREDICTION_MODE read_kf_ymode(vp8_reader *bc, const vp8_prob *p)
+static MB_PREDICTION_MODE read_kf_ymode(READER_PARAMS, const vp8_prob *p)
 {
-    const int i = vp8_treed_read(bc, vp8_kf_ymode_tree, p);
+    const int i = treed_read(READER_ARGS, vp8_kf_ymode_tree, p);
 
     return (MB_PREDICTION_MODE)i;
 }
 
-static MB_PREDICTION_MODE read_uv_mode(vp8_reader *bc, const vp8_prob *p)
+static MB_PREDICTION_MODE read_uv_mode(READER_PARAMS, const vp8_prob *p)
 {
-    const int i = vp8_treed_read(bc, vp8_uv_mode_tree, p);
+    const int i = treed_read(READER_ARGS, vp8_uv_mode_tree, p);
 
     return (MB_PREDICTION_MODE)i;
 }
 
-static void read_kf_modes(VP8D_COMP *pbi, MODE_INFO *mi)
-{
-    vp8_reader *const bc = & pbi->mbc[8];
-    const int mis = pbi->common.mode_info_stride;
-
-    mi->mbmi.ref_frame = INTRA_FRAME;
-    mi->mbmi.mode = read_kf_ymode(bc, vp8_kf_ymode_prob);
-
-    if (mi->mbmi.mode == B_PRED)
-    {
-        int i = 0;
-        mi->mbmi.is_4x4 = 1;
-
-        do
-        {
-            const B_PREDICTION_MODE A = above_block_mode(mi, i, mis);
-            const B_PREDICTION_MODE L = left_block_mode(mi, i);
-
-            mi->bmi[i].as_mode =
-                read_bmode(bc, vp8_kf_bmode_prob [A] [L]);
-        }
-        while (++i < 16);
-    }
-
-    mi->mbmi.uv_mode = read_uv_mode(bc, vp8_kf_uv_mode_prob);
-}
-
-static int read_mvcomponent(vp8_reader *r, const MV_CONTEXT *mvc)
+static inline int read_mvcomponent(READER_PARAMS, const MV_CONTEXT *mvc)
 {
     const vp8_prob *const p = (const vp8_prob *) mvc;
     int x = 0;
 
-    if (vp8_read(r, p [mvpis_short]))  /* Large */
+    if (read_bool(p [mvpis_short]))  /* Large */
     {
         int i = 0;
 
         do
         {
-            x += vp8_read(r, p [MVPbits + i]) << i;
+            x += read_bool(p [MVPbits + i]) << i;
         }
         while (++i < 3);
 
@@ -92,26 +86,26 @@ static int read_mvcomponent(vp8_reader *r, const MV_CONTEXT *mvc)
 
         do
         {
-            x += vp8_read(r, p [MVPbits + i]) << i;
+            x += read_bool(p [MVPbits + i]) << i;
         }
         while (--i > 3);
 
-        if (!(x & 0xFFF0)  ||  vp8_read(r, p [MVPbits + 3]))
+        if (!(x & 0xFFF0)  ||  read_bool(p [MVPbits + 3]))
             x += 8;
     }
     else   /* small */
-        x = vp8_treed_read(r, vp8_small_mvtree, p + MVPshort);
+        x = treed_read(READER_ARGS, vp8_small_mvtree, p + MVPshort);
 
-    if (x  &&  vp8_read(r, p [MVPsign]))
+    if (x  &&  read_bool(p [MVPsign]))
         x = -x;
 
     return x;
 }
 
-static void read_mv(vp8_reader *r, MV *mv, const MV_CONTEXT *mvc)
+static void read_mv(READER_PARAMS, MV *mv, const MV_CONTEXT *mvc)
 {
-    mv->row = (short)(read_mvcomponent(r,   mvc) << 1);
-    mv->col = (short)(read_mvcomponent(r, ++mvc) << 1);
+    mv->row = (short)(read_mvcomponent(READER_ARGS, mvc) << 1);
+    mv->col = (short)(read_mvcomponent(READER_ARGS, ++mvc) << 1);
 }
 
 
@@ -227,7 +221,7 @@ const vp8_prob * get_sub_mv_ref_prob(const int left, const int above)
     return prob;
 }
 
-static void decode_split_mv(vp8_reader *const bc, MODE_INFO *mi,
+static void decode_split_mv(READER_PARAMS, MODE_INFO *mi,
                         const MODE_INFO *left_mb, const MODE_INFO *above_mb,
                         MB_MODE_INFO *mbmi, int_mv best_mv,
                         MV_CONTEXT *const mvc, int mb_to_left_edge,
@@ -241,13 +235,13 @@ static void decode_split_mv(vp8_reader *const bc, MODE_INFO *mi,
 
     s = 3;
     num_p = 16;
-    if( vp8_read(bc, 110) )
+    if( read_bool(110) )
     {
         s = 2;
         num_p = 4;
-        if( vp8_read(bc, 111) )
+        if( read_bool(111) )
         {
-            s = vp8_read(bc, 150);
+            s = read_bool(150);
             num_p = 2;
         }
     }
@@ -285,16 +279,16 @@ static void decode_split_mv(vp8_reader *const bc, MODE_INFO *mi,
 
         prob = get_sub_mv_ref_prob(leftmv.as_int, abovemv.as_int);
 
-        if( vp8_read(bc, prob[0]) )
+        if( read_bool(prob[0]) )
         {
-            if( vp8_read(bc, prob[1]) )
+            if( read_bool(prob[1]) )
             {
                 blockmv.as_int = 0;
-                if( vp8_read(bc, prob[2]) )
+                if( read_bool(prob[2]) )
                 {
-                    blockmv.as_mv.row = read_mvcomponent(bc, &mvc[0]) << 1;
+                    blockmv.as_mv.row = read_mvcomponent(READER_ARGS, &mvc[0]) << 1;
                     blockmv.as_mv.row += best_mv.as_mv.row;
-                    blockmv.as_mv.col = read_mvcomponent(bc, &mvc[1]) << 1;
+                    blockmv.as_mv.col = read_mvcomponent(READER_ARGS, &mvc[1]) << 1;
                     blockmv.as_mv.col += best_mv.as_mv.col;
                 }
             }
@@ -336,47 +330,60 @@ static void decode_split_mv(vp8_reader *const bc, MODE_INFO *mi,
     mbmi->partitioning = s;
 }
 
-static void read_mb_modes_mv(VP8D_COMP *pbi, MODE_INFO *mi, MB_MODE_INFO *mbmi)
+/* All bits set if the sign bit is set, otherwise zero */
+static int sign_mask(int x)
 {
-    vp8_reader *const bc = & pbi->mbc[8];
-    mbmi->ref_frame = (MV_REFERENCE_FRAME) vp8_read(bc, pbi->prob_intra);
-    if (mbmi->ref_frame)    /* inter MB */
+    return x >> 31;
+}
+
+#define LANE0(x) sign_mask(((x) & 0xff) << 24)
+#define LANE1(x) sign_mask(((x) & 0xff00) << 16)
+#define LANE2(x) sign_mask(((x) & 0xff0000) << 8)
+#define LANE3(x) sign_mask((x) & 0xff000000)
+
+static inline void read_mb_modes_mv(VP8D_COMP *pbi, MODE_INFO *mi, MB_MODE_INFO *mbmi,
+                             READER_PARAMS)
+{
+    if ((mbmi->ref_frame = (MV_REFERENCE_FRAME) read_bool(pbi->prob_intra)))
     {
         enum {CNT_INTRA, CNT_NEAREST, CNT_NEAR, CNT_SPLITMV};
-        int cnt[4];
-        int *cntx = cnt;
         int_mv near_mvs[4];
-        int_mv *nmv = near_mvs;
         const int mis = pbi->mb.mode_info_stride;
         const MODE_INFO *above = mi - mis;
         const MODE_INFO *left = mi - 1;
         const MODE_INFO *aboveleft = above - 1;
         int *ref_frame_sign_bias = pbi->common.ref_frame_sign_bias;
+        /* The four counters are the bytes of one word. lane has the byte of
+         * the last vector found set, and one is a 1 in that byte. */
+        unsigned int cnt = 0;
+        unsigned int one = 1;
+        unsigned int lane = 0xff;
+        int cnt_intra, cnt_nearest, cnt_near, cnt_splitmv;
 
         mbmi->need_to_clamp_mvs = 0;
 
-        if (vp8_read(bc, pbi->prob_last))
+        if (read_bool(pbi->prob_last))
         {
             mbmi->ref_frame =
-                (MV_REFERENCE_FRAME)((int)(2 + vp8_read(bc, pbi->prob_gf)));
+                (MV_REFERENCE_FRAME)((int)(2 + read_bool(pbi->prob_gf)));
         }
 
         /* Zero accumulators */
-        nmv[0].as_int = nmv[1].as_int = nmv[2].as_int = 0;
-        cnt[0] = cnt[1] = cnt[2] = cnt[3] = 0;
+        near_mvs[0].as_int = near_mvs[1].as_int = near_mvs[2].as_int = near_mvs[3].as_int = 0;
 
         /* Process above */
         if (above->mbmi.ref_frame != INTRA_FRAME)
         {
             if (above->mbmi.mv.as_int)
             {
-                (++nmv)->as_int = above->mbmi.mv.as_int;
+                near_mvs[1].as_int = above->mbmi.mv.as_int;
                 mv_bias(ref_frame_sign_bias[above->mbmi.ref_frame],
-                        mbmi->ref_frame, nmv, ref_frame_sign_bias);
-                ++cntx;
+                        mbmi->ref_frame, &near_mvs[1], ref_frame_sign_bias);
+                lane <<= 8;
+                one <<= 8;
             }
 
-            *cntx += 2;
+            cnt += one << 1;
         }
 
         /* Process left */
@@ -385,21 +392,27 @@ static void read_mb_modes_mv(VP8D_COMP *pbi, MODE_INFO *mi, MB_MODE_INFO *mbmi)
             if (left->mbmi.mv.as_int)
             {
                 int_mv this_mv;
+                int m0 = LANE0(lane);
+                int m1 = LANE1(lane);
 
                 this_mv.as_int = left->mbmi.mv.as_int;
                 mv_bias(ref_frame_sign_bias[left->mbmi.ref_frame],
                         mbmi->ref_frame, &this_mv, ref_frame_sign_bias);
 
-                if (this_mv.as_int != nmv->as_int)
+                if (this_mv.as_int != ((near_mvs[0].as_int & m0) |
+                                       (near_mvs[1].as_int & m1)))
                 {
-                    (++nmv)->as_int = this_mv.as_int;
-                    ++cntx;
+                    near_mvs[1].as_int = (near_mvs[1].as_int & ~m0) |
+                                         (this_mv.as_int & m0);
+                    near_mvs[2].as_int = this_mv.as_int & m1;
+                    lane <<= 8;
+                    one <<= 8;
                 }
 
-                *cntx += 2;
+                cnt += one << 1;
             }
             else
-                cnt[CNT_INTRA] += 2;
+                cnt += 2;
         }
 
         /* Process above left */
@@ -408,47 +421,68 @@ static void read_mb_modes_mv(VP8D_COMP *pbi, MODE_INFO *mi, MB_MODE_INFO *mbmi)
             if (aboveleft->mbmi.mv.as_int)
             {
                 int_mv this_mv;
+                int m0 = LANE0(lane);
+                int m1 = LANE1(lane);
+                int m2 = LANE2(lane);
 
                 this_mv.as_int = aboveleft->mbmi.mv.as_int;
                 mv_bias(ref_frame_sign_bias[aboveleft->mbmi.ref_frame],
                         mbmi->ref_frame, &this_mv, ref_frame_sign_bias);
 
-                if (this_mv.as_int != nmv->as_int)
+                if (this_mv.as_int != ((near_mvs[0].as_int & m0) |
+                                       (near_mvs[1].as_int & m1) |
+                                       (near_mvs[2].as_int & m2)))
                 {
-                    (++nmv)->as_int = this_mv.as_int;
-                    ++cntx;
+                    near_mvs[1].as_int = (near_mvs[1].as_int & ~m0) |
+                                         (this_mv.as_int & m0);
+                    near_mvs[2].as_int = (near_mvs[2].as_int & ~m1) |
+                                         (this_mv.as_int & m1);
+                    near_mvs[3].as_int = this_mv.as_int & m2;
+                    lane <<= 8;
+                    one <<= 8;
                 }
 
-                *cntx += 1;
+                cnt += one;
             }
             else
-                cnt[CNT_INTRA] += 1;
+                cnt += 1;
         }
 
-        if( vp8_read(bc, vp8_mode_contexts [cnt[CNT_INTRA]] [0]) )
+        cnt_intra = cnt & 0xff;
+        cnt_nearest = (cnt & 0xff00) >> 8;
+        cnt_near = (cnt & 0xff0000) >> 16;
+        cnt_splitmv = (cnt & 0xff000000) >> 24;
+
+        if (read_bool(vp8_mode_contexts[cnt_intra][0]))
         {
+            int m0 = LANE0(lane);
+            int m1 = LANE1(lane);
+            int m2 = LANE2(lane);
+            int m3 = LANE3(lane);
 
             /* If we have three distinct MV's ... */
             /* See if above-left MV can be merged with NEAREST */
-            cnt[CNT_NEAREST] += ( (cnt[CNT_SPLITMV] > 0) &
-                (nmv->as_int == near_mvs[CNT_NEAREST].as_int));
+            cnt_nearest += ((cnt_splitmv > 0) &
+                (((near_mvs[0].as_int & m0) | (near_mvs[1].as_int & m1) |
+                  (near_mvs[2].as_int & m2) | (near_mvs[3].as_int & m3)) ==
+                 near_mvs[CNT_NEAREST].as_int));
 
             /* Swap near and nearest if necessary */
-            if (cnt[CNT_NEAR] > cnt[CNT_NEAREST])
+            if (cnt_near > cnt_nearest)
             {
                 int tmp;
-                tmp = cnt[CNT_NEAREST];
-                cnt[CNT_NEAREST] = cnt[CNT_NEAR];
-                cnt[CNT_NEAR] = tmp;
-                tmp = near_mvs[CNT_NEAREST].as_int;
-                near_mvs[CNT_NEAREST].as_int = near_mvs[CNT_NEAR].as_int;
-                near_mvs[CNT_NEAR].as_int = tmp;
+                tmp = cnt_nearest;
+                cnt_nearest = cnt_near;
+                cnt_near = tmp;
+                tmp = near_mvs[1].as_int;
+                near_mvs[1].as_int = near_mvs[2].as_int;
+                near_mvs[2].as_int = tmp;
             }
 
-            if( vp8_read(bc, vp8_mode_contexts [cnt[CNT_NEAREST]] [1]) )
+            if( read_bool(vp8_mode_contexts[cnt_nearest] [1]) )
             {
 
-                if( vp8_read(bc, vp8_mode_contexts [cnt[CNT_NEAR]] [2]) )
+                if( read_bool(vp8_mode_contexts[cnt_near] [2]) )
                 {
                     int mb_to_top_edge;
                     int mb_to_bottom_edge;
@@ -468,17 +502,17 @@ static void read_mb_modes_mv(VP8D_COMP *pbi, MODE_INFO *mi, MB_MODE_INFO *mbmi)
 
                     /* Use near_mvs[0] to store the "best" MV */
                     near_index = CNT_INTRA +
-                        (cnt[CNT_NEAREST] >= cnt[CNT_INTRA]);
+                        (cnt_nearest >= cnt_intra);
 
                     vp8_clamp_mv2(&near_mvs[near_index], &pbi->mb);
 
-                    cnt[CNT_SPLITMV] = ((above->mbmi.mode == SPLITMV)
+                    cnt_splitmv = ((above->mbmi.mode == SPLITMV)
                                         + (left->mbmi.mode == SPLITMV)) * 2
                                        + (aboveleft->mbmi.mode == SPLITMV);
 
-                    if( vp8_read(bc, vp8_mode_contexts [cnt[CNT_SPLITMV]] [3]) )
+                    if( read_bool(vp8_mode_contexts[cnt_splitmv] [3]) )
                     {
-                        decode_split_mv(bc, mi, left, above,
+                        decode_split_mv(READER_ARGS, mi, left, above,
                                                     mbmi,
                                                     near_mvs[near_index],
                                                     mvc, mb_to_left_edge,
@@ -492,7 +526,7 @@ static void read_mb_modes_mv(VP8D_COMP *pbi, MODE_INFO *mi, MB_MODE_INFO *mbmi)
                     else
                     {
                         int_mv *const mbmi_mv = & mbmi->mv;
-                        read_mv(bc, &mbmi_mv->as_mv, (const MV_CONTEXT *) mvc);
+                        read_mv(READER_ARGS, &mbmi_mv->as_mv, (const MV_CONTEXT *) mvc);
                         mbmi_mv->as_mv.row += near_mvs[near_index].as_mv.row;
                         mbmi_mv->as_mv.col += near_mvs[near_index].as_mv.col;
 
@@ -557,62 +591,97 @@ static void read_mb_modes_mv(VP8D_COMP *pbi, MODE_INFO *mi, MB_MODE_INFO *mbmi)
         mbmi->mv.as_int = 0;
 
         /* MB is intra coded */
-        if ((mbmi->mode = read_ymode(bc, pbi->common.fc.ymode_prob)) == B_PRED)
+        if ((mbmi->mode = read_ymode(READER_ARGS, pbi->common.fc.ymode_prob)) == B_PRED)
         {
             int j = 0;
             mbmi->is_4x4 = 1;
             do
             {
-                mi->bmi[j].as_mode = read_bmode(bc, pbi->common.fc.bmode_prob);
+                mi->bmi[j].as_mode = read_bmode(READER_ARGS, pbi->common.fc.bmode_prob);
             }
             while (++j < 16);
         }
 
-        mbmi->uv_mode = read_uv_mode(bc, pbi->common.fc.uv_mode_prob);
+        mbmi->uv_mode = read_uv_mode(READER_ARGS, pbi->common.fc.uv_mode_prob);
     }
 
 }
 
-static void read_mb_features(vp8_reader *r, MB_MODE_INFO *mi, MACROBLOCKD *x)
+static inline void read_mb_features(READER_PARAMS, MB_MODE_INFO *mi, MACROBLOCKD *x)
 {
     /* Is segmentation enabled */
     if (x->segmentation_enabled && x->update_mb_segmentation_map)
     {
         /* If so then read the segment id. */
-        if (vp8_read(r, x->mb_segment_tree_probs[0]))
+        if (read_bool(x->mb_segment_tree_probs[0]))
             mi->segment_id =
-                (unsigned char)(2 + vp8_read(r, x->mb_segment_tree_probs[2]));
+                (unsigned char)(2 + read_bool(x->mb_segment_tree_probs[2]));
         else
             mi->segment_id =
-                (unsigned char)(vp8_read(r, x->mb_segment_tree_probs[1]));
+                (unsigned char)(read_bool(x->mb_segment_tree_probs[1]));
     }
 }
 
 static void decode_mb_mode_mvs(VP8D_COMP *pbi, MODE_INFO *mi,
                                MB_MODE_INFO *mbmi)
 {
+    vp8_reader *const bc = &pbi->mbc[8];
+    const unsigned char *bufend = bc->user_buffer_end;
+    const unsigned char *bufptr = bc->user_buffer;
+    VP8_BD_VALUE value = bc->value;
+    int count = bc->count;
+    unsigned int range = bc->range;
+
     /* Read the Macroblock segmentation map if it is being updated explicitly
      * this frame (reset to 0 above by default)
      * By default on a key frame reset all MBs to segment 0
      */
     if (pbi->mb.update_mb_segmentation_map)
-        read_mb_features(&pbi->mbc[8], &mi->mbmi, &pbi->mb);
+        read_mb_features(READER_LOCALS, &mi->mbmi, &pbi->mb);
     else if(pbi->common.frame_type == KEY_FRAME)
         mi->mbmi.segment_id = 0;
 
     /* Read the macroblock coeff skip flag if this feature is in use,
      * else default to 0 */
     if (pbi->common.mb_no_coeff_skip)
-        mi->mbmi.mb_skip_coeff = vp8_read(&pbi->mbc[8], pbi->prob_skip_false);
+        mi->mbmi.mb_skip_coeff = vp8dx_read_bool(&bufptr, bufend, &value, &count, &range,
+                                                 pbi->prob_skip_false);
     else
         mi->mbmi.mb_skip_coeff = 0;
 
     mi->mbmi.is_4x4 = 0;
     if(pbi->common.frame_type == KEY_FRAME)
-        read_kf_modes(pbi, mi);
-    else
-        read_mb_modes_mv(pbi, mi, &mi->mbmi);
+    {
+        const int mis = pbi->common.mode_info_stride;
 
+        mi->mbmi.ref_frame = INTRA_FRAME;
+        mi->mbmi.mode = read_kf_ymode(READER_LOCALS, vp8_kf_ymode_prob);
+
+        if (mi->mbmi.mode == B_PRED)
+        {
+            int i = 0;
+            mi->mbmi.is_4x4 = 1;
+
+            do
+            {
+                const B_PREDICTION_MODE A = above_block_mode(mi, i, mis);
+                const B_PREDICTION_MODE L = left_block_mode(mi, i);
+
+                mi->bmi[i].as_mode = read_bmode(READER_LOCALS, vp8_kf_bmode_prob [A] [L]);
+            }
+            while (++i < 16);
+        }
+
+        mi->mbmi.uv_mode = read_uv_mode(READER_LOCALS, vp8_kf_uv_mode_prob);
+    }
+    else
+        read_mb_modes_mv(pbi, mi, &mi->mbmi, READER_LOCALS);
+
+    bc->user_buffer_end = bufend;
+    bc->user_buffer = bufptr;
+    bc->value = value;
+    bc->count = count;
+    bc->range = range;
 }
 
 void vp8_decode_mode_mvs(VP8D_COMP *pbi)

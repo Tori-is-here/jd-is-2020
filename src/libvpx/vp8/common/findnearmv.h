@@ -1,3 +1,4 @@
+/* Altered from the original libvpx 1.2.0 file to match the game. */
 /*
  *  Copyright (c) 2010 The WebM project authors. All Rights Reserved.
  *
@@ -30,17 +31,31 @@ static void mv_bias(int refmb_ref_frame_sign_bias, int refframe, int_mv *mvp,
 
 #define LEFT_TOP_MARGIN (16 << 3)
 #define RIGHT_BOTTOM_MARGIN (16 << 3)
+/* The game reads the vector again for each comparison, as if it was volatile */
 static void vp8_clamp_mv2(int_mv *mv, const MACROBLOCKD *xd)
 {
-    if (mv->as_mv.col < (xd->mb_to_left_edge - LEFT_TOP_MARGIN))
-        mv->as_mv.col = xd->mb_to_left_edge - LEFT_TOP_MARGIN;
-    else if (mv->as_mv.col > xd->mb_to_right_edge + RIGHT_BOTTOM_MARGIN)
-        mv->as_mv.col = xd->mb_to_right_edge + RIGHT_BOTTOM_MARGIN;
+    volatile MV *const v = &mv->as_mv;
+    int edge;
 
-    if (mv->as_mv.row < (xd->mb_to_top_edge - LEFT_TOP_MARGIN))
-        mv->as_mv.row = xd->mb_to_top_edge - LEFT_TOP_MARGIN;
-    else if (mv->as_mv.row > xd->mb_to_bottom_edge + RIGHT_BOTTOM_MARGIN)
-        mv->as_mv.row = xd->mb_to_bottom_edge + RIGHT_BOTTOM_MARGIN;
+    edge = xd->mb_to_left_edge - LEFT_TOP_MARGIN;
+    if (v->col < edge)
+        v->col = edge;
+    else
+    {
+        edge = xd->mb_to_right_edge + RIGHT_BOTTOM_MARGIN;
+        if (v->col > edge)
+            v->col = edge;
+    }
+
+    edge = xd->mb_to_top_edge - LEFT_TOP_MARGIN;
+    if (v->row < edge)
+        v->row = edge;
+    else
+    {
+        edge = xd->mb_to_bottom_edge + RIGHT_BOTTOM_MARGIN;
+        if (v->row > edge)
+            v->row = edge;
+    }
 }
 
 static void vp8_clamp_mv(int_mv *mv, int mb_to_left_edge, int mb_to_right_edge,
