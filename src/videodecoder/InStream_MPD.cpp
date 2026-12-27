@@ -63,11 +63,11 @@ unsigned long long InStream_MPD::Unk18()
     return 0;
 }
 
-int InStream_MPD::Unk24()
+const char* InStream_MPD::GetName()
 {
     if (m_representations.empty())
         return 0;
-    return m_representations[0].m_stream->Unk24();
+    return m_representations[0].m_stream->GetName();
 }
 
 void InStream_MPD::Unk34()

@@ -1,17 +1,11 @@
 #ifndef VIDEODECODER_DECODER_WEBM_CODEC_VORBIS_H
 #define VIDEODECODER_DECODER_WEBM_CODEC_VORBIS_H
 
+#include "Frame.h"
+
 #include <vorbis/codec.h>
 
 namespace videodecoder {
-
-struct AudioFrame {
-    int m_unk0;
-    int m_unk4;
-    float** m_samples;
-    int m_sampleCount;
-    int m_sampleOffset;
-};
 
 class Codec_Vorbis {
 public:
@@ -23,6 +17,8 @@ public:
     bool GetFrame(AudioFrame* frame);
     bool ReleaseFrame(AudioFrame* frame);
     void OnSeek();
+
+    int GetPacketCount() const { return m_packetCount; }
 
 private:
     ogg_packet m_packet;

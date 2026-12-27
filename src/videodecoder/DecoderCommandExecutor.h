@@ -38,15 +38,15 @@ inline bool operator==(DecoderHandle a, DecoderHandle b) { return a.m_clip == b.
 enum DecoderCommandType {
     DecoderCommand_None = -1,
     DecoderCommand_Open,
-    DecoderCommand_SetTime,
+    DecoderCommand_Seek,
     DecoderCommand_Resume,
     DecoderCommand_Pause,
     DecoderCommand_Shutdown,
-    DecoderCommand_Seek,
+    DecoderCommand_SetEndTime,
     DecoderCommand_Quit,
-    DecoderCommand_Unk7,
-    DecoderCommand_Unk8,
-    DecoderCommand_Unk9
+    DecoderCommand_SetConsumer,
+    DecoderCommand_RemoveConsumer,
+    DecoderCommand_Query
 };
 
 // A request from the game to a decoder, which runs on a thread of its own
@@ -63,8 +63,11 @@ struct DecoderCommand {
     double m_unk10;
     union {
         double m_time;
-        int m_int;
-        void* m_ptr[2];
+        Consumer* m_consumer;
+        struct {
+            int m_what;
+            const void* m_arg;
+        } m_query;
     } m_arg;
 };
 

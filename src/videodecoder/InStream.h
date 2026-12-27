@@ -13,7 +13,7 @@ public:
     virtual unsigned long long Unk18() = 0;
     virtual int Unk1C() = 0;
     virtual int Unk20() = 0;
-    virtual int Unk24() = 0;
+    virtual const char* GetName() = 0;
     virtual int Unk28() = 0;
     virtual int Unk2C() = 0;
     virtual int Unk30() = 0;

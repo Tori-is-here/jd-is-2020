@@ -70,7 +70,7 @@ bool Codec_VP8::Decode(const unsigned char* data, unsigned int size)
     return true;
 }
 
-bool Codec_VP8::GetFrame(Image* image)
+bool Codec_VP8::GetFrame(VideoFrame* image)
 {
     vpx_codec_iter_t iter = NULL;
     vpx_image_t* frame = vpx_codec_get_frame(&m_codec, &iter);
@@ -78,19 +78,19 @@ bool Codec_VP8::GetFrame(Image* image)
     if (frame)
     {
         image->m_data[0] = frame->planes[VPX_PLANE_Y];
-        image->m_planes[0].m_stride = frame->stride[VPX_PLANE_Y];
-        image->m_planes[0].m_width = frame->d_w;
-        image->m_planes[0].m_height = frame->d_h;
+        image->m_format.m_planes[0].m_stride = frame->stride[VPX_PLANE_Y];
+        image->m_format.m_planes[0].m_width = frame->d_w;
+        image->m_format.m_planes[0].m_height = frame->d_h;
 
         image->m_data[1] = frame->planes[VPX_PLANE_U];
-        image->m_planes[1].m_stride = frame->stride[VPX_PLANE_U];
-        image->m_planes[1].m_width = frame->d_w / 2;
-        image->m_planes[1].m_height = frame->d_h / 2;
+        image->m_format.m_planes[1].m_stride = frame->stride[VPX_PLANE_U];
+        image->m_format.m_planes[1].m_width = frame->d_w / 2;
+        image->m_format.m_planes[1].m_height = frame->d_h / 2;
 
         image->m_data[2] = frame->planes[VPX_PLANE_V];
-        image->m_planes[2].m_stride = frame->stride[VPX_PLANE_V];
-        image->m_planes[2].m_width = frame->d_w / 2;
-        image->m_planes[2].m_height = frame->d_h / 2;
+        image->m_format.m_planes[2].m_stride = frame->stride[VPX_PLANE_V];
+        image->m_format.m_planes[2].m_width = frame->d_w / 2;
+        image->m_format.m_planes[2].m_height = frame->d_h / 2;
 
         return true;
     }

@@ -25,9 +25,12 @@ public:
                         va_list args);
     virtual void PrintWarningV(const char* file, const char* function, unsigned int line, const char* format,
                                va_list args);
+    virtual void PrintInfoV(const char* file, const char* function, unsigned int line, const char* format,
+                            va_list args);
 
     void Print(const char* file, const char* function, unsigned int line, const char* format, ...);
     void PrintWarning(const char* file, const char* function, unsigned int line, const char* format, ...);
+    void PrintInfo(const char* file, const char* function, unsigned int line, const char* format, ...);
 
     static unsigned int GetCurrentLevel();
 };
@@ -53,6 +56,15 @@ inline void Logger::PrintWarning(const char* file, const char* function, unsigne
     va_end(args);
 }
 
+inline void Logger::PrintInfo(const char* file, const char* function, unsigned int line, const char* format,
+                              ...)
+{
+    va_list args;
+    va_start(args, format);
+    PrintInfoV(file, function, line, format, args);
+    va_end(args);
+}
+
 inline unsigned int Logger::GetCurrentLevel()
 {
     return g_logger ? g_logger->GetLevel() : LogLevel_Medium;
@@ -67,6 +79,10 @@ inline unsigned int Logger::GetCurrentLevel()
 #define DECODER_WARN(level, ...)                                                         \
     if (videodecoder::g_logger && videodecoder::Logger::GetCurrentLevel() <= (level))    \
     videodecoder::GetLogger()->PrintWarning(__FILE__, __FUNCTION__, __LINE__, __VA_ARGS__)
+
+#define DECODER_INFO(level, ...)                                                         \
+    if (videodecoder::g_logger && videodecoder::Logger::GetCurrentLevel() <= (level))    \
+    videodecoder::GetLogger()->PrintInfo(__FILE__, __FUNCTION__, __LINE__, __VA_ARGS__)
 
 // Stops in the debugger by turning on single stepping for one instruction
 #define DECODER_BREAK()                                                                    \

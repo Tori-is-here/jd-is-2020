@@ -1,8 +1,8 @@
-#include "Consumer.h"
+#include "ConsumerImpl.h"
 
 namespace videodecoder {
 
-ConsumerImpl::ConsumerImpl() : m_unk3978(NULL)
+ConsumerImpl::ConsumerImpl() : m_profiler(NULL)
 {
 }
 
@@ -16,12 +16,12 @@ ConsumerImpl::ConsumerImpl() : m_unk3978(NULL)
 
 
 
-bool ConsumerImpl::BindConsumer(const FrameBuffers& buffers, int unk30, const FrameSize& size, int unk40,
-                                int unk44, const PlaybackRange& range)
+bool ConsumerImpl::BindConsumer(const ImageFormat& imageFormat, int unk30, const AudioFormat& audioFormat,
+                                Decoder* decoder, Clock* clock, const PlaybackRange& range)
 {
     if (!m_cmdQueue.IsFull())
     {
-        ConsumerCommand command(ConsumerCommand_Bind, buffers, unk30, size, unk40, unk44, range);
+        ConsumerCommand command(ConsumerCommand_Bind, imageFormat, unk30, audioFormat, decoder, clock, range);
         m_cmdQueue.push(command);
         return true;
     }
@@ -65,11 +65,11 @@ bool ConsumerImpl::Seek(int position)
 
 
 
-bool ConsumerImpl::Query(int unk0, int unk4)
+bool ConsumerImpl::Query(int what, const void* arg)
 {
     if (!m_cmdQueue.IsFull())
     {
-        ConsumerCommand command(ConsumerCommand_Query, unk0, unk4);
+        ConsumerCommand command(ConsumerCommand_Query, what, arg);
         m_cmdQueue.push(command);
         return true;
     }
@@ -78,16 +78,16 @@ bool ConsumerImpl::Query(int unk0, int unk4)
     return false;
 }
 
-void* ConsumerImpl::SetUnk3978(void* value)
+ClientProfiler* ConsumerImpl::SetProfiler(ClientProfiler* profiler)
 {
-    void* old = m_unk3978;
-    m_unk3978 = value;
+    ClientProfiler* old = m_profiler;
+    m_profiler = profiler;
     return old;
 }
 
-void* ConsumerImpl::GetUnk3978() const
+ClientProfiler* ConsumerImpl::GetProfiler() const
 {
-    return m_unk3978;
+    return m_profiler;
 }
 
 }  // namespace videodecoder

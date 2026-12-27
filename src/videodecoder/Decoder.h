@@ -1,9 +1,15 @@
 #ifndef VIDEODECODER_DECODER_H
 #define VIDEODECODER_DECODER_H
 
+#include "Frame.h"
+
+#include <stddef.h>
+
 namespace videodecoder {
 
 class Clock;
+class Consumer;
+class InStream;
 
 enum DecoderState {
     DecoderState_Closed,
@@ -12,18 +18,30 @@ enum DecoderState {
     DecoderState_Failed
 };
 
+struct VideoInfo {
+    int m_width;
+    int m_height;
+    int m_frameCount;
+    double m_framesPerSecond;
+    double m_sampleRate;
+    int m_channels;
+    int m_unk24;
+    const char* m_title;
+};
+
 class Decoder {
 public:
+    Decoder(Clock* clock, InStream* stream, const PlaybackRange& range);
     virtual ~Decoder() {}
     virtual void Open() = 0;
-    virtual void SetTime(double time) = 0;
+    virtual void Seek(double time) = 0;
     virtual void Resume() = 0;
     virtual void Pause() = 0;
     virtual void Shutdown() = 0;
-    virtual void Seek(double time) = 0;
-    virtual void Unk24(int arg) = 0;
-    virtual void Unk28() = 0;
-    virtual void Unk2C(void* arg0, void* arg1) = 0;
+    virtual void SetEndTime(double time) = 0;
+    virtual void SetConsumer(Consumer* consumer) = 0;
+    virtual void RemoveConsumer() = 0;
+    virtual void Query(int what, const void* arg) = 0;
     virtual bool CanDecode() = 0;
     virtual void Decode() = 0;
     virtual void Update() = 0;
@@ -31,14 +49,25 @@ public:
     virtual double Unk40() = 0;
     virtual double Unk44() = 0;
 
+    Clock* GetClock() const { return m_clock; }
     int GetState() const { return m_state; }
 
+protected:
+    int GetCurrentDisplayFrame();
+    int TimeToFrame(double time);
+    void Fail(int error);
+
     Clock* m_clock;
-    void* m_unk8;
-    double m_unk10;
-    double m_unk18;
-    int m_unk20;
+    InStream* m_stream;
+    double m_startTime;
+    double m_duration;
+    int m_clipFrames;
     int m_state;
+    VideoInfo m_videoInfo;
+    int m_currentFrame;
+    int m_error;
+    bool m_looping;
+    unsigned int m_loopCount;
 };
 
 }  // namespace videodecoder

@@ -32,7 +32,7 @@ public:
     virtual unsigned long long Unk18();
     virtual int Unk1C() { return 0; }
     virtual int Unk20() { return 0; }
-    virtual int Unk24();
+    virtual const char* GetName();
     virtual int Unk28() { return 0; }
     virtual int Unk2C() { return 0; }
     virtual int Unk30() { return 0; }

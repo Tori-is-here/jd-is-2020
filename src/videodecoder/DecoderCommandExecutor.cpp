@@ -10,7 +10,7 @@ static unsigned int s_maxPriority = 0x7;
 // Starts the thread that runs the decoder
 DecoderCommandExecutor::DecoderCommandExecutor(Decoder* decoder, unsigned int priority, int unk8, int unkC)
     : m_decoder(decoder),
-      m_clock(decoder->m_clock)
+      m_clock(decoder->GetClock())
 {
     // Set before the thread starts, because it reads them
     m_quit = false;
@@ -94,8 +94,8 @@ void DecoderCommandExecutor::ExecuteCommands()
         case DecoderCommand_Open:
             m_decoder->Open();
             break;
-        case DecoderCommand_SetTime:
-            m_decoder->SetTime(command.m_arg.m_time);
+        case DecoderCommand_Seek:
+            m_decoder->Seek(command.m_arg.m_time);
             break;
         case DecoderCommand_Resume:
             m_decoder->Resume();
@@ -106,22 +106,22 @@ void DecoderCommandExecutor::ExecuteCommands()
         case DecoderCommand_Shutdown:
             m_decoder->Shutdown();
             break;
-        case DecoderCommand_Seek:
-            m_decoder->Seek(command.m_arg.m_time);
+        case DecoderCommand_SetEndTime:
+            m_decoder->SetEndTime(command.m_arg.m_time);
             break;
         case DecoderCommand_Quit:
             // Close the decoder and leave the loop
             m_decoder->Shutdown();
             m_quit = true;
             break;
-        case DecoderCommand_Unk7:
-            m_decoder->Unk24(command.m_arg.m_int);
+        case DecoderCommand_SetConsumer:
+            m_decoder->SetConsumer(command.m_arg.m_consumer);
             break;
-        case DecoderCommand_Unk8:
-            m_decoder->Unk28();
+        case DecoderCommand_RemoveConsumer:
+            m_decoder->RemoveConsumer();
             break;
-        case DecoderCommand_Unk9:
-            m_decoder->Unk2C(command.m_arg.m_ptr[0], command.m_arg.m_ptr[1]);
+        case DecoderCommand_Query:
+            m_decoder->Query(command.m_arg.m_query.m_what, command.m_arg.m_query.m_arg);
             break;
         default:
             // The two sides were built from different versions
