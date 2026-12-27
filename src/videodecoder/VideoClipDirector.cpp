@@ -227,8 +227,8 @@ void VideoClipDirector::UpdateClips()
         (*i)->Update(m_commands);
         if (!m_commands.empty())
         {
-            CommandList::iterator command = m_commands.begin();
-            CommandList::iterator last = m_commands.end();
+            CommandList::const_iterator command(m_commands.begin().base());
+            CommandList::const_iterator last(m_commands.end().base());
             for (; command != last; ++command)
                 m_manager->PushCommand(*command);
         }

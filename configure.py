@@ -1053,7 +1053,7 @@ config.libs = [
             Object(Matching, "videodecoder/Memory.cpp"),
             Object(Matching, "videodecoder/Thread.cpp"),
             Object(Matching, "videodecoder/VideoClip.cpp"),
-            Object(NonMatching, "videodecoder/VideoClipDirector.cpp"),
+            Object(Matching, "videodecoder/VideoClipDirector.cpp"),
             Object(Matching, "videodecoder/VideoClipStreamingControl.cpp"),
             Object(Matching, "videodecoder/AudioFormat.cpp"),
             Object(Matching, "videodecoder/ClientProfiler.cpp"),

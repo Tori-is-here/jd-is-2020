@@ -260,7 +260,6 @@ bool Decoder_WebM_StreamAdaptive::InitOtherRepresentations()
 
 
 
-
 bool Decoder_WebM_StreamAdaptive::SwitchRepresentation(long long time, bool isSeeking)
 {
     bool result = false;
@@ -271,11 +270,13 @@ bool Decoder_WebM_StreamAdaptive::SwitchRepresentation(long long time, bool isSe
         if (result)
         {
             if (isSeeking)
+            {
                 DECODER_INFO(LogLevel_Low, "Adaptive: Seek activated representation %u (old %u) at time %llu", entry->m_representation->GetId(), m_active->GetId(), time);
+            }
             else
-
-
+            {
                 DECODER_INFO(LogLevel_Low, "Adaptive: Activated representation %u (old %u) at time %llu", entry->m_representation->GetId(), m_active->GetId(), time);
+            }
             m_active = entry->m_representation;
         }
     }

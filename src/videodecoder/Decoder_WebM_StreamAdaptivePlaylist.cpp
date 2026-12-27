@@ -77,7 +77,7 @@ void Decoder_WebM_StreamAdaptivePlaylist::Update(long long)
 bool Decoder_WebM_StreamAdaptivePlaylist::NeedsNewEntry(long long time) const
 {
     if (!m_entries.empty())
-        return (m_entries.back().m_loaded && m_duration != m_entries.back().m_end ? true : false) && m_entries.back().m_end < time + 15000000000LL;
+        return (m_entries.back().m_loaded && m_entries.back().m_end != m_duration ? true : false) && m_entries.back().m_end < time + 15000000000LL;
     return true;
 }
 

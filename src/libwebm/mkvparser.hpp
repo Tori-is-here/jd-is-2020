@@ -141,7 +141,7 @@ public:
     void Reset();
 
     long long GetEnd() const { return m_payload + m_size; }
-    long long GetTotalSize() const { return m_payload - m_start + m_size; }
+    long long GetTotalSize() const { return m_size + m_payload - m_start; }
     long long GetStart() const { return m_start; }
 
     long long m_id;

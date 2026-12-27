@@ -290,6 +290,18 @@ public:
 };
 
 template <bool dummy>
+struct __deque_common
+{
+    static void throw_length_error(const char* what);
+};
+
+template <bool dummy>
+void __deque_common<dummy>::throw_length_error(const char* what)
+{
+    __vector_common<true>::error(what);
+}
+
+template <bool dummy>
 struct __cdeque_common
 {
     static void throw_length_error();
@@ -1005,7 +1017,7 @@ void __deque_imp<T, A>::add_back_blocks(size_t n)
     if (blocks != 0)
     {
         if (blocks * block > max_size() || capacity() > max_size() - blocks * block)
-            __vector_common<true>::error("deque:: length error");
+            __deque_common<true>::throw_length_error("deque:: length error");
         if (blocks + m.size() <= m.capacity())
         {
             while (blocks != 0)
