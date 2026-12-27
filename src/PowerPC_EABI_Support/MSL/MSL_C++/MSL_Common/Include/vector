@@ -20,26 +20,6 @@ template <class T> struct __copy_tag { typedef __fast_tag type; };
 template <class T> struct __copy_tag<T*> { typedef __bits_tag type; };
 template <> struct __copy_tag<unsigned char> { typedef __bits_tag type; };
 
-template <class T>
-inline const T& max(const T& a, const T& b)
-{
-    return a < b ? b : a;
-}
-
-template <class T>
-inline const T& min(const T& a, const T& b)
-{
-    return b < a ? b : a;
-}
-
-template <class T>
-inline void swap(T& a, T& b)
-{
-    T tmp = a;
-    a = b;
-    b = tmp;
-}
-
 // Exceptions are turned off, so errors end the program
 template <bool dummy>
 struct __vector_common

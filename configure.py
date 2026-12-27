@@ -1007,6 +1007,7 @@ config.libs = [
         "progress_category": "game",
         "objects": [
             Object(Matching, "videodecoder/ConsumerImpl.cpp"),
+            Object(NonMatching, "videodecoder/Decoder.cpp"),
             Object(NonMatching, "videodecoder/DecoderCommandExecutor.cpp"),
             Object(Matching, "videodecoder/DecoderList.cpp"),
             Object(NonMatching, "videodecoder/DecoderManager.cpp"),
