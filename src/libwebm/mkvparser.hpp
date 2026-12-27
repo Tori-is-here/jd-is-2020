@@ -374,13 +374,16 @@ class Track
 public:
     enum Type { kVideo = 1, kAudio = 2 };
 
+    virtual ~Track();
+
+    static void operator delete(void* ptr) { Free(ptr); }
+
     Segment* const m_pSegment;
     const long long m_element_start;
     const long long m_element_size;
-    virtual ~Track();
 
     long GetType() const;
-    long GetNumber() const;
+    long GetNumber() const { return m_info.number; }
     unsigned long long GetUid() const;
     const char* GetNameAsUTF8() const;
     const char* GetCodecNameAsUTF8() const;
@@ -413,8 +416,7 @@ public:
         char* nameAsUTF8;
         char* codecId;
         char* codecNameAsUTF8;
-        unsigned char* codecPrivate;
-        size_t codecPrivateSize;
+        std::vector<unsigned char, Allocator<unsigned char> > codecPrivate;
         bool lacing;
         Settings settings;
     private:
@@ -451,8 +453,7 @@ protected:
     EOSBlock m_eos;
 
 private:
-    ContentEncoding** content_encoding_entries_;
-    ContentEncoding** content_encoding_entries_end_;
+    std::vector<ContentEncoding*, Allocator<ContentEncoding*> > content_encoding_entries_;
 };
 
 
@@ -563,6 +564,8 @@ private:
 
 class SegmentInfo
 {
+    friend class CuePoint;
+
     SegmentInfo(const SegmentInfo&);
     SegmentInfo& operator=(const SegmentInfo&);
 
@@ -578,7 +581,7 @@ public:
 
     long Parse();
 
-    long long GetTimeCodeScale() const;
+    long long GetTimeCodeScale() const { return m_timecodeScale; }
     long long GetDuration() const;  //scaled
     const char* GetMuxingAppAsUTF8() const;
     const char* GetWritingAppAsUTF8() const;
@@ -648,6 +651,8 @@ class CuePoint
     CuePoint(long, long long);
     ~CuePoint();
 
+    static void operator delete(void* ptr) { Free(ptr); }
+
     CuePoint(const CuePoint&);
     CuePoint& operator=(const CuePoint&);
 
@@ -677,8 +682,7 @@ public:
 private:
     const long m_index;
     long long m_timecode;
-    TrackPosition* m_track_positions;
-    size_t m_track_positions_count;
+    std::vector<TrackPosition, Allocator<TrackPosition> > m_track_positions;
 
 };
 
@@ -835,6 +839,7 @@ private:
 
 class Segment
 {
+    friend class CuePoint;
     friend class Cues;
     friend class VideoTrack;
     friend class AudioTrack;
@@ -843,20 +848,11 @@ class Segment
     Segment& operator=(const Segment&);
 
 private:
-    Segment(
-        IMkvReader*,
-        long long elem_start,
-        //long long elem_size,
-        long long pos,
-        long long size);
+    Segment(IMkvReader*, const ElementHeader& header);
 
 public:
     IMkvReader* const m_pReader;
-    const long long m_element_start;
-    //const long long m_element_size;
-    const long long m_start;  //posn of segment payload
-    const long long m_size;   //size of segment payload
-    Cluster m_eos;  //TODO: make private?
+    const ElementHeader m_header;
 
     static long long CreateInstance(IMkvReader*, long long, Segment*&);
     ~Segment();
@@ -886,7 +882,7 @@ public:
 
     const SeekHead* GetSeekHead() const;
     const Tracks* GetTracks() const;
-    const SegmentInfo* GetInfo() const;
+    const SegmentInfo* GetInfo() const { return m_pInfo; }
     const Cues* GetCues() const;
 
     long long GetDuration() const;
@@ -909,7 +905,6 @@ public:
 private:
 
     long long m_pos;  //absolute file posn; what has been consumed so far
-    Cluster* m_pUnknownSize;
 
     SeekHead* m_pSeekHead;
     SegmentInfo* m_pInfo;
@@ -919,6 +914,7 @@ private:
     long m_clusterCount;         //number of entries for which m_index >= 0
     long m_clusterPreloadCount;  //number of entries for which m_index < 0
     long m_clusterSize;          //array size
+    Cluster m_eos;  //TODO: make private?
 
     long DoLoadCluster(long long&, long&);
     long DoLoadClusterUnknownSize(long long&, long&);

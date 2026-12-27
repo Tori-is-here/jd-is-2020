@@ -1337,6 +1337,9 @@ libvpx/vpx_scale/generic/yv12config.c:
 libvpx/vpx_scale/generic/yv12extend.c:
 	.text       start:0x80106E7C end:0x801071CC
 
+libwebm/cuepoint.cpp:
+	.text       start:0x8010CC10 end:0x8010DB0C
+
 libwebm/elementheader.cpp:
 	.text       start:0x8010E2D0 end:0x8010E76C
 

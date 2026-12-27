@@ -994,6 +994,7 @@ config.libs = [
         "cflags": cflags_libwebm,
         "progress_category": "thirdparty",
         "objects": [
+            Object(NonMatching, "libwebm/cuepoint.cpp"),
             Object(Matching, "libwebm/elementheader.cpp"),
             Object(Matching, "libwebm/ebmlheader.cpp"),
             Object(Matching, "libwebm/mkvparser.cpp"),

@@ -195,6 +195,8 @@ public:
     size_t size() const { return base::size_; }
     T* begin() { return base::begin_; }
     T* end() { return base::begin_ + base::size_; }
+    const T* begin() const { return base::begin_; }
+    const T* end() const { return base::begin_ + base::size_; }
     const T* data() const { return base::begin_; }
     T& back() { return base::begin_[base::size_ - 1]; }
     size_t& cap() { return base::cap(); }
@@ -265,18 +267,60 @@ bool __vector_imp<T, A>::grow_in_place(size_t n)
     return false;
 }
 
+// An iterator that is a pointer inside, so that it can't be mixed up with one
+template <class C, class P>
+class __wrap_iterator
+{
+public:
+    __wrap_iterator() {}
+    explicit __wrap_iterator(P p) : p_(p) {}
+
+    __typeof__(*(P)0)& operator*() const { return *p_; }
+    P operator->() const { return p_; }
+    __wrap_iterator& operator++() { ++p_; return *this; }
+    __wrap_iterator& operator--() { --p_; return *this; }
+    __wrap_iterator& operator+=(ptrdiff_t n) { p_ += n; return *this; }
+    P base() const { return p_; }
+
+private:
+    P p_;
+};
+
+template <class C, class P>
+bool operator==(const __wrap_iterator<C, P>& a, const __wrap_iterator<C, P>& b)
+{
+    return a.base() == b.base();
+}
+
+template <class C, class P>
+bool operator!=(const __wrap_iterator<C, P>& a, const __wrap_iterator<C, P>& b)
+{
+    return !(a == b);
+}
+
 template <class T, class A>
 class vector : private __vector_imp<T, A>
 {
     typedef __vector_imp<T, A> base;
 
 public:
+    typedef __wrap_iterator<vector, T*> iterator;
+    typedef __wrap_iterator<vector, const T*> const_iterator;
+
     vector() {}
     ~vector() {}
 
     size_t size() const { return base::size(); }
+    iterator begin() { return make_iter(base::begin()); }
+    iterator end() { return make_iter(base::end()); }
+    const_iterator begin() const { return make_iter(base::begin()); }
+    const_iterator end() const { return make_iter(base::end()); }
     const T& operator[](size_t i) const { return base::begin_[i]; }
     using base::push_back;
+
+private:
+    iterator make_iter(T* const& p) { return iterator(p); }
+    const_iterator make_iter(const T* const& p) const { return const_iterator(p); }
 };
 
 } // namespace std
