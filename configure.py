@@ -960,7 +960,7 @@ config.libs = [
             Object(Matching, "libvpx/vp8/common/idct_blk.c"),
             Object(NonMatching, "libvpx/vp8/decoder/decodemv.c"),
             Object(Matching, "libvpx/vp8/decoder/decodframe.c"),
-            Object(NonMatching, "libvpx/vp8/decoder/detokenize.c"),
+            Object(Matching, "libvpx/vp8/decoder/detokenize.c"),
             Object(Matching, "libvpx/vp8/decoder/onyxd_if.c"),
             Object(Matching, "libvpx/vp8/encoder/dct.c"),
             Object(Matching, "libvpx/vp8/encoder/denoising.c"),

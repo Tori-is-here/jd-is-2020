@@ -50,9 +50,59 @@ static const uint8_t kZigzag[16] = {
   0, 1, 4, 8,  5, 2, 3, 6,  9, 12, 13, 10,  7, 11, 14, 15
 };
 
-/* The reader state is in local variables of GetCoeffs */
+/* The game's reader for this file. It works like vp8dx_read_bool, but it is
+ * written differently: the state is in local variables of GetCoeffs.
+ */
+static inline int ReadBit(const unsigned char **bufptr,
+                          const unsigned char *bufend,
+                          VP8_BD_VALUE *pvalue, int *pcount,
+                          unsigned int *prange, unsigned int prob)
+{
+    unsigned int bit = 0;
+    VP8_BD_VALUE value;
+    unsigned int split;
+    int scaled;
+    VP8_BD_VALUE bigsplit;
+    int count;
+    unsigned int range;
+
+    scaled = *prange;
+    scaled = ((scaled - 1) * prob) >> 8;
+    split = 1 + scaled;
+
+    if (*pcount < 0)
+        vp8dx_fill_bits(bufptr, bufend, pvalue, pcount);
+
+    value = *pvalue;
+    count = *pcount;
+
+    bigsplit = (VP8_BD_VALUE)split << (VP8_BD_VALUE_SIZE - 8);
+
+    range = split;
+
+    if (value >= bigsplit)
+    {
+        range = *prange - split;
+        value = value - bigsplit;
+        bit = 1;
+    }
+
+    {
+        unsigned int norm = __cntlzw(range);
+        unsigned int shift = (norm - 24) & 7;
+        range <<= shift;
+        value <<= shift;
+        count -= shift;
+    }
+    *pvalue = value;
+    *pcount = count;
+    *prange = range;
+
+    return bit;
+}
+
 #define VP8GetBit(br, prob) \
-    vp8dx_read_bool(&bufptr, bufend, &value, &count, &range, prob)
+    ReadBit(&bufptr, bufend, &value, &count, &range, prob)
 #define NUM_PROBAS  11
 #define NUM_CTX  3
 
