@@ -376,6 +376,7 @@ public:
 
     virtual ~Track();
 
+    static void* operator new(size_t size) { return Alloc(size); }
     static void operator delete(void* ptr) { Free(ptr); }
 
     Segment* const m_pSegment;
@@ -651,6 +652,7 @@ class CuePoint
     CuePoint(long, long long);
     ~CuePoint();
 
+    static void* operator new(size_t size) { return Alloc(size); }
     static void operator delete(void* ptr) { Free(ptr); }
 
     CuePoint(const CuePoint&);
