@@ -34,7 +34,7 @@ bool Codec_VP8::Init(const vpx_codec_dec_cfg_t* config)
 
     if (error != VPX_CODEC_OK)
     {
-        DECODER_LOG(LogLevel_Error, "WebM vpx error: %s", vpx_codec_err_to_string(error));
+        DECODER_LOG(LogLevel_Low, "WebM vpx error: %s", vpx_codec_err_to_string(error));
         return false;
     }
 
@@ -50,7 +50,7 @@ void Codec_VP8::Shutdown()
 
         vpx_codec_err_t error = vpx_codec_destroy(&m_codec);
         if (error != VPX_CODEC_OK)
-            DECODER_LOG(LogLevel_Error, "WebM vpx error: %s", vpx_codec_err_to_string(error));
+            DECODER_LOG(LogLevel_Low, "WebM vpx error: %s", vpx_codec_err_to_string(error));
         m_initialized = false;
     }
 }
@@ -63,7 +63,7 @@ bool Codec_VP8::Decode(const unsigned char* data, unsigned int size)
 
     if (error != VPX_CODEC_OK)
     {
-        DECODER_LOG(LogLevel_Error, "WebM vpx error: %s", vpx_codec_err_to_string(error));
+        DECODER_LOG(LogLevel_Low, "WebM vpx error: %s", vpx_codec_err_to_string(error));
         return false;
     }
 

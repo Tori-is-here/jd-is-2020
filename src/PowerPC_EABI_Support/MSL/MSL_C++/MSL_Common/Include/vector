@@ -287,6 +287,14 @@ public:
 
     using base::clear;
 
+    void push_back_grow(const T& x, __fast_tag);
+    T* erase(T* first, T* last, __fast_tag);
+    T* erase(T* pos, __fast_tag);
+    T* insert(T* pos, const T& x, __fast_tag);
+    void allocate_for(size_t n, size_t c);
+    void allocate_for(size_t, size_t c, __fast_tag t);
+    T* move_around(T* old, size_t at, size_t n, size_t old_cap);
+
     size_t size() const { return base::size_; }
     bool empty() const { return base::size_ == 0; }
     T* begin() { return base::begin_; }
@@ -351,14 +359,12 @@ public:
     }
 
     T* insert(T* pos, const T& x) { return insert(pos, x, __fast_tag()); }
-    T* insert(T* pos, const T& x, __fast_tag);
 
     T* erase(T* pos) { return erase(pos, __fast_tag()); }
-    T* erase(T* pos, __fast_tag);
+    T* erase(T* first, T* last) { return erase(first, last, __fast_tag()); }
 
 private:
     // Moves the old elements over, leaving n places free at an index
-    T* move_around(T* old, size_t at, size_t n, size_t old_cap);
 
     void append_default(size_t n) { append_default(n, __fast_tag()); }
     void append_default(size_t n, __fast_tag)
@@ -381,7 +387,6 @@ private:
     }
 
     void push_back_grow(const T& x) { push_back_grow(x, __fast_tag()); }
-    void push_back_grow(const T& x, __fast_tag);
 
     bool grow_in_place(size_t n);
     bool grow_in_place(size_t n, size_t& c)
@@ -392,8 +397,6 @@ private:
 
     void reallocate(size_t n, size_t c);
 
-    void allocate_for(size_t n, size_t c);
-    void allocate_for(size_t, size_t c, __fast_tag t);
 
     size_t grow_by(size_t n);
 
@@ -482,6 +485,17 @@ void __vector_imp<T, A>::reallocate(size_t n, size_t c)
         cap() = 0;
     }
     allocate_for(n, c);
+}
+
+template <class T, class A>
+T* __vector_imp<T, A>::erase(T* first, T* last, __fast_tag)
+{
+    if (first != last)
+    {
+        memmove(first, last, (end() - last) * sizeof(T));
+        base::size_ -= last - first;
+    }
+    return first;
 }
 
 template <class T, class A>
@@ -615,6 +629,7 @@ public:
     __typeof__(*(P)0)& operator*() const { return *p_; }
     P operator->() const { return p_; }
     __wrap_iterator& operator++() { ++p_; return *this; }
+    __wrap_iterator operator++(int) { __wrap_iterator i = *this; ++p_; return i; }
     __wrap_iterator& operator--() { --p_; return *this; }
     __wrap_iterator& operator+=(ptrdiff_t n);
     __wrap_iterator operator+(ptrdiff_t n) const { __wrap_iterator i = *this; return i += n; }
@@ -665,6 +680,7 @@ public:
     const_iterator end() const { return make_iter(base::end()); }
     iterator insert(iterator pos, const T& x) { return make_iter(base::insert(pos.base(), x)); }
     iterator erase(iterator pos) { return make_iter(base::erase(pos.base())); }
+    iterator erase(iterator first, iterator last) { return make_iter(base::erase(first.base(), last.base())); }
     using base::operator[];
     using base::push_back;
     using base::back;

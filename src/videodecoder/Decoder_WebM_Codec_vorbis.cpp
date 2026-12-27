@@ -64,7 +64,7 @@ static bool ConvertHeaderDataToPackets(HeaderPacket* packets, const unsigned cha
     }
     else
     {
-        DECODER_LOG(LogLevel_Warning, "Unexpected number of header packets in webm file. Expected 2, found %d", count);
+        DECODER_LOG(LogLevel_Medium, "Unexpected number of header packets in webm file. Expected 2, found %d", count);
     }
 
     return result;
@@ -109,7 +109,7 @@ bool Codec_Vorbis::Init(const unsigned char* header, unsigned int size)
         }
         else
         {
-            DECODER_LOG(LogLevel_Warning, "WebM video contains audio track but no audio header!");
+            DECODER_LOG(LogLevel_Medium, "WebM video contains audio track but no audio header!");
         }
 
         m_initialized = result;
@@ -178,7 +178,7 @@ bool Codec_Vorbis::ReleaseFrame(AudioFrame* frame)
 void Codec_Vorbis::OnSeek()
 {
     if (m_initialized && vorbis_synthesis_restart(&m_dsp) != 0)
-        DECODER_LOG(LogLevel_Error, "Couldn't restart vorbis dsp.");
+        DECODER_LOG(LogLevel_Low, "Couldn't restart vorbis dsp.");
 }
 
 }  // namespace videodecoder

@@ -67,7 +67,7 @@ T* copy_backward(const T* first, const T* last, T* out)
 }
 
 template <class I, class T>
-I find(I first, I last, const T& value)
+inline I find(I first, I last, const T& value)
 {
     goto test;
 next:
@@ -75,6 +75,19 @@ next:
 test:
     if (first != last)
         if (*first != value)
+            goto next;
+    return first;
+}
+
+template <class I, class P>
+inline I find_if(I first, I last, P pred)
+{
+    goto test;
+next:
+    ++first;
+test:
+    if (first != last)
+        if (!pred(*first))
             goto next;
     return first;
 }

@@ -125,7 +125,7 @@ void DecoderCommandExecutor::ExecuteCommands()
             break;
         default:
             // The two sides were built from different versions
-            DECODER_LOG(LogLevel_Error, "Unknown decoder command received. Does the implementation need an update?");
+            DECODER_LOG(LogLevel_Low, "Unknown decoder command received. Does the implementation need an update?");
             break;
         }
     }

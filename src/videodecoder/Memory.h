@@ -71,10 +71,10 @@ inline void Free(void* ptr)
 }
 
 // Allocates a container's memory
-template <class T>
+template <class T, int Tag = MemoryTag_Container>
 class Allocator {
 public:
-    template <class U> struct rebind { typedef Allocator<U> other; };
+    template <class U> struct rebind { typedef Allocator<U, Tag> other; };
 
 
     size_t max_size() const
@@ -83,7 +83,7 @@ public:
         return bytes / sizeof(T);
     }
 
-    T* allocate(size_t n) { return static_cast<T*>(Alloc(n * sizeof(T), MemoryTag_Container)); }
+    T* allocate(size_t n) { return static_cast<T*>(Alloc(n * sizeof(T), Tag)); }
 
     void deallocate(T* p, size_t)
     {
@@ -94,6 +94,16 @@ public:
     void construct(T* p, const T& x) { new (p) T(x); }
     void destroy(T* p) { p->~T(); }
 };
+
+// Destroys an object made with new and Alloc
+template <class T>
+void Delete(T* p, const char* file, int line)
+{
+    if (p) {
+        p->~T();
+        Free(p, file, line);
+    }
+}
 
 }  // namespace videodecoder
 
