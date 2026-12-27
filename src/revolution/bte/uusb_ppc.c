@@ -55,16 +55,15 @@ static tUUSB usb __attribute__((aligned(32)));
 static u8 __uusb_ppc_stack1[0x1000] __attribute__((aligned(32)));
 static u8 __uusb_ppc_stack2[0x1000] __attribute__((aligned(32)));
 
-static UINT8 uusb_opened;
-static UINT8 uusb_registered;
-
 volatile BOOL wait4hci = TRUE;
 IOSFd __ntd_ios_file_descriptor = -1;
-u32 __ntd_ohci;
-u32 __ntd_ohci_init_flag;
-static u8 __ntd_vid_pid_specified;
-u32 __ntd_vid;
 u32 __ntd_pid;
+u32 __ntd_vid;
+static u8 __ntd_vid_pid_specified;
+u32 __ntd_ohci_init_flag;
+u32 __ntd_ohci;
+static UINT8 uusb_registered;
+static UINT8 uusb_opened;
 
 static void uusb_ReadIntrDataCB(IOSError result, void* p_arg);
 static void uusb_ReadBulkDataCB(IOSError result, void* p_arg);
@@ -131,6 +130,7 @@ static inline void uusb_IssueBulkRead(void) {
 
 static void uusb_ReadIntrDataCB(IOSError result, void* p_arg) {
     BT_HDR* p_msg;
+    void* p_none;
     BT_HDR* p_buf = (BT_HDR*)p_arg;
 
     usb.intr_pending = FALSE;
@@ -142,7 +142,8 @@ static void uusb_ReadIntrDataCB(IOSError result, void* p_arg) {
         return;
     }
 
-    if (p_buf != NULL) {
+    p_none = NULL;
+    if (p_buf != p_none) {
         if (result <= 0) {
             GKI_freebuf(p_buf);
         } else {
@@ -249,9 +250,11 @@ static inline IOSError uusb_OpenDevice(UINT32 vid, UINT32 pid) {
     IOSError result;
 
     if (__ntd_ohci_init_flag == TRUE) {
-        if (__ntd_ohci == 0) {
+        u32 ohci = __ntd_ohci;
+
+        if (ohci == 0) {
             result = IUSB_OpenDeviceIds("oh0", vid, pid, &usb.fd);
-        } else if (__ntd_ohci == 1) {
+        } else if (ohci == 1) {
             result = IUSB_OpenDeviceIds("oh1", vid, pid, &usb.fd);
         }
     } else {

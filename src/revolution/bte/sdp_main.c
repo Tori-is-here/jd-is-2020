@@ -84,6 +84,7 @@ void sdp_init (void)
     memset (&sdp_cb, 0, sizeof (tSDP_CB));
 
     /* Initialize the L2CAP configuration. We only care about MTU and flush */
+    sdp_cb.l2cap_my_cfg.flush_to_present  = FALSE;      /* set again below, but needed to match */
     sdp_cb.l2cap_my_cfg.mtu_present       = TRUE;
     sdp_cb.l2cap_my_cfg.mtu               = SDP_MTU_SIZE;
     sdp_cb.l2cap_my_cfg.flush_to_present  = TRUE;
