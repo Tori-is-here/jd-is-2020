@@ -51,11 +51,11 @@ void InStream_MPD::Release()
     Delete(this, __FILE__, __LINE__);
 }
 
-int InStream_MPD::Unk14()
+int InStream_MPD::IsOpen()
 {
     if (m_representations.empty())
         return 0;
-    return m_representations[0].m_stream->Unk14();
+    return m_representations[0].m_stream->IsOpen();
 }
 
 long long InStream_MPD::GetSize()

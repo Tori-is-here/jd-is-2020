@@ -26,9 +26,9 @@ public:
     InStream_MPD(MPD* mpd, InStreamCreator* factory);
 
     virtual void Release();
-    virtual int Unk0C() { return 0; }
-    virtual void Unk10() {}
-    virtual int Unk14();
+    virtual int Open() { return 0; }
+    virtual void Close() {}
+    virtual int IsOpen();
     virtual long long GetSize();
     virtual bool Seek(long long) { return false; }
     virtual bool Read(void*, long long, long long*) { return false; }
@@ -39,9 +39,9 @@ public:
     virtual void Unk34();
     virtual bool Unk38();
     virtual unsigned long long Unk3C() { return 0; }
-    virtual int Unk40() { return 0; }
+    virtual unsigned int Unk40(int) { return 0; }
     virtual int Unk44() { return 0; }
-    virtual bool Unk48() { return true; }
+    virtual bool IsAdaptive() { return true; }
     virtual void GetError(DecoderError& error) const;
     virtual ~InStream_MPD();
 

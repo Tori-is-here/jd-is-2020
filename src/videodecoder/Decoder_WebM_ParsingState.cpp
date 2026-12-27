@@ -147,7 +147,7 @@ void ParsingState::Clear()
 {
     m_segment = NULL;
     m_block = NULL;
-    m_unkC = false;
+    m_endOfFile = false;
 }
 
 }  // namespace videodecoder

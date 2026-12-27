@@ -35,7 +35,7 @@ Decoder_WebM_Parser::Decoder_WebM_Parser() : m_stream(NULL)
 
 bool Decoder_WebM_Parser::Init(InStream* stream, const DecoderConfig* config)
 {
-    if (stream->Unk48())
+    if (stream->IsAdaptive())
         m_stream = new (Alloc(sizeof(Decoder_WebM_StreamAdaptive), GetDefaultAlignment(), __FILE__, __LINE__, MemoryTag_Cache)) Decoder_WebM_StreamAdaptive;
     else
         m_stream = new (Alloc(sizeof(Decoder_WebM_StreamClassic), GetDefaultAlignment(), __FILE__, __LINE__, MemoryTag_Cache)) Decoder_WebM_StreamClassic;
@@ -352,7 +352,7 @@ bool Decoder_WebM_Parser::DoSeek(int frame, int* found, bool unk)
 {
     DECODER_ASSERT(m_stream->GetCues(), "Cannot seek because segment has no cues!");
     m_state.m_endOfStream = false;
-    switch (m_stream->Seek(frame, unk, m_tracks[TrackType_Video].m_number, found))
+    switch (m_stream->DoSeek(frame, unk, m_tracks[TrackType_Video].m_number, found))
     {
     case Decoder_WebM_Stream::SeekResult_Ok:
         m_state.m_track = DoParse(true);

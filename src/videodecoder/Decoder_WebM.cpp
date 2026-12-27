@@ -278,7 +278,7 @@ void Decoder_WebM::Decode()
         {
             ScopedProfiler profiler(m_consumer, ProfilerEvent_Parse);
             bool parsed = true;
-            if (!m_parser.Unk48())
+            if (!m_parser.IsEndOfStream())
                 parsed = m_parser.AdvanceToNextFrame();
             if (m_parser.GetTrack() == TrackType_None && parsed)
                 Pause();
@@ -499,7 +499,7 @@ Decoder_WebM::DecodeResult Decoder_WebM::DecodeAndShowFrame(double time, int fra
 
     ClientProfiler* profiler = m_consumer->GetProfiler();
     if (profiler)
-        profiler->SetValue(ProfilerEvent_Stream, m_parser.Unk3C());
+        profiler->SetValue(ProfilerEvent_Stream, m_parser.GetBufferedPercent());
     return result;
 }
 

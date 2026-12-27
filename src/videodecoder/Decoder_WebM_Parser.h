@@ -43,19 +43,20 @@ public:
     virtual void Shutdown() = 0;
     virtual void Update() = 0;
     virtual bool AdvanceToNextBlock() = 0;
-    virtual SeekResult Seek(int frame, bool unk, int track, int* found) = 0;
-    virtual const mkvparser::Segment* GetSegment() = 0;
-    virtual void Unk24() = 0;
+    virtual SeekResult DoSeek(int frame, bool unk, int track, int* found) = 0;
+    virtual mkvparser::Segment* GetSegment() = 0;
+    virtual const mkvparser::Segment* GetSegment() const = 0;
     virtual const mkvparser::Cues* GetCues() = 0;
     virtual const mkvparser::BlockEntry* GetCurrentBlock() = 0;
     virtual void Resume() = 0;
     virtual void Pause() = 0;
     virtual bool CanSeek() = 0;
-    virtual int Unk3C() = 0;
+    virtual int GetBufferedPercent() = 0;
     virtual const char* GetName() = 0;
     virtual bool IsStarving() = 0;
-    virtual bool Unk48() = 0;
+    virtual bool IsEndOfStream() = 0;
     virtual mkvparser::IMkvReader* GetReader() = 0;
+    virtual const mkvparser::IMkvReader* GetReader() const = 0;
 };
 
 class Decoder_WebM_Parser {
@@ -84,9 +85,9 @@ public:
     void Resume() { m_stream->Resume(); }
     void Pause() { m_stream->Pause(); }
     bool CanSeek() { return m_stream->CanSeek(); }
-    int Unk3C() { return m_stream->Unk3C(); }
+    int GetBufferedPercent() { return m_stream->GetBufferedPercent(); }
     bool IsStarving() { return m_stream->IsStarving(); }
-    bool Unk48() { return m_stream->Unk48(); }
+    bool IsEndOfStream() { return m_stream->IsEndOfStream(); }
 
     double GetTime() const { return m_state.m_time; }
     int GetTrack() const { return m_state.m_track; }

@@ -22,7 +22,7 @@ VideoClipStreamingControl::VideoClipStreamingControl(const DecoderHandle& handle
 
 void VideoClipStreamingControl::Update(CommandList& commands)
 {
-    if (m_state != State_Done && m_stream->Unk14())
+    if (m_state != State_Done && m_stream->IsOpen())
     {
         if (m_state == State_Playing && !m_stream->Unk38())
             m_state = State_Done;

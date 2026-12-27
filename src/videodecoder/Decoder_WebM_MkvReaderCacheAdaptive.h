@@ -26,111 +26,13 @@ public:
     void Update();
 
     // Reads data that was prefetched
-    bool Read(long long position, void* data, long long size)
-    {
-        if (m_line && m_line->Contains(position, size) && m_line->IsLoaded())
-        {
-            const unsigned char* source = static_cast<unsigned char*>(m_line->m_buffer->GetData()) + (position - m_line->m_position);
-            memcpy(data, source, size);
-            return true;
-        }
-        return ReadImpl(position, data, size);
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    bool Read(long long position, void* data, long long size);
 
     // Gives a pointer to the data, which stays valid until it is unlocked
-    bool LockRead(long long position, const unsigned char** data, long long size)
-    {
-        DECODER_ASSERT(!m_pool.GetLockedLine(), "2 calls to LockRead() without calling UnlockRead()!");
-        bool result;
-        if (m_line && m_line->Contains(position, size) && m_line->IsLoaded())
-        {
-            m_pool.LockLine(m_line);
-            *data = static_cast<unsigned char*>(m_line->m_buffer->GetData()) + (position - m_line->m_position);
-            result = true;
-        }
-        else
-            result = LockReadImpl(position, data, size);
-        return result;
-    }
-
-
-
-
-
-
-
-
+    bool LockRead(long long position, const unsigned char** data, long long size);
 
     // Returns whether the pointer came from the last LockRead()
-    bool UnLockRead(const unsigned char* data)
-    {
-        DECODER_ASSERT(m_pool.GetLockedLine(), "Call to UnlockRead() without calling LockRead()!");
-        bool result = false;
-        Line* line = m_pool.GetLockedLine();
-        if (line)
-        {
-            result = line->HasPointer(data);
-            m_pool.UnlockLine();
-        }
-        return result;
-    }
+    bool UnLockRead(const unsigned char* data);
 
 private:
     typedef Decoder_WebM_MkvReaderCacheLinePool<AdaptiveCacheBufferAllocator> LinePool;
@@ -154,6 +56,81 @@ private:
     Requests m_freeRequests;
     Requests m_requests;
 };
+
+inline bool Decoder_WebM_MkvReaderCacheAdaptive::Read(long long position, void* data, long long size)
+{
+    if (m_line && m_line->Contains(position, size) && m_line->IsLoaded())
+    {
+        const unsigned char* source = static_cast<unsigned char*>(m_line->m_buffer->GetData()) + (position - m_line->m_position);
+        memcpy(data, source, size);
+        return true;
+    }
+    return ReadImpl(position, data, size);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline bool Decoder_WebM_MkvReaderCacheAdaptive::LockRead(long long position, const unsigned char** data, long long size)
+{
+    DECODER_ASSERT(!m_pool.GetLockedLine(), "2 calls to LockRead() without calling UnlockRead()!");
+    bool result;
+    if (m_line && m_line->Contains(position, size) && m_line->IsLoaded())
+    {
+        m_pool.LockLine(m_line);
+        *data = static_cast<unsigned char*>(m_line->m_buffer->GetData()) + (position - m_line->m_position);
+        result = true;
+    }
+    else
+        result = LockReadImpl(position, data, size);
+    return result;
+}
+
+
+
+
+
+
+
+
+
+
+inline bool Decoder_WebM_MkvReaderCacheAdaptive::UnLockRead(const unsigned char* data)
+{
+    DECODER_ASSERT(m_pool.GetLockedLine(), "Call to UnlockRead() without calling LockRead()!");
+    bool result = false;
+    Line* line = m_pool.GetLockedLine();
+    if (line)
+    {
+        result = line->HasPointer(data);
+        m_pool.UnlockLine();
+    }
+    return result;
+}
 
 }  // namespace videodecoder
 

@@ -216,32 +216,32 @@ public:
     }
 
 
+    void GetLineCounts(int& total, int& loaded) const
+    {
+        total = m_lineCount;
+        loaded = 0;
+        for (const_iterator i = m_lines.begin(), end = m_lines.end(); i != end; ++i)
+            if (!(*i)->m_request)
+                ++loaded;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    bool IsLoaded(long long position, long long size, long long end) const
+    {
+        long long remaining = size;
+        long long current = position;
+        while (remaining > 0 && current < end)
+        {
+            std::pair<const_iterator, bool> found = FindLine(current);
+            if (!found.second || !(*found.first)->Contains(current) || !(*found.first)->IsLoaded())
+                break;
+            long long offset = current - (*found.first)->m_position;
+            long long available = (*found.first)->m_buffer->GetSize() - offset;
+            unsigned int count = std::min(remaining, available);
+            remaining -= count;
+            current += count;
+        }
+        return remaining == 0;
+    }
 
     void LockLine(Line* _line)
     {

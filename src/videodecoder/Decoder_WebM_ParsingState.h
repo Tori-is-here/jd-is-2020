@@ -17,7 +17,7 @@ public:
 
     mkvparser::Segment* m_segment;
     const mkvparser::BlockEntry* m_block;
-    bool m_unkC;
+    bool m_endOfFile;
 
 private:
     bool LoadCues();

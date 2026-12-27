@@ -17,9 +17,9 @@ struct DecoderError {
 class InStream {
 public:
     virtual void Release() = 0;
-    virtual int Unk0C() = 0;
-    virtual void Unk10() = 0;
-    virtual int Unk14() = 0;
+    virtual int Open() = 0;
+    virtual void Close() = 0;
+    virtual int IsOpen() = 0;
     virtual long long GetSize() = 0;
     virtual bool Seek(long long position) = 0;
     virtual bool Read(void* data, long long size, long long* read) = 0;
@@ -31,9 +31,9 @@ public:
     virtual void Unk34() = 0;
     virtual bool Unk38() = 0;
     virtual unsigned long long Unk3C() = 0;
-    virtual int Unk40() = 0;
+    virtual unsigned int Unk40(int unk) = 0;
     virtual int Unk44() = 0;
-    virtual bool Unk48() = 0;
+    virtual bool IsAdaptive() = 0;
     virtual void GetError(DecoderError& error) const = 0;
 
 protected:
