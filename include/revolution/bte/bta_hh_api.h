@@ -26,18 +26,6 @@
 /*****************************************************************************
 **  Constants and Type Definitions
 *****************************************************************************/
-#ifndef BTA_HH_DEBUG
-#define BTA_HH_DEBUG    FALSE
-#endif
-
-#ifndef BTA_HH_SSR_MAX_LATENCY_DEF
-#define BTA_HH_SSR_MAX_LATENCY_DEF  1600
-#endif
-
-#ifndef BTA_HH_SSR_MIN_TOUT_DEF
-#define BTA_HH_SSR_MIN_TOUT_DEF     2
-#endif
-
 /* BTA HID Host callback events */
 #define BTA_HH_ENABLE_EVT       0       /* HH enabled */
 #define BTA_HH_DISABLE_EVT      1       /* HH disabled */
@@ -53,13 +41,10 @@
 #define BTA_HH_ADD_DEV_EVT      11      /* Add Device callback */
 #define BTA_HH_RMV_DEV_EVT      12      /* remove device finished */
 #define BTA_HH_VC_UNPLUG_EVT    13      /* virtually unplugged */
-#define BTA_HH_UPDATE_UCD_EVT   14
-#define BTA_HH_API_ERR_EVT      15      /* API error is caught */
+#define BTA_HH_API_ERR_EVT      14      /* API error is caught */
+#define BTA_HH_ACL_Q_INFO_EVT   15      /* ACL queue information */
 
 typedef UINT16 tBTA_HH_EVT;
-
-/* defined the minimum offset */
-#define BTA_HH_MIN_OFFSET       L2CAP_MIN_OFFSET+1
 
 #define BTA_HH_MAX_KNOWN        HID_HOST_MAX_DEVICES
 /* invalid device handle */
@@ -162,23 +147,8 @@ enum
 };
 typedef UINT8 tBTA_HH_TRANS_CTRL_TYPE;
 
-typedef tHID_DEV_DSCP_INFO tBTA_HH_DEV_DESCR;
-
-/* id DI is not existing in remote device, vendor_id in tBTA_HH_DEV_DSCP_INFO will be set to 0xffff */
-#define BTA_HH_VENDOR_ID_INVALID       0xffff
-
-
 /* report descriptor information */
-typedef struct
-{
-    UINT16              vendor_id;      /* vendor ID */
-    UINT16              product_id;     /* product ID */
-    UINT16              version;        /* version */
-    UINT16              ssr_max_latency;    /* SSR max latency */
-    UINT16              ssr_min_tout;       /* SSR min timeout */
-    UINT8               ctry_code;      /*Country Code.*/
-    tBTA_HH_DEV_DESCR   descriptor;
-}tBTA_HH_DEV_DSCP_INFO;
+typedef tHID_DEV_DSCP_INFO tBTA_HH_DEV_DESCR;
 
 /* callback event data for BTA_HH_OPEN_EVT */
 typedef struct
@@ -247,11 +217,31 @@ typedef struct
     union
     {
         tBTA_HH_PROTO_MODE      proto_mode; /* GET_PROTO_EVT :protocol mode */
-        BT_HDR                  *p_rpt_data;   /* GET_RPT_EVT   : report data  */
+        BT_HDR                  rpt_data;   /* GET_RPT_EVT   : header of the report */
         UINT8                   idle_rate;  /* GET_IDLE_EVT  : idle rate    */
     }               rsp_data;
 
 }tBTA_HH_HSDATA;
+
+/* devices reported by BTA_HH_ACL_Q_INFO_EVT */
+#define BTA_HH_MAX_ACL_Q_INFO   4
+
+/* packets of a connected device */
+typedef struct
+{
+    UINT8           handle;                 /* device handle */
+    UINT16          num_queued;             /* packets waiting to be sent */
+    UINT16          num_not_acked;          /* packets sent but not acknowledged */
+} tBTA_HH_ACL_Q_DEV;
+
+/* callback event data for BTA_HH_ACL_Q_INFO_EVT */
+typedef struct
+{
+    UINT16              xmit_window;        /* packets that can be sent now on all links */
+    UINT16              num_acl_bufs;       /* ACL buffers of the controller */
+    UINT16              num_devices;        /* devices in the list */
+    tBTA_HH_ACL_Q_DEV   dev[BTA_HH_MAX_ACL_Q_INFO];
+} tBTA_HH_ACL_Q_INFO;
 
 /* union of data associated with HD callback */
 typedef union
@@ -264,11 +254,12 @@ typedef union
                                                    BTA_HH_SET_IDLE_EVT  */
 
     tBTA_HH_STATUS          status;             /* BTA_HH_ENABLE_EVT */
-    tBTA_HH_DEV_DSCP_INFO   dscp_info;          /* BTA_HH_GET_DSCP_EVT */
+    tBTA_HH_DEV_DESCR       dscp_info;          /* BTA_HH_GET_DSCP_EVT */
     tBTA_HH_HSDATA          hs_data;            /* GET_ transaction callback
                                                    BTA_HH_GET_RPT_EVT
                                                    BTA_HH_GET_PROTO_EVT
                                                    BTA_HH_GET_IDLE_EVT */
+    tBTA_HH_ACL_Q_INFO      acl_q_info;         /* BTA_HH_ACL_Q_INFO_EVT */
 } tBTA_HH;
 
 /* BTA HH callback function */
@@ -293,7 +284,7 @@ extern "C"
 ** Returns          void
 **
 *******************************************************************************/
-BTA_API extern void BTA_HhEnable(tBTA_SEC sec_mask, BOOLEAN ucd_enabled, tBTA_HH_CBACK *p_cback);
+BTA_API extern void BTA_HhEnable(tBTA_SEC sec_mask, tBTA_HH_CBACK *p_cback);
 
 /*******************************************************************************
 **
@@ -333,85 +324,6 @@ BTA_API extern void BTA_HhClose(UINT8 dev_handle);
 
 /*******************************************************************************
 **
-** Function         BTA_HhSetProtoMode
-**
-** Description      This function set the protocol mode at specified HID handle
-**
-** Returns          void
-**
-*******************************************************************************/
-BTA_API extern void BTA_HhSetProtoMode(UINT8 handle, tBTA_HH_PROTO_MODE t_type);
-
-/*******************************************************************************
-**
-** Function         BTA_HhGetProtoMode
-**
-** Description      This function get the protocol mode of a specified HID device.
-**
-** Returns          void
-**
-*******************************************************************************/
-BTA_API extern void BTA_HhGetProtoMode(UINT8 dev_handle);
-/*******************************************************************************
-**
-** Function         BTA_HhSetReport
-**
-** Description      send SET_REPORT to device.
-**
-** Returns          void
-**
-*******************************************************************************/
-BTA_API extern void BTA_HhSetReport(UINT8 dev_handle, tBTA_HH_RPT_TYPE r_type,
-                                        BT_HDR *p_data);
-
-/*******************************************************************************
-**
-** Function         BTA_HhGetReport
-**
-** Description      Send a GET_REPORT to HID device.
-**
-** Returns          void
-**
-*******************************************************************************/
-BTA_API extern void BTA_HhGetReport(UINT8 dev_handle, tBTA_HH_RPT_TYPE r_type,
-                                    UINT8 rpt_id, UINT16 buf_size);
-/*******************************************************************************
-**
-** Function         BTA_HhSendCtrl
-**
-** Description      Send HID_CONTROL request to a HID device.
-**
-** Returns          void
-**
-*******************************************************************************/
-BTA_API extern void BTA_HhSendCtrl(UINT8 dev_handle,
-                                   tBTA_HH_TRANS_CTRL_TYPE c_type);
-
-/*******************************************************************************
-**
-** Function         BTA_HhSetIdle
-**
-** Description      send SET_IDLE to device.
-**
-** Returns          void
-**
-*******************************************************************************/
-BTA_API extern void BTA_HhSetIdle(UINT8 dev_handle, UINT16 idle_rate);
-
-
-/*******************************************************************************
-**
-** Function         BTA_HhGetIdle
-**
-** Description      Send a GET_IDLE from HID device.
-**
-** Returns          void
-**
-*******************************************************************************/
-BTA_API extern void BTA_HhGetIdle(UINT8 dev_handle);
-
-/*******************************************************************************
-**
 ** Function         BTA_HhSendData
 **
 ** Description      Send DATA transaction to a HID device.
@@ -419,18 +331,7 @@ BTA_API extern void BTA_HhGetIdle(UINT8 dev_handle);
 ** Returns          void
 **
 *******************************************************************************/
-BTA_API extern void BTA_HhSendData(UINT8 dev_handle, BD_ADDR dev_bda, BT_HDR  *p_buf);
-
-/*******************************************************************************
-**
-** Function         BTA_HhGetDscpInfo
-**
-** Description      Get report descriptor of the device
-**
-** Returns          void
-**
-*******************************************************************************/
-BTA_API extern void BTA_HhGetDscpInfo(UINT8 dev_handle);
+BTA_API extern void BTA_HhSendData(UINT8 dev_handle, BT_HDR *p_buf);
 
 /*******************************************************************************
 **
@@ -446,7 +347,7 @@ BTA_API extern void BTA_HhGetDscpInfo(UINT8 dev_handle);
 *******************************************************************************/
 BTA_API extern void BTA_HhAddDev(BD_ADDR bda, tBTA_HH_ATTR_MASK attr_mask,
                                  UINT8 sub_class, UINT8 app_id,
-                                 tBTA_HH_DEV_DSCP_INFO dscp_info);
+                                 tBTA_HH_DEV_DESCR dscp_info);
 /*******************************************************************************
 **
 ** Function         BTA_HhRemoveDev
@@ -459,20 +360,15 @@ BTA_API extern void BTA_HhAddDev(BD_ADDR bda, tBTA_HH_ATTR_MASK attr_mask,
 BTA_API extern void BTA_HhRemoveDev(UINT8 dev_handle );
 /*******************************************************************************
 **
-**              Parsing Utility Functions
+** Function         BTA_HhGetAclQueueInfo
 **
-*******************************************************************************/
-/*******************************************************************************
-**
-** Function         BTA_HhParseBootRpt
-**
-** Description      This utility function parse a boot mode report.
+** Description      Ask how many packets are waiting to be sent to each connected
+**                  device. The answer is BTA_HH_ACL_Q_INFO_EVT.
 **
 ** Returns          void
 **
 *******************************************************************************/
-BTA_API extern void BTA_HhParseBootRpt(tBTA_HH_BOOT_RPT *p_data, UINT8 *p_report,
-                                       UINT16 report_len);
+BTA_API extern void BTA_HhGetAclQueueInfo(void);
 
 #ifdef __cplusplus
 }

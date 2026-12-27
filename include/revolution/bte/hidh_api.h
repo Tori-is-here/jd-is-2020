@@ -40,8 +40,6 @@ enum {
 #define HID_BATTERY_POWER        0x0010
 #define HID_REMOTE_WAKE          0x0020
 #define HID_SUP_TOUT_AVLBL       0x0040
-#define HID_SSR_MAX_LATENCY      0x0080
-#define HID_SSR_MIN_TOUT         0x0100
 
 #define HID_SEC_REQUIRED         0x8000
 

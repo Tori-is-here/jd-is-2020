@@ -93,6 +93,8 @@
 #define BTM_DISC_DURING_RS          FALSE
 
 /* Service discovery */
+#define HID_HOST_MAX_DEVICES        16
+#define HID_HOST_MAX_CONN_RETRY     0
 #define SDP_MAX_ATTR_LEN            80
 #define SDP_MAX_ATTR_FILTERS        12
 #define SDP_MAX_PAD_LEN             350

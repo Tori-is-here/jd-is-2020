@@ -829,6 +829,7 @@ revolution/bte/uusb_ppc.c:
 revolution/bte/bta_dm_cfg.c:
 	.rodata     start:0x806A5040 end:0x806A50D0
 	.sdata      start:0x8072ACE0 end:0x8072ACF8
+	.sbss2      start:0x80732060 end:0x80732068
 
 revolution/bte/bta_hh_cfg.c:
 	.rodata     start:0x806A50D0 end:0x806A50E0
@@ -864,6 +865,7 @@ revolution/bte/btu_task1.c:
 
 revolution/bte/bd.c:
 	.text       start:0x80093B34 end:0x80093C08
+	.sbss2      start:0x80732068 end:0x80732070
 
 revolution/bte/bta_sys_conn.c:
 	.text       start:0x80093C08 end:0x80093E5C

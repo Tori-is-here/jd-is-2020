@@ -275,10 +275,6 @@
 #define LINUX_GKI_INCLUDED  TRUE
 #endif
 
-#ifndef BTA_SYS_TIMER_PERIOD
-#define BTA_SYS_TIMER_PERIOD  100
-#endif
-
 #ifndef GKI_SHUTDOWN_EVT
 #define GKI_SHUTDOWN_EVT  APPL_EVT_7
 #endif
@@ -377,10 +373,6 @@
 
 #ifndef PBAP_ZERO_VCARD_IN_DB
 #define PBAP_ZERO_VCARD_IN_DB  FALSE
-#endif
-
-#ifndef BTA_DM_SDP_DB_SIZE
-#define BTA_DM_SDP_DB_SIZE  8000
 #endif
 
 #ifndef FTS_REJECT_INVALID_OBEX_SET_PATH_REQ
@@ -1027,10 +1019,6 @@ and USER_HW_DISABLE_API macros */
 * MINOR_CLASS:0x0C - SMART_PHONE
 *
 */
-#ifndef BTA_DM_COD
-#define BTA_DM_COD {0x5A, 0x02, 0x0C}
-#endif
-
 /* The number of SCO links. */
 #ifndef BTM_MAX_SCO_LINKS
 #define BTM_MAX_SCO_LINKS           2

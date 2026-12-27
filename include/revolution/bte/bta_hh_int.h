@@ -55,6 +55,7 @@ enum
     /* not handled by execute state machine */
     BTA_HH_API_ENABLE_EVT,
     BTA_HH_API_DISABLE_EVT,
+    BTA_HH_API_GET_ACL_Q_EVT,
     BTA_HH_DISC_CMPL_EVT
 };
 typedef UINT16 tBTA_HH_INT_EVT;         /* HID host internal events */
@@ -64,10 +65,6 @@ typedef UINT16 tBTA_HH_INT_EVT;         /* HID host internal events */
 /* event used to map between BTE event and BTA event */
 #define BTA_HH_FST_TRANS_CB_EVT         BTA_HH_GET_RPT_EVT
 #define BTA_HH_FST_BTE_TRANS_EVT        HID_TRANS_GET_REPORT
-
-/* sub event code used for device maintainence API call */
-#define BTA_HH_ADD_DEV          0
-#define BTA_HH_REMOVE_DEV       1
 
 /* state machine states */
 enum
@@ -123,7 +120,7 @@ typedef struct
     UINT16              sub_event;
     UINT8               sub_class;
     UINT8               app_id;
-    tBTA_HH_DEV_DSCP_INFO      dscp_info;
+    tBTA_HH_DEV_DESCR   dscp_info;
 }tBTA_HH_MAINT_DEV;
 
 /* union of all event data types */
@@ -141,7 +138,7 @@ typedef union
 /* device control block */
 typedef struct
 {
-    tBTA_HH_DEV_DSCP_INFO  dscp_info;      /* report descriptor and DI information */
+    tBTA_HH_DEV_DESCR   dscp_info;      /* report descriptor */
     BD_ADDR             addr;           /* BD-Addr of the HID device */
     UINT16              attr_mask;      /* attribute mask */
     UINT16              w4_evt;         /* W4_handshake event name */
@@ -189,12 +186,7 @@ typedef struct
 }
 tBTA_HH_CB;
 
-#if BTA_DYNAMIC_MEMORY == FALSE
 extern tBTA_HH_CB  bta_hh_cb;
-#else
-extern tBTA_HH_CB *bta_hh_cb_ptr;
-#define bta_hh_cb (*bta_hh_cb_ptr)
-#endif
 
 /* from bta_hh_cfg.c */
 extern tBTA_HH_CFG *p_bta_hh_cfg;
@@ -232,18 +224,14 @@ extern void bta_hh_clean_up_kdev(tBTA_HH_DEV_CB *p_cb);
 extern void bta_hh_add_device_to_list(tBTA_HH_DEV_CB *p_cb, UINT8 handle,
                                       UINT16 attr_mask,
                                       tHID_DEV_DSCP_INFO *p_dscp_info,
-                                      UINT8 sub_class, UINT16 max_latency, UINT16 min_tout, UINT8 app_id);
-extern void bta_hh_update_di_info(tBTA_HH_DEV_CB *p_cb, UINT16 vendor_id, UINT16 product_id,
-                           UINT16 version);
+                                      UINT8 sub_class, UINT8 app_id);
 
 /* action functions used outside state machine */
 extern void bta_hh_api_enable(tBTA_HH_DATA *p_data);
 extern void bta_hh_api_disable(void);
 extern void bta_hh_disc_cmpl(void);
+extern void bta_hh_get_acl_q_info(void);
 
-
-#if BTA_HH_DEBUG
 extern void bta_hh_trace_dev_db(void);
-#endif
 
 #endif

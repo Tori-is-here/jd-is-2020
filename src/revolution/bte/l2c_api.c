@@ -719,3 +719,18 @@ UINT16 L2CA_GetNumQueuedBufs (UINT16 cid)
 
     return (p_ccb->xmit_hold_q.count);
 }
+
+/*******************************************************************************
+**
+** Function         L2CA_RegisterCompression
+**
+** Description      Higher layers call this function to register the callbacks
+**                  that ask for the memory of a data compression engine. It does
+**                  nothing in this version of the stack.
+**
+** Returns          void
+**
+*******************************************************************************/
+void L2CA_RegisterCompression (void *p_server_cback, void *p_client_cback)
+{
+}

@@ -499,6 +499,19 @@ L2C_API extern BOOLEAN L2CA_SetIdleTimeoutByBdAddr(BD_ADDR bd_addr, UINT16 timeo
 
 /*******************************************************************************
 **
+** Function         L2CA_RegisterCompression
+**
+** Description      Higher layers call this function to register the callbacks
+**                  that ask for the memory of a data compression engine. It does
+**                  nothing in this version of the stack.
+**
+** Returns          void
+**
+*******************************************************************************/
+L2C_API extern void L2CA_RegisterCompression (void *p_server_cback, void *p_client_cback);
+
+/*******************************************************************************
+**
 ** Function         L2CA_SetTraceLevel
 **
 ** Description      This function sets the trace level for L2CAP. If called with

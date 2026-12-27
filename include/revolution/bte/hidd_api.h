@@ -9,7 +9,19 @@
 #ifndef HIDD_API_H
 #define HIDD_API_H
 
-#include "bt_types.h"
+#include "hiddefs.h"
+
+/* Events of the callback */
+enum
+{
+    HID_DEV_EVT_OPEN,           /* Connected to the host */
+    HID_DEV_EVT_CLOSE,          /* Connection with the host is closed */
+    HID_DEV_EVT_RETRYING,       /* Lost connection is being re-connected; data: number of tries */
+    HID_DEV_EVT_MODE_CHG,       /* The power mode changed; data: mode, pdata: UINT16 interval */
+    HID_DEV_EVT_PM_FAILED       /* The power mode was not changed; data: state, pdata: UINT8 reason */
+};
+
+typedef void (tHID_DEV_HOST_CALLBACK) (UINT8 event, UINT32 data, void *pdata);
 
 #ifdef __cplusplus
 extern "C"

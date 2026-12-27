@@ -660,7 +660,7 @@ extern tBTM_STATUS  btm_set_packet_types (tACL_CONN *p, UINT16 pkt_types);
 extern void         btm_process_clk_off_comp_evt (UINT16 hci_handle, UINT16 clock_offset);
 extern void         btm_acl_role_changed (UINT8 hci_status, BD_ADDR bd_addr, UINT8 new_role);
 extern void         btm_acl_encrypt_change (UINT16 handle, UINT8 status, UINT8 encr_enable);
-BTM_API extern UINT8        btm_get_acl_disc_reason_code (void);
+BTM_API extern UINT16        btm_get_acl_disc_reason_code (void);
 BTM_API extern tBTM_STATUS  btm_remove_acl (BD_ADDR bd_addr);
 extern void         btm_read_remote_features_complete (UINT8 *p);
 extern void         btm_read_remote_version_complete (UINT8 *p);

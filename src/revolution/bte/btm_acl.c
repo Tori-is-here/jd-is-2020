@@ -783,7 +783,7 @@ UINT16 BTM_GetNumAclLinks (void)
 ** Returns          TRUE if connection is up, else FALSE.
 **
 *******************************************************************************/
-UINT8 btm_get_acl_disc_reason_code (void)
+UINT16 btm_get_acl_disc_reason_code (void)
 {
     return(btm_cb.acl_disc_reason);
 }
