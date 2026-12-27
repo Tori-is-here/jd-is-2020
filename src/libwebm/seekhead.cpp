@@ -127,6 +127,12 @@ long SeekHead::Parse()
 }
 
 
+int SeekHead::GetCount() const
+{
+    return static_cast<int>(m_entries.size());
+}
+
+
 const SeekHead::Entry* SeekHead::GetEntry(int idx) const
 {
     if (idx < 0)

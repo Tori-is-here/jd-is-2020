@@ -666,6 +666,7 @@ public:
         long long element_size;
     };
 
+    int GetCount() const;
     const Entry* GetEntry(int idx) const;
 
     struct VoidElement
@@ -825,7 +826,7 @@ private:
 class ClusterCacheClient
 {
 public:
-    virtual ~ClusterCacheClient();
+    virtual ~ClusterCacheClient() {}
     virtual bool CanRemove(const Cluster*) = 0;
 };
 
@@ -893,6 +894,12 @@ public:
     long long GetPayload() const;  //absolute position of the contents
     const Tracks* GetTracks() const { return m_pTracks; }
     const SegmentInfo* GetInfo() const { return m_pInfo; }
+    const SeekHead* GetSeekHead() const { return m_pSeekHead; }
+    Cues* GetCues() const { return m_pCues; }
+
+    void AddCacheClient(ClusterCacheClient* pClient) { m_clusters.AddClient(pClient); }
+    void RemoveCacheClient(ClusterCacheClient* pClient) { m_clusters.RemoveClient(pClient); }
+    void SetMaxClusterCount(size_t count) { m_clusters.m_max_count = count; }
 
     long long GetDuration() const;
 
