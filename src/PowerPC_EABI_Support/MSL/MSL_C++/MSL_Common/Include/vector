@@ -193,6 +193,7 @@ public:
     ~__vector_imp() {}
 
     size_t size() const { return base::size_; }
+    bool empty() const { return base::size_ == 0; }
     T* begin() { return base::begin_; }
     T* end() { return base::begin_ + base::size_; }
     const T* begin() const { return base::begin_; }
@@ -202,6 +203,12 @@ public:
     size_t& cap() { return base::cap(); }
     A& alloc() { return base::alloc(); }
     size_t max_size() { return alloc().max_size(); }
+
+    void reserve(size_t n)
+    {
+        if (n > cap())
+            reserve_grow(n);
+    }
 
     void push_back(const T& x) { push_back(x, __fast_tag()); }
     void push_back(const T& x, __fast_tag)
@@ -257,6 +264,17 @@ private:
         swap(base::size_, buf.size_);
     }
 
+    void reserve_grow(size_t n)
+    {
+        __split_buffer<T, A> buf(alloc());
+        buf.reserve(0, n);
+        buf.prepend(begin(), end());
+        erase_all();
+        swap(cap(), buf.cap());
+        swap(base::begin_, buf.begin_);
+        swap(base::size_, buf.size_);
+    }
+
     void erase_all() { base::size_ = 0; }
 };
 
@@ -279,12 +297,25 @@ public:
     P operator->() const { return p_; }
     __wrap_iterator& operator++() { ++p_; return *this; }
     __wrap_iterator& operator--() { --p_; return *this; }
-    __wrap_iterator& operator+=(ptrdiff_t n) { p_ += n; return *this; }
+    __wrap_iterator& operator+=(ptrdiff_t n);
     P base() const { return p_; }
 
 private:
     P p_;
 };
+
+template <class C, class P>
+__wrap_iterator<C, P>& __wrap_iterator<C, P>::operator+=(ptrdiff_t n)
+{
+    p_ += n;
+    return *this;
+}
+
+template <class C, class P>
+ptrdiff_t operator-(const __wrap_iterator<C, P>& a, const __wrap_iterator<C, P>& b)
+{
+    return a.base() - b.base();
+}
 
 template <class C, class P>
 bool operator==(const __wrap_iterator<C, P>& a, const __wrap_iterator<C, P>& b)
@@ -317,6 +348,8 @@ public:
     const_iterator end() const { return make_iter(base::end()); }
     const T& operator[](size_t i) const { return base::begin_[i]; }
     using base::push_back;
+    using base::empty;
+    using base::reserve;
 
 private:
     iterator make_iter(T* const& p) { return iterator(p); }

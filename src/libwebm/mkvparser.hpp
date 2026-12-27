@@ -691,23 +691,17 @@ class Cues
 {
     friend class Segment;
 
-    Cues(
-        Segment*,
-        long long start,
-        long long size,
-        long long element_start,
-        long long element_size);
+    Cues(Segment*, const ElementHeader& header);
     ~Cues();
+
+    static void operator delete(void* ptr) { Free(ptr); }
 
     Cues(const Cues&);
     Cues& operator=(const Cues&);
 
 public:
     Segment* const m_pSegment;
-    const long long m_start;
-    const long long m_size;
-    const long long m_element_start;
-    const long long m_element_size;
+    const ElementHeader m_header;
 
     bool Find(  //lower bound of time_ns
         long long time_ns,
@@ -715,36 +709,20 @@ public:
         const CuePoint*&,
         const CuePoint::TrackPosition*&) const;
 
-#if 0
-    bool FindNext(  //upper_bound of time_ns
-        long long time_ns,
-        const Track*,
-        const CuePoint*&,
-        const CuePoint::TrackPosition*&) const;
-#endif
-
-    const CuePoint* GetFirst() const;
-    const CuePoint* GetLast() const;
     const CuePoint* GetNext(const CuePoint*) const;
 
     const BlockEntry* GetBlock(
                         const CuePoint*,
                         const CuePoint::TrackPosition*) const;
 
-    bool LoadCuePoint() const;
-    long GetCount() const;  //loaded only
-    //long GetTotal() const;  //loaded + preloaded
+    bool LoadCuePoint();
     bool DoneParsing() const;
 
 private:
-    void Init() const;
-    void PreloadCuePoint(long&, long long) const;
+    typedef std::vector<CuePoint*, Allocator<CuePoint*> > cue_points_t;
 
-    mutable CuePoint** m_cue_points;
-    mutable long m_count;
-    mutable long m_preload_count;
-    mutable long long m_pos;
-
+    cue_points_t m_cue_points;
+    long long m_pos;
 };
 
 

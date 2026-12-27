@@ -1,0 +1,45 @@
+#ifndef _MSL_ALGORITHM
+#define _MSL_ALGORITHM
+
+// Reconstructed from the game's code, like <vector>
+
+#include <stddef.h>
+
+namespace std
+{
+
+template <class I>
+inline ptrdiff_t __distance(I first, I last)
+{
+    return last - first;
+}
+
+template <class I>
+ptrdiff_t distance(I first, I last)
+{
+    return __distance(first, last);
+}
+
+template <class I, class T, class C>
+I lower_bound(I first, I last, const T& value, C comp)
+{
+    ptrdiff_t len = distance(first, last);
+    while (len > 0)
+    {
+        I i = first;
+        ptrdiff_t len2 = len / 2;
+        i += len2;
+        if (comp(*i, value))
+        {
+            first = ++i;
+            len -= len2 + 1;
+        }
+        else
+            len = len2;
+    }
+    return first;
+}
+
+} // namespace std
+
+#endif
