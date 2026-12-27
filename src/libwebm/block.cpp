@@ -405,6 +405,12 @@ void Block::SetKey(bool bKey)
 }
 
 
+int Block::GetFrameCount() const
+{
+    return static_cast<int>(m_frames.size());
+}
+
+
 const Block::Frame& Block::GetFrame(int idx) const
 {
     assert(idx >= 0);
@@ -435,7 +441,8 @@ long Block::Frame::Unmap(IMkvReader* pReader, const unsigned char* data) const
 }
 
 
-long long Block::GetTrackNumber() const
+// Weak until Decoder_WebM_StreamAdaptiveFile.cpp is linked, which has the game's one copy of this code
+__declspec(weak) long long Block::GetTrackNumber() const
 {
     return m_track;
 }

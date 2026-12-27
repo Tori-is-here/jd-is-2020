@@ -21,7 +21,7 @@ DecoderManager::~DecoderManager()
 }
 
 struct HasHandle {
-    HasHandle(DecoderHandle handle) : m_handle(handle) {}
+    HasHandle(const DecoderHandle handle) : m_handle(handle) {}
     bool operator()(const DecoderListEntry& entry) const { return m_handle == entry.m_handle; }
     DecoderHandle m_handle;
 };

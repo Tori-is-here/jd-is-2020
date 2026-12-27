@@ -26,6 +26,12 @@ BlockEntry::~BlockEntry()
 }
 
 
+const Cluster* BlockEntry::GetCluster() const
+{
+    return m_pCluster;
+}
+
+
 long BlockEntry::GetIndex() const
 {
     return m_index;

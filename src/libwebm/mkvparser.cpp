@@ -13,6 +13,11 @@
 #include "mkvparser.hpp"
 #include <limits.h>
 
+mkvparser::IMkvReader::~IMkvReader()
+{
+}
+
+
 long long mkvparser::ReadUInt(IMkvReader* pReader, long long pos, long& len)
 {
     assert(pReader);

@@ -147,6 +147,13 @@ const CuePoint::TrackPosition* CuePoint::Find(const Track* pTrack) const
 }
 
 
+// Weak until Decoder_WebM_StreamAdaptiveFile.cpp is linked, which has the game's one copy of this code
+__declspec(weak) long long CuePoint::GetTimeCode() const
+{
+    return m_timecode;
+}
+
+
 long long CuePoint::GetTime(const Segment* pSegment) const
 {
     return pSegment->m_pInfo->m_timecodeScale * m_timecode;

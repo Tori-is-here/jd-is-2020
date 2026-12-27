@@ -21,6 +21,15 @@ Cluster* Cluster::Create(Segment* pSegment, const ElementHeader& header)
 }
 
 
+Cluster::Cluster() :
+    m_pSegment(NULL),
+    m_header(),
+    m_pos(0),
+    m_timecode(0)
+{
+}
+
+
 Cluster::Cluster(Segment* pSegment, const ElementHeader& header) :
     m_pSegment(pSegment),
     m_header(header),
@@ -204,6 +213,13 @@ long Cluster::ParseBlockGroup(const ElementHeader& element)
     m_pos = element.GetEnd();
 
     return 0;
+}
+
+
+//The game doesn't use the function that was here. Only the vector function that it calls is left
+bool Cluster::IsParsed() const
+{
+    return m_entries.capacity() != 0;
 }
 
 

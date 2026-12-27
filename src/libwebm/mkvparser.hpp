@@ -99,26 +99,30 @@ class Allocator
 public:
     template <class U> struct rebind { typedef Allocator<U> other; };
 
-    size_t max_size() const;
-    T* allocate(size_t n) { return static_cast<T*>(Alloc(n * sizeof(T))); }
-    void deallocate(T* p, size_t n);
-    void construct(T* p, const T& x) { new (p) T(x); }
+    size_t max_size() const
+    {
+        size_t bytes = std::numeric_limits<size_t>::max();
+        return bytes / sizeof(T);
+    }
+
+    T* allocate(size_t n)
+    {
+        return static_cast<T*>(Alloc(n * sizeof(T)));
+    }
+
+    void deallocate(T* p, size_t n)
+    {
+        if (p)
+            Free(p);
+    }
+
+    void construct(T* p, const T& x)
+    {
+        new (p) T(x);
+    }
+
     void destroy(T* p);
 };
-
-template <class T>
-void Allocator<T>::deallocate(T* p, size_t)
-{
-    if (p)
-        Free(p);
-}
-
-template <class T>
-size_t Allocator<T>::max_size() const
-{
-    size_t bytes = std::numeric_limits<size_t>::max();
-    return bytes / sizeof(T);
-}
 
 template <class T>
 void Allocator<T>::destroy(T* p)
@@ -807,6 +811,7 @@ public:
 private:
     typedef std::vector<BlockEntry*, Allocator<BlockEntry*> > entries_t;
 
+    Cluster();
     Cluster(Segment*, const ElementHeader& header);
 
     mutable long long m_pos;
@@ -815,6 +820,7 @@ private:
 
     long ParseSimpleBlock(const ElementHeader&);
     long ParseBlockGroup(const ElementHeader&);
+    bool IsParsed() const;
 
     long CreateBlock(long long id, long long pos, long long size);
     long CreateBlockGroup(long long, long long);
