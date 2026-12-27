@@ -4,6 +4,7 @@
 // Reconstructed from the game's code, like <vector>
 
 #include <stddef.h>
+#include <string.h>
 
 namespace std
 {
@@ -38,6 +39,20 @@ I lower_bound(I first, I last, const T& value, C comp)
             len = len2;
     }
     return first;
+}
+
+template <class T>
+T* __copy(const T* first, const T* last, T* out)
+{
+    size_t n = last - first;
+    memmove(out, first, n * sizeof(T));
+    return out + n;
+}
+
+template <class I, class O>
+O copy(I first, I last, O out)
+{
+    return __copy(first, last, out);
 }
 
 } // namespace std

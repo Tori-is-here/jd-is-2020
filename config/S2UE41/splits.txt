@@ -1363,6 +1363,10 @@ libwebm/segmentinfo.cpp:
 	.text       start:0x8011249C end:0x80112804
 	.sdata2     start:0x8072DEB0 end:0x8072DEC0
 
+libwebm/track.cpp:
+	.text       start:0x80112878 end:0x80113300
+	.data       start:0x806FB630 end:0x806FB658
+
 PowerPC_EABI_Support/Runtime/Src/__va_arg.c:
 	.text       start:0x803AF6C8 end:0x803AF790
 

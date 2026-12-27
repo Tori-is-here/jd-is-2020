@@ -189,6 +189,8 @@ protected:
 public:
     virtual ~BlockEntry();
 
+    static void operator delete(void* ptr) { Free(ptr); }
+
     bool EOS() const;
     const Cluster* GetCluster() const;
     long GetIndex() const;
@@ -266,6 +268,10 @@ public:
 
     ContentEncoding();
     ~ContentEncoding();
+
+    static void* operator new(size_t size) { return Alloc(size); }
+    static void operator delete(void* ptr) { Free(ptr); }
+
 
     // ContentCompression element names
     struct ContentCompression {
@@ -349,12 +355,10 @@ public:
 
 private:
     // Member variables for list of ContentCompression elements.
-    ContentCompression** compression_entries_;
-    ContentCompression** compression_entries_end_;
+    std::vector<ContentCompression*, Allocator<ContentCompression*> > compression_entries_;
 
     // Member variables for list of ContentEncryption elements.
-    ContentEncryption** encryption_entries_;
-    ContentEncryption** encryption_entries_end_;
+    std::vector<ContentEncryption*, Allocator<ContentEncryption*> > encryption_entries_;
 
     // ContentEncoding element names
     unsigned long long encoding_order_;
@@ -372,6 +376,14 @@ class Track
     Track& operator=(const Track&);
 
 public:
+    class Info;
+    static long Create(
+        Segment*,
+        const Info&,
+        long long element_start,
+        long long element_size,
+        Track*&);
+
     enum Type { kVideo = 1, kAudio = 2 };
 
     virtual ~Track();
@@ -426,8 +438,7 @@ public:
 
     long GetFirst(const BlockEntry*&) const;
     long GetNext(const BlockEntry* pCurr, const BlockEntry*& pNext) const;
-    virtual bool VetEntry(const BlockEntry*) const = 0;
-    virtual long Seek(long long time_ns, const BlockEntry*&) const = 0;
+    virtual bool VetEntry(const BlockEntry*) const;
 
     const ContentEncoding* GetContentEncodingByIndex(unsigned long idx) const;
     unsigned long GetContentEncodingCount() const;
@@ -454,7 +465,8 @@ protected:
     EOSBlock m_eos;
 
 private:
-    std::vector<ContentEncoding*, Allocator<ContentEncoding*> > content_encoding_entries_;
+    typedef std::vector<ContentEncoding*, Allocator<ContentEncoding*> > content_encodings_t;
+    content_encodings_t content_encoding_entries_;
 };
 
 
@@ -481,7 +493,6 @@ public:
     double GetFrameRate() const;
 
     bool VetEntry(const BlockEntry*) const;
-    long Seek(long long time_ns, const BlockEntry*&) const;
 
 private:
     long long m_width;
@@ -512,7 +523,6 @@ public:
     long long GetChannels() const;
     long long GetBitDepth() const;
     bool VetEntry(const BlockEntry*) const;
-    long Seek(long long time_ns, const BlockEntry*&) const;
 
 private:
     double m_rate;

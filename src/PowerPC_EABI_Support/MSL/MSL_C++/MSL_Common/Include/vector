@@ -4,6 +4,7 @@
 // The compiler library's vector, reconstructed from the game's code. The names
 // of the internal classes and functions are guesses.
 
+#include <algorithm>
 #include <stddef.h>
 
 namespace std
@@ -40,6 +41,9 @@ void __uninitialized_fill_n(T* p, size_t n, const T& x)
 {
     __fill_n_imp(p, n, x);
 }
+
+template <class I>
+inline __fast_tag __tag_of(I) { __fast_tag t; return t; }
 
 struct __less
 {
@@ -192,6 +196,17 @@ public:
     __vector_imp() {}
     ~__vector_imp() {}
 
+    __vector_imp& operator=(const __vector_imp& x)
+    {
+        if (this != &x)
+        {
+            assign(x.begin(), x.end(), __fast_tag(__tag_of(x.begin())));
+        }
+        return *this;
+    }
+
+    using base::clear;
+
     size_t size() const { return base::size_; }
     bool empty() const { return base::size_ == 0; }
     T* begin() { return base::begin_; }
@@ -203,6 +218,26 @@ public:
     size_t& cap() { return base::cap(); }
     A& alloc() { return base::alloc(); }
     size_t max_size() { return alloc().max_size(); }
+
+    void assign(const T* first, const T* last, const __fast_tag&)
+    {
+        assign_range(first, last, __fast_tag());
+    }
+
+    void assign_range(const T* first, const T* last, __fast_tag)
+    {
+        size_t n = distance(first, last);
+        if (n > cap())
+        {
+            size_t c;
+            size_t extra = n;
+            extra -= cap();
+            if (!grow_in_place(extra, c))
+                reallocate(n, c);
+        }
+        copy(first, last, base::begin_);
+        base::size_ = n;
+    }
 
     void reserve(size_t n)
     {
@@ -236,6 +271,22 @@ private:
     }
 
     bool grow_in_place(size_t n);
+    bool grow_in_place(size_t n, size_t& c);
+
+    void reallocate(size_t n, size_t c)
+    {
+        clear();
+        if (base::begin_)
+        {
+            alloc().deallocate(base::begin_, cap());
+            base::begin_ = 0;
+            cap() = 0;
+        }
+        allocate_for(n, c);
+    }
+
+    void allocate_for(size_t n, size_t c) { allocate_for(n, c, __fast_tag()); }
+    void allocate_for(size_t, size_t c, __fast_tag t) { base::allocate(c, t); }
 
     size_t grow_by(size_t n)
     {
@@ -282,6 +333,13 @@ template <class T, class A>
 bool __vector_imp<T, A>::grow_in_place(size_t n)
 {
     grow_by(n);
+    return false;
+}
+
+template <class T, class A>
+bool __vector_imp<T, A>::grow_in_place(size_t n, size_t& c)
+{
+    c = grow_by(n);
     return false;
 }
 
@@ -341,6 +399,12 @@ public:
     vector() {}
     ~vector() {}
 
+    vector& operator=(const vector& x)
+    {
+        base::operator=(x);
+        return *this;
+    }
+
     size_t size() const { return base::size(); }
     iterator begin() { return make_iter(base::begin()); }
     iterator end() { return make_iter(base::end()); }
@@ -350,6 +414,7 @@ public:
     using base::push_back;
     using base::empty;
     using base::reserve;
+    using base::clear;
 
 private:
     iterator make_iter(T* const& p) { return iterator(p); }
