@@ -347,6 +347,13 @@ cflags_libjpeg = [
     "-lang=c++",
 ]
 
+# libwebm flags
+cflags_libwebm = [
+    *cflags_thirdparty,
+    "-i src/libwebm",
+    "-lang=c++",
+]
+
 # libvpx 1.2.0 flags
 cflags_libvpx = [
     # "-O4,p" has to come before "-opt nopeephole"
@@ -979,6 +986,17 @@ config.libs = [
             Object(Matching, "libvpx/vpx_mem/vpx_mem.c"),
             Object(Matching, "libvpx/vpx_scale/generic/yv12config.c"),
             Object(Matching, "libvpx/vpx_scale/generic/yv12extend.c"),
+        ],
+    },
+    {
+        "lib": "libwebm",
+        "mw_version": "Wii/1.7",
+        "cflags": cflags_libwebm,
+        "progress_category": "thirdparty",
+        "objects": [
+            Object(Matching, "libwebm/ebmlheader.cpp"),
+            Object(Matching, "libwebm/mkvparser.cpp"),
+            Object(Matching, "libwebm/mkvmemory.cpp"),
         ],
     },
     {

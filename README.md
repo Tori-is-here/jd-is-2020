@@ -53,6 +53,8 @@ The HOME Menu in this game is a newer version than the one in zeldaret/tp. `HBMA
 
 `src/libvpx` is part of [libvpx](https://www.webmproject.org/code/) 1.2.0, the VP8 video library by the WebM Project authors, under a BSD-style license (see `LICENSE`, `PATENTS` and `AUTHORS` in the folder). Only the files the game uses are included. Files altered to match the game say so in their first line. `vpx_config.h`, `vpx_rtcd.h`, `vpx_version.h` and the small headers in `compat` were written for this project, in place of files that the library's own build scripts create.
 
+`src/libwebm` is based on the parser of [libwebm](https://www.webmproject.org/code/), a WebM video file reader by Google and the WebM Project authors, under a BSD-style license (see `LICENSE.TXT`, `PATENTS.TXT` and `AUTHORS.TXT` in the folder). The game uses its own edited copy, split into one file per class, so these files are altered from the 2012 public version and say so at the top.
+
 `src/libvorbis` is [libvorbis](https://xiph.org/vorbis/) 1.3.3 and `src/libogg` is part of [libogg](https://xiph.org/ogg/) 1.3.0, both by the Xiph.Org Foundation, unmodified, under BSD-style licenses (see `COPYING` in each folder). Only the files the game uses are included. `src/libogg/include/ogg/config_types.h` was written for this project.
 
 Placing library code
