@@ -1,7 +1,7 @@
 #ifndef ENGINE_MEMORY_H
 #define ENGINE_MEMORY_H
 
-#include "EngineTypes.h"
+#include "Thread.h"
 
 #include <revolution/os.h>
 
@@ -27,7 +27,7 @@ public:
     {
         if (s_instance)
         {
-            s_object.Shutdown();
+            s_object.m_mutex.Shutdown();
             s_instance = NULL;
         }
     }
@@ -38,12 +38,10 @@ private:
         FillMemory(m_unk18, 0, sizeof(m_unk18));
         FillMemory(m_values, 0, sizeof(m_values));
         OSSetThreadSpecific(0, m_values);
-        InitLock();
+        m_mutex.Init();
     }
-    void Shutdown();
-    void InitLock();
 
-    u8 m_unk0[0x18];
+    Mutex m_mutex;
     u8 m_unk18[0x50];
     u32 m_values[20];
 

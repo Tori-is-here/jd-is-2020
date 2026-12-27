@@ -33,7 +33,6 @@ static const char* GetConvertedDataPath()
 
 typedef bbool (*FileTypeHandler)(const Path& path);
 
-void Unk1423C4();
 void Unk14991C();
 void Unk347624();
 void Unk2455E0();
@@ -104,7 +103,7 @@ static void ResetCallback()
 ApplicationFramework::ApplicationFramework() : m_unk4(0), m_unk8(0), m_unkC(1), m_exitCode(0), m_fastExit(-1), m_unk18(0)
 {
     SetThread(0);
-    Unk1423C4();
+    String8::CreatePools();
 }
 
 ApplicationFramework::~ApplicationFramework()
@@ -115,7 +114,7 @@ ApplicationFramework::~ApplicationFramework()
 void ApplicationFramework::RegisterLogFilters(const String8& platform, bbool remote)
 {
     String8 name(platform);
-    name.ToUpper();
+    name.ToLower();
 
     LogFilter::Create();
     LogFilter::Get()->Add("TCPAdapter_ITF", 0x4F);
@@ -922,7 +921,7 @@ void Engine::Init()
 {
 }
 
-void ThreadLocalStorage::Shutdown()
+void Mutex::Shutdown()
 {
 }
 

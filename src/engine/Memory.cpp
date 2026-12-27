@@ -28,7 +28,17 @@ void* operator new(size_t size)
     return engine::Allocate(size, 1);
 }
 
+void* operator new[](size_t size)
+{
+    return engine::Allocate(size, 1);
+}
+
 void* operator new(size_t size, engine::MemoryId id)
+{
+    return engine::Allocate(size, id);
+}
+
+void* operator new[](size_t size, engine::MemoryId id)
 {
     return engine::Allocate(size, id);
 }
@@ -66,6 +76,8 @@ static void* DefaultAllocateId(size_t size, u32 id)
 {
     return MemoryManager::s_instance->Allocate(size, 0, MemoryManager::GetHeap(size, id));
 }
+
+inline size_t GetSmaller(const size_t& a, const size_t& b) { return b < a ? b : a; }
 
 // In front of the aligned memory are its size and where the allocated memory starts
 struct AlignedHeader {
@@ -124,7 +136,7 @@ static void* DefaultReallocateAligned(void* p, size_t size, u32 alignment)
     void* to = AllocateWithHeader(size, alignment, 1);
     size_t oldSize;
     CopyMemory(&oldSize, static_cast<AlignedHeader*>(p) - 1, sizeof(oldSize));
-    CopyMemory(to, p, Min(oldSize, size));
+    CopyMemory(to, p, GetSmaller(oldSize, size));
     FreeWithHeader(p);
     return to;
 }

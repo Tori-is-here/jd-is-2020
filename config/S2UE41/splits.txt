@@ -1628,6 +1628,12 @@ engine/Memory.cpp:
 	.sdata      start:0x8072AF90 end:0x8072AFB0
 	.sbss       start:0x8072CD90 end:0x8072CD98
 
+engine/String8.cpp:
+	.text       start:0x80142208 end:0x801454F8
+	.rodata     start:0x806A9AB8 end:0x806A9AD8
+	.sbss       start:0x8072CDB8 end:0x8072CDC0
+	.sbss2      start:0x80732070 end:0x80732078
+
 PowerPC_EABI_Support/Runtime/Src/__va_arg.c:
 	.text       start:0x803AF6C8 end:0x803AF790
 

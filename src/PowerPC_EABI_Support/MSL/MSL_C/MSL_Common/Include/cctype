@@ -7,7 +7,9 @@
 extern "C" {
 #endif
 
+#ifndef EOF
 #define EOF -1L
+#endif
 
 #if PLATFORM_GCN
 extern unsigned char __ctype_map[];

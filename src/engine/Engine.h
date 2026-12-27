@@ -5,6 +5,7 @@
 #include "List.h"
 #include "Path.h"
 #include "Tree.h"
+#include "Thread.h"
 
 #include <revolution/os.h>
 
@@ -1276,21 +1277,6 @@ inline void Sleep(u32 milliseconds)
 {
     OSSleepTicks(OSMillisecondsToTicks((OSTime)milliseconds));
 }
-
-class ThreadLocal {
-public:
-    void Set(u32 x)
-    {
-        u32* values = static_cast<u32*>(OSGetThreadSpecific(0));
-        values[m_slot] = x;
-    }
-
-private:
-    u32 m_slot;
-};
-
-extern ThreadLocal g_threadId;
-extern ThreadLocal g_threadColor;
 
 inline void SetThread(u32 id)
 {

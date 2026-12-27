@@ -63,6 +63,14 @@ public:
         m_size = 0;
     }
 
+    void push_back(const T& x)
+    {
+        if (size() >= m_capacity)
+            Grow(size() + 1, size(), 0);
+        Construct(m_data.m_data + size(), x);
+        ++m_size;
+    }
+
     void resize(u32 count)
     {
         if (count == 0)
@@ -124,7 +132,7 @@ protected:
 
     void reserve(u32 count, bbool exact) { Grow(count, size(), exact); }
     void Grow(u32 count, u32 at, bbool exact);
-    u32 GetGrowth(u32 count) const
+    u32 GetGrowth(u32 count)
     {
         u32 capacity = m_capacity + (m_capacity >> 1);
         return count > capacity ? count : capacity;

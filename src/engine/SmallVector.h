@@ -1,0 +1,123 @@
+#ifndef ENGINE_SMALL_VECTOR_H
+#define ENGINE_SMALL_VECTOR_H
+
+#include "EngineTypes.h"
+
+namespace engine {
+
+// An array of simple values. Up to N of them are kept inside of the array itself
+template <class T, u32 N, u32 Id>
+class SmallVector {
+public:
+    SmallVector() : m_data(NULL), m_size(0), m_capacity(0), m_static(0)
+    {
+        FillMemory(m_storage, 0, sizeof(m_storage));
+        m_unk10 = 0;
+        m_memoryId = Id;
+    }
+    explicit SmallVector(u32 capacity)
+    {
+        FillMemory(m_storage, 0, sizeof(m_storage));
+        m_unk10 = 0;
+        m_memoryId = Id;
+        m_size = 0;
+        m_data = NULL;
+        m_capacity = 0;
+        m_static = 0;
+        Reserve(capacity);
+    }
+    ~SmallVector() { SetCapacity(0); }
+
+    u32 GetSize() const { return m_size; }
+    T* GetData() { return m_data; }
+    T& operator[](u32 i) { return m_data[i]; }
+    T RemoveLast()
+    {
+        u32 last = m_size;
+        --last;
+        T x = m_data[last];
+        m_size = last;
+        return x;
+    }
+
+    void Clear()
+    {
+        if (m_size)
+            m_size = 0;
+    }
+
+    void Reserve(u32 capacity)
+    {
+        if (capacity > m_capacity)
+            SetCapacity(capacity);
+    }
+
+    void Resize(u32 size)
+    {
+        if (size > m_size)
+        {
+            if (size > m_capacity)
+                Reserve(size);
+            m_size = size;
+        }
+        else if (size < m_size)
+            m_size = size;
+    }
+
+    void Add(T x)
+    {
+        if (m_size == m_capacity)
+        {
+            u32 capacity = 8;
+            if (m_capacity * 2 > 8)
+                capacity = m_capacity * 2;
+            Reserve(capacity);
+        }
+        m_data[m_size++] = x;
+    }
+
+    void SetCapacity(u32 capacity);
+
+private:
+    T* m_data;
+    u32 m_size;
+    u32 m_capacity : 25;
+    u32 m_static : 1;  // the elements are in m_storage
+    u32 m_memoryId : 6;
+    u32 m_storage[(N * sizeof(T) + 3) / 4];
+    u32 m_unk10;
+};
+
+template <class T, u32 N, u32 Id>
+void SmallVector<T, N, Id>::SetCapacity(u32 capacity)
+{
+    if (capacity == m_capacity)
+        return;
+    if (capacity < m_size)
+        m_size = capacity;
+
+    T* data;
+    bbool isStatic = 0;
+    if (capacity <= N)
+    {
+        isStatic = 1;
+        data = capacity ? reinterpret_cast<T*>(m_storage) : NULL;
+    }
+    else
+        data = static_cast<T*>(Allocate(capacity * sizeof(T), m_memoryId));
+
+    if (m_data)
+    {
+        if (m_size)
+            CopyMemory(data, m_data, m_size * sizeof(T));
+        if (!m_static)
+            Free(m_data);
+    }
+    m_data = data;
+    m_static = isStatic;
+    m_capacity = capacity;
+}
+
+}  // namespace engine
+
+#endif  // ENGINE_SMALL_VECTOR_H
