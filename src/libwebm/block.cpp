@@ -433,3 +433,9 @@ long Block::Frame::Unmap(IMkvReader* pReader, const unsigned char* data) const
 {
     return pReader->Unmap(data);
 }
+
+
+long long Block::GetTrackNumber() const
+{
+    return m_track;
+}

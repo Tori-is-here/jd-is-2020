@@ -1353,6 +1353,12 @@ libwebm/blockgroup.cpp:
 	.text       start:0x80108DB4 end:0x80108F54
 	.data       start:0x806FB600 end:0x806FB618
 
+libwebm/cluster.cpp:
+	.text       start:0x80108F54 end:0x8010AA54
+
+libwebm/clustercache.cpp:
+	.text       start:0x8010AA54 end:0x8010B52C
+
 libwebm/cuepoint.cpp:
 	.text       start:0x8010CC10 end:0x8010DB0C
 

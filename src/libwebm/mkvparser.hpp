@@ -96,12 +96,21 @@ template <class T>
 class Allocator
 {
 public:
+    template <class U> struct rebind { typedef Allocator<U> other; };
+
     size_t max_size() const;
     T* allocate(size_t n) { return static_cast<T*>(Alloc(n * sizeof(T))); }
-    void deallocate(T* p, size_t) { if (p) Free(p); }
+    void deallocate(T* p, size_t n);
     void construct(T* p, const T& x) { new (p) T(x); }
     void destroy(T* p);
 };
+
+template <class T>
+void Allocator<T>::deallocate(T* p, size_t)
+{
+    if (p)
+        Free(p);
+}
 
 template <class T>
 size_t Allocator<T>::max_size() const
@@ -750,83 +759,79 @@ class Cluster
 
 public:
     Segment* const m_pSegment;
+    const ElementHeader m_header;
 
-public:
-    static Cluster* Create(
-        Segment*,
-        long index,       //index in segment
-        long long off);   //offset relative to segment
-        //long long element_size);
-
-    Cluster();  //EndOfStream
+    static Cluster* Create(Segment*, const ElementHeader& header);
     ~Cluster();
 
-    bool EOS() const;
+    static void* operator new(size_t size) { return Alloc(size); }
+    static void operator delete(void* ptr) { Free(ptr); }
 
-    long long GetTimeCode() const;   //absolute, but not scaled
-    long long GetTime() const;       //absolute, and scaled (nanosecond units)
-    long long GetFirstTime() const;  //time (ns) of first (earliest) block
-    long long GetLastTime() const;   //time (ns) of last (latest) block
+    long Load() const;   //finds the timecode
+    long Parse() const;  //parses one more block
+
+    long long GetPosition() const;  //offset relative to segment
+    long long GetTimeCode() const;  //absolute, but not scaled
 
     long GetFirst(const BlockEntry*&) const;
-    long GetLast(const BlockEntry*&) const;
     long GetNext(const BlockEntry* curr, const BlockEntry*& next) const;
 
-    const BlockEntry* GetEntry(const Track*, long long ns = -1) const;
     const BlockEntry* GetEntry(
         const CuePoint&,
         const CuePoint::TrackPosition&) const;
-    //const BlockEntry* GetMaxKey(const VideoTrack*) const;
-
-//    static bool HasBlockEntries(const Segment*, long long);
-
-    static long HasBlockEntries(
-            const Segment*,
-            long long idoff,
-            long long& pos,
-            long& size);
-
-    long GetEntryCount() const;
-
-    long Load(long long& pos, long& size) const;
-
-    long Parse(long long& pos, long& size) const;
-    long GetEntry(long index, const mkvparser::BlockEntry*&) const;
-
-protected:
-    Cluster(
-        Segment*,
-        long index,
-        long long element_start);
-        //long long element_size);
-
-public:
-    const long long m_element_start;
-    long long GetPosition() const;  //offset relative to segment
-
-    long GetIndex() const;
-    long long GetElementSize() const;
-    //long long GetPayloadSize() const;
-
-    //long long Unparsed() const;
 
 private:
-    long m_index;
-    mutable long long m_pos;
-    //mutable long long m_size;
-    mutable long long m_element_size;
-    mutable long long m_timecode;
-    mutable BlockEntry** m_entries;
-    mutable long m_entries_size;
-    mutable long m_entries_count;
+    typedef std::vector<BlockEntry*, Allocator<BlockEntry*> > entries_t;
 
-    long ParseSimpleBlock(long long, long long&, long&);
-    long ParseBlockGroup(long long, long long&, long&);
+    Cluster(Segment*, const ElementHeader& header);
+
+    mutable long long m_pos;
+    mutable long long m_timecode;
+    mutable entries_t m_entries;
+
+    long ParseSimpleBlock(const ElementHeader&);
+    long ParseBlockGroup(const ElementHeader&);
 
     long CreateBlock(long long id, long long pos, long long size);
     long CreateBlockGroup(long long, long long);
     long CreateSimpleBlock(long long, long long);
+};
 
+
+//Added by the game, which keeps only some clusters loaded. The names of these
+//two classes and of their members are guesses.
+class ClusterCacheClient
+{
+public:
+    virtual ~ClusterCacheClient();
+    virtual bool CanRemove(const Cluster*) = 0;
+};
+
+
+class ClusterCache
+{
+public:
+    typedef std::vector<Cluster*, Allocator<Cluster*> > clusters_t;
+    typedef std::vector<ClusterCacheClient*, Allocator<ClusterCacheClient*> > clients_t;
+
+    ClusterCache();
+    ~ClusterCache();
+
+    static void operator delete(void* ptr) { Free(ptr); }
+
+    void Clear();
+    clusters_t::iterator Insert(clusters_t::iterator pos, Cluster* const& pCluster);
+
+    void AddClient(ClusterCacheClient*);
+    void RemoveClient(ClusterCacheClient*);
+
+    clusters_t m_clusters;
+    size_t m_max_count;  //0 means no limit
+    clients_t m_clients;
+
+private:
+    clusters_t::iterator MakeRoom(clusters_t::iterator pos);
+    bool TryRemove(size_t index);
 };
 
 
@@ -875,6 +880,7 @@ public:
     bool AddCluster(long long cluster_pos, long long new_pos);
 #endif
 
+    long long GetPayload() const;  //absolute position of the contents
     const SeekHead* GetSeekHead() const;
     const Tracks* GetTracks() const;
     const SegmentInfo* GetInfo() const { return m_pInfo; }
@@ -905,11 +911,7 @@ private:
     SegmentInfo* m_pInfo;
     Tracks* m_pTracks;
     Cues* m_pCues;
-    Cluster** m_clusters;
-    long m_clusterCount;         //number of entries for which m_index >= 0
-    long m_clusterPreloadCount;  //number of entries for which m_index < 0
-    long m_clusterSize;          //array size
-    Cluster m_eos;  //TODO: make private?
+    ClusterCache m_clusters;
 
     long DoLoadCluster(long long&, long&);
     long DoLoadClusterUnknownSize(long long&, long&);

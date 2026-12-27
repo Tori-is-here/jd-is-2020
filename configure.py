@@ -998,6 +998,8 @@ config.libs = [
             Object(NonMatching, "libwebm/block.cpp"),
             Object(Matching, "libwebm/blockentry.cpp"),
             Object(Matching, "libwebm/blockgroup.cpp"),
+            Object(NonMatching, "libwebm/cluster.cpp"),
+            Object(NonMatching, "libwebm/clustercache.cpp"),
             Object(NonMatching, "libwebm/cuepoint.cpp"),
             Object(NonMatching, "libwebm/cues.cpp"),
             Object(Matching, "libwebm/elementheader.cpp"),

@@ -24,3 +24,9 @@ BlockEntry::BlockEntry(Cluster* p, long idx) :
 BlockEntry::~BlockEntry()
 {
 }
+
+
+long BlockEntry::GetIndex() const
+{
+    return m_index;
+}

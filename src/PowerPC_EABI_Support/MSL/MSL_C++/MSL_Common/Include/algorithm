@@ -55,6 +55,28 @@ O copy(I first, I last, O out)
     return __copy(first, last, out);
 }
 
+template <class T>
+T* copy_backward(const T* first, const T* last, T* out)
+{
+    size_t n = last - first;
+    out -= n;
+    memmove(out, first, n * sizeof(T));
+    return out;
+}
+
+template <class I, class T>
+I find(I first, I last, const T& value)
+{
+    goto test;
+next:
+    ++first;
+test:
+    if (first != last)
+        if (*first != value)
+            goto next;
+    return first;
+}
+
 } // namespace std
 
 #endif

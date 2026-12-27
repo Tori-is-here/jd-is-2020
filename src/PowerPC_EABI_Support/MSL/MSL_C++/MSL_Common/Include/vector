@@ -12,6 +12,10 @@ namespace std
 {
 
 struct __fast_tag {};
+struct __bits_tag {};  // the elements can be copied as plain memory
+
+template <class T> struct __copy_tag { typedef __fast_tag type; };
+template <class T> struct __copy_tag<T*> { typedef __bits_tag type; };
 
 template <class T>
 inline const T& max(const T& a, const T& b)
@@ -137,7 +141,14 @@ public:
     void clear() { erase_at_end(size_); }
     void erase_at_end(size_t n) { size_ -= n; }
     void allocate(size_t n) { allocate(n, __fast_tag()); }
-    void append(T* first, T* last) { append(first, last, __fast_tag()); }
+    void append(T* first, T* last) { append(first, last, typename __copy_tag<T>::type()); }
+    void append(T* first, T* last, __bits_tag)
+    {
+        size_t n = last - first;
+        memcpy(begin_ + size_, first, n * sizeof(T));
+        memset(first, 0, n * sizeof(T));
+        size_ += n;
+    }
     void append(T* first, T* last, __fast_tag)
     {
         T* p = begin_ + size_;
@@ -197,7 +208,15 @@ public:
         size_ += n;
     }
 
-    void prepend(T* first, T* last) { prepend(first, last, __fast_tag()); }
+    void prepend(T* first, T* last) { prepend(first, last, typename __copy_tag<T>::type()); }
+    void prepend(T* first, T* last, __bits_tag)
+    {
+        size_t n = last - first;
+        front_ -= n;
+        memcpy(begin_ + front_, first, n * sizeof(T));
+        memset(first, 0, n * sizeof(T));
+        size_ += n;
+    }
     void prepend(T* first, T* last, __fast_tag)
     {
         T* p = begin_ + front_;
@@ -241,6 +260,8 @@ public:
     const T* end() const { return base::begin_ + base::size_; }
     const T* data() const { return base::begin_; }
     T& back() { return base::begin_[base::size_ - 1]; }
+    T& operator[](size_t i) { return base::begin_[i]; }
+    const T& operator[](size_t i) const { return base::begin_[i]; }
     size_t& cap() { return base::cap(); }
     A& alloc() { return base::alloc(); }
     size_t max_size() { return alloc().max_size(); }
@@ -294,7 +315,60 @@ public:
             push_back_grow(x);
     }
 
+    T* insert(T* pos, const T& x) { return insert(pos, x, __fast_tag()); }
+    T* insert(T* pos, const T& x, __fast_tag)
+    {
+        // Not written with ||, whose result the compiler would store here
+        if (__less()(base::size_, cap()))
+            goto in_place;
+        if (grow_in_place(1))
+        {
+        in_place:
+            const T* p = &x;
+            T* last = end();
+            if (pos <= p)
+                if (p < last)
+                    ++p;
+            ++base::size_;
+            copy_backward(pos, last, last + 1);
+            *pos = *p;
+        }
+        else
+        {
+            T* old = base::begin_;
+            size_t old_cap = cap();
+            size_t at = pos - base::begin_;
+            size_t c = grow_by(1);
+            allocate_for(base::size_ + 1, c);
+            base::begin_[at] = x;
+            pos = move_around(old, at, 1, old_cap);
+        }
+        return pos;
+    }
+
+    T* erase(T* pos) { return erase(pos, __fast_tag()); }
+    T* erase(T* pos, __fast_tag)
+    {
+        memmove(pos, pos + 1, (end() - pos - 1) * sizeof(T));
+        --base::size_;
+        return pos;
+    }
+
 private:
+    // Moves the old elements over, leaving n places free at an index
+    T* move_around(T* old, size_t at, size_t n, size_t old_cap)
+    {
+        if (old)
+        {
+            T* mid = old + at;
+            T* out = copy(old, mid, base::begin_) + n;
+            copy(mid, old + base::size_, out);
+            alloc().deallocate(old, old_cap);
+        }
+        base::size_ += n;
+        return base::begin_ + at;
+    }
+
     void append_default(size_t n) { append_default(n, __fast_tag()); }
     void append_default(size_t n, __fast_tag)
     {
@@ -407,6 +481,39 @@ bool __vector_imp<T, A>::grow_in_place(size_t n, size_t& c)
     return false;
 }
 
+// Vectors of pointers all share the code of a vector of void*
+template <class T, class A>
+class __vector_ptr : protected __vector_imp<void*, typename A::template rebind<void*>::other>
+{
+    typedef __vector_imp<void*, typename A::template rebind<void*>::other> base;
+
+public:
+    __vector_ptr() {}
+    ~__vector_ptr() {}
+
+    using base::size;
+    using base::empty;
+    using base::clear;
+    using base::reserve;
+    using base::capacity;
+    using base::resize;
+
+    T* begin() { return (T*)base::begin(); }
+    T* end() { return (T*)base::end(); }
+    const T* begin() const { return (const T*)base::begin(); }
+    const T* end() const { return (const T*)base::end(); }
+    T& back() { return (T&)base::back(); }
+    T& operator[](size_t i) { return (T&)base::operator[](i); }
+    const T& operator[](size_t i) const { return (const T&)base::operator[](i); }
+    void push_back(const T& x) { base::push_back((void* const&)x, __fast_tag()); }
+    void emplace_back(const T& x) { base::emplace_back((void* const&)x); }
+    T* insert(T* pos, const T& x) { return (T*)base::insert((void**)pos, (void* const&)x); }
+    T* erase(T* pos) { return (T*)base::erase((void**)pos); }
+};
+
+template <class T, class A> struct __vector_base { typedef __vector_imp<T, A> type; };
+template <class T, class A> struct __vector_base<T*, A> { typedef __vector_ptr<T*, A> type; };
+
 // An iterator that is a pointer inside, so that it can't be mixed up with one
 template <class C, class P>
 class __wrap_iterator
@@ -414,12 +521,15 @@ class __wrap_iterator
 public:
     __wrap_iterator() {}
     explicit __wrap_iterator(P p) : p_(p) {}
+    template <class Q>
+    __wrap_iterator(const __wrap_iterator<C, Q>& i) : p_(i.base()) {}
 
     __typeof__(*(P)0)& operator*() const { return *p_; }
     P operator->() const { return p_; }
     __wrap_iterator& operator++() { ++p_; return *this; }
     __wrap_iterator& operator--() { --p_; return *this; }
     __wrap_iterator& operator+=(ptrdiff_t n);
+    __wrap_iterator operator+(ptrdiff_t n) const { __wrap_iterator i = *this; return i += n; }
     P base() const { return p_; }
 
 private:
@@ -452,9 +562,9 @@ bool operator!=(const __wrap_iterator<C, P>& a, const __wrap_iterator<C, P>& b)
 }
 
 template <class T, class A>
-class vector : private __vector_imp<T, A>
+class vector : private __vector_base<T, A>::type
 {
-    typedef __vector_imp<T, A> base;
+    typedef typename __vector_base<T, A>::type base;
 
 public:
     typedef __wrap_iterator<vector, T*> iterator;
@@ -474,8 +584,9 @@ public:
     iterator end() { return make_iter(base::end()); }
     const_iterator begin() const { return make_iter(base::begin()); }
     const_iterator end() const { return make_iter(base::end()); }
-    T& operator[](size_t i) { return base::begin_[i]; }
-    const T& operator[](size_t i) const { return base::begin_[i]; }
+    iterator insert(iterator pos, const T& x) { return make_iter(base::insert(pos.base(), x)); }
+    iterator erase(iterator pos) { return make_iter(base::erase(pos.base())); }
+    using base::operator[];
     using base::push_back;
     using base::back;
     using base::emplace_back;
