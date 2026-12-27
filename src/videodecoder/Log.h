@@ -31,6 +31,14 @@ extern Logger* g_logger;
 
 inline Logger* GetLogger() { return g_logger; }
 
+inline void Logger::Print(const char* file, const char* function, unsigned int line, const char* format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    PrintV(file, function, line, format, args);
+    va_end(args);
+}
+
 inline unsigned int Logger::GetCurrentLevel()
 {
     return g_logger ? g_logger->GetLevel() : LogLevel_Warning;
