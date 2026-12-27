@@ -41,6 +41,8 @@ Credits
 
 The Wii SDK, C library, runtime and MetroTRK sources under `src/revolution`, `src/homebuttonLib`, `src/PowerPC_EABI_Support`, `src/TRK_MINNOW_DOLPHIN` and the matching headers are adapted from [zeldaret/tp](https://github.com/zeldaret/tp), which is released under CC0-1.0. The project layout comes from [dtk-template](https://github.com/encounter/dtk-template), also CC0-1.0.
 
+The HOME Menu in this game is a newer version than the one in zeldaret/tp. `HBMAxSound.cpp` and `HBMCommon.cpp` were written from the code of the game, and `HBMBase.cpp` was changed to match it. Names of functions and variables in these files come from [xbret/xenoblade](https://github.com/xbret/xenoblade) and [doldecomp/ogws](https://github.com/doldecomp/ogws), both CC0-1.0.
+
 `src/revolution/bte` and `include/revolution/bte` are the Bluetooth stack. They are adapted from [Bluedroid](https://android.googlesource.com/platform/external/bluetooth/bluedroid), the later open-source release of the same stack by Broadcom Corporation, under the Apache License 2.0 (see `src/revolution/bte/LICENSE`). The device side of the HID profile comes from the still later [Android Bluetooth stack](https://android.googlesource.com/platform/system/bt), under the same license. Each file has been altered to match the older version in the game. `wbt_ext.c`, `hidd_mgmt.c` and `hidd_pm.c` are not in the public releases and were written from the code of the game. The function names come from zeldaret/tp.
 
 `src/zlib` is [zlib](https://zlib.net) 1.2.3 by Jean-loup Gailly and Mark Adler, under the zlib license (see `src/zlib/zlib.h`). `gzio.c`, `uncompr.c`, `zlib.h`, `zutil.c` and `zutil.h` have been altered to match the game, and each says so at the top.

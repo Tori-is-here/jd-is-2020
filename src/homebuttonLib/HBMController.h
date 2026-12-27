@@ -37,6 +37,7 @@ namespace homebutton {
         void setSpeakerVol(f32 vol);
         void setRumble() { mHBController.rumble = true; }
         void clrRumble() { mHBController.rumble = false; }
+        void setRumbleEnable(bool enable) { mRumbleEnableFlag = enable; }
 
         s32 getInfoAsync(WPADInfo* info);
         bool isPlayReady() const;

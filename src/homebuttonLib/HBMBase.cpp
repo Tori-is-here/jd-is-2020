@@ -1,167 +1,29 @@
 #include "HBMBase.h"
 
-#include <revolution/mem.h>
+#include <revolution/gx.h>
+#include <revolution/sc.h>
 #include <revolution/vi.h>
 #include "HBMAnmController.h"
+#include "HBMAxSound.h"
 #include "HBMController.h"
 
 #include "nw4hbm/lyt/arcResourceAccessor.h"
+#include "nw4hbm/lyt/group.h"
+#include "nw4hbm/lyt/textBox.h"
 #include "nw4hbm/math/triangular.h"
 
+#include <cstring>
 #include <new>
-
-#if HBM_REVISION == 1
-#define LN(rev1, rev2) rev1
-#else
-#define LN(rev1, rev2) rev2
-#endif
-
-struct AnmControllerTable {
-    /* 0x00 */ int pane;
-    /* 0x04 */ int anm;
-};  // size = 0x08
-
-static MEMAllocator sAllocator;
-static MEMAllocator sSoundAllocator;
-MEMAllocator* spAllocator = &sAllocator;
-homebutton::HomeButton* homebutton::HomeButton::spHomeButtonObj;
-#define gpHomeButton (homebutton::HomeButton::getInstance())
-
-/* DECOMP_FORCE(__FILE__);
-DECOMP_FORCE(NW4HBMAssert_String(mpDvdSoundArchive));
-DECOMP_FORCE("Cannot open \"%s\"");
-DECOMP_FORCE(NW4HBMAssert_String(mpMemorySoundArchive));
-DECOMP_FORCE("Cannot setup MemorySoundArchive"); */
-
-void* HBMAllocMem(u32 size) {
-    void* addr = MEMAllocFromAllocator(spAllocator, size);
-    return addr;
-}
-
-void HBMFreeMem(void* mem) {
-    MEMFreeToAllocator(spAllocator, mem);
-}
-
-void HBMCreate(const HBMDataInfo* pHBInfo) {
-    MEMHeapHandle hExpHeap = MEMCreateExpHeap(pHBInfo->mem, pHBInfo->memSize);
-
-    MEMInitAllocatorForExpHeap(&sAllocator, hExpHeap, 32);
-    spAllocator = &sAllocator;
-    nw4hbm::lyt::Layout::SetAllocator(&sAllocator);
-    homebutton::HomeButton::createInstance(pHBInfo);
-    gpHomeButton->create();
-}
-
-void HBMDelete() {
-    homebutton::HomeButton::deleteInstance();
-    MEMDestroyExpHeap((MEMHeapHandle)spAllocator->pHeap);
-}
-
-void HBMInit() {
-    gpHomeButton->init();
-}
-
-HBMSelectBtnNum HBMCalc(const HBMControllerData* pController) {
-    gpHomeButton->calc(pController);
-    return HBMGetSelectBtnNum();
-}
-
-void HBMDraw() {
-    gpHomeButton->draw_impl();
-}
-
-HBMSelectBtnNum HBMGetSelectBtnNum() {
-    return gpHomeButton->getSelectBtnNum();
-}
-
-void HBMSetAdjustFlag(bool flag) {
-    gpHomeButton->setAdjustFlag(flag);
-}
-
-void HBMStartBlackOut() {
-    gpHomeButton->startBlackOut();
-}
-
-void HBMPlaySound(int num) {
-    gpHomeButton->play_sound(num);
-}
-
-void HBMUpdateSoundArchivePlayer(void) {
-    gpHomeButton->updateSoundArchivePlayer();
-}
-
-void HBMSetSoundVolume(f32 volume) {
-    gpHomeButton->setSoundVolume(volume);
-}
-
-void HBMStopSound(void) {
-    gpHomeButton->stopSound(false);
-}
-
-void HBMCreateSound(const char* path, void* memBuf, u32 memSize) {
-    MEMInitAllocatorForFrmHeap(&sSoundAllocator, MEMCreateFrmHeapEx(memBuf, memSize, 0), 32);
-    gpHomeButton->initSound(path);
-}
-
-void HBMDeleteSound(void) {
-    gpHomeButton->deleteSound();
-    MEMDestroyFrmHeap((MEMHeapHandle)sSoundAllocator.pHeap);
-}
-
-void HBMUpdateSound(void) {
-    gpHomeButton->updateSound();
-}
-
-enum HBMAllocatorType {
-    HBM_ALLOCATOR_APPLI, /* application */
-    HBM_ALLOCATOR_LOCAL,
-    HBM_ALLOCATOR_NW4HBM,
-};
-
-static HBMAllocatorType getAllocatorType(const HBMDataInfo* pHBInfo) {
-    if (pHBInfo->pAllocator) {
-        return HBM_ALLOCATOR_APPLI;
-    } else if (pHBInfo->mem) {
-        return HBM_ALLOCATOR_LOCAL;
-    } else {
-        return HBM_ALLOCATOR_NW4HBM;
-    }
-}
 
 namespace homebutton {
 
-    void HomeButton::initSound(const char* path) {
-        if (!AICheckInit()) {
-            AIInit(NULL);
-            AXInit();
-        }
+    /* nothing refers to this, but the original file has it */
+    extern const GXColor scBlack = {0, 0, 0, 255};
 
-        nw4hbm::snd::SoundSystem::InitSoundSystem();
-
-        void* pvVar4 =
-            MEMAllocFromAllocator(&sSoundAllocator, sizeof(nw4hbm::snd::NandSoundArchive));
-        if (pvVar4 != NULL) {
-            mpNandSoundArchive = new (pvVar4) nw4hbm::snd::NandSoundArchive();
-        }
-
-        NW4HBM_ASSERT(LN(3941, 3884), mpNandSoundArchive);
-        NW4R_DB_ASSERTMSG(LN(3946, 3889), mpNandSoundArchive->Open(path), "Cannot open \"%s\"",
-                          path);
-
-        u32 size = mpNandSoundArchive->GetHeaderSize();
-        mpNandSoundArchive->LoadHeader(MEMAllocFromAllocator(&sSoundAllocator, size), size);
-        createSound(mpNandSoundArchive, 1);
-    }
-
-    void HomeButton::updateSound() {
-        updateSoundArchivePlayer();
-
-        for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
-            if (i < ARRAY_SIZE(mpController)) {
-                mpController[i]->updateSound();
-            }
-        }
-    }
+    struct AnmControllerTable {
+        /* 0x00 */ int pane;
+        /* 0x04 */ int anm;
+    };  // size = 0x08
 
     static const AnmControllerTable scAnmTable[12] = {
         {0, 0}, {0, 2}, {4, 1}, {1, 0}, {1, 2}, {5, 1},
@@ -180,6 +42,20 @@ namespace homebutton {
         {34, 18}, {34, 21},
     };
 
+    HomeButton* HomeButton::spHomeButtonObj;
+    OSMutex HomeButton::sMutex;
+    WPADInfo HomeButton::sWpadInfo[WPAD_MAX_CONTROLLERS];
+
+    const int HomeButton::scReConnectTime = 3600;
+    const int HomeButton::scReConnectTime2 = 3570;
+    const int HomeButton::scPadDrawWaitTime = 5;
+    const int HomeButton::scGetPadInfoTime = 100;
+    const int HomeButton::scForcusSEWaitTime = 2;
+    const f32 HomeButton::scOnPaneVibTime = 3.0f;
+    const f32 HomeButton::scOnPaneVibWaitTime = 9.0f;
+    const int HomeButton::scWaitStopMotorTime = 30;
+    const int HomeButton::scWaitDisConnectTime = 180;
+
     const char* HomeButton::scCursorLytName[WPAD_MAX_CONTROLLERS] = {
         "P1_Def.brlyt",
         "P2_Def.brlyt",
@@ -191,8 +67,8 @@ namespace homebutton {
     const char* HomeButton::scCursorRotPaneName = "N_Rot";
     const char* HomeButton::scCursorSRotPaneName = "N_SRot";
 
-    const char* HomeButton::scBtnName[4] = {"B_btnL_00", "B_btnL_01", "B_btnL_10", "B_btnL_11"};
-    const char* HomeButton::scTxtName[4] = {"T_btnL_00", "T_btnL_01", "T_btnL_10", "T_btnL_11"};
+    const char* HomeButton::scBtnName[4] = {"B_btnL_00", "B_btnL_01", "B_btnL_10"};
+    const char* HomeButton::scTxtName[4] = {"T_btnL_00", "T_btnL_01", "T_btnL_10"};
 
     const char* HomeButton::scGrName[8] = {
         "btnL_00_inOut", "btnL_01_inOut", "btnL_10_inOut", "btnL_11_inOut",
@@ -259,158 +135,57 @@ namespace homebutton {
         {"btryPwr_03_0", "btryPwr_03_1", "btryPwr_03_2", "btryPwr_03_3"},
     };
 
-    void HomeButton::createInstance(const HBMDataInfo* pHBInfo) {
-        if (void* pMem = HBMAllocMem(sizeof(*spHomeButtonObj))) {
-            spHomeButtonObj = new (pMem) HomeButton(pHBInfo);
-        }
+    static void initgx() {
+        Mtx view_mtx;
+
+        GXSetCullMode(GX_CULL_NONE);
+
+        PSMTXIdentity(view_mtx);
+        GXLoadPosMtxImm(view_mtx, 0);
+        GXSetCurrentMtx(0);
+
+        GXClearVtxDesc();
+        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
+
+        GXSetNumChans(1);
+        GXSetChanCtrl(GX_COLOR0A0, false, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE,
+                      GX_AF_NONE);
+        GXSetChanCtrl(GX_COLOR1A1, false, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE,
+                      GX_AF_NONE);
+
+        GXSetNumTexGens(0);
+
+        GXSetNumTevStages(1);
+        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
+        GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_C0);
+        GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 1, GX_TEVPREV);
+        GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_A0);
+        GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 1, GX_TEVPREV);
+
+        GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+        GXSetAlphaUpdate(false);
+        GXSetZMode(false, GX_ALWAYS, false);
+
+        GXSetDispCopyGamma(GX_GM_1_0);
+        GXSetNumIndStages(0);
+        GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
+        GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
     }
 
-    void HomeButton::deleteInstance() {
-        spHomeButtonObj->~HomeButton();
-        HBMFreeMem(spHomeButtonObj);
-        spHomeButtonObj = NULL;
-    }
-
-    void HomeButton::BlackFader::init(int maxFrame) {
-        frame_ = 0;
-        maxFrame_ = maxFrame;
-        state_ = 0;
-    }
-
-    void HomeButton::BlackFader::calc() {
-        if (state_ == 1) {
-            frame_++;
-        } else if (state_ == 2) {
-            frame_--;
-        }
-
-        if (frame_ < 0) {
-            frame_ = 0;
-        } else if (frame_ > maxFrame_) {
-            frame_ = maxFrame_;
-        }
-    }
-
-    bool HomeButton::BlackFader::isDone() {
-        if (state_ == 1) {
-            if (frame_ == maxFrame_) {
-                return true;
-            }
-        }
-
-        if (state_ == 2) {
-            if (frame_ == 0) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    void HomeButton::draw_impl() {
-        u8 alpha;
-        BlackFader* pFader;
-        HomeButton* pHBM;
-        int i;
-
-        mpLayout->Draw(mDrawInfo);
-
-        if (mpHBInfo->cursor == 0) {
-            for (i = WPAD_MAX_CONTROLLERS - 1; i >= WPAD_CHAN0; i--) {
-                mpCursorLayout[i]->Draw(mDrawInfo);
-            }
-        }
-
-        pFader = &mFader;
-        alpha = pFader->getFrame() * 255 / pFader->getMaxFrame();
-        initgx();
-        GXSetTevColor(GX_TEVREG0, pFader->GetColor(alpha));
-        drawBlackPlate(-1000.0f, -1000.0f, 1000.0f, 1000.0f);
-    }
-
-    int HomeButton::findGroupAnimator(int pane, int anm) {
-        for (int i = 0; i < (int)ARRAY_SIZE(scGroupAnmTable); i++) {
-            if (scGroupAnmTable[i].pane == pane && scGroupAnmTable[i].anm == anm) {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    HBMSelectBtnNum HomeButton::getSelectBtnNum() {
-        if (mState != 18) {
-            return HBM_SELECT_NULL;
-        }
-
-        return mSelectBtnNum;
-    }
-
-    void HomeButton::updateSoundArchivePlayer() {
-        if (mpSoundArchivePlayer != NULL) {
-            mpSoundArchivePlayer->Update();
-        }
-    }
-
-    void HomeButton::fadeout_sound(f32 gain) {
-        if (mSelectBtnNum == HBM_SELECT_BTN3) {
-            return;
-        }
-
-        if (mEndInitSoundFlag) {
-            AXSetMasterVolume(gain * 32768.0f);
-        }
-
-        if (mpSoundArchivePlayer != NULL) {
-            for (int i = 0; i < mpSoundArchivePlayer->GetSoundPlayerCount(); i++) {
-                mpSoundArchivePlayer->GetSoundPlayer(i).SetVolume(gain);
-            }
-        }
-    }
-
-    void HomeButton::setSoundVolume(f32 volume) {
-        AXSetMasterVolume(volume * 32768.0f);
-
-        if (mpSoundArchivePlayer != NULL) {
-            for (int i = 0; i < mpSoundArchivePlayer->GetSoundPlayerCount(); i++) {
-                mpSoundArchivePlayer->GetSoundPlayer(i).SetVolume(volume);
-            }
-        }
-    }
-
-    void HomeButton::play_sound(int id) {
-        int ret = 0;
-
-        if (mpHBInfo->sound_callback != NULL) {
-            ret = mpHBInfo->sound_callback(5, id);
-        }
-
-        if (ret == 0) {
-            PlaySeq(id);
-        }
-    }
-
-    void HomeButton::stopSound(bool checkFlag) {
-        if (mpSoundArchivePlayer != NULL) {
-            for (int i = 0; i < mpSoundArchivePlayer->GetSoundPlayerCount(); i++) {
-                mpSoundArchivePlayer->GetSoundPlayer(i).StopAllSound(0);
-            }
-        }
-
-        if (checkFlag && !mEndInitSoundFlag) {
-            return;
-        }
-
-        AXFXReverbHiShutdown(&mAxFxReverb);
-        AXRegisterAuxACallback(mAuxCallback, mpAuxContext);
-        AXFXSetHooks(mAxFxAlloc, mAxFxFree);
-        AXSetMasterVolume(mAppVolume[0]);
-        AXSetAuxAReturnVolume(mAppVolume[1]);
-        AXSetAuxBReturnVolume(mAppVolume[2]);
+    static void drawBlackPlate(f32 left, f32 top, f32 right, f32 bottom) {
+        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+        GXPosition2f32(left, top);
+        GXPosition2f32(left, bottom);
+        GXPosition2f32(right, bottom);
+        GXPosition2f32(right, top);
+        GXEnd();
     }
 
     HomeButton::HomeButton(const HBMDataInfo* pHBInfo)
-        : mpHBInfo(pHBInfo), mpLayout(NULL), mpPaneManager(NULL), mFader(30) {
+        : mpHBInfo(pHBInfo), field_0x008(0), mpLayout(NULL), mpPaneManager(NULL), mFader(30),
+          mBlackFlag(TRUE) {
         mState = 2;
         mSelectBtnNum = HBM_SELECT_NULL;
         mSelectAnmNum = -1;
@@ -424,6 +199,7 @@ namespace homebutton {
         mBar1AnmRevHold = 0;
         mAdjustFlag = false;
         mReassignedFlag = false;
+        mEndInitSoundFlag = false;
 
         for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
             OSCreateAlarm(&mAlarm[i]);
@@ -431,13 +207,7 @@ namespace homebutton {
         }
 
         OSCreateAlarm(&mSimpleSyncAlarm);
-
-        mpSoundArchivePlayer = NULL;
-        mpDvdSoundArchive = NULL;
-        mpMemorySoundArchive = NULL;
-        mpNandSoundArchive = NULL;
-        mpSoundHeap = NULL;
-        mpSoundHandle = NULL;
+        OSInitMutex(&sMutex);
     }
 
     HomeButton::~HomeButton() {
@@ -478,6 +248,10 @@ namespace homebutton {
         HBMFreeMem(mpPaneManager);
 
         for (i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
+            if (mInitFlag) {
+                mpController[i]->clearCallback();
+            }
+
             mpController[i]->~Controller();
             HBMFreeMem(mpController[i]);
         }
@@ -485,6 +259,10 @@ namespace homebutton {
         mpRemoteSpk->~RemoteSpk();
         HBMFreeMem(mpRemoteSpk);
         mpRemoteSpk = NULL;
+
+        if (mInitFlag) {
+            WPADSetSimpleSyncCallback(mSimpleSyncCallback);
+        }
 
         HBMFreeMem(mpLayoutName);
         HBMFreeMem(mpAnmName);
@@ -497,6 +275,22 @@ namespace homebutton {
         OSCancelAlarm(&mSimpleSyncAlarm);
     }
 
+    void HomeButton::createInstance(const HBMDataInfo* pHBInfo) {
+        if (void* pMem = HBMAllocMem(sizeof(*spHomeButtonObj))) {
+            spHomeButtonObj = new (pMem) HomeButton(pHBInfo);
+        }
+    }
+
+    void HomeButton::deleteInstance() {
+        spHomeButtonObj->~HomeButton();
+        HBMFreeMem(spHomeButtonObj);
+        spHomeButtonObj = NULL;
+    }
+
+    HomeButton* HomeButton::getInstance() {
+        return spHomeButtonObj;
+    }
+
     void HomeButton::create() {
         int i;
         char anmNameBuf[64];
@@ -504,6 +298,7 @@ namespace homebutton {
         mInitFlag = false;
         mForceSttInitProcFlag = false;
         mForceSttFadeInProcFlag = false;
+        mSimpleSyncCallback = NULL;
 
         set_config();
         set_text();
@@ -512,7 +307,6 @@ namespace homebutton {
             mpResAccessor = new (pMem) nw4hbm::lyt::ArcResourceAccessor();
         }
 
-        NW4HBM_ASSERT(623, mpResAccessor);
         mpResAccessor->Attach(mpHBInfo->layoutBuf, "arc");
 
         if (!mpHBInfo->cursor) {
@@ -520,8 +314,6 @@ namespace homebutton {
                 if (void* pMem = HBMAllocMem(sizeof(*mpCursorLayout)[i])) {
                     mpCursorLayout[i] = new (pMem) nw4hbm::lyt::Layout();
                 }
-
-                NW4HBM_ASSERT(635, mpCursorLayout[i]);
 
                 void* lytRes = mpResAccessor->GetResource(0, scCursorLytName[i], NULL);
 
@@ -538,18 +330,35 @@ namespace homebutton {
             mpLayout->Build(lytRes, mpResAccessor);
         }
 
+        /* widen the background so that it also covers a 16:9 screen */
+        nw4hbm::lyt::Pane* pRoot = mpLayout->GetRootPane();
+
+        for (nw4hbm::lyt::PaneList::Iterator it = pRoot->GetChildList().GetBeginIter(); it != pRoot->GetChildList().GetEndIter();
+             it++)
+        {
+            if (std::strcmp(it->GetName(), "back_00") == 0 ||
+                std::strcmp(it->GetName(), "back_01") == 0 ||
+                std::strcmp(it->GetName(), "back_02") == 0)
+            {
+                it->SetScale(nw4hbm::math::VEC2(1.5f, 1.5f));
+            }
+        }
+
+        mpLayout->GetRootPane()
+            ->FindPaneByName("bar_line_00", true)
+            ->SetScale(nw4hbm::math::VEC2(1.5f, 1.0f));
+        mpLayout->GetRootPane()
+            ->FindPaneByName("bar_line_10", true)
+            ->SetScale(nw4hbm::math::VEC2(1.5f, 1.0f));
+
         for (i = 0; i < mAnmNum; i++) {
             std::strcpy(anmNameBuf, mpAnmName);
             std::strcat(anmNameBuf, scAnimName[scAnmTable[i].anm]);
 
             void* lpaRes = mpResAccessor->GetResource(0, anmNameBuf, NULL);
-            NW4HBM_ASSERT_CHECK_NULL(665, lpaRes);
-
             if (void* pMem = HBMAllocMem(sizeof(*mpAnmController)[i])) {
                 mpAnmController[i] = new (pMem) GroupAnmController();
             }
-
-            NW4HBM_ASSERT(671, mpAnmController[i]);
 
             mpAnmController[i]->mpAnimGroup = mpLayout->CreateAnimTransform(lpaRes, mpResAccessor);
 
@@ -575,13 +384,9 @@ namespace homebutton {
 
             void* lpaRes = mpResAccessor->GetResource(0, anmNameBuf, NULL);
 
-            NW4HBM_ASSERT_CHECK_NULL(697, lpaRes);
-
             if (void* pMem = HBMAllocMem(sizeof(*mpGroupAnmController)[i])) {
                 mpGroupAnmController[i] = new (pMem) GroupAnmController();
             }
-
-            NW4HBM_ASSERT(703, mpGroupAnmController[i]);
 
             mpGroupAnmController[i]->mpAnimGroup =
                 mpLayout->CreateAnimTransform(lpaRes, mpResAccessor);
@@ -608,13 +413,9 @@ namespace homebutton {
 
             void* lpaRes = mpResAccessor->GetResource(0, anmNameBuf, NULL);
 
-            NW4HBM_ASSERT_CHECK_NULL(729, lpaRes);
-
             if (void* pMem = HBMAllocMem(sizeof(*mpPairGroupAnmController)[i])) {
                 mpPairGroupAnmController[i] = new (pMem) GroupAnmController();
             }
-
-            NW4HBM_ASSERT(735, mpPairGroupAnmController[i]);
 
             mpPairGroupAnmController[i]->mpAnimGroup =
                 mpLayout->CreateAnimTransform(lpaRes, mpResAccessor);
@@ -639,23 +440,12 @@ namespace homebutton {
             mpHomeButtonEventHandler = new (pMem) HomeButtonEventHandler(this);
         }
 
-        NW4HBM_ASSERT(758, mpHomeButtonEventHandler);
-
         if (void* pMem = HBMAllocMem(sizeof(*mpPaneManager))) {
             mpPaneManager =
                 new (pMem) gui::PaneManager(mpHomeButtonEventHandler, NULL, spAllocator);
         }
 
-        NW4HBM_ASSERT(765, mpPaneManager);
-
         mpPaneManager->createLayoutScene(*mpLayout);
-        mpPaneManager->setAllComponentTriggerTarget(false);
-
-        for (i = 0; i < mButtonNum; i++) {
-            nw4hbm::lyt::Pane* pTouchPane =
-                mpLayout->GetRootPane()->FindPaneByName(scBtnName[i], true);
-            mpPaneManager->getPaneComponentByPane(pTouchPane)->setTriggerTarget(true);
-        }
 
         if (void* pMem = HBMAllocMem(sizeof(*mpRemoteSpk))) {
             mpRemoteSpk = new (pMem) RemoteSpk(mpHBInfo->spkSeBuf);
@@ -696,12 +486,10 @@ namespace homebutton {
         int i = 0, j = 0;
 
         char* pConfig = static_cast<char*>(mpHBInfo->configBuf);
-        char* pEnd = static_cast<char*>(mpHBInfo->configBuf) + mpHBInfo->memSize;
+        char* pEnd = static_cast<char*>(mpHBInfo->configBuf) + mpHBInfo->configBufSize;
         u32 len = get_comma_length(pConfig);
 
         mpLayoutName = static_cast<char*>(HBMAllocMem(len + 1));
-
-        NW4HBM_ASSERT(827, mpLayoutName);
 
         std::strncpy(mpLayoutName, pConfig, len);
         mpLayoutName[len] = '\0';
@@ -711,8 +499,6 @@ namespace homebutton {
         len = get_comma_length(pConfig);
         mpAnmName = static_cast<char*>(HBMAllocMem(len + 1));
 
-        NW4HBM_ASSERT(837, mpAnmName);
-
         std::strncpy(mpAnmName, pConfig, len);
         mpAnmName[len] = '\0';
 
@@ -721,7 +507,7 @@ namespace homebutton {
         // comma operator generates a temporary
         i = 0;
         j = 0;
-        for (; pConfig[i]; i++) {
+        for (; pConfig[i] && &pConfig[i] < pEnd; i++) {
             if (pConfig[i] == ',') {
                 if (pConfig[i + 1] == '1') {
                     mDialogFlag[j] = true;
@@ -744,15 +530,13 @@ namespace homebutton {
         wchar_t* message = static_cast<wchar_t*>(mpHBInfo->msgBuf);
         for (; message[i]; i++) {
             if (message[i] == L'\"') {
-                message[i] = '\0';
-
                 if (!flag) {
                     flag = true;
 
                     mpText[j][k] = &message[i + 1];
                     j++;
 
-                    if (j == 0x07) {
+                    if (j == (int)ARRAY_SIZE(mpText)) {
                         j = 0;
                         k++;
                     }
@@ -771,16 +555,23 @@ namespace homebutton {
         }
 
         mInitFlag = true;
+        mUpdateFlag = TRUE;
+
+        WPADStopSimpleSync();
 
         mForceSttInitProcFlag = false;
         mForceSttFadeInProcFlag = false;
+        mStartBlackOutFlag = false;
         mForceStopSyncFlag = false;
+        mSimpleSyncCallback = NULL;
 
-        if (mSelectBtnNum != HBM_SELECT_BTN3) {
+        iReConnectTime = getFrameNum(scReConnectTime);
+        iReConnectTime2 = getFrameNum(scReConnectTime2);
+
+        if (mEndInitSoundFlag) {
+            shutdown_sound();
             mEndInitSoundFlag = false;
         }
-
-        GXSetCullMode(GX_CULL_NONE);
 
         for (i = 0; i < (int)ARRAY_SIZE(mPaneCounter); i++) {
             mPaneCounter[i] = 0;
@@ -790,30 +581,49 @@ namespace homebutton {
         mSequence = eSeq_Normal;
         mReassignedFlag = false;
 
+        mpPaneManager->init();
+        mpPaneManager->setAllComponentTriggerTarget(false);
+
+        for (i = 0; i < mButtonNum; i++) {
+            nw4hbm::lyt::Pane* pTouchPane =
+                mpLayout->GetRootPane()->FindPaneByName(scBtnName[i], true);
+            mpPaneManager->getPaneComponentByPane(pTouchPane)->setTriggerTarget(true);
+        }
+
         updateTrigPane();
 
-        mpPaneManager->init();
+        mDrawInfo.SetViewRect(mpLayout->GetLayoutRect());
+        mpLayout->CalculateMtx(mDrawInfo);
+
+        nw4hbm::math::VEC2 pos(-1000.0f, -1000.0f);
+        for (i = 0; i < (int)ARRAY_SIZE(mpCursorLayout); i++) {
+            mpCursorLayout[i]->CalculateMtx(mDrawInfo);
+            mpCursorLayout[i]
+                ->GetRootPane()
+                ->FindPaneByName(scCursorPaneName, true)
+                ->SetTranslate(pos);
+        }
 
         reset_guiManager(-1);
 
         for (i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
-            if (i < WPAD_MAX_CONTROLLERS) {
-                mPadDrawTime[i] = 0;
+            mPadDrawTime[i] = 0;
 
-                mpController[i]->setInValidPos();
-                mpController[i]->clrKpadButton();
-                mpController[i]->disconnect();
-                mpController[i]->clrBatteryFlag();
-                mpController[i]->initCallback();
-                mpController[i]->initSound();
+            mpController[i]->setInValidPos();
+            mpController[i]->clrKpadButton();
+            mpController[i]->disconnect();
+            mpController[i]->clrBatteryFlag();
+            mpController[i]->initCallback();
+            mpController[i]->initSound();
 
-                mOnPaneVibFrame[i] = 0.0f;
-                mOnPaneVibWaitFrame[i] = 0.0f;
-            }
+            mOnPaneVibFrame[i] = 0.0f;
+            mOnPaneVibWaitFrame[i] = 0.0f;
         }
 
-        mDrawInfo.SetViewRect(mpLayout->GetLayoutRect());
         mpLayout->GetRootPane()->FindPaneByName(scFuncPaneName[0], true)->SetVisible(false);
+        mpLayout->GetRootPane()->FindPaneByName("N_cntrl_01", true)->SetVisible(true);
+        mpLayout->GetRootPane()->FindPaneByName("bar_00", true)->SetVisible(true);
+        mpLayout->GetRootPane()->FindPaneByName("bar_10", true)->SetVisible(true);
 
         // 2-6: "B_optnBtn_XX" entries in scFuncTouchPaneName
         for (i = 2; i < 7; i++) {
@@ -828,18 +638,14 @@ namespace homebutton {
 
         mpRemoteSpk->Start();
 
-        if (mpSoundArchivePlayer != NULL) {
-            for (i = 0; i < mpSoundArchivePlayer->GetSoundPlayerCount(); i++) {
-                mpSoundArchivePlayer->GetSoundPlayer(i).SetVolume(1.0f);
-            }
-        }
-
         calc(NULL);
-        mFader.init(30);
+
+        mFader.init(getFrameNum(30));
+        mFader.setColorEnable(true);
     }
 
     void HomeButton::init_msg() {
-        int i, len;
+        int i;
 
         for (i = 0; i < (int)ARRAY_SIZE(scFuncTextPaneName); i++) {
             nw4hbm::lyt::Pane* p_pane =
@@ -847,7 +653,15 @@ namespace homebutton {
             nw4hbm::lyt::TextBox* p_text =
                 nw4hbm::ut::DynamicCast<nw4hbm::lyt::TextBox*, nw4hbm::lyt::Pane>(p_pane);
 
-            p_text->SetString(mpText[mpHBInfo->region][i], 0);
+            int len;
+            const wchar_t* text = mpText[mpHBInfo->region][i];
+            for (len = 0;; len++) {
+                if (text[len] == L'"') {
+                    break;
+                }
+            }
+
+            p_text->SetString(text, 0, len);
         }
     }
 
@@ -922,6 +736,8 @@ namespace homebutton {
             mpHBInfo->sound_callback(1, 0);
         }
 
+        SetSoundMode(SCGetSoundMode());
+
         mEndInitSoundFlag = true;
     }
 
@@ -941,7 +757,7 @@ namespace homebutton {
                 mpGroupAnmController[anm_no]->start();
                 mControllerFlag[i] = true;
 
-                getController(i)->getInfoAsync(&mWpadInfo[i]);
+                getController(i)->getInfoAsync(&sWpadInfo[i]);
             } else {
                 if (!mpHBInfo->cursor) {
                     mpCursorLayout[i]
@@ -1007,7 +823,12 @@ namespace homebutton {
         }
 
         switch (mState) {
-        case 0:
+        case 0: {
+            WPADSimpleSyncCallback callback = WPADSetSimpleSyncCallback(&SimpleSyncCallback);
+            if (callback != &SimpleSyncCallback) {
+                mSimpleSyncCallback = callback;
+            }
+
             if (mpHBInfo->backFlag) {
                 mSelectAnmNum = findGroupAnimator(2, 0);
 
@@ -1030,6 +851,7 @@ namespace homebutton {
             }
 
             break;
+        }
 
         case 1:
             if (!mpGroupAnmController[mSelectAnmNum]->isPlaying()) {
@@ -1044,24 +866,6 @@ namespace homebutton {
             break;
 
         case 2:
-            if (mLetterFlag && !mpPairGroupAnmController[0]->isPlaying()) {
-                mpLayout->GetRootPane()->FindPaneByName(scFuncPaneName[0], true)->SetVisible(true);
-                mpPairGroupAnmController[0]->setAnimType(2);
-                mpPairGroupAnmController[0]->start();
-            } else if (!mLetterFlag) {
-                mpLayout->GetRootPane()->FindPaneByName(scFuncPaneName[0], true)->SetVisible(false);
-                mpPairGroupAnmController[0]->setState(0);
-            }
-
-#if HBM_REVISION == 1
-            if (mpPairGroupAnmController[14]->isPlaying() &&
-                mpPairGroupAnmController[14]->getCurrentFrame() <
-                    mpPairGroupAnmController[14]->getDelta())
-            {
-                mpPairGroupAnmController[14]->setCurrentFrame(0.0f);
-                mpPairGroupAnmController[14]->setState(0);
-            }
-#endif
             break;
 
         case 3:
@@ -1078,6 +882,7 @@ namespace homebutton {
                 }
 
                 mState = 4;
+                mDisConnectCount = getFrameNum(scWaitDisConnectTime);
             }
 
             break;
@@ -1087,26 +892,33 @@ namespace homebutton {
                 break;
             }
 
-            for (i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
-                u32 type;
-                if (WPADProbe(i, &type) != WPAD_ENODEV) {
+            if (mDisConnectCount > 0) {
+                for (i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
+                    u32 type;
+                    if (WPADProbe(i, &type) != WPAD_ENODEV) {
+                        break;
+                    }
+                }
+
+                if (i < WPAD_MAX_CONTROLLERS) {
+                    mDisConnectCount--;
                     break;
                 }
-            }
 
-            if (i < WPAD_MAX_CONTROLLERS) {
-                break;
+                mDisConnectCount = 0;
             }
 
             mState = 5;
             mMsgCount = 0;
-
-#if HBM_REVISION > 1
             mSoundRetryCnt = 0;
-#endif
 
-            mSimpleSyncCallback = WPADSetSimpleSyncCallback(&SimpleSyncCallback);
+            WPADSetSimpleSyncCallback(&SimpleSyncCallback);
             mEndSimpleSyncFlag = false;
+            mAllConnectFlag = false;
+
+            for (i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
+                getController(i)->setRumbleEnable(true);
+            }
 
             mSimpleSyncFlag = WPADStartFastSimpleSync();
 
@@ -1125,38 +937,56 @@ namespace homebutton {
             if (mMsgCount == 0) {
                 reset_control();
                 reset_btn();
-                mpPairGroupAnmController[14]->setAnimType(2);
+                mpPairGroupAnmController[14]->setAnimType(ANIM_TYPE_LOOP);
                 mpPairGroupAnmController[14]->start();
             }
 
-            if (mControllerFlag[3]) {
+            for (i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
+                if (!mControllerFlag[i]) {
+                    break;
+                }
+            }
+
+            if (i >= WPAD_MAX_CONTROLLERS) {
+                mAllConnectFlag = true;
+            }
+
+            if (mAllConnectFlag) {
                 if (mState != 6) {
-                    if (getController(3)->isPlayingSoundId(5)) {
+                    if (!getController(mLastConnectChan)->isPlayReady() ||
+                        getController(mLastConnectChan)->isPlayingSoundId(5))
+                    {
                         mState = 6;
-                        mMsgCount = 0xDF2;
+                        mMsgCount = iReConnectTime2;
                     }
 
-#if HBM_REVISION > 1
                     mSoundRetryCnt++;
-                    if (mSoundRetryCnt > 0xDF2) {
+                    if (mSoundRetryCnt > iReConnectTime2) {
                         mState = 6;
-                        mMsgCount = 0xDF2;
+                        mMsgCount = iReConnectTime2;
                     }
-#endif
                 } else {
                     mMsgCount++;
-                    if (mMsgCount > 0xE10) {
+                    if (mMsgCount > iReConnectTime) {
                         mState = 7;
+
+                        if (!WPADStopSimpleSync()) {
+                            setSimpleSyncAlarm(1);
+                        }
+
+                        mEndSimpleSyncFlag = true;
                     }
                 }
             } else {
                 mMsgCount++;
-                if (mMsgCount > 3600) {
+                if (mMsgCount > iReConnectTime) {
                     mState = 7;
 
                     if (!WPADStopSimpleSync()) {
                         setSimpleSyncAlarm(1);
                     }
+
+                    mEndSimpleSyncFlag = true;
                 }
             }
 
@@ -1168,11 +998,8 @@ namespace homebutton {
             }
 
             WPADSetSimpleSyncCallback(mSimpleSyncCallback);
-            mSimpleSyncCallback = NULL;
 
-#if HBM_REVISION > 1
             mpRemoteSpk->ClearPcm();
-#endif
 
             reset_guiManager(-1);
 
@@ -1181,9 +1008,7 @@ namespace homebutton {
 
             mState = 8;
 
-#if HBM_REVISION > 1
-            mpPairGroupAnmController[14]->setAnimType(0);
-#endif
+            mpPairGroupAnmController[14]->setAnimType(ANIM_TYPE_FORWARD);
 
             play_sound(21);
 
@@ -1249,7 +1074,7 @@ namespace homebutton {
                 mState = 2;
             } else if (mSequence == eSeq_Control)  // ? already true
             {
-                // mpLayout->GetRootPane()->FindPaneByName("bar_00", true)->SetVisible(false);
+                mpLayout->GetRootPane()->FindPaneByName("bar_00", true)->SetVisible(false);
 
                 mSelectAnmNum = 10;
                 mpPairGroupAnmController[mSelectAnmNum]->start();
@@ -1298,9 +1123,8 @@ namespace homebutton {
                 mState = 19;
                 mFadeOutSeTime = mFader.getMaxFrame();
 
-                if (mpHBInfo->sound_callback != NULL) {
-                    mpHBInfo->sound_callback(mSelectBtnNum != HBM_SELECT_BTN3 ? 3 : 6,
-                                             mFadeOutSeTime);
+                if (mSelectBtnNum != HBM_SELECT_BTN3 && mpHBInfo->sound_callback != NULL) {
+                    mpHBInfo->sound_callback(3, mFadeOutSeTime);
                 }
             } else {
                 updateTrigPane();
@@ -1326,17 +1150,24 @@ namespace homebutton {
             }
 
             mFader.start();
+            mStartBlackOutFlag = true;
             mState = 19;
             mFadeOutSeTime = mFader.getMaxFrame();
 
-            if (mpHBInfo->sound_callback != NULL) {
-                mpHBInfo->sound_callback(mSelectBtnNum != HBM_SELECT_BTN3 ? 3 : 6, mFadeOutSeTime);
+            if (mSelectBtnNum != HBM_SELECT_BTN3 && mpHBInfo->sound_callback != NULL) {
+                mpHBInfo->sound_callback(3, mFadeOutSeTime);
             }
 
             break;
 
         case 16:
-            GroupAnmController* anim = mpGroupAnmController[mSelectAnmNum];
+            GroupAnmController* anim;
+
+            mUpdateFlag = FALSE;
+
+            if (mSequence <= eSeq_Cmn) {
+                anim = mpGroupAnmController[mSelectAnmNum];
+            }
 
             if (!anim->isPlaying()) {
                 mState = 17;
@@ -1352,24 +1183,44 @@ namespace homebutton {
             mState = 18;
 
             if (mSelectBtnNum != HBM_SELECT_BTN3) {
-                stopSound(true);
+                StopAllSeq();
+
+                if (mEndInitSoundFlag) {
+                    shutdown_sound();
+                }
+
+                mEndInitSoundFlag = false;
             }
 
             setVolume(mVolumeNum);
-            bool result = WPADSaveConfig(NULL);
+            WPADSaveConfig(NULL);
+
+            mpRemoteSpk->ClearPcm();
             mpRemoteSpk->Stop();
 
             for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
-                if (i < WPAD_MAX_CONTROLLERS) {
-                    mpController[i]->clearCallback();
-                }
+                mpController[i]->stopMotor();
+                mpController[i]->clearCallback();
             }
-
-            NW4HBM_ASSERT(LN(1671, 1649), result);
 
             if (mSelectBtnNum != HBM_SELECT_BTN3 && mpHBInfo->sound_callback != NULL) {
                 mpHBInfo->sound_callback(4, 0);
             }
+
+            for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
+                int anm_no;
+
+                anm_no = findGroupAnimator(i + 31, 17);
+                mpGroupAnmController[anm_no]->stop();
+
+                anm_no = findGroupAnimator(i + 31, 18);
+                mpGroupAnmController[anm_no]->stop();
+
+                anm_no = findGroupAnimator(i + 31, 15);
+                mpGroupAnmController[anm_no]->stop();
+            }
+
+            WPADSetSimpleSyncCallback(mSimpleSyncCallback);
 
             mInitFlag = false;
             break;
@@ -1397,7 +1248,6 @@ namespace homebutton {
                     }
 
                     WPADSetSimpleSyncCallback(mSimpleSyncCallback);
-                    mSimpleSyncCallback = NULL;
                     mForceStopSyncFlag = false;
                 }
 
@@ -1424,7 +1274,7 @@ namespace homebutton {
 
                 mState = 17;
 
-                VISetBlack(true);
+                VISetBlack(mBlackFlag || !mFader.isColorEnable());
                 VIFlush();
                 fadeout_sound(0.0f);
             } else {
@@ -1456,7 +1306,9 @@ namespace homebutton {
             mBar1AnmRev = 0;
         }
 
-        if (pController) {
+        mFader.calc();
+
+        if (pController && mUpdateFlag) {
             update(pController);
         }
 
@@ -1469,7 +1321,7 @@ namespace homebutton {
             }
         }
 
-        if (mForcusSEWaitTime <= 2) {
+        if (mForcusSEWaitTime <= scForcusSEWaitTime) {
             mForcusSEWaitTime++;
         }
     }
@@ -1495,7 +1347,7 @@ namespace homebutton {
     void HomeButton::calc_battery(int chan) {
         // presumably j because it is the second index
         for (int j = 0; j < (int)ARRAY_SIZE(scBatteryPaneName[chan]); j++) {
-            if (j < mWpadInfo[chan].battery) {
+            if (j < sWpadInfo[chan].battery) {
                 mpLayout->GetRootPane()
                     ->FindPaneByName(scBatteryPaneName[chan][j], true)
                     ->SetVisible(true);
@@ -1506,7 +1358,7 @@ namespace homebutton {
             }
         }
 
-        if (mWpadInfo[chan].battery < 2) {
+        if (sWpadInfo[chan].battery < 2) {
             int anm_no = findGroupAnimator(chan + 31, 21);
             mpGroupAnmController[anm_no]->start();
         } else {
@@ -1514,11 +1366,82 @@ namespace homebutton {
             mpGroupAnmController[anm_no]->start();
         }
 
-        if (mGetPadInfoTime < 100) {
+        if (mGetPadInfoTime < scGetPadInfoTime) {
             mGetPadInfoTime = 0;
         }
 
         getController(chan)->clrBatteryFlag();
+    }
+
+    void HomeButton::draw() {
+        GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, (GXColor){0, 0, 0, 255});
+        GXSetTexCoordScaleManually(GX_TEXCOORD0, false, 0, 0);
+        GXSetTexCoordCylWrap(GX_TEXCOORD0, false, false);
+        GXSetTexCoordScaleManually(GX_TEXCOORD1, false, 0, 0);
+        GXSetTexCoordCylWrap(GX_TEXCOORD1, false, false);
+
+        /* black bars above and below the picture */
+        initgx();
+        GXSetTevColor(GX_TEVREG0, (GXColor){0, 0, 0, 255});
+        drawBlackPlate(-500.0f, 228.0f, 500.0f, 500.0f);
+        GXSetTevColor(GX_TEVREG0, (GXColor){0, 0, 0, 255});
+        drawBlackPlate(-500.0f, -500.0f, 500.0f, -228.0f);
+
+        initgx();
+        mpLayout->Draw(mDrawInfo);
+
+        if (!mpHBInfo->cursor) {
+            for (int i = WPAD_MAX_CONTROLLERS - 1; i >= 0; i--) {
+                mpCursorLayout[i]->Draw(mDrawInfo);
+            }
+        }
+
+        mFader.draw();
+    }
+
+    void HomeButton::BlackFader::draw() {
+        u8 alpha = frame_ * 255 / maxFrame_;
+
+        initgx();
+        GXColor color = colorEnable_ ? (GXColor){red_, green_, blue_, alpha} : (GXColor){0, 0, 0, alpha};
+        GXSetTevColor(GX_TEVREG0, color);
+        drawBlackPlate(-1000.0f, -1000.0f, 1000.0f, 1000.0f);
+    }
+
+    void HomeButton::BlackFader::init(int maxFrame) {
+        frame_ = 0;
+        maxFrame_ = maxFrame;
+        state_ = 0;
+    }
+
+    void HomeButton::BlackFader::calc() {
+        if (state_ == 1) {
+            frame_++;
+        } else if (state_ == 2) {
+            frame_--;
+        }
+
+        if (frame_ < 0) {
+            frame_ = 0;
+        } else if (frame_ > maxFrame_) {
+            frame_ = maxFrame_;
+        }
+    }
+
+    bool HomeButton::BlackFader::isDone() {
+        if (state_ == 1) {
+            if (frame_ == maxFrame_) {
+                return true;
+            }
+        }
+
+        if (state_ == 2) {
+            if (frame_ == 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     static void SpeakerCallback(OSAlarm* alm, OSContext*) {
@@ -1531,7 +1454,7 @@ namespace homebutton {
         if (!WPADIsSpeakerEnabled(chan) || !pHBObj->getController(chan)->isPlayReady()) {
             pHBObj->setSpeakerAlarm(chan, 50);
         } else {
-            pHBObj->getController(chan)->playSound(pHBObj->GetSoundArchivePlayer(), id);
+            pHBObj->getController(chan)->playSound(id);
         }
     }
 
@@ -1589,23 +1512,24 @@ namespace homebutton {
     }
 
     void HomeButton::update(const HBMControllerData* pController) {
-#define IsValidDevType_(x)                                                                         \
-    ((x)->use_devtype != WPAD_DEV_CLASSIC && (x)->kpad->dev_type != WPAD_DEV_CLASSIC)
-#define IsValidDevType2_(x)                                                                        \
-    ((x)->use_devtype == WPAD_DEV_CLASSIC && (x)->kpad->dev_type == WPAD_DEV_CLASSIC)
+#define IsClassicDevType_(x)                                                                       \
+    (((x)->use_devtype == WPAD_DEV_CLASSIC && (x)->kpad->dev_type == WPAD_DEV_CLASSIC) ||          \
+     ((x)->use_devtype == WPAD_DEV_MPLS_PT_CLASSIC &&                                              \
+      (x)->kpad->dev_type == WPAD_DEV_MPLS_PT_CLASSIC))
+
+#define IsValidErr_(x)                                                                             \
+    ((x)->kpad->wpad_err == WPAD_ESUCCESS || (x)->kpad->wpad_err == WPAD_EBADE)
 
         int i, anm_no;
-
-        mFader.calc();
 
         for (i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
             if (pController->wiiCon[i].kpad) {
                 if (pController->wiiCon[i].kpad->wpad_err != WPAD_ENODEV) {
-                    if (mPadDrawTime[i] > 5) {
-                        if (pController->wiiCon[i].kpad->wpad_err == WPAD_ESUCCESS) {
+                    if (mPadDrawTime[i] > (int)(scPadDrawWaitTime / spHomeButtonObj->mpHBInfo->frameDelta + 0.5f)) {
+                        if (IsValidErr_(&pController->wiiCon[i])) {
                             bool pointerEnableFlag;
 
-                            if (IsValidDevType_(&pController->wiiCon[i])) {
+                            if (!IsClassicDevType_(&pController->wiiCon[i])) {
                                 if (pController->wiiCon[i].kpad->dpd_valid_fg > 0) {
                                     pointerEnableFlag = true;
                                 } else {
@@ -1628,7 +1552,7 @@ namespace homebutton {
                         mPadDrawTime[i]++;
                     }
 
-                    if (IsValidDevType_(&pController->wiiCon[i]) &&
+                    if (!IsClassicDevType_(&pController->wiiCon[i]) &&
                         pController->wiiCon[i].kpad->dpd_valid_fg <= 0)
                     {
                         s32 result;
@@ -1654,17 +1578,16 @@ namespace homebutton {
                 }
 
                 if (!mControllerFlag[i]) {
+                    mLastConnectChan = i;
                     mControllerFlag[i] = true;
 
-                    getController(i)->getInfoAsync(&mWpadInfo[i]);
+                    getController(i)->getInfoAsync(&sWpadInfo[i]);
 
                     anm_no = findGroupAnimator(i + 31, 17);
                     mpGroupAnmController[anm_no]->start();
 
-#if HBM_REVISION > 1
                     anm_no = findGroupAnimator(i + 31, 18);
                     mpGroupAnmController[anm_no]->stop();
-#endif
 
                     anm_no = findGroupAnimator(i + 31, 15);
                     mpGroupAnmController[anm_no]->start();
@@ -1680,10 +1603,10 @@ namespace homebutton {
                     setSpeakerAlarm(i, 400);
                 }
 
-                if (pController->wiiCon[i].kpad->wpad_err == WPAD_ESUCCESS) {
+                if (IsValidErr_(&pController->wiiCon[i])) {
                     nw4hbm::math::VEC3 vec;
 
-                    if (IsValidDevType2_(&pController->wiiCon[i])) {
+                    if (IsClassicDevType_(&pController->wiiCon[i])) {
                         vec = nw4hbm::math::VEC3(0.0f, 0.0f, 15.0f);
                     } else {
                         Vec2 v = pController->wiiCon[i].kpad->horizon;
@@ -1704,8 +1627,8 @@ namespace homebutton {
                             ->SetRotate(vec);
                     }
 
-                    if (mGetPadInfoTime > 100) {
-                        getController(i)->getInfoAsync(&mWpadInfo[i]);
+                    if (mGetPadInfoTime > scGetPadInfoTime) {
+                        getController(i)->getInfoAsync(&sWpadInfo[i]);
                     }
 
                     update_controller(i);
@@ -1751,13 +1674,13 @@ namespace homebutton {
             }
         }
 
-        if (mGetPadInfoTime > 100) {
+        if (mGetPadInfoTime > scGetPadInfoTime) {
             mGetPadInfoTime = 0;
         } else {
             mGetPadInfoTime++;
         }
-#undef IsValidDevType2_
-#undef IsValidDevType_
+#undef IsValidErr_
+#undef IsClassicDevType_
     }
 
     void HomeButton::update_controller(int id) {
@@ -1776,20 +1699,16 @@ namespace homebutton {
 
             mpPaneManager->update(id, x, -y, pCon->trig, pCon->hold, pCon->release, pCon);
 
-            //! @bug: probably meant to be the or operator instead of an OR?
-            if (((pCon->trig & 0x10000000) | (pCon->trig & WPAD_BUTTON_HOME)) && isActive()) {
+            if ((pCon->trig & WPAD_BUTTON_HOME) && isActive()) {
                 if (mSequence == eSeq_Control) {
+                    mpLayout->GetRootPane()->FindPaneByName("bar_00", true)->SetVisible(true);
                     mpPaneManager->update(id, 0.0f, -180.0f, 0, 0, 0, 0);
 
-#if HBM_REVISION > 1
-                    mSelectAnmNum = 4;
-                    mpPairGroupAnmController[mSelectAnmNum]->start();
-#endif
+                    mpPairGroupAnmController[4]->start();
 
                     mSelectAnmNum = 2;
                     mpPairGroupAnmController[mSelectAnmNum]->start();
-                    int anm_no = 11;  // ?
-                    mpPairGroupAnmController[anm_no]->start();
+                    mpPairGroupAnmController[11]->start();
 
                     mState = 10;
                     mSequence = eSeq_Normal;
@@ -1812,7 +1731,7 @@ namespace homebutton {
                     play_sound(1);
                 }
             } else if (mSequence == eSeq_Control && isActive()) {
-                if ((pCon->trig & WPAD_BUTTON_MINUS) || (pCon->trig & 0x10000)) {
+                if (pCon->trig & WPAD_BUTTON_MINUS) {
                     if (mVolumeNum > 0) {
                         mVolumeNum--;
 
@@ -1830,20 +1749,20 @@ namespace homebutton {
 
                             for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
                                 getController(i)->setSpeakerVol(mVolumeNum / 10.0f);
-                                getController(i)->playSound(mpSoundArchivePlayer, 1);
+                                getController(i)->playSound(1);
                             }
                         } else {
                             play_sound(10);
 
                             for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
                                 getController(i)->setSpeakerVol(mVolumeNum / 10.0f);
-                                getController(i)->playSound(mpSoundArchivePlayer, 1);
+                                getController(i)->playSound(1);
                             }
                         }
                     } else {
                         play_sound(13);
                     }
-                } else if ((pCon->trig & WPAD_BUTTON_PLUS) || (pCon->trig & 0x20000)) {
+                } else if (pCon->trig & WPAD_BUTTON_PLUS) {
                     if (mVolumeNum < 10) {
                         anm_no = findGroupAnimator(mVolumeNum + 21, 9);
                         mpGroupAnmController[anm_no]->stop();
@@ -1861,14 +1780,14 @@ namespace homebutton {
 
                             for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
                                 getController(i)->setSpeakerVol(mVolumeNum / 10.0f);
-                                getController(i)->playSound(mpSoundArchivePlayer, 1);
+                                getController(i)->playSound(1);
                             }
                         } else {
                             play_sound(9);
 
                             for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
                                 getController(i)->setSpeakerVol(mVolumeNum / 10.0f);
-                                getController(i)->playSound(mpSoundArchivePlayer, 1);
+                                getController(i)->playSound(1);
                             }
                         }
                     } else {
@@ -1881,7 +1800,7 @@ namespace homebutton {
         {
             HBController* pCon = mpController[id]->getController();
             if (pCon->trig) {
-                mMsgCount = 0xE10;
+                mMsgCount = iReConnectTime;
             }
         }
     }
@@ -1957,7 +1876,7 @@ namespace homebutton {
         }
     }
 
-    void HomeButton::startPointEvent(const char* pPane, void* pData) {
+    void HomeButton::startPointEvent(const nw4hbm::lyt::Pane* pPane, void* pData) {
         int anm_no;
         int btn_no = getPaneNo(pPane);
         HBController* pCon = static_cast<HBController*>(pData);
@@ -1994,7 +1913,7 @@ namespace homebutton {
                     if (mSequence == eSeq_Normal) {
                         anm_no = findGroupAnimator(4, 2);
 
-                        if (homebutton::HomeButton::isDownBarActive()) {
+                        if (isDownBarActive()) {
                             mpGroupAnmController[anm_no]->start();
                             mBar1AnmRevHold = anm_no;
                             mBar1AnmRev = 0;
@@ -2109,13 +2028,13 @@ namespace homebutton {
         if (onFlag && pCon) {
             if (!getController(pCon->chan)->isRumbling() && mOnPaneVibWaitFrame[pCon->chan] <= 0.0f)
             {
-                mOnPaneVibFrame[pCon->chan] = 3.0f;
+                mOnPaneVibFrame[pCon->chan] = scOnPaneVibTime;
                 getController(pCon->chan)->startMotor();
             }
         }
     }
 
-    void HomeButton::startLeftEvent(const char* pPane) {
+    void HomeButton::startLeftEvent(const nw4hbm::lyt::Pane* pPane) {
         int anm_no;
         int btn_no = getPaneNo(pPane);
 
@@ -2233,7 +2152,7 @@ namespace homebutton {
         }
     }
 
-    void HomeButton::startTrigEvent(const char* pPane) {
+    void HomeButton::startTrigEvent(const nw4hbm::lyt::Pane* pPane) {
         int anm_no;
         int btn_no;
 
@@ -2257,7 +2176,25 @@ namespace homebutton {
                         nw4hbm::ut::DynamicCast<nw4hbm::lyt::TextBox*>(p_pane);
 
                     u16 len;
-                    p_text->SetString(mpText[mpHBInfo->region][btn_no + 2], 0);
+                    if (mpHBInfo->messageFlag & (btn_no + 1)) {
+                        /* the message ends with a question mark (full width in Japanese) */
+                        for (len = 0;; len++) {
+                            if (mpText[mpHBInfo->region][btn_no + 2][len] == 0xFF1F ||
+                                mpText[mpHBInfo->region][btn_no + 2][len] == L'?')
+                            {
+                                break;
+                            }
+                        }
+                    } else {
+                        for (len = 0;; len++) {
+                            if (mpText[mpHBInfo->region][btn_no + 2][len + 1] == L'"') {
+                                break;
+                            }
+                        }
+                    }
+
+                    len &= 0xFFFF;
+                    p_text->SetString(mpText[mpHBInfo->region][btn_no + 2], 0, len + 1);
 
                     mpLayout->GetRootPane()
                         ->FindPaneByName(scFuncTextPaneName[2], true)
@@ -2288,15 +2225,12 @@ namespace homebutton {
                 case 1:
                 case 9:
                     if (mSequence == eSeq_Control) {
-#if HBM_REVISION > 1
-                        mSelectAnmNum = 4;
-                        mpPairGroupAnmController[mSelectAnmNum]->start();
-#endif
+                        mpLayout->GetRootPane()->FindPaneByName("bar_00", true)->SetVisible(true);
+                        mpPairGroupAnmController[4]->start();
+                        mpPairGroupAnmController[11]->start();
 
                         mSelectAnmNum = 2;
                         mpPairGroupAnmController[mSelectAnmNum]->start();
-
-                        mpPairGroupAnmController[11]->start();
 
                         mState = 10;
                         mSequence = eSeq_Normal;
@@ -2335,14 +2269,14 @@ namespace homebutton {
 
                             for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
                                 getController(i)->setSpeakerVol(mVolumeNum / 10.0f);
-                                getController(i)->playSound(mpSoundArchivePlayer, 1);
+                                getController(i)->playSound(1);
                             }
                         } else {
                             play_sound(10);
 
                             for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
                                 getController(i)->setSpeakerVol(mVolumeNum / 10.0f);
-                                getController(i)->playSound(mpSoundArchivePlayer, 1);
+                                getController(i)->playSound(1);
                             }
                         }
 
@@ -2369,14 +2303,14 @@ namespace homebutton {
 
                             for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
                                 getController(i)->setSpeakerVol(mVolumeNum / 10.0f);
-                                getController(i)->playSound(mpSoundArchivePlayer, 1);
+                                getController(i)->playSound(1);
                             }
                         } else {
                             play_sound(9);
 
                             for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
                                 getController(i)->setSpeakerVol(mVolumeNum / 10.0f);
-                                getController(i)->playSound(mpSoundArchivePlayer, 1);
+                                getController(i)->playSound(1);
                             }
                         }
 
@@ -2449,9 +2383,10 @@ namespace homebutton {
                         mOnPaneVibFrame[i] = 0.0f;
                         mOnPaneVibWaitFrame[i] = 0.0f;
                         getController(i)->stopMotor();
+                        getController(i)->setRumbleEnable(false);
                     }
 
-                    mWaitStopMotorCount = 30;
+                    mWaitStopMotorCount = getFrameNum(scWaitStopMotorTime);
 
                     mpLayout->GetRootPane()
                         ->FindPaneByName(scFuncTextPaneName[0], true)
@@ -2475,8 +2410,13 @@ namespace homebutton {
 
                     if (mSelectBtnNum == HBM_SELECT_BTN1) {
                         play_sound(2);
+                        mFader.setColorEnable(false);
                     } else if (mSelectBtnNum == HBM_SELECT_BTN2) {
                         play_sound(3);
+                        mFader.setColorEnable(true);
+                    } else if (mSelectBtnNum == HBM_SELECT_BTN4) {
+                        play_sound(3);
+                        mFader.setColorEnable(false);
                     }
 
                     break;
@@ -2607,19 +2547,20 @@ namespace homebutton {
         return flag;
     }
 
-    int HomeButton::getPaneNo(const char* panename) {
+    int HomeButton::getPaneNo(const nw4hbm::lyt::Pane* pPane) {
         int buttonNum = mButtonNum;
         int ret = -1;
+        const char* name = pPane->GetName();
 
         for (int i = 0; i < buttonNum; i++) {
-            if (!std::strcmp(panename, getPaneName(i))) {
+            if (!std::strcmp(name, getPaneName(i))) {
                 ret = i;
                 break;
             }
         }
 
         for (int i = 0; i < 10; i++) {
-            if (!std::strcmp(panename, getFuncPaneName(i))) {
+            if (!std::strcmp(name, getFuncPaneName(i))) {
                 ret = i + buttonNum;
                 break;
             }
@@ -2636,6 +2577,55 @@ namespace homebutton {
         }
 
         return -1;
+    }
+
+    int HomeButton::findGroupAnimator(int pane, int anm) {
+        for (int i = 0; i < (int)ARRAY_SIZE(scGroupAnmTable); i++) {
+            if (scGroupAnmTable[i].pane == pane && scGroupAnmTable[i].anm == anm) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    HBMSelectBtnNum HomeButton::getSelectBtnNum() {
+        if (mState != 18) {
+            return HBM_SELECT_NULL;
+        }
+
+        return mSelectBtnNum;
+    }
+
+    void HomeButton::play_sound(int id) {
+        int ret = 0;
+
+        if (mpHBInfo->sound_callback != NULL) {
+            ret = mpHBInfo->sound_callback(5, id);
+        }
+
+        if (ret == 0) {
+            PlaySeq(id);
+        }
+    }
+
+    void HomeButton::fadeout_sound(f32 gain) {
+        if (mSelectBtnNum != HBM_SELECT_BTN3) {
+            if (mEndInitSoundFlag) {
+                AXSetMasterVolume(gain * 32768.0f);
+            }
+
+            SetVolumeAllSeq(gain);
+        }
+    }
+
+    void HomeButton::shutdown_sound() {
+        AXFXReverbHiShutdown(&mAxFxReverb);
+        AXRegisterAuxACallback(mAuxCallback, mpAuxContext);
+        AXFXSetHooks(mAxFxAlloc, mAxFxFree);
+        AXSetMasterVolume(mAppVolume[0]);
+        AXSetAuxAReturnVolume(mAppVolume[1]);
+        AXSetAuxBReturnVolume(mAppVolume[2]);
     }
 
     void HomeButton::setForcusSE() {
@@ -2672,8 +2662,6 @@ namespace homebutton {
                 }
             }
         }
-
-        GXSetCullMode(GX_CULL_NONE);
     }
 
     void HomeButton::setVolume(int vol) {
@@ -2694,7 +2682,7 @@ namespace homebutton {
 
     void HomeButtonEventHandler::onEvent(u32 uID, u32 uEvent, void* pData) {
         gui::PaneComponent* p_panecpt = (gui::PaneComponent*)mpManager->getComponent(uID);
-        const char* panename = p_panecpt->getPane()->GetName();
+        nw4hbm::lyt::Pane* pPane = p_panecpt->getPane();
 
         HomeButton* p_hbtn = getHomeButton();
 
@@ -2702,205 +2690,32 @@ namespace homebutton {
 
         switch (uEvent) {
         case 1:
-            p_hbtn->startPointEvent(panename, pData);
+            p_hbtn->startPointEvent(pPane, pData);
             break;
 
         case 2:
-            p_hbtn->startLeftEvent(panename);
+            p_hbtn->startLeftEvent(pPane);
             break;
 
         case 0:
-            if ((pCon->trig & WPAD_BUTTON_A) || (pCon->trig & 0x1000000)) {
-                p_hbtn->startTrigEvent(panename);
+            if (pCon->trig & WPAD_BUTTON_A) {
+                p_hbtn->startTrigEvent(pPane);
             }
             break;
         }
     }
 
-    void HomeButton::startBlackOut() {
-        mForceSttInitProcFlag = false;
-        mForceSttFadeInProcFlag = false;
-        mForceStopSyncFlag = false;
-        mForceEndMsgAnmFlag = false;
+    void HomeButton::update_sound() {
+        AxSoundMain();
 
-        switch (mState) {
-        case 0:
-            mForceSttInitProcFlag = true;
-
-        case 1:
-            mForceSttFadeInProcFlag = true;
-            break;
-
-        case 3:
-        case 5:
-        case 6:
-        case 7:
-            if ((mState == 3 && mSelectAnmNum == 5) || (mState == 5 && !mSimpleSyncFlag)) {
-                OSCancelAlarm(&mSimpleSyncAlarm);
-                WPADSetSimpleSyncCallback(mSimpleSyncCallback);
-                mSimpleSyncCallback = NULL;
-            } else if (!mEndSimpleSyncFlag && mState > 3) {
-                mForceStopSyncFlag = true;
-
-                if (!WPADStopSimpleSync()) {
-                    OSCancelAlarm(&mSimpleSyncAlarm);
-
-                    OSSetAlarmUserData(&mSimpleSyncAlarm, (void*)1);
-                    OSSetAlarm(&mSimpleSyncAlarm, OSMillisecondsToTicks(100),
-                               &RetrySimpleSyncCallback);
-                }
-            } else {
-                WPADSetSimpleSyncCallback(mSimpleSyncCallback);
-                mSimpleSyncCallback = NULL;
-            }
-
-            mForceEndMsgAnmFlag = true;
-            break;
-        }
-
-        mState = 19;
-        mFader.start();
-
-        mSelectBtnNum = HBM_SELECT_BTN2;
-
-        f32 maxFrame = mFader.getMaxFrame();
-        mFadeOutSeTime = maxFrame;
-
-        if (mpHBInfo->sound_callback != NULL) {
-            mpHBInfo->sound_callback(3, maxFrame);
+        for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
+            mpController[i]->updateSound();
         }
     }
 
-    static void drawBlackPlate(f32 left, f32 top, f32 right, f32 bottom) {
-#if HBM_REVISION == 1
-        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-        GXPosition2f32(left, top);
-        GXPosition2f32(right, top);
-        GXPosition2f32(right, bottom);
-        GXPosition2f32(left, bottom);
-        GXEnd();
-#else
-        GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-        GXPosition2f32(left, top);
-        GXPosition2f32(left, bottom);
-        GXPosition2f32(right, bottom);
-        GXPosition2f32(right, top);
-        GXEnd();
-#endif
-    }
-
-    static void initgx() {
-        Mtx view_mtx;
-
-        PSMTXIdentity(view_mtx);
-        GXLoadPosMtxImm(view_mtx, 0);
-        GXSetCurrentMtx(0);
-
-        GXClearVtxDesc();
-        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
-        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
-
-        GXSetNumChans(1);
-        GXSetChanCtrl(GX_COLOR0A0, false, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE,
-                      GX_AF_NONE);
-        GXSetChanCtrl(GX_COLOR1A1, false, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE,
-                      GX_AF_NONE);
-
-        GXSetNumTexGens(0);
-
-        GXSetNumTevStages(1);
-        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
-        GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_C0);
-        GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 1, GX_TEVPREV);
-        GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_A0);
-        GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 1, GX_TEVPREV);
-
-        GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
-        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
-        GXSetAlphaUpdate(false);
-        GXSetZMode(false, GX_ALWAYS, false);
-
-#if HBM_REVISION > 1
-        GXSetNumIndStages(0);
-        GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
-        GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
-#endif
-    }
-
-    void HomeButton::createSound(nw4hbm::snd::NandSoundArchive* pNandSoundArchive,
-                                 bool bCreateSoundHeap) {
-        void* buffer =
-            MEMAllocFromAllocator(&sSoundAllocator, sizeof(nw4hbm::snd::SoundArchivePlayer));
-        if (buffer != NULL) {
-            mpSoundArchivePlayer = new (buffer) nw4hbm::snd::SoundArchivePlayer();
-        }
-        NW4HBM_ASSERT(LN(3752, 3695), mpSoundArchivePlayer);
-
-        void* memBuffer;
-        void* strmBuffer;
-        u32 memSize = mpSoundArchivePlayer->GetRequiredMemSize(pNandSoundArchive);
-        u32 strmSize = mpSoundArchivePlayer->GetRequiredStrmBufferSize(pNandSoundArchive);
-        strmBuffer = MEMAllocFromAllocator(&sSoundAllocator, strmSize);
-        memBuffer = MEMAllocFromAllocator(&sSoundAllocator, memSize);
-        bool result = mpSoundArchivePlayer->Setup(pNandSoundArchive, memBuffer, memSize, strmBuffer,
-                                                  strmSize);
-        NW4HBM_ASSERT(LN(3770, 3713), result);
-
-        buffer = MEMAllocFromAllocator(&sSoundAllocator, sizeof(nw4hbm::snd::SoundHandle));
-        if (buffer != NULL) {
-            mpSoundHandle = new (buffer) nw4hbm::snd::SoundHandle();
-        }
-        NW4HBM_ASSERT(LN(3777, 3720), mpSoundHandle);
-
-        if (bCreateSoundHeap) {
-            buffer = MEMAllocFromAllocator(&sSoundAllocator, sizeof(nw4hbm::snd::SoundHeap));
-            if (buffer != NULL) {
-                mpSoundHeap = new (buffer) nw4hbm::snd::SoundHeap();
-            }
-            NW4HBM_ASSERT(LN(3786, 3729), mpSoundHeap);
-
-            u32 size = mButtonNum == 2 ? 0x60000 : 0x6F800;
-            mpSoundHeap->Create(MEMAllocFromAllocator(&sSoundAllocator, size), size);
-            NW4HBM_ASSERT(LN(3794, 3737), mpSoundHeap->IsValid());
-
-            bool result = mpSoundArchivePlayer->LoadGroup(0, mpSoundHeap, 0);
-            NW4HBM_ASSERT(LN(3797, 3740), result);
-        } else {
-            mpSoundHeap = NULL;
-        }
-    }
-
-    void HomeButton::deleteSound() {
-        if (mpDvdSoundArchive != NULL) {
-            mpDvdSoundArchive->Close();
-            mpDvdSoundArchive->~DvdSoundArchive();
-        }
-
-        if (mpMemorySoundArchive != NULL) {
-            mpMemorySoundArchive->Shutdown();
-            mpMemorySoundArchive->~MemorySoundArchive();
-        }
-
-        if (mpNandSoundArchive != NULL) {
-            mpNandSoundArchive->Close();
-            mpNandSoundArchive->~NandSoundArchive();
-        }
-
-        if (mpSoundHeap != NULL) {
-            mpSoundHeap->Destroy();
-            mpSoundHeap->~SoundHeap();
-        }
-
-        if (mpSoundArchivePlayer != NULL) {
-            mpSoundArchivePlayer->Shutdown();
-            mpSoundArchivePlayer->~SoundArchivePlayer();
-        }
-
-        if (mpSoundHandle != NULL) {
-            mpSoundHandle->~SoundHandle();
-        }
-
-        nw4hbm::snd::SoundSystem::ShutdownSoundSystem();
-    }
+    const int HomeButton::scSoundHeapSize_but2 = 0x60000;
+    const int HomeButton::scSoundHeapSize_but3 = 0x6F800;
+    const int HomeButton::scSoundThreadPrio = 4;
+    const int HomeButton::scDvdThreadPrio = 3;
 
 }  // namespace homebutton

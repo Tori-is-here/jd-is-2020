@@ -283,6 +283,7 @@ cflags_homebutton = [
     "-RTTI on",
     "-sdata 0",
     "-sdata2 0",
+    "-DHBM_REVISION=2",
 ]
 
 # Metrowerks standard library flags
@@ -851,7 +852,9 @@ config.libs = [
             Object(Matching, "homebuttonLib/HBMGUIManager.cpp"),
             Object(Matching, "homebuttonLib/HBMController.cpp"),
             Object(Matching, "homebuttonLib/HBMRemoteSpk.cpp"),
-            Object(NonMatching, "homebuttonLib/HBMBase.cpp"),
+            Object(Matching, "homebuttonLib/HBMAxSound.cpp"),
+            Object(Matching, "homebuttonLib/HBMCommon.cpp"),
+            Object(Matching, "homebuttonLib/HBMBase.cpp"),
             Object(Matching, "homebuttonLib/nw4hbm/lyt/lyt_animation.cpp"),
             Object(Matching, "homebuttonLib/nw4hbm/lyt/lyt_arcResourceAccessor.cpp"),
             Object(Matching, "homebuttonLib/nw4hbm/lyt/lyt_bounding.cpp"),
