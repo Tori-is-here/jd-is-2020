@@ -99,7 +99,8 @@ static inline void TRKWriteByte(u8* addr, u8 value) {
     u32* word = (u32*)((u32)addr & ~3);
     u32 data = *word;
     u32 mask = 0xFF << ((3 - (addr - (u8*)word)) * 8);
-    *word = (data & ~mask) | (mask & (value << ((3 - ((u32)addr - (u32)word)) * 8)));
+    data = (data & ~mask) | (mask & (value << ((3 - ((u32)addr - (u32)word)) * 8)));
+    *word = data;
 }
 
 inline DSError TRKTargetEnableTrace(BOOL val) {
@@ -245,10 +246,12 @@ DSError TRKValidMemory32(const void* addr, size_t length, ValidMemoryOptions rea
 }
 
 void TRK_ppc_memcpy(void* dest, const void* src, int n, u32 param_4, u32 param_5) {
-    u8* d = (u8*)dest;
-    const u8* s = (const u8*)src;
-    u32 msr = __TRK_get_MSR();
+    u32 msr;
     u8 value;
+    const u8* s = (const u8*)src;
+    u8* d = (u8*)dest;
+
+    msr = __TRK_get_MSR();
 
     while (n != 0) {
         __TRK_set_MSR(param_5);

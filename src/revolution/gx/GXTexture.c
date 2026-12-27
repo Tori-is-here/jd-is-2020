@@ -471,7 +471,7 @@ void* GXGetTexObjData(const GXTexObj* to) {
     const __GXTexObjInt* t = (const __GXTexObjInt *)to;
 
     ASSERTMSGLINE(1108, to, "Texture Object Pointer is null");
-    return (void*)(GET_REG_FIELD(t->image3, 21, 0) << 5);
+    return (void*)(GET_REG_FIELD(t->image3, 24, 0) << 5);
 }
 
 u16 GXGetTexObjWidth(const GXTexObj* to) {
