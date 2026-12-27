@@ -568,19 +568,13 @@ class SegmentInfo
 
 public:
     Segment* const m_pSegment;
-    const long long m_start;
-    const long long m_size;
-    const long long m_element_start;
-    const long long m_element_size;
+    const ElementHeader m_header;
 
-    SegmentInfo(
-        Segment*,
-        long long start,
-        long long size,
-        long long element_start,
-        long long element_size);
+    SegmentInfo(Segment*, const ElementHeader& header);
 
     ~SegmentInfo();
+
+    static void operator delete(void* ptr) { Free(ptr); }
 
     long Parse();
 

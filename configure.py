@@ -999,6 +999,7 @@ config.libs = [
             Object(Matching, "libwebm/mkvparser.cpp"),
             Object(Matching, "libwebm/mkvmemory.cpp"),
             Object(NonMatching, "libwebm/seekhead.cpp"),
+            Object(Matching, "libwebm/segmentinfo.cpp"),
         ],
     },
     {
