@@ -85,15 +85,18 @@ public:
 
     T* allocate(size_t n) { return static_cast<T*>(Alloc(n * sizeof(T), Tag)); }
 
-    void deallocate(T* p, size_t)
-    {
-        if (p)
-            Free(p);
-    }
+    void deallocate(T* p, size_t);
 
     void construct(T* p, const T& x) { new (p) T(x); }
     void destroy(T* p) { p->~T(); }
 };
+
+template <class T, int Tag>
+void Allocator<T, Tag>::deallocate(T* p, size_t)
+{
+    if (p)
+        Free(p);
+}
 
 // Destroys an object made with new and Alloc
 template <class T>

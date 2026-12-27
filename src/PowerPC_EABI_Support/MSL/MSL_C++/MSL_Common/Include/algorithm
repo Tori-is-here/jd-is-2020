@@ -44,25 +44,79 @@ I lower_bound(I first, I last, const T& value, C comp)
 }
 
 template <class T>
-T* __copy(const T* first, const T* last, T* out)
+struct less
 {
-    size_t n = last - first;
-    memmove(out, first, n * sizeof(T));
-    return out + n;
+    bool operator()(const T& a, const T& b) const;
+};
+
+template <class T>
+bool less<T>::operator()(const T& a, const T& b) const
+{
+    return a < b;
 }
 
-template <class I, class O>
-O copy(I first, I last, O out)
+template <class I, class T>
+I lower_bound(I first, I last, const T& value)
 {
-    return __copy(first, last, out);
+    return lower_bound(first, last, value, less<T>());
+}
+
+template <class I, class F>
+F for_each(I first, I last, F f)
+{
+    for (; first != last; ++first)
+        f(*first);
+    return f;
+}
+
+// Whether elements are copied as plain memory, and not one by one
+template <class T> struct __copy_memory { enum { value = false }; };
+template <class T> struct __copy_memory<T*> { enum { value = true }; };
+template <> struct __copy_memory<unsigned char> { enum { value = true }; };
+
+template <class T, bool trivial>
+struct __copier
+{
+    static T* copy(const T* first, const T* last, T* out)
+    {
+        for (; first < last; ++first, ++out)
+            *out = *first;
+        return out;
+    }
+};
+
+template <class T>
+struct __copier<T, true>
+{
+    static T* copy(const T* first, const T* last, T* out)
+    {
+        size_t n = last - first;
+        memmove(out, first, n * sizeof(T));
+        return out + n;
+    }
+};
+
+template <class T>
+T* copy(const T* first, const T* last, T* out)
+{
+    return __copier<T, __copy_memory<T>::value>::copy(first, last, out);
 }
 
 template <class T>
 T* copy_backward(const T* first, const T* last, T* out)
 {
+    while (last > first)
+        *--out = *--last;
+    return out;
+}
+
+// Pointers are moved all at once
+template <class T>
+T** copy_backward(T* const* first, T* const* last, T** out)
+{
     size_t n = last - first;
     out -= n;
-    memmove(out, first, n * sizeof(T));
+    memmove(out, first, n * sizeof(T*));
     return out;
 }
 
