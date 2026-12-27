@@ -1342,6 +1342,17 @@ libwebm/audiotrack.cpp:
 	.data       start:0x806FB5D8 end:0x806FB5E8
 	.sdata2     start:0x8072DEA0 end:0x8072DEB0
 
+libwebm/block.cpp:
+	.text       start:0x80107544 end:0x80108D58
+
+libwebm/blockentry.cpp:
+	.text       start:0x80108D58 end:0x80108DB4
+	.data       start:0x806FB5E8 end:0x806FB600
+
+libwebm/blockgroup.cpp:
+	.text       start:0x80108DB4 end:0x80108F54
+	.data       start:0x806FB600 end:0x806FB618
+
 libwebm/cuepoint.cpp:
 	.text       start:0x8010CC10 end:0x8010DB0C
 
@@ -1367,6 +1378,10 @@ libwebm/seekhead.cpp:
 libwebm/segmentinfo.cpp:
 	.text       start:0x8011249C end:0x80112804
 	.sdata2     start:0x8072DEB0 end:0x8072DEC0
+
+libwebm/simpleblock.cpp:
+	.text       start:0x80112804 end:0x80112878
+	.data       start:0x806FB618 end:0x806FB630
 
 libwebm/track.cpp:
 	.text       start:0x80112878 end:0x80113300

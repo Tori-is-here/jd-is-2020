@@ -995,6 +995,9 @@ config.libs = [
         "progress_category": "thirdparty",
         "objects": [
             Object(Matching, "libwebm/audiotrack.cpp"),
+            Object(NonMatching, "libwebm/block.cpp"),
+            Object(Matching, "libwebm/blockentry.cpp"),
+            Object(Matching, "libwebm/blockgroup.cpp"),
             Object(NonMatching, "libwebm/cuepoint.cpp"),
             Object(NonMatching, "libwebm/cues.cpp"),
             Object(Matching, "libwebm/elementheader.cpp"),
@@ -1003,6 +1006,7 @@ config.libs = [
             Object(Matching, "libwebm/mkvmemory.cpp"),
             Object(NonMatching, "libwebm/seekhead.cpp"),
             Object(Matching, "libwebm/segmentinfo.cpp"),
+            Object(Matching, "libwebm/simpleblock.cpp"),
             Object(NonMatching, "libwebm/track.cpp"),
             Object(NonMatching, "libwebm/tracks.cpp"),
             Object(Matching, "libwebm/videotrack.cpp"),

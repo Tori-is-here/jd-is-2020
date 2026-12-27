@@ -57,6 +57,7 @@ class __compressed_pair_imp
 {
 public:
     explicit __compressed_pair_imp(S s);
+    __compressed_pair_imp(S s, const A& a);
     A& first() { return *(A*)this; }
     S& second() { return second_; }
 
@@ -66,6 +67,11 @@ private:
 
 template <class A, class S>
 __compressed_pair_imp<A, S>::__compressed_pair_imp(S s) : second_(s)
+{
+}
+
+template <class A, class S>
+__compressed_pair_imp<A, S>::__compressed_pair_imp(S s, const A&) : second_(s)
 {
 }
 
@@ -89,6 +95,7 @@ class __compressed_pair : private __compressed_pair_imp<A, S>
 
 public:
     explicit __compressed_pair(S s) : base(s) {}
+    __compressed_pair(S s, const A& a) : base(s, a) {}
     A& first() { return base::first(); }
     S& second() { return base::second(); }
 };
@@ -129,6 +136,17 @@ public:
     size_t max_size() { return alloc().max_size(); }
     void clear() { erase_at_end(size_); }
     void erase_at_end(size_t n) { size_ -= n; }
+    void allocate(size_t n) { allocate(n, __fast_tag()); }
+    void append(T* first, T* last) { append(first, last, __fast_tag()); }
+    void append(T* first, T* last, __fast_tag)
+    {
+        T* p = begin_ + size_;
+        for (; first < last; ++first, ++p)
+        {
+            alloc().construct(p, *first);
+            ++size_;
+        }
+    }
     void allocate(size_t n, __fast_tag)
     {
         if (n > max_size())
@@ -264,6 +282,7 @@ public:
     }
 
     void push_back(const T& x) { push_back(x, __fast_tag()); }
+    void emplace_back(const T& x) { push_back(x); }  // for temporaries
     void push_back(const T& x, __fast_tag)
     {
         if (__less()(base::size_, cap()))
@@ -362,11 +381,11 @@ private:
 
     void reserve_grow(size_t n)
     {
-        __split_buffer<T, A> buf(alloc());
-        buf.reserve(0, n);
-        buf.prepend(begin(), end());
+        __vector_deleter<T, A> buf(alloc());
+        buf.allocate(n);
+        buf.append(begin(), end());
         erase_all();
-        swap(cap(), buf.cap());
+        swap(base::cap(), buf.cap());
         swap(base::begin_, buf.begin_);
         swap(base::size_, buf.size_);
     }
@@ -458,6 +477,8 @@ public:
     T& operator[](size_t i) { return base::begin_[i]; }
     const T& operator[](size_t i) const { return base::begin_[i]; }
     using base::push_back;
+    using base::back;
+    using base::emplace_back;
     using base::empty;
     using base::reserve;
     using base::clear;

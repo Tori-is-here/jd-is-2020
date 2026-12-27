@@ -32,6 +32,11 @@ class IMkvReader
 public:
     virtual int Read(long long pos, long len, unsigned char* buf) = 0;
     virtual int Length(long long* total, long long* available) = 0;
+
+    //added by the game; the names are guesses
+    virtual long Map(long long pos, long len, const unsigned char*& data) = 0;
+    virtual long Unmap(const unsigned char* data) = 0;
+
 protected:
     virtual ~IMkvReader();
 };
@@ -143,6 +148,8 @@ public:
     Block(long long start, long long size);
     ~Block();
 
+    static void operator delete(void* ptr) { Free(ptr); }
+
     long Parse(const Cluster*);
 
     long long GetTrackNumber() const;
@@ -163,6 +170,10 @@ public:
         long len;
 
         long Read(IMkvReader*, unsigned char*) const;
+
+        //added by the game; the names are guesses
+        long Map(IMkvReader*, const unsigned char*& data, long& size) const;
+        long Unmap(IMkvReader*, const unsigned char* data) const;
     };
 
     const Frame& GetFrame(int frame_index) const;
@@ -172,9 +183,8 @@ private:
     short m_timecode;  //relative to cluster
     unsigned char m_flags;
 
-    Frame* m_frames;
-    int m_frame_count;
-
+    typedef std::vector<Frame, Allocator<Frame> > frames_t;
+    frames_t m_frames;
 };
 
 
@@ -212,6 +222,8 @@ class SimpleBlock : public BlockEntry
     SimpleBlock& operator=(const SimpleBlock&);
 
 public:
+    static void* operator new(size_t size) { return Alloc(size); }
+
     SimpleBlock(Cluster*, long index, long long start, long long size);
     long Parse();
 
@@ -230,6 +242,8 @@ class BlockGroup : public BlockEntry
     BlockGroup& operator=(const BlockGroup&);
 
 public:
+    static void* operator new(size_t size) { return Alloc(size); }
+
     BlockGroup(
         Cluster*,
         long index,
@@ -563,6 +577,7 @@ private:
 
 class SegmentInfo
 {
+    friend class Block;
     friend class CuePoint;
 
     SegmentInfo(const SegmentInfo&);
@@ -817,6 +832,7 @@ private:
 
 class Segment
 {
+    friend class Block;
     friend class Tracks;
     friend class CuePoint;
     friend class Cues;
