@@ -1180,6 +1180,22 @@ revolution/tpl/TPL.c:
 	.data       start:0x806F9C08 end:0x806F9C38
 	.sdata      start:0x8072AD90 end:0x8072AD98
 
+videodecoder/Decoder_WebM_Codec_vorbis.cpp:
+	.text       start:0x800C5F00 end:0x800C6490
+	.rodata     start:0x806A5C18 end:0x806A5CD0
+	.data       start:0x806F9FC0 end:0x806F9FE0
+	.sdata      start:0x8072AE00 end:0x8072AE10
+
+videodecoder/Decoder_WebM_Codec_vp8.cpp:
+	.text       start:0x800C6490 end:0x800C6808
+	.rodata     start:0x806A5CD0 end:0x806A5D00
+	.data       start:0x806F9FE0 end:0x806F9FF0
+	.sdata      start:0x8072AE10 end:0x8072AE20
+
+videodecoder/Decoder_WebM_Memory.cpp:
+	.text       start:0x800C6808 end:0x800C69F8
+	.rodata     start:0x806A5D00 end:0x806A5D18
+
 libvpx/vp8/common/alloccommon.c:
 	.text       start:0x800DFA78 end:0x800DFE18
 

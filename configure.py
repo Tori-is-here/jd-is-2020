@@ -355,6 +355,18 @@ cflags_libwebm = [
 ]
 
 # libvpx 1.2.0 flags
+cflags_videodecoder = [
+    *cflags_thirdparty,
+    "-i src/videodecoder",
+    "-i src/libwebm",
+    "-i src/libvpx",
+    "-i src/libvpx/vpx",
+    "-i src/libvpx/compat",
+    "-i src/libogg/include",
+    "-i src/libvorbis/include",
+    "-lang=c++",
+]
+
 cflags_libvpx = [
     # "-O4,p" has to come before "-opt nopeephole"
     *("-O4,p" if flag == "-O4,s" else flag for flag in cflags_thirdparty),
@@ -986,6 +998,17 @@ config.libs = [
             Object(Matching, "libvpx/vpx_mem/vpx_mem.c"),
             Object(Matching, "libvpx/vpx_scale/generic/yv12config.c"),
             Object(Matching, "libvpx/vpx_scale/generic/yv12extend.c"),
+        ],
+    },
+    {
+        "lib": "videodecoder",
+        "mw_version": "Wii/1.7",
+        "cflags": cflags_videodecoder,
+        "progress_category": "game",
+        "objects": [
+            Object(Matching, "videodecoder/Decoder_WebM_Codec_vorbis.cpp"),
+            Object(Matching, "videodecoder/Decoder_WebM_Codec_vp8.cpp"),
+            Object(Matching, "videodecoder/Decoder_WebM_Memory.cpp"),
         ],
     },
     {
