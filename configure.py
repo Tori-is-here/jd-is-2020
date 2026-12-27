@@ -958,6 +958,7 @@ config.libs = [
             Object(Matching, "libvpx/vp8/common/setupintrarecon.c"),
             Object(Matching, "libvpx/vp8/common/variance_c.c"),
             Object(NonMatching, "libvpx/vp8/common/wii/reconintra_wii.c"),
+            Object(Matching, "libvpx/vp8/common/wii/subpixel_wii.c"),
             Object(Matching, "libvpx/vp8/common/idct_blk.c"),
             Object(Matching, "libvpx/vp8/common/wii/copy_wii.c"),
             Object(NonMatching, "libvpx/vp8/decoder/decodemv.c"),
