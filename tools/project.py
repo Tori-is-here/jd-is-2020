@@ -218,6 +218,9 @@ class ProjectConfig:
             False  # Include individual modules, disable for large numbers of modules
         )
         self.progress_categories: List[ProgressCategory] = []  # Additional categories
+        self.progress_default_category: Optional[str] = (
+            None  # Category of code which has not been split into files yet
+        )
         self.print_progress_categories: Union[bool, List[str]] = (
             True  # Print additional progress categories in the CLI progress output
         )
@@ -1706,6 +1709,8 @@ def generate_objdiff_config(
 
         obj = objects.get(obj_name)
         if obj is None:
+            if config.progress_default_category is not None:
+                progress_categories.append(config.progress_default_category)
             objdiff_config["units"].append(unit_config)
             return
 

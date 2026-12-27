@@ -1168,6 +1168,8 @@ config.progress_categories = [
     ProgressCategory("sdk", "SDK Code"),
     ProgressCategory("thirdparty", "Third-Party Code"),
 ]
+# Code without a source file yet counts as the game's
+config.progress_default_category = "game"
 config.progress_each_module = args.verbose
 # Optional extra arguments to `objdiff-cli report generate`
 config.progress_report_args = [
