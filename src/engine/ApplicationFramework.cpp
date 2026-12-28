@@ -1,4 +1,5 @@
 #include "ApplicationFramework.h"
+#include "GameLog.h"
 #include "Memory.h"
 
 #include <math.h>
@@ -53,14 +54,6 @@ void Unk114A70(s32 language, String8& name);
 u32 GetDataVersion();
 void SetSystemEventHandler(bbool (*handler)(u32 event));
 void RegisterFileType(const String8& extension, FileTypeHandler handler);
-
-class GameLog {
-public:
-    static GameLog* Get();
-    String8 GetDefaultName() const;
-    void Open(const char* name);
-    void SetFrame(u32 frame);
-};
 
 struct Object530 {
     // The game has one copy of this getter and GXGetTexObjUserData. GXTexture.c isn't linked yet, so

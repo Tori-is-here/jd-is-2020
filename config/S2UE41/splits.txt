@@ -1631,6 +1631,11 @@ engine/CommandArgs.cpp:
 	.text       start:0x80117CE0 end:0x80118ACC
 	.rodata     start:0x806A96E0 end:0x806A9710
 
+engine/LogWriter.cpp:
+	.text       start:0x80118ACC end:0x801190D8
+	.rodata     start:0x806A9710 end:0x806A9718
+	.data       start:0x806FB850 end:0x806FB8A8
+
 engine/Tree.cpp:
 	.text       start:0x801190D8 end:0x80119ADC
 

@@ -1028,6 +1028,7 @@ config.libs = [
             Object(Matching, "engine/Memory.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/Archive.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/CommandArgs.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/LogWriter.cpp", cflags=[*cflags_engine_core, "-i src/zlib"]),
             Object(Matching, "engine/Tree.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/Path.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/String8.cpp", cflags=cflags_engine_core),
