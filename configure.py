@@ -686,6 +686,7 @@ config.libs = [
             Object(Matching, "revolution/os/OSRtc.c"),
             Object(Matching, "revolution/os/OSStateFlags.c"),
             Object(Matching, "revolution/os/OSStateTM.c"),
+            Object(Matching, "revolution/os/OSSemaphore.c"),
             Object(Matching, "revolution/os/OSSync.c"),
             Object(Matching, "revolution/os/OSThread.c"),
             Object(Matching, "revolution/os/OSTime.c"),

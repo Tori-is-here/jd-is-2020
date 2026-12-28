@@ -346,6 +346,9 @@ revolution/os/OSRtc.c:
 	.text       start:0x80044950 end:0x80045400 align:16
 	.bss        start:0x80734EC0 end:0x80734F18
 
+revolution/os/OSSemaphore.c:
+	.text       start:0x80045400 end:0x80045580 align:16
+
 revolution/os/OSSync.c:
 	.text       start:0x80045580 end:0x80045600 align:16
 
