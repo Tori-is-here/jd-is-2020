@@ -6,12 +6,15 @@
 namespace engine {
 
 struct TreeNode {
+    enum Color { Color_Red, Color_Black };
+
     TreeNode();
+    TreeNode(const TreeNode& x);
 
     TreeNode* m_left;
     TreeNode* m_right;
     TreeNode* m_parent;
-    u32 m_color;
+    Color m_color;
 };
 
 template <class T>
@@ -28,12 +31,24 @@ public:
 
     void Reset();
     void Insert(TreeNode* node, TreeNode* parent, bbool left);
+    void Remove(TreeNode* node, TreeNode*& top, TreeNode*& first, TreeNode*& last);
+    bbool IsEmpty() const;
     u32 GetCount() const;
 
+    static TreeNode* GetFirst(TreeNode* node);
+    static TreeNode* GetLast(TreeNode* node);
     static TreeNode* GetPrevious(TreeNode* node);
+    static TreeNode* GetNext(TreeNode* node);
 
     TreeNode m_header;
     u32 m_count;
+
+private:
+    void BalanceInserted(TreeNode* node);
+    void RotateLeft(TreeNode* node, TreeNode*& top);
+    void RotateRight(TreeNode* node, TreeNode*& top);
+    TreeNode* GetLeftSibling(TreeNode* node);
+    TreeNode* GetRightSibling(TreeNode* node);
 };
 
 // Where the nodes are, if they aren't allocated one by one
