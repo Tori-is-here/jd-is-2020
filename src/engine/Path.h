@@ -1,30 +1,13 @@
 #ifndef ENGINE_PATH_H
 #define ENGINE_PATH_H
 
-#include "String8.h"
+#include "StringId.h"
 
 #include <string.h>
 
 namespace engine {
 
 class Archive;
-
-// A number made from a text
-class StringId {
-public:
-    StringId() : m_id(s_invalid) {}
-    StringId(const char* text);
-
-    bbool IsValid() const { return m_id != s_invalid; }
-    u32 GetValue() const { return m_id; }
-    void Clear() { m_id = s_invalid; }
-    void Serialize(Archive& archive);
-
-    static const u32 s_invalid;
-
-private:
-    u32 m_id;
-};
 
 // The name of a file and the directory it is in. Paths share the names of the
 // directories

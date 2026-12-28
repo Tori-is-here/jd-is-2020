@@ -11,8 +11,6 @@
 
 namespace engine {
 
-u32 GetHash(const char* text);
-
 // The names of all directories, by their hash
 class DirectoryTable {
 public:

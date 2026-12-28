@@ -1644,6 +1644,11 @@ engine/String8.cpp:
 	.sbss       start:0x8072CDB8 end:0x8072CDC0
 	.sbss2      start:0x80732070 end:0x80732078
 
+engine/StringId.cpp:
+	.text       start:0x801462FC end:0x80147950
+	.data       start:0x806FC198 end:0x806FC228
+	.sdata2     start:0x8072E098 end:0x8072E0A0
+
 PowerPC_EABI_Support/Runtime/Src/__va_arg.c:
 	.text       start:0x803AF6C8 end:0x803AF790
 

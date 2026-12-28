@@ -1,0 +1,35 @@
+#ifndef ENGINE_STRINGID_H
+#define ENGINE_STRINGID_H
+
+#include "String8.h"
+
+namespace engine {
+
+class Archive;
+
+// A number made from a text
+class StringId {
+public:
+    StringId() : m_id(s_invalid) {}
+    StringId(const char* text);
+    StringId(const String8& text);
+
+    void Set(const char* text, u32 length);
+
+    bbool IsValid() const { return m_id != s_invalid; }
+    u32 GetValue() const { return m_id; }
+    void Clear() { m_id = s_invalid; }
+    void Serialize(Archive& archive);
+
+    static const u32 s_invalid;
+
+private:
+    u32 m_id;
+};
+
+// The number of a text, the same for small and capital letters
+u32 GetHash(const char* text);
+
+}  // namespace engine
+
+#endif  // ENGINE_STRINGID_H
