@@ -22,7 +22,7 @@ FileWriter::~FileWriter() { Close(); }
 
 bool FileWriter::Open(const Path& path)
 {
-    m_open = m_file.Open(path, FileMode_Write, 0) == 1;
+    m_open = m_file.Open(path, FileMode_Create | FileMode_Write, 0) == 1;
     return m_open;
 }
 

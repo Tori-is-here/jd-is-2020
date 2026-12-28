@@ -12,9 +12,13 @@ void CopyMemory(void* to, const void* from, size_t size);
 void FillMemory(void* to, int value, size_t size);
 
 template <class T>
-inline const T& Min(const T& a, const T& b) ALWAYS_INLINE;
+inline T Min(const T& a, const T& b) ALWAYS_INLINE;
 template <class T>
-inline const T& Min(const T& a, const T& b) { return b < a ? b : a; }
+inline T Min(const T& a, const T& b) { return b < a ? b : a; }
+template <class T>
+inline T Max(const T& a, const T& b) ALWAYS_INLINE;
+template <class T>
+inline T Max(const T& a, const T& b) { return a > b ? a : b; }
 
 // The engine's own boolean, as large as a register
 typedef s32 bbool;
@@ -25,6 +29,7 @@ enum MemoryId {
     MemoryId_Default = 10,
     MemoryId_Game = 18,
     MemoryId_World = 23,
+    MemoryId_File = 58,
     MemoryId_Archive = 62
 };
 

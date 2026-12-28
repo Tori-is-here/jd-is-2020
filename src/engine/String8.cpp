@@ -13,6 +13,12 @@ extern "C" int stricmp(const char* a, const char* b);
 
 namespace engine {
 
+// Unlike Min, this doesn't copy the value
+template <class T>
+inline const T& GetSmaller(const T& a, const T& b) ALWAYS_INLINE;
+template <class T>
+inline const T& GetSmaller(const T& a, const T& b) { return b < a ? b : a; }
+
 inline bbool IsOutside(int c) { return c < 0 || c >= 256; }
 inline int IsSpace(int c)
 {
@@ -630,7 +636,7 @@ u32 String8::CopyTo(char* to, u32 size) const
     if (size == 0)
         return 0;
 
-    u32 length = Min<u32>(size - 1, m_length);
+    u32 length = GetSmaller<u32>(size - 1, m_length);
     CopyMemory(to, m_data, length);
     to[length] = '\0';
     return length;
@@ -849,7 +855,7 @@ String8 String8::SubString(u32 begin, u32 count) const
 {
     String8 result;
     u32 size = m_length;
-    u32 length = Min<u32>(size - begin, count);
+    u32 length = GetSmaller<u32>(size - begin, count);
     if (begin < size)
         result.Set(m_data + begin, length);
     return result;

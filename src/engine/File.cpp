@@ -1,0 +1,50 @@
+#include "File.h"
+#include "Memory.h"
+
+namespace engine {
+
+static FileCallback s_callback;
+
+void CallFileCallback(u32 unk2, u32 unk1)
+{
+    if (s_callback)
+        s_callback(unk1, unk2);
+}
+
+FileCallback SetFileCallback(FileCallback callback)
+{
+    FileCallback old = s_callback;
+    s_callback = callback;
+    return old;
+}
+
+bbool ReadFile(BaseFile& file, const Path& path, void*& data, u32& size, u32 unk, u32 id)
+{
+    if (!file.Open(path, FileMode_Read, unk))
+        return 0;
+
+    size = file.GetSize();
+    if (size) {
+        size = (size + 0x1F) & ~0x1F;
+        MemoryManager::Get()->PushId(id);
+        data = AllocateAligned(size, 0x20, MemoryId_File, 0);
+        MemoryManager::Get()->PopId();
+        if (file.Read(data, size)) {
+            file.Close();
+            return 1;
+        }
+    }
+    file.Close();
+    return 0;
+}
+
+bbool WriteFile(BaseFile& file, const Path& path, const void* data, u32 size, u32 unk)
+{
+    if (!file.Open(path, FileMode_Create | FileMode_Write, unk))
+        return 0;
+    bbool result = file.Write(data, size);
+    file.Close();
+    return result;
+}
+
+}  // namespace engine

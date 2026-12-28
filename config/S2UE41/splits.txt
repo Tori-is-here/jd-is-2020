@@ -1639,6 +1639,16 @@ engine/LogWriter.cpp:
 engine/Tree.cpp:
 	.text       start:0x801190D8 end:0x80119ADC
 
+engine/File.cpp:
+	.text       start:0x80119BC8 end:0x80119E70
+	.sbss       start:0x8072CCF0 end:0x8072CCF8
+
+engine/MemoryFile.cpp:
+	.text       start:0x80119E70 end:0x8011A5FC
+	.data       start:0x806FB8B8 end:0x806FB8F8
+	.sdata      start:0x8072AF08 end:0x8072AF20
+	.sbss       start:0x8072CCF8 end:0x8072CD00
+
 engine/Path.cpp:
 	.text       start:0x8011C6C4 end:0x8011FF9C
 	.ctors      start:0x806A3BA8 end:0x806A3BAC

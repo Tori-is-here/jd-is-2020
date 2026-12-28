@@ -64,7 +64,46 @@ public:
     void* Reallocate(void* p, size_t size, u32 alignment);
     void Free(void* p);
 
+    // What the thread's next allocations are for
+    void PushId(u32 id) { GetIds().Push(id); }
+    void PopId() { GetIds().Pop(); }
+
     static MemoryManager* s_instance;
+
+private:
+    struct IdStack {
+        void Push(u32 id)
+        {
+            m_id = id;
+            m_ids[++m_top] = id;
+        }
+        void Pop()
+        {
+            if (m_top == 0) {
+                m_id = 0;
+                m_top = -1;
+            } else
+                m_id = m_ids[--m_top];
+        }
+
+        u32 m_ids[8];
+        s32 m_top;
+        u32 m_id;
+        u32 m_unk28;
+    };
+
+    IdStack& GetIds()
+    {
+        if (!ThreadLocal::HasValues())
+            return m_startIds;
+        return m_ids[m_thread.Get()];
+    }
+
+    u8 m_unk0[0x20];
+    IdStack m_ids[45];
+    IdStack m_startIds;  // before the threads have values
+    u8 m_unk808[0x18C];
+    ThreadLocal m_thread;
 };
 
 typedef void* (*AllocateCallback)(size_t size);

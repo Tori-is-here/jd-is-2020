@@ -54,6 +54,7 @@ public:
         values[m_slot] = x;
     }
     u32 Get() const { return static_cast<u32*>(OSGetThreadSpecific(0))[m_slot]; }
+    static bbool HasValues() { return OSGetThreadSpecific(0) != NULL; }
 
 private:
     u32 m_slot;
