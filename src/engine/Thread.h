@@ -19,6 +19,40 @@ private:
     OSMutex m_mutex;
 };
 
+class Semaphore {
+public:
+    void Init(u32 maximum, u32 count);
+    void Signal(u32 count);
+    void Wait(u32 count);
+    bbool TryWait();
+
+private:
+    OSSemaphore m_semaphore;
+};
+
+struct EventData {
+    OSMutex m_mutex;
+    OSCond m_condition;
+    bbool m_set;
+    bbool m_autoReset;  // is over once a thread has waited for it
+};
+
+void InitEvent(EventData* event, u32 unk, bbool autoReset);
+void SetEvent(EventData* event);
+void ResetEvent(EventData* event);
+void WaitEvent(EventData* event);
+
+class Event {
+public:
+    void Init(u32 unk, bbool autoReset);
+    void Reset();
+    void Set();
+    void Wait();
+
+private:
+    EventData m_data;
+};
+
 // A lock for short times. The Wii has one core, so it doesn't do anything
 class SpinLock {
 public:
@@ -45,9 +79,79 @@ private:
     Mutex* m_mutex;
 };
 
+// The values of each thread
+class ThreadLocalStorage {
+public:
+    static const u32 c_count = 20;
+
+    static ThreadLocalStorage* Get() ALWAYS_INLINE { return s_instance; }
+    static void Create()
+    {
+        if (!s_instance)
+        {
+            s_instance = &s_object;
+            s_instance->Init();
+        }
+    }
+    static void Destroy()
+    {
+        if (s_instance)
+        {
+            s_object.m_mutex.Shutdown();
+            s_instance = NULL;
+        }
+    }
+
+    s32 AllocateSlot()
+    {
+        s32 slot = -1;
+        m_mutex.Lock();
+        for (u32 i = 0; i < c_count; ++i)
+        {
+            if (!m_used[i])
+            {
+                slot = i;
+                m_used[i] = 1;
+                break;
+            }
+        }
+        m_mutex.Unlock();
+        return slot;
+    }
+    void FreeSlot(u32 slot)
+    {
+        m_mutex.Lock();
+        m_used[slot] = 0;
+        m_mutex.Unlock();
+    }
+
+private:
+    void Init()
+    {
+        FillMemory(m_used, 0, sizeof(m_used));
+        FillMemory(m_values, 0, sizeof(m_values));
+        OSSetThreadSpecific(0, m_values);
+        m_mutex.Init();
+    }
+
+    Mutex m_mutex;
+    u32 m_used[c_count];
+    u32 m_values[c_count];
+
+    static ThreadLocalStorage s_object;
+    static ThreadLocalStorage* s_instance;
+};
+
 // A value that is different in each thread
 class ThreadLocal {
 public:
+    ThreadLocal()
+    {
+        m_slot = ThreadLocalStorage::Get()->AllocateSlot();
+        Set(0);
+    }
+    ~ThreadLocal() { ThreadLocalStorage::Get()->FreeSlot(m_slot); }
+
     void Set(u32 x)
     {
         u32* values = static_cast<u32*>(OSGetThreadSpecific(0));
@@ -75,12 +179,60 @@ inline u32 GetThread()
 struct ThreadInfo {
     static const u32 c_count = 55;
 
-    u8 m_unk0[0x4C];
+    u8 m_unk0[0x44];
+    s32 m_priority;
+    u32 m_unk48;
     u32 m_stringCount;  // how many short strings it can have at a time
-    u8 m_unk50[0x1C];
+    u32 m_stackSize;
+    u32 m_id;
+    u32 m_thread;  // what GetCurrentThread returns in it
+    bbool m_hasId;
+    bbool m_detached;
+    bbool m_unk64;
+    u32 m_unk68;
 };
 
 extern ThreadInfo g_threadInfo[ThreadInfo::c_count];
+
+u32 GetCurrentThread();
+
+inline void SetThread(u32 id)
+{
+    g_threadId.Set(id);
+    g_threadColor.Set(0xDF567129);
+}
+
+class Thread {
+public:
+    typedef void (*Function)(void* argument);
+
+    Thread();
+    ~Thread();
+
+    void Start(Function function, void* argument, ThreadInfo* info);
+    void Resume();
+    void Join(void* result);
+    void Terminate();
+
+private:
+    struct StartData {
+        Function m_function;
+        void* m_argument;
+        Thread* m_thread;
+        u32 m_id;
+    };
+
+    static void* Main(void* data);
+    static s32 GetPriority(s32 priority);
+
+    u32 m_values[ThreadLocalStorage::c_count];
+    u8* m_stack;
+    OSThread* m_thread;
+    u32 m_unk58[2];
+    StartData m_start;
+    bbool m_running;
+    ThreadInfo* m_info;
+};
 
 }  // namespace engine
 

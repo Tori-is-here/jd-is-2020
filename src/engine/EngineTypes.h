@@ -29,6 +29,7 @@ enum MemoryId {
     MemoryId_Default = 10,
     MemoryId_Game = 18,
     MemoryId_World = 23,
+    MemoryId_Thread = 26,
     MemoryId_File = 58,
     MemoryId_Archive = 62
 };

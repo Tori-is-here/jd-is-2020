@@ -1675,6 +1675,16 @@ engine/StringId.cpp:
 	.data       start:0x806FC198 end:0x806FC228
 	.sdata2     start:0x8072E098 end:0x8072E0A0
 
+engine/Synchronization.cpp:
+	.text       start:0x80148898 end:0x8014899C
+	.sbss       start:0x8072CDC8 end:0x8072CDD0
+
+engine/Thread.cpp:
+	.text       start:0x8014899C end:0x801490DC
+	.ctors      start:0x806A3BE0 end:0x806A3BE4
+	.sbss       start:0x8072CDD0 end:0x8072CDD8
+	.bss        start:0x807A2558 end:0x807A2570
+
 PowerPC_EABI_Support/Runtime/Src/__va_arg.c:
 	.text       start:0x803AF6C8 end:0x803AF790
 

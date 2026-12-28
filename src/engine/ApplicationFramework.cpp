@@ -914,8 +914,4 @@ void Engine::Init()
 {
 }
 
-void Mutex::Shutdown()
-{
-}
-
 }  // namespace engine

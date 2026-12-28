@@ -12,43 +12,6 @@ public:
     static void Copy(void* to, const void* from, size_t size) { CopyMemory(to, from, size); }
 };
 
-// The values of each thread
-class ThreadLocalStorage {
-public:
-    static void Create()
-    {
-        if (!s_instance)
-        {
-            s_instance = &s_object;
-            s_instance->Init();
-        }
-    }
-    static void Destroy()
-    {
-        if (s_instance)
-        {
-            s_object.m_mutex.Shutdown();
-            s_instance = NULL;
-        }
-    }
-
-private:
-    void Init()
-    {
-        FillMemory(m_unk18, 0, sizeof(m_unk18));
-        FillMemory(m_values, 0, sizeof(m_values));
-        OSSetThreadSpecific(0, m_values);
-        m_mutex.Init();
-    }
-
-    Mutex m_mutex;
-    u8 m_unk18[0x50];
-    u32 m_values[20];
-
-    static ThreadLocalStorage s_object;
-    static ThreadLocalStorage* s_instance;
-};
-
 // The game's heaps
 class MemoryManager {
 public:
@@ -63,6 +26,9 @@ public:
     void* Reallocate(void* p, size_t size) { return Reallocate(p, size, 0); }
     void* Reallocate(void* p, size_t size, u32 alignment);
     void Free(void* p);
+
+    void OnThreadStart();
+    void OnThreadEnd();
 
     // What the thread's next allocations are for
     void PushId(u32 id) { GetIds().Push(id); }

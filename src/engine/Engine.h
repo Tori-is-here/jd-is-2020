@@ -1278,12 +1278,6 @@ inline void Sleep(u32 milliseconds)
     OSSleepTicks(OSMillisecondsToTicks((OSTime)milliseconds));
 }
 
-inline void SetThread(u32 id)
-{
-    g_threadId.Set(id);
-    g_threadColor.Set(0xDF567129);
-}
-
 class Assert {
 public:
     static void AddMode(u32 mode) { s_mode |= mode; }
