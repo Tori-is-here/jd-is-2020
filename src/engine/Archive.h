@@ -5,10 +5,27 @@
 
 namespace engine {
 
+class PointerTable;
+
 // Memory that objects are written to, or read from
 class Archive {
 public:
+    Archive(u32 capacity, u32 size, bbool reading);
+    Archive(const Archive& x);
+    ~Archive();
+
+    Archive& operator=(const Archive& x);
+
+    void Init(u32 capacity, u32 size, bbool reading);
     void Reserve(u32 capacity);
+
+    // Pointers are saved as numbers. The table finds the new object for each
+    // number that is read
+    void CreatePointerTable();
+    void AddPointer(void* p);
+    void SerializePointer(void*& p);
+
+    void Serialize(Archive& archive);
 
     bbool IsReading() const { return m_reading; }
 
@@ -35,6 +52,11 @@ public:
     }
 
 private:
+    void Read(void* data, u32 size)
+    {
+        CopyMemory(data, m_data + m_position, size);
+        m_position += size;
+    }
     void Write(const void* data, u32 size)
     {
         s32 needed = size + m_size;
@@ -52,6 +74,7 @@ private:
     s32 m_position;
     s32 m_size;
     s32 m_capacity;
+    PointerTable* m_pointers;
 };
 
 }  // namespace engine

@@ -23,7 +23,8 @@ typedef s32 bbool;
 enum MemoryId {
     MemoryId_Default = 10,
     MemoryId_Game = 18,
-    MemoryId_World = 23
+    MemoryId_World = 23,
+    MemoryId_Archive = 62
 };
 
 void* Allocate(size_t size);

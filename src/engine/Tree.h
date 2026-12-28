@@ -57,7 +57,11 @@ class TreeAllocator {
 public:
     TreeAllocator() : m_nodes(NULL) {}
 
-    void Deallocate(T*& node) ALWAYS_INLINE { Free(node); }
+    void Deallocate(T*& node) ALWAYS_INLINE
+    {
+        T* p = node;
+        Free(p);
+    }
 
     T* m_nodes;
 };

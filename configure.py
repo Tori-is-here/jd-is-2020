@@ -1026,6 +1026,7 @@ config.libs = [
             Object(Matching, "engine/WiiApplication.cpp"),
             Object(Matching, "engine/main.cpp"),
             Object(Matching, "engine/Memory.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/Archive.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/Tree.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/Path.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/String8.cpp", cflags=cflags_engine_core),

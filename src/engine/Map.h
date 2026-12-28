@@ -80,8 +80,9 @@ public:
     InsertResult Insert(const Value& x)
     {
         Node* parent = static_cast<Node*>(&this->m_header);
+        bbool less;
         Node* node = GetTop();
-        bbool less = 1;
+        less = 1;
         while (node)
         {
             parent = node;
