@@ -1664,6 +1664,14 @@ engine/Memory.cpp:
 	.sdata      start:0x8072AF90 end:0x8072AFB0
 	.sbss       start:0x8072CD90 end:0x8072CD98
 
+engine/MemoryManager.cpp:
+	.text       start:0x8013CF54 end:0x8013DF48
+	.ctors      start:0x806A3BCC end:0x806A3BD0
+	.rodata     start:0x806A99A0 end:0x806A99F0
+	.data       start:0x806FBCC8 end:0x806FBE48
+	.sbss       start:0x8072CDB0 end:0x8072CDB8
+	.bss        start:0x80799938 end:0x807A0CB0
+
 engine/String8.cpp:
 	.text       start:0x80142208 end:0x801454F8
 	.rodata     start:0x806A9AB8 end:0x806A9AD8

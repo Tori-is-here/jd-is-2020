@@ -1036,6 +1036,7 @@ config.libs = [
             Object(Matching, "engine/Tree.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/File.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/MemoryFile.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/MemoryManager.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/Path.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/String8.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/StringId.cpp", cflags=cflags_engine_core),

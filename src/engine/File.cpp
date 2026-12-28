@@ -18,7 +18,7 @@ FileCallback SetFileCallback(FileCallback callback)
     return old;
 }
 
-bbool ReadFile(BaseFile& file, const Path& path, void*& data, u32& size, u32 unk, u32 id)
+bbool ReadFile(BaseFile& file, const Path& path, void*& data, u32& size, u32 unk, u32 heaps)
 {
     if (!file.Open(path, FileMode_Read, unk))
         return 0;
@@ -26,9 +26,9 @@ bbool ReadFile(BaseFile& file, const Path& path, void*& data, u32& size, u32 unk
     size = file.GetSize();
     if (size) {
         size = (size + 0x1F) & ~0x1F;
-        MemoryManager::Get()->PushId(id);
+        MemoryManager::Get()->PushHeaps(heaps);
         data = AllocateAligned(size, 0x20, MemoryId_File, 0);
-        MemoryManager::Get()->PopId();
+        MemoryManager::Get()->PopHeaps();
         if (file.Read(data, size)) {
             file.Close();
             return 1;

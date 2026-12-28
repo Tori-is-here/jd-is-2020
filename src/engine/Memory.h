@@ -1,6 +1,7 @@
 #ifndef ENGINE_MEMORY_H
 #define ENGINE_MEMORY_H
 
+#include "Heap.h"
 #include "Thread.h"
 
 #include <revolution/os.h>
@@ -15,61 +16,122 @@ public:
 // The game's heaps
 class MemoryManager {
 public:
+    // Which heaps the memory may come from
+    enum {
+        Heaps_Mem1 = 1 << 0,
+        Heaps_Mem2 = 1 << 1,
+        Heaps_NoOther = 1 << 2,  // fails if the heap is full
+        Heaps_Unk8 = 1 << 3,
+        Heaps_Extra1 = 1 << 6,
+        Heaps_Extra0 = 1 << 7,
+        Heaps_Mem1Small = 1 << 8,
+        Heaps_Mem2Small = 1 << 9,
+        Heaps_Mem2Large = 1 << 10
+    };
+
     static void Create();
     static void Destroy();
     static MemoryManager* Get() ALWAYS_INLINE { return s_instance; }
 
-    // Which heaps the memory may come from
-    static u32 GetHeap(size_t size, u32 id);
+    static u32 GetHeap(size_t size, s32 id);
 
-    void* Allocate(size_t size, u32 alignment, u32 heap);
+    void* Allocate(size_t size, u32 alignment, u32 heaps);
     void* Reallocate(void* p, size_t size) { return Reallocate(p, size, 0); }
     void* Reallocate(void* p, size_t size, u32 alignment);
     void Free(void* p);
 
     void OnThreadStart();
     void OnThreadEnd();
+    void SetUnk998(bbool x);
+    bbool IsUnk998() const;
 
-    // What the thread's next allocations are for
-    void PushId(u32 id) { GetIds().Push(id); }
-    void PopId() { GetIds().Pop(); }
+    // Where the thread's next allocations come from
+    void PushHeaps(u32 heaps) { GetStack().Push(heaps); }
+    void PopHeaps() { GetStack().Pop(); }
+    u32 GetHeaps() { return GetStack().m_heaps; }
 
     static MemoryManager* s_instance;
 
 private:
-    struct IdStack {
-        void Push(u32 id)
+    enum {
+        Heap_Mem1,
+        Heap_Mem1Small,
+        Heap_Mem2,
+        Heap_Mem2Small,
+        Heap_Mem2Large,
+        Heap_Count
+    };
+
+    static const u32 c_none = 0xFFFFFFFF;
+    static const u32 c_extraCount = 2;
+    static const u32 c_startThread = 45;  // before the threads have values
+
+    struct HeapStack {
+        void Push(u32 heaps)
         {
-            m_id = id;
-            m_ids[++m_top] = id;
+            m_heaps = heaps;
+            m_stack[++m_top] = heaps;
         }
         void Pop()
         {
             if (m_top == 0) {
-                m_id = 0;
+                m_heaps = 0;
                 m_top = -1;
             } else
-                m_id = m_ids[--m_top];
+                m_heaps = m_stack[--m_top];
         }
 
-        u32 m_ids[8];
+        u32 m_stack[8];
         s32 m_top;
-        u32 m_id;
-        u32 m_unk28;
+        u32 m_heaps;
+        bbool m_used;
     };
 
-    IdStack& GetIds()
+    HeapStack& GetStack()
     {
         if (!ThreadLocal::HasValues())
-            return m_startIds;
-        return m_ids[m_thread.Get()];
+            return m_stacks[c_startThread];
+        return m_stacks[m_thread.Get()];
     }
 
-    u8 m_unk0[0x20];
-    IdStack m_ids[45];
-    IdStack m_startIds;  // before the threads have values
-    u8 m_unk808[0x18C];
+    static u32 GetFirstHeap(u32 heaps, u32 other)
+    {
+        if (heaps & Heaps_Mem1)
+            return Heap_Mem1;
+        if (heaps & Heaps_Mem1Small)
+            return Heap_Mem1Small;
+        if (heaps & Heaps_Mem2)
+            return Heap_Mem2;
+        if (heaps & Heaps_Mem2Small)
+            return Heap_Mem2Small;
+        return heaps & Heaps_Mem2Large ? Heap_Mem2Large : other;
+    }
+
+    void Init();
+    void Shutdown();
+    void* AllocateOther(size_t size, u32 alignment, u32 heap, u32& used);
+    void Copy(void* from, void* to, Heap* fromHeap, Heap* toHeap);
+    u32 FindHeap(const void* p) const;
+    u32 FindExtraHeap(const void* p) const
+    {
+        for (u32 i = 0; i < c_extraCount; ++i) {
+            if (m_extraHeaps[i] && m_extraHeaps[i]->Contains(p))
+                return i;
+        }
+        return c_none;
+    }
+
+    static const u32 c_otherHeaps[Heap_Count][4];
+    static MemoryManager s_object;
+
+    Heap* m_extraHeaps[c_extraCount];
+    Mutex m_mutex;
+    HeapStack m_stacks[ThreadInfo::c_count];
     ThreadLocal m_thread;
+    ThreadLocal m_unk998;
+    u32 m_unk99C;
+    u32 m_unk9A0;
+    Heap m_heaps[Heap_Count];
 };
 
 typedef void* (*AllocateCallback)(size_t size);

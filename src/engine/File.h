@@ -65,7 +65,7 @@ typedef void (*FileCallback)(u32 unk1, u32 unk2);
 void CallFileCallback(u32 unk2, u32 unk1);
 FileCallback SetFileCallback(FileCallback callback);
 
-bbool ReadFile(BaseFile& file, const Path& path, void*& data, u32& size, u32 unk, u32 id);
+bbool ReadFile(BaseFile& file, const Path& path, void*& data, u32& size, u32 unk, u32 heaps);
 bbool WriteFile(BaseFile& file, const Path& path, const void* data, u32 size, u32 unk);
 
 }  // namespace engine

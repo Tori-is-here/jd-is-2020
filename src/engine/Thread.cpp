@@ -104,9 +104,9 @@ void Thread::Start(Function function, void* argument, ThreadInfo* info)
     m_start.m_argument = argument;
     m_start.m_thread = this;
     m_start.m_id = info->m_id;
-    MemoryManager::Get()->PushId(1);
+    MemoryManager::Get()->PushHeaps(MemoryManager::Heaps_Mem1);
     m_stack = static_cast<u8*>(engine::AllocateAligned(info->m_stackSize, 0x20, MemoryId_Thread, 0));
-    MemoryManager::Get()->PopId();
+    MemoryManager::Get()->PopHeaps();
     m_running = 1;
     OSCreateThread(m_thread, Main, &m_start, m_stack + info->m_stackSize, info->m_stackSize,
                    GetPriority(info->m_priority), info->m_detached ? OS_THREAD_ATTR_DETACH : 0);
