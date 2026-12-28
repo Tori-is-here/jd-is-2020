@@ -22,7 +22,13 @@ private:
         String8 m_value;
     };
 
+    static const u32 c_maxNameLength = 0x400;
+    static const u32 c_notFound = 0xFFFFFFFF;
+
+    void Add(const char* text);
+    u32 GetIndex(const String8& name) const;
     void Parse();
+    void ParseUrl(const String8& url);
 
     Vector<Argument> m_arguments;
     String8 m_text;

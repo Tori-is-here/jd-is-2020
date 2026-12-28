@@ -1627,6 +1627,10 @@ engine/Archive.cpp:
 	.text       start:0x80115C14 end:0x80116AD4
 	.sdata      start:0x8072AF00 end:0x8072AF08
 
+engine/CommandArgs.cpp:
+	.text       start:0x80117CE0 end:0x80118ACC
+	.rodata     start:0x806A96E0 end:0x806A9710
+
 engine/Tree.cpp:
 	.text       start:0x801190D8 end:0x80119ADC
 
