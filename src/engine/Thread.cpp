@@ -80,17 +80,17 @@ Thread::~Thread()
 s32 Thread::GetPriority(s32 priority)
 {
     switch (priority) {
-    case 0:
+    case ThreadPriority_Idle:
         return 31;
-    case 1:
+    case ThreadPriority_Lowest:
         return 30;
-    case 2:
+    case ThreadPriority_BelowNormal:
         return 17;
-    case 4:
+    case ThreadPriority_AboveNormal:
         return 15;
-    case 5:
+    case ThreadPriority_Highest:
         return 1;
-    case 6:
+    case ThreadPriority_Critical:
         return 0;
     default:
         return 16;

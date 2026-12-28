@@ -46,7 +46,6 @@ void Unk24D434();
 void Unk24D46C();
 void Unk36BE64();
 void Unk23CD54();
-void Unk147964();
 void Unk347404();
 void Unk663630();
 void Unk17AB68(u32 unk);
@@ -511,7 +510,7 @@ static bbool IsCommandLineSeparator(const String8& text)
 
 void ApplicationFramework::UpdateSystemTime()
 {
-    Unk147964();
+    ResetThreadMemory();
     SystemTime time;
     GetSystem()->GetTime(time);
     g_engine.m_systemTime = time;

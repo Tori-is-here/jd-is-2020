@@ -1031,6 +1031,7 @@ config.libs = [
             Object(Matching, "engine/CommandArgs.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/LogWriter.cpp", cflags=[*cflags_engine_core, "-i src/zlib"]),
             Object(Matching, "engine/Synchronization.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/ThreadInfo.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/Thread.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/Tree.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/File.cpp", cflags=cflags_engine_core),

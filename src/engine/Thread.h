@@ -3,6 +3,7 @@
 
 #include "EngineTypes.h"
 
+#include <string.h>
 #include <revolution/os.h>
 
 namespace engine {
@@ -175,26 +176,57 @@ inline u32 GetThread()
     return g_threadColor.Get() == 0xDF567129 ? g_threadId.Get() : c_noThread;
 }
 
+enum ThreadPriority {
+    ThreadPriority_Idle,
+    ThreadPriority_Lowest,
+    ThreadPriority_BelowNormal,
+    ThreadPriority_Normal,
+    ThreadPriority_AboveNormal,
+    ThreadPriority_Highest,
+    ThreadPriority_Critical
+};
+
 // What the engine knows of each of its threads
 struct ThreadInfo {
     static const u32 c_count = 55;
+    static const u32 c_nameSize = 64;
 
-    u8 m_unk0[0x44];
+    ThreadInfo(const char* name, u32 processor, s32 priority, u32 frameMemorySize, u32 stringCount, u32 stackSize, u32 id,
+               bbool hasId, bbool detached, u32 unk64, u32 unk68)
+    {
+        strncpy(m_name, name, c_nameSize);
+        m_name[c_nameSize - 1] = '\0';
+        m_processor = processor;
+        m_priority = priority;
+        m_frameMemorySize = frameMemorySize;
+        m_stringCount = stringCount;
+        m_stackSize = stackSize;
+        m_id = id;
+        m_hasId = hasId;
+        m_detached = detached;
+        m_unk64 = unk64;
+        m_unk68 = unk68;
+        m_thread = c_noThread;
+    }
+
+    char m_name[c_nameSize];
+    u32 m_processor;  // the Wii has only one
     s32 m_priority;
-    u32 m_unk48;
+    u32 m_frameMemorySize;
     u32 m_stringCount;  // how many short strings it can have at a time
     u32 m_stackSize;
     u32 m_id;
     u32 m_thread;  // what GetCurrentThread returns in it
     bbool m_hasId;
     bbool m_detached;
-    bbool m_unk64;
+    u32 m_unk64;
     u32 m_unk68;
 };
 
 extern ThreadInfo g_threadInfo[ThreadInfo::c_count];
 
 u32 GetCurrentThread();
+void ResetThreadMemory();
 
 inline void SetThread(u32 id)
 {
