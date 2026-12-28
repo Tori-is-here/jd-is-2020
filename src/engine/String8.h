@@ -4,6 +4,7 @@
 #include "EngineTypes.h"
 
 #include <stdarg.h>
+#include <string.h>
 
 namespace engine {
 
@@ -11,6 +12,7 @@ template <class T>
 class Vector;
 template <class T, u32 N, u32 Id>
 class SmallVector;
+class Archive;
 
 // The engine's string of 8-bit characters. Short strings that are on the stack
 // take their memory from a pool of the thread
@@ -21,6 +23,8 @@ public:
     static void CreatePools();
     static void DestroyPools();
     static void UpdatePool();
+
+    static const String8 c_empty;
 
     String8() ALWAYS_INLINE { Init(); }
     String8(const char* text)
@@ -50,6 +54,14 @@ public:
     void operator+=(const char* text);
 
     bbool operator<(const String8& x) const;
+    bbool operator==(const String8& x) const
+    {
+        if (IsEmpty())
+            return x.IsEmpty();
+        if (m_length != x.m_length)
+            return 0;
+        return memcmp(m_data, x.CStr(), m_length) == 0;
+    }
 
     char operator[](u32 i) const { return m_data[i]; }
     u32 GetLength() const { return m_length; }
@@ -63,6 +75,7 @@ public:
 
     String8& TrimLeft();
     String8& TrimRight();
+    void Serialize(Archive& archive);
     void Truncate(u32 length);
     void Set(const String8& x, u32 begin, u32 end);
     static bbool IsAscii(const char* text);

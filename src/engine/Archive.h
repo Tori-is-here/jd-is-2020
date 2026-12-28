@@ -1,0 +1,59 @@
+#ifndef ENGINE_ARCHIVE_H
+#define ENGINE_ARCHIVE_H
+
+#include "EngineTypes.h"
+
+namespace engine {
+
+// Memory that objects are written to, or read from
+class Archive {
+public:
+    void Reserve(u32 capacity);
+
+    bbool IsReading() const { return m_reading; }
+
+    void Serialize(u32& x)
+    {
+        if (!m_reading)
+            Write(&x, sizeof(x));
+        else
+        {
+            x = *reinterpret_cast<u32*>(m_data + m_position);
+            m_position += sizeof(x);
+        }
+    }
+    void Serialize(void* data, const u32& size)
+    {
+        u32 count = size;
+        if (!m_reading)
+            Write(data, count);
+        else
+        {
+            CopyMemory(data, m_data + m_position, count);
+            m_position += count;
+        }
+    }
+
+private:
+    void Write(const void* data, u32 size)
+    {
+        s32 needed = size + m_size;
+        if (needed > m_capacity)
+            Reserve(needed * 2);
+        CopyMemory(m_data + m_position, data, size);
+        s32 end = m_position + size;
+        if (end >= m_size)
+            m_size = end;
+        m_position = end;
+    }
+
+    u8* m_data;
+    bbool m_reading;
+    s32 m_position;
+    s32 m_size;
+    s32 m_capacity;
+};
+
+}  // namespace engine
+
+#endif  // ENGINE_ARCHIVE_H

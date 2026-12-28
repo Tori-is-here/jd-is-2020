@@ -19,6 +19,18 @@ private:
     OSMutex m_mutex;
 };
 
+// A lock for short times. The Wii has one core, so it doesn't do anything
+class SpinLock {
+public:
+    SpinLock() : m_value(0) {}
+
+    void Lock();
+    void Unlock();
+
+private:
+    u32 m_value;
+};
+
 // Keeps a mutex locked as long as it exists
 class ScopedLock {
 public:
