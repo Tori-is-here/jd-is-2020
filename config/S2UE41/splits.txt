@@ -1738,6 +1738,12 @@ engine/BezierCurveFloat.cpp:
 	.sbss       start:0x8072CD38 end:0x8072CD40
 	.sdata2     start:0x8072DF10 end:0x8072DF30
 
+engine/FloatMath.cpp:
+	.text       start:0x801334E8 end:0x80133F98
+	.ctors      start:0x806A3BBC end:0x806A3BC0
+	.sbss       start:0x8072CD40 end:0x8072CD50
+	.sdata2     start:0x8072DF30 end:0x8072DFD0
+
 engine/Memory.cpp:
 	.text       start:0x80139F98 end:0x8013A320
 	.sdata      start:0x8072AF90 end:0x8072AFB0

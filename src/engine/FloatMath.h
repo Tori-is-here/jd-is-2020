@@ -5,6 +5,32 @@
 
 namespace engine {
 
+struct Vec2;
+
+struct Angle {
+    explicit Angle(f32 radians) : m_radians(radians) {}
+
+    static const Angle c_zero;
+    static const Angle c_full;
+    static const Angle c_half;
+
+    f32 m_radians;
+};
+
+// These take radians
+f32 Cos(f32 x);
+f32 Sin(f32 x);
+void SinCos(f32& sin, f32& cos, f32 x);
+void SinCosFast(f32& sin, f32& cos, f32 x);  // less exact
+// From minus a half turn to a half turn
+f32 GetAngleDifference(f32 from, f32 to);
+
+// Where the line from a to b crosses the one from c to d, unless they are
+// parallel. A position is relative to a and b
+bbool IntersectSegments(const Vec2& a, const Vec2& b, const Vec2& c, const Vec2& d, Vec2& point, f32* position);
+bbool IntersectLines(const Vec2& a, const Vec2& b, const Vec2& c, const Vec2& d, Vec2& point);
+bbool IntersectLines(const Vec2& a, const Vec2& b, const Vec2& c, const Vec2& d, f32& position);
+
 inline f32 InverseSqrt(register f32 x)
 {
     register f32 half = 0.5f;

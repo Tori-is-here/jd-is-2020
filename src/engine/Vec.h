@@ -56,7 +56,16 @@ inline FloatPair Add(register FloatPair a, register FloatPair b)
     return result;
 }
 
+inline FloatPair Subtract(register FloatPair a, register FloatPair b)
+{
+    register FloatPair result;
+    asm { ps_sub result, a, b }
+    return result;
+}
+
 inline Vec2 operator+(const Vec2& a, const Vec2& b) { return Add(a.Load(), b.Load()); }
+inline Vec2 operator-(const Vec2& a, const Vec2& b) { return Subtract(a.Load(), b.Load()); }
+inline Vec2 operator*(const Vec2& a, f32 b) { return Multiply(a.Load(), b); }
 inline Vec2 operator*(f32 a, const Vec2& b) { return Multiply(b.Load(), a); }
 
 struct Vec3 {

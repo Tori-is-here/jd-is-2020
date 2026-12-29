@@ -1056,6 +1056,7 @@ config.libs = [
             Object(Matching, "engine/Lzo.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/Curve.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/BezierCurveFloat.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/FloatMath.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/MemoryPosition.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/ObjectMemory.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/BlockSerializer.cpp", cflags=cflags_engine_core),
