@@ -7,6 +7,14 @@
 namespace engine {
 
 struct Vec2 {
+    static const Vec2 c_xAxis;
+    static const Vec2 c_yAxis;
+    static const Vec2 c_zero;
+    static const Vec2 c_up;
+    static const Vec2 c_right;
+    static const Vec2 c_one;
+    static const Vec2 c_infinity;
+
     Vec2() {}
     Vec2(f32 x, f32 y) : m_x(x), m_y(y) {}
     Vec2(const Vec2& x) { Store(x.Load()); }
@@ -61,6 +69,13 @@ inline FloatPair Subtract(register FloatPair a, register FloatPair b)
     return result;
 }
 
+inline FloatPair Swap(register FloatPair x)
+{
+    register FloatPair result;
+    asm { ps_merge10 result, x, x }
+    return result;
+}
+
 inline Vec2 operator+(const Vec2& a, const Vec2& b) { return Add(a.Load(), b.Load()); }
 inline Vec2 operator-(const Vec2& a, const Vec2& b) { return Subtract(a.Load(), b.Load()); }
 inline Vec2 operator*(const Vec2& a, f32 b) { return Multiply(a.Load(), b); }
@@ -68,9 +83,19 @@ inline Vec2 operator*(f32 a, const Vec2& b) { return Multiply(b.Load(), a); }
 
 // The x axis after a rotation, with a length of 1
 Vec2 GetDirection(f32 angle);
+Vec2 GetDirectionFast(f32 angle);  // less exact
 
 struct Vec3 {
+    static const Vec3 c_xAxis;
+    static const Vec3 c_yAxis;
+    static const Vec3 c_zAxis;
     static const Vec3 c_zero;
+    static const Vec3 c_one;
+    static const Vec3 c_up;
+    static const Vec3 c_right;
+    static const Vec3 c_front;
+    static const Vec3 c_infinity;
+    static const Vec3 c_invalid;
 
     Vec3() {}
     Vec3(f32 x, f32 y, f32 z) : m_x(x), m_y(y), m_z(z) {}
