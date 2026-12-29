@@ -16,6 +16,23 @@ template <class T>
 inline void Destroy(T* p) { p->~T(); }
 
 template <class T>
+inline bbool IsEqual(const T& a, const T& b) { return a == b; }
+template <class T>
+inline bbool IsDifferent(T* a, T* b) { return a != b; }
+
+// Where x is, or last
+template <class T>
+inline T* Find(T* first, T* last, const T& x)
+{
+    for (; IsDifferent(first, last); ++first)
+    {
+        if (IsEqual(*first, x))
+            return first;
+    }
+    return last;
+}
+
+template <class T>
 class Allocator {
 public:
     Allocator() ALWAYS_INLINE {}
@@ -51,10 +68,11 @@ public:
     }
 
     u32 size() const { return m_size; }
+    u32 capacity() const { return m_capacity; }
     T& operator[](u32 i) { return m_data.m_data[i]; }
     const T& operator[](u32 i) const { return m_data.m_data[i]; }
     T* begin() { return m_data.m_data; }
-    T* end() { return m_data.m_data + m_size; }
+    T* end() { return m_data.m_data + size(); }
 
     void clear()
     {
@@ -68,10 +86,16 @@ public:
 
     void push_back(const T& x)
     {
-        if (size() >= m_capacity)
-            Grow(size() + 1, size(), 0);
+        if (size() >= capacity())
+            reserve(size() + 1, 0);
         Construct(m_data.m_data + size(), x);
         ++m_size;
+    }
+
+    void erase(T* i)
+    {
+        RemoveAt(size() - 1, (reinterpret_cast<u32>(i) - reinterpret_cast<u32>(m_data.m_data)) / sizeof(T));
+        --m_size;
     }
 
     void resize(u32 count)
@@ -97,8 +121,8 @@ protected:
     void Init()
     {
         m_capacity = 0;
-        m_size = 0;
         m_data.m_data = NULL;
+        m_size = 0;
         m_static = 0;
     }
 

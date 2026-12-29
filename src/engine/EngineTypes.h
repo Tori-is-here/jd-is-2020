@@ -31,6 +31,7 @@ enum MemoryId {
     MemoryId_Game = 18,
     MemoryId_World = 23,
     MemoryId_Thread = 26,
+    MemoryId_ReadBuffer = 57,
     MemoryId_File = 58,
     MemoryId_Stream = 59,
     MemoryId_Archive = 62,

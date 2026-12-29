@@ -72,7 +72,8 @@ public:
     ScopedLock(Mutex& mutex) : m_mutex(&mutex) { m_mutex->Lock(); }
     virtual ~ScopedLock()
     {
-        if (m_mutex)
+        Mutex* none = NULL;
+        if (m_mutex != none)
             m_mutex->Unlock();
     }
 

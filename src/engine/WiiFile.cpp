@@ -5,7 +5,7 @@
 
 namespace engine {
 
-void InitDiscBuffers();
+void InitDiscReads();
 
 static const char* const s_savePrefix = "ps/";
 static const char* const s_downloadPrefix = "ps/dwldmaps/";
@@ -43,7 +43,7 @@ bbool MakeDirectory(const Path& path)
 
 void Unk1258A4()
 {
-    InitDiscBuffers();
+    InitDiscReads();
 }
 
 File::File() : m_file(NULL) {}
