@@ -50,7 +50,6 @@ void Unk23CD54();
 void Unk347404();
 void Unk663630();
 void Unk17AB68(u32 unk);
-void Unk114A70(s32 language, String8& name);
 u32 GetDataVersion();
 void SetSystemEventHandler(bbool (*handler)(u32 event));
 void RegisterFileType(const String8& extension, FileTypeHandler handler);
@@ -384,7 +383,7 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
     String8 language;
     if (GetConfig()->m_language != -1)
     {
-        Unk114A70(GetConfig()->m_language, language);
+        GetLanguageName(GetConfig()->m_language, language);
         SetLanguage(GetConfig()->m_language);
     }
     else

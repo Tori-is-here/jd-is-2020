@@ -1627,8 +1627,17 @@ libwebm/videotrack.cpp:
 	.data       start:0x806FB658 end:0x806FB668
 	.sdata2     start:0x8072DEC0 end:0x8072DEC8
 
+engine/SystemAdapter.cpp:
+	.text       start:0x80114700 end:0x80115B50
+	.ctors      start:0x806A3BA0 end:0x806A3BA4
+	.rodata     start:0x806A9518 end:0x806A96E0
+	.data       start:0x806FB668 end:0x806FB810
+	.sdata      start:0x8072AEF8 end:0x8072AF00
+	.sdata2     start:0x8072DEC8 end:0x8072DED8
+	.bss        start:0x80797378 end:0x807973C0
+
 engine/Archive.cpp:
-	.text       start:0x80115C14 end:0x80116AD4
+	.text       start:0x80115B50 end:0x80116AD4
 	.sdata      start:0x8072AF00 end:0x8072AF08
 
 engine/BaseObject.cpp:
@@ -1652,6 +1661,9 @@ engine/LogWriter.cpp:
 
 engine/Tree.cpp:
 	.text       start:0x801190D8 end:0x80119ADC
+
+engine/SmallVector.cpp:
+	.text       start:0x80119ADC end:0x80119B54
 
 engine/File.cpp:
 	.text       start:0x80119BC8 end:0x80119E70

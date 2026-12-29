@@ -5,6 +5,9 @@
 
 namespace engine {
 
+// Where a value is, or -1. The place where the last one was found is tried first
+s32 FindValue(u32 x, const u32* data, u32 size, u32& last);
+
 // An array of simple values. Up to N of them are kept inside of the array itself
 template <class T, u32 N, u32 Id>
 class SmallVector {
@@ -12,13 +15,13 @@ public:
     SmallVector() : m_data(NULL), m_size(0), m_capacity(0), m_static(0)
     {
         FillMemory(m_storage, 0, sizeof(m_storage));
-        m_unk10 = 0;
+        m_lastFound = 0;
         m_memoryId = Id;
     }
     explicit SmallVector(u32 capacity)
     {
         FillMemory(m_storage, 0, sizeof(m_storage));
-        m_unk10 = 0;
+        m_lastFound = 0;
         m_memoryId = Id;
         m_size = 0;
         m_data = NULL;
@@ -77,6 +80,12 @@ public:
         m_data[m_size++] = x;
     }
 
+    // For values of 4 bytes
+    s32 Find(const T& x)
+    {
+        return FindValue(reinterpret_cast<const u32&>(x), reinterpret_cast<const u32*>(m_data), m_size, m_lastFound);
+    }
+
     void SetCapacity(u32 capacity);
     static void Fill(T* data, u32 first, u32 last)
     {
@@ -93,7 +102,7 @@ private:
     u32 m_static : 1;  // the elements are in m_storage
     u32 m_memoryId : 6;
     u32 m_storage[(N * sizeof(T) + 3) / 4];
-    u32 m_unk10;
+    u32 m_lastFound;
 };
 
 template <class T, u32 N, u32 Id>

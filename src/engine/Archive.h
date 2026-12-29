@@ -10,6 +10,8 @@ class PointerTable;
 // Memory that objects are written to, or read from
 class Archive {
 public:
+    explicit Archive(bbool reading);
+    Archive(const void* data, u32 size);  // to read a copy of the data
     Archive(u32 capacity, u32 size, bbool reading);
     Archive(const Archive& x);
     ~Archive();

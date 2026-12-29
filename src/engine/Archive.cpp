@@ -24,6 +24,17 @@ private:
     bbool m_reading;
 };
 
+Archive::Archive(bbool reading) : m_data(NULL), m_position(0), m_capacity(0), m_pointers(NULL)
+{
+    Init(0, 0, reading);
+}
+
+Archive::Archive(const void* data, u32 size) : m_data(NULL), m_position(0), m_capacity(0), m_pointers(NULL)
+{
+    Init(size, size, 1);
+    CopyMemory(m_data, data, size);
+}
+
 Archive::Archive(u32 capacity, u32 size, bbool reading) : m_data(NULL), m_position(0), m_capacity(0), m_pointers(NULL)
 {
     Init(capacity, size, reading);
