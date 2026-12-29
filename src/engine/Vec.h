@@ -81,6 +81,21 @@ inline Vec2 operator-(const Vec2& a, const Vec2& b) { return Subtract(a.Load(), 
 inline Vec2 operator*(const Vec2& a, f32 b) { return Multiply(a.Load(), b); }
 inline Vec2 operator*(f32 a, const Vec2& b) { return Multiply(b.Load(), a); }
 
+// The direction is that of the x axis after the rotation
+inline Vec2 Rotate(const Vec2& x, const Vec2& direction)
+{
+    register FloatPair a = x.Load(), d = direction.Load();
+    register FloatPair result, normal;
+    asm
+    {
+        ps_muls0 result, d, a
+        ps_neg normal, d
+        ps_merge10 normal, normal, d
+        ps_madds1 result, normal, a, result
+    }
+    return result;
+}
+
 // The x axis after a rotation, with a length of 1
 Vec2 GetDirection(f32 angle);
 Vec2 GetDirectionFast(f32 angle);  // less exact
@@ -116,7 +131,33 @@ struct Vec3 {
     Vec3 operator+(const Vec3& x) const { return Vec3(m_x + x.m_x, m_y + x.m_y, m_z + x.m_z); }
     Vec3 operator-(const Vec3& x) const { return Vec3(m_x - x.m_x, m_y - x.m_y, m_z - x.m_z); }
 
+    f32 GetSquaredLength() const { return m_x * m_x + m_y * m_y + m_z * m_z; }
     f32 GetLength() const { return Sqrt(m_x * m_x + m_y * m_y + m_z * m_z); }
+
+    void SetCross(const Vec3& a, const Vec3& b)
+    {
+        m_x = a.m_y * b.m_z - a.m_z * b.m_y;
+        m_y = a.m_z * b.m_x - a.m_x * b.m_z;
+        m_z = a.m_x * b.m_y - a.m_y * b.m_x;
+    }
+    // Makes the length 1, unless it is 0
+    void Normalize()
+    {
+        f32 squared = GetSquaredLength();
+        if (0.0f != squared)
+        {
+            f32 scale = ReciprocalSqrt(squared);
+            m_x *= scale;
+            m_y *= scale;
+            m_z *= scale;
+        }
+        else
+        {
+            m_x = 0.0f;
+            m_y = 0.0f;
+            m_z = 0.0f;
+        }
+    }
 
     void Serialize(Archive& archive)
     {
@@ -129,6 +170,7 @@ struct Vec3 {
 };
 
 inline Vec3 operator*(f32 a, const Vec3& b) { return Vec3(a * b.m_x, a * b.m_y, a * b.m_z); }
+inline f32 Dot(const Vec3& a, const Vec3& b) { return a.m_x * b.m_x + a.m_y * b.m_y + a.m_z * b.m_z; }
 
 }  // namespace engine
 

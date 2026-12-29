@@ -53,21 +53,6 @@ static inline Vec2 Max(const Vec2& x, const Vec2& y)
     return result;
 }
 
-// The direction is that of the x axis after the rotation
-static inline Vec2 Rotate(const Vec2& x, const Vec2& direction)
-{
-    register FloatPair a = x.Load(), d = direction.Load();
-    register FloatPair result, normal;
-    asm
-    {
-        ps_muls0 result, d, a
-        ps_neg normal, d
-        ps_merge10 normal, normal, d
-        ps_madds1 result, normal, a, result
-    }
-    return result;
-}
-
 static inline Vec2 Rotate(const Vec2& x, const Vec2& center, const Vec2& direction)
 {
     register FloatPair a = x.Load(), c = center.Load(), d = direction.Load();

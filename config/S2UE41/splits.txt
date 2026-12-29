@@ -1767,9 +1767,20 @@ engine/FloatMath.cpp:
 	.sbss       start:0x8072CD40 end:0x8072CD50
 	.sdata2     start:0x8072DF30 end:0x8072DFD0
 
+engine/Floor.cpp:
+	.text       start:0x801352D8 end:0x801352FC
+
+engine/Plane.cpp:
+	.text       start:0x801352FC end:0x8013541C
+	.sdata2     start:0x8072DFF8 end:0x8072E008
+
 engine/Matrix44.cpp:
 	.text       start:0x8013541C end:0x8013652C
 	.sdata2     start:0x8072E008 end:0x8072E010
+
+engine/Quaternion.cpp:
+	.text       start:0x8013652C end:0x801365D8
+	.sdata2     start:0x8072E010 end:0x8072E018
 
 engine/Spline.cpp:
 	.text       start:0x801365D8 end:0x80138600
@@ -1777,6 +1788,15 @@ engine/Spline.cpp:
 	.rodata     start:0x806A9810 end:0x806A9818
 	.sdata2     start:0x8072E018 end:0x8072E048
 	.bss        start:0x807992F0 end:0x80799438
+
+engine/Vec2Triple.cpp:
+	.text       start:0x80138600 end:0x80138884
+
+engine/Transform2.cpp:
+	.text       start:0x80138884 end:0x80138948
+	.sbss       start:0x8072CD50 end:0x8072CD58
+	.sdata2     start:0x8072E048 end:0x8072E050
+	.bss        start:0x80799438 end:0x80799458
 
 engine/Vec2.cpp:
 	.text       start:0x80138A8C end:0x80138D98

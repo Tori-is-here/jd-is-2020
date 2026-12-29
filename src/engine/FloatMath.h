@@ -22,6 +22,7 @@ struct Angle {
 // These take radians
 f32 Cos(f32 x);
 f32 Sin(f32 x);
+f32 Floor(f32 x);
 void SinCos(f32& cos, f32& sin, f32 x);
 void SinCosFast(f32& cos, f32& sin, f32 x);  // less exact
 // From minus a half turn to a half turn
@@ -47,6 +48,23 @@ inline f32 InverseSqrt(register f32 x)
         fmuls estimate, square, estimate
     }
     return estimate;
+}
+
+// The same, with other registers
+inline f32 ReciprocalSqrt(register f32 x)
+{
+    register f32 estimate, square, scaled, result;
+    register f32 half = 0.5f;
+    register f32 three = 3.0f;
+    asm
+    {
+        frsqrte estimate, x
+        fmuls square, estimate, estimate
+        fmuls scaled, estimate, half
+        fnmsubs square, square, x, three
+        fmuls result, square, scaled
+    }
+    return result;
 }
 
 // a if x isn't negative, or b

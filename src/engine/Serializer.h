@@ -261,6 +261,23 @@ inline void SerializeVector(Serializer& serializer, Vector<T>& x, u32 flags)
     }
 }
 
+// A member with members of its own
+template <class T>
+inline void SerializeMember(Serializer& serializer, T& x, u32 flags)
+{
+    if (serializer.IsDescribing())
+    {
+        if (serializer.BeginType(T::GetTypeName(), 0))
+            x.Serialize(serializer, flags);
+        serializer.DescribeObject(NULL, T::GetTypeName(), 0, 0);
+    }
+    else if (serializer.BeginObject(NULL))
+    {
+        x.Serialize(serializer, flags);
+        serializer.EndObject();
+    }
+}
+
 // An object of a class that is known from an id before it
 template <class T>
 inline void SerializeObject(Serializer& serializer, T*& x, ObjectFactory* factory, u32 flags)
