@@ -111,7 +111,7 @@ void BinarySerializer::UnkA4(const char* name, u32& x)
 }
 
 void BinarySerializer::SerializeArchive(const char* name, Archive& x) { x.Serialize(*m_archive); }
-void BinarySerializer::UnkAC(const char* name, u32& x) { m_archive->Serialize(x); }
+void BinarySerializer::BeginEnum(const char* name, u32& x) { m_archive->Serialize(x); }
 
 bbool BinarySerializer::ReadCount(const char* name, u32& count)
 {

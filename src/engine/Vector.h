@@ -81,7 +81,7 @@ public:
     };
 
     VectorBase(const Allocator<T>& a) : m_data(a) { Init(); }
-    VectorBase(const VectorBase& x) : Allocator<T>(x), m_data(*this)
+    VectorBase(const VectorBase& x) : m_data(x)
     {
         Init();
         *this = x;
@@ -95,33 +95,7 @@ public:
         }
     }
 
-    VectorBase& operator=(const VectorBase& x)
-    {
-        if (&x != this)
-        {
-            if (x.size() > m_capacity)
-            {
-                T* data = this->Allocate(x.m_capacity, this, 1);
-                T* to = data;
-                for (u32 i = 0; i < x.size(); ++i)
-                    Construct(to++, x.m_data.m_data[i]);
-                clear();
-                this->Deallocate(m_data.m_data);
-                m_capacity = x.m_capacity;
-                m_data.m_data = data;
-            }
-            else
-            {
-                for (u32 i = 0; i < size(); ++i)
-                    Destroy(&m_data.m_data[i]);
-                T* to = m_data.m_data;
-                for (u32 i = 0; i < x.size(); ++i)
-                    Construct(to++, x.m_data.m_data[i]);
-            }
-            m_size = x.size();
-        }
-        return *this;
-    }
+    VectorBase& operator=(const VectorBase& x);
 
     u32 size() const { return m_size; }
     u32 capacity() const { return m_capacity; }
@@ -283,6 +257,34 @@ protected:
     u32 m_size : 31;
     VectorData<T> m_data;
 };
+
+template <class T>
+VectorBase<T>& VectorBase<T>::operator=(const VectorBase<T>& x)
+{
+    if (&x == this)
+        return *this;
+    if (x.size() > m_capacity)
+    {
+        T* data = this->Allocate(x.m_capacity, this, 1);
+        T* to = data;
+        for (u32 i = 0; i < x.size(); ++i)
+            Construct(to++, x.m_data.m_data[i]);
+        clear();
+        this->Deallocate(m_data.m_data);
+        m_capacity = x.m_capacity;
+        m_data.m_data = data;
+    }
+    else
+    {
+        for (u32 i = 0; i < size(); ++i)
+            Destroy(&m_data.m_data[i]);
+        T* to = m_data.m_data;
+        for (u32 i = 0; i < x.size(); ++i)
+            Construct(to++, x.m_data.m_data[i]);
+    }
+    m_size = x.size();
+    return *this;
+}
 
 // Makes room for count elements, with a gap before the elements from at
 template <class T>

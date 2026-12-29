@@ -141,13 +141,14 @@ public:
     virtual void UnkA0(const char* name, u32& x) = 0;
     virtual void UnkA4(const char* name, u32& x) = 0;
     virtual void SerializeArchive(const char* name, Archive& x) {}
-    virtual void UnkAC(const char* name, u32& x) = 0;
-    virtual void UnkB0(const char* name, u32& x) { UnkAC(name, x); }
+    // Between these come the values that it can have
+    virtual void BeginEnum(const char* name, u32& x) = 0;
+    virtual void UnkB0(const char* name, u32& x) { BeginEnum(name, x); }
     virtual void UnkB4() {}
-    virtual void UnkB8() = 0;
-    virtual void UnkBC(const char* name, u32& x) = 0;
-    virtual void UnkC0(const char* name, u32& x) { UnkAC(name, x); }
-    virtual void UnkC4(const char* name, u32& x) { UnkBC(name, x); }
+    virtual void DescribeEnumValue(u32 value, const char* name) = 0;
+    virtual void EndEnum() = 0;
+    virtual void UnkC0(const char* name, u32& x) { BeginEnum(name, x); }
+    virtual void UnkC4() { EndEnum(); }
     virtual void UnkC8() {}
     virtual void UnkCC() {}
     virtual void SerializeName(StringId& x) { SerializeId("NAME", x); }
@@ -169,6 +170,7 @@ class Serializer : public SerializerInterface {
 public:
     enum Flag {
         Flag_Unk1 = 0x1,
+        Flag_Unk2 = 0x2,
         Flag_Unk4 = 0x4,
         Flag_WriteSizes = 0x8,
         Flag_Unk10 = 0x10,
@@ -357,9 +359,9 @@ public:
     virtual void UnkA0(const char* name, u32& x);
     virtual void UnkA4(const char* name, u32& x);
     virtual void SerializeArchive(const char* name, Archive& x);
-    virtual void UnkAC(const char* name, u32& x);
-    virtual void UnkB8() {}
-    virtual void UnkBC(const char* name, u32& x) {}
+    virtual void BeginEnum(const char* name, u32& x);
+    virtual void DescribeEnumValue(u32 value, const char* name) {}
+    virtual void EndEnum() {}
     virtual bbool ReadCount(const char* name, u32& count);
     virtual bbool WriteCount(const char* name, u32 count);
     virtual void Init(Archive* archive, bbool owned, void* memory);
