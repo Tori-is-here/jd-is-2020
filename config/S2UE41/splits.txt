@@ -1657,6 +1657,12 @@ engine/FileManager.cpp:
 	.rodata     start:0x806A9718 end:0x806A9750
 	.data       start:0x806FB8F8 end:0x806FB908
 
+engine/BlockStream.cpp:
+	.text       start:0x8011BA24 end:0x8011C6C4
+	.data       start:0x806FB908 end:0x806FB930
+	.sdata      start:0x8072AF20 end:0x8072AF30
+	.sbss       start:0x8072CD00 end:0x8072CD08
+
 engine/Path.cpp:
 	.text       start:0x8011C6C4 end:0x8011FF9C
 	.ctors      start:0x806A3BA8 end:0x806A3BAC

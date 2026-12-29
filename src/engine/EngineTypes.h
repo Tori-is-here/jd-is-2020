@@ -25,12 +25,14 @@ typedef s32 bbool;
 
 // What the memory is for, given to operator new
 enum MemoryId {
+    MemoryId_Std = 1,
     MemoryId_CommandArgs = 9,
     MemoryId_Default = 10,
     MemoryId_Game = 18,
     MemoryId_World = 23,
     MemoryId_Thread = 26,
     MemoryId_File = 58,
+    MemoryId_Stream = 59,
     MemoryId_Archive = 62,
     MemoryId_GameLog = 63
 };

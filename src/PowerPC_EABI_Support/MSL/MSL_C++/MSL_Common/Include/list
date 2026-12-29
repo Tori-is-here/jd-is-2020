@@ -1,0 +1,223 @@
+#ifndef _MSL_LIST
+#define _MSL_LIST
+
+// The compiler library's list, reconstructed from the game's code, like
+// <vector>. The names of the internal classes and functions are guesses.
+
+#include <stddef.h>
+
+namespace std
+{
+
+// The end of a list and the number of its elements
+template <class T, class A>
+class __list_base
+{
+public:
+    struct node;
+
+    // What the elements and the end of the list have in common
+    struct node_base
+    {
+        node_base() {}
+        node_base(node_base* prev, node_base* next) : prev_(prev), next_(next)
+        {
+            prev->next_ = this;
+            next->prev_ = this;
+        }
+
+        node_base* prev_;
+        node_base* next_;
+    };
+
+    struct node : public node_base
+    {
+        node(node_base* prev, node_base* next, const T& x) : node_base(prev, next), data_(x) {}
+        node(const node& x) : node_base(x.prev_, x.next_) { data_ = x.data_; }
+
+        T data_;
+    };
+
+    // The allocator takes no room in it
+    struct end_node : public A
+    {
+        end_node() {}
+        end_node(const end_node& x) : A(x), node_(x.node_) {}
+
+        node_base node_;
+    };
+
+    __list_base();
+
+    A& alloc() { return end_; }
+    void init()
+    {
+        size_ = 0;
+        end_.node_.next_ = &end_.node_;
+        end_.node_.prev_ = &end_.node_;
+    }
+
+    end_node end_;
+    size_t size_;
+};
+
+template <class T, class A>
+__list_base<T, A>::__list_base()
+{
+    end_.node_.next_ = &end_.node_;
+    end_.node_.prev_ = &end_.node_;
+    size_ = 0;
+}
+
+template <class T, class A>
+class list : public __list_base<T, A>
+{
+    typedef __list_base<T, A> base;
+
+public:
+    typedef typename base::node node;
+    typedef typename base::node_base node_base;
+
+    class iterator
+    {
+    public:
+        iterator() {}
+        explicit iterator(node_base* p) : ptr_(p) {}
+        iterator(const iterator& x) : ptr_(x.ptr_) {}
+
+        T& operator*() const { return static_cast<node*>(ptr_)->data_; }
+        T* operator->() const { return &static_cast<node*>(ptr_)->data_; }
+        iterator& operator++() { ptr_ = ptr_->next_; return *this; }
+        iterator& operator--() { ptr_ = ptr_->prev_; return *this; }
+        bool operator==(const iterator& x) const { return ptr_ == x.ptr_; }
+        bool operator!=(const iterator& x) const { return ptr_ != x.ptr_; }
+
+        node_base* ptr_;
+    };
+
+    list() {}
+    list(const list& x);
+    ~list();
+    void push_back(const T& x);
+    iterator begin();
+    iterator end();
+
+    iterator insert(iterator pos, const T& x);
+    bool pop_back();
+    iterator insert_node(const T& x, node_base* prev, node_base* next);
+
+    bool empty() const { return this->end_.node_.next_ == &this->end_.node_; }
+    size_t size() const { return this->size_; }
+    void clear()
+    {
+        node_base* p = this->end_.node_.next_;
+        while (p != &this->end_.node_)
+        {
+            node_base* old = p;
+            p = p->next_;
+            this->alloc().deallocate(old);
+        }
+        this->init();
+    }
+
+private:
+    void push_n(size_t n, const T& x)
+    {
+        while (n--)
+            insert(end(), x);
+    }
+    void pop_n(size_t n)
+    {
+        while (n--)
+            pop_back();
+    }
+    void resize(size_t n, const T& x)
+    {
+        if (this->size_ != n)
+        {
+            if (this->size_ < n)
+                push_n(n - this->size_, x);
+            else
+                pop_n(this->size_ - n);
+        }
+    }
+};
+
+template <class T, class A>
+typename list<T, A>::iterator list<T, A>::begin()
+{
+    return iterator(this->end_.node_.next_);
+}
+
+template <class T, class A>
+typename list<T, A>::iterator list<T, A>::end()
+{
+    return iterator(&this->end_.node_);
+}
+
+template <class T, class A>
+void list<T, A>::push_back(const T& x)
+{
+    insert(iterator(&this->end_.node_), x);
+}
+
+template <class T, class A>
+list<T, A>::~list()
+{
+    clear();
+}
+
+template <class T, class A>
+list<T, A>::list(const list& x) : base(x)
+{
+    this->end_.node_.next_ = &this->end_.node_;
+    this->end_.node_.prev_ = &this->end_.node_;
+    this->size_ = 0;
+    if (x.empty())
+        clear();
+    else
+    {
+        resize(x.size_, *end());
+        node_base* p = this->end_.node_.next_;
+        const node_base* from = x.end_.node_.next_;
+        for (; p != &this->end_.node_; p = p->next_, from = from->next_)
+            static_cast<node*>(p)->data_ = static_cast<const node*>(from)->data_;
+    }
+}
+
+template <class T, class A>
+typename list<T, A>::iterator list<T, A>::insert(iterator pos, const T& x)
+{
+    return insert_node(x, pos.ptr_->prev_, pos.ptr_);
+}
+
+template <class T, class A>
+bool list<T, A>::pop_back()
+{
+    if (this->size_ != 0)
+    {
+        node_base* p = this->end_.node_.prev_;
+        node_base* prev = p->prev_;
+        node_base* next = p->next_;
+        prev->next_ = next;
+        next->prev_ = prev;
+        this->alloc().deallocate(p);
+        --this->size_;
+        return true;
+    }
+    return false;
+}
+
+template <class T, class A>
+typename list<T, A>::iterator list<T, A>::insert_node(const T& x, node_base* prev, node_base* next)
+{
+    node* p = static_cast<node*>(this->alloc().allocate(sizeof(node)));
+    node temp(prev, next, x);
+    new (p) node(temp);
+    ++this->size_;
+    return iterator(p);
+}
+
+} // namespace std
+
+#endif
