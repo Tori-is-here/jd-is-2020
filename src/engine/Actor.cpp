@@ -703,13 +703,13 @@ void Actor::Bind(bbool isRuntime, Actor* parent, u32 type, u32 typeValue, bbool 
         f32 angle;
         if (parent->m_children.GetLocalPlace(binding, GetPosition(), GetAngle(), position, angle))
         {
-            binding->SetAngle(angle);
             binding->SetInitialAngle(angle);
-            binding->SetPosition(position);
+            binding->SetAngle(angle);
             binding->SetInitialPosition(position);
+            binding->SetPosition(position);
             const Vec2 scale = m_scale;
-            binding->SetScale(scale);
             binding->SetInitialScale(scale);
+            binding->SetScale(scale);
             MakePath(this, parent, &binding->GetPath());
             if (binding->GetPath().GetName().IsEmpty())
                 FindName(parent, &binding->GetPath());
@@ -802,7 +802,7 @@ void Actor::OnScaleChanged(const Vec2& scale)
     {
         Actor* parent = GetParent();
         if (parent)
-            m_binding->SetInitialScale(GetScale() / parent->GetScale());
+            m_binding->SetScale(GetScale() / parent->GetScale());
     }
 }
 
@@ -835,7 +835,7 @@ Vec3 Actor::GetInitialScenePosition(bbool inScene) const
             {
                 Vec3 position;
                 f32 angle;
-                if (parent->m_children.GetScenePlace(m_binding, m_binding->GetPosition(), m_binding->GetAngle(), position, angle))
+                if (parent->m_children.GetScenePlace(m_binding, m_binding->GetInitialPosition(), m_binding->GetInitialAngle(), position, angle))
                     return position;
             }
         }
@@ -877,7 +877,7 @@ Vec3 Actor::GetInitialScenePosition(bbool inScene) const
         {
             Vec3 position;
             f32 angle;
-            if (parent->m_children.GetInitialScenePlace(m_binding, m_binding->GetPosition(), m_binding->GetAngle(), position, angle))
+            if (parent->m_children.GetInitialScenePlace(m_binding, m_binding->GetInitialPosition(), m_binding->GetInitialAngle(), position, angle))
                 return position;
         }
     }
@@ -899,7 +899,7 @@ void Actor::SetPosition(const Vec3& x, bbool unk)
             else
                 found = parent->m_children.GetInitialLocalPlace(m_binding, x, GetAngle(), position, angle);
             if (found)
-                m_binding->SetPosition(position);
+                m_binding->SetInitialPosition(position);
         }
     }
     Pickable::SetPosition(x, unk, 0, 0);
@@ -915,7 +915,7 @@ void Actor::MoveTo(const Vec3& x)
             Vec3 position;
             f32 angle;
             if (parent->m_children.GetLocalPlace(m_binding, x, GetAngle(), position, angle))
-                m_binding->SetInitialPosition(position);
+                m_binding->SetPosition(position);
         }
     }
     Pickable::MoveTo(x);
@@ -932,7 +932,7 @@ f32 Actor::GetInitialSceneAngle(bbool inScene) const
             {
                 Vec3 position;
                 f32 angle;
-                if (parent->m_children.GetScenePlace(m_binding, m_binding->GetPosition(), m_binding->GetAngle(), position, angle))
+                if (parent->m_children.GetScenePlace(m_binding, m_binding->GetInitialPosition(), m_binding->GetInitialAngle(), position, angle))
                     return angle;
             }
         }
@@ -960,33 +960,33 @@ f32 Actor::GetInitialSceneAngle(bbool inScene) const
         {
             Vec3 position;
             f32 angle;
-            if (parent->m_children.GetInitialScenePlace(m_binding, m_binding->GetPosition(), m_binding->GetAngle(), position, angle))
+            if (parent->m_children.GetInitialScenePlace(m_binding, m_binding->GetInitialPosition(), m_binding->GetInitialAngle(), position, angle))
                 return angle;
         }
     }
     return GetSceneAngle();
 }
 
-Vec3 Actor::GetLocalPosition() const
-{
-    if (m_binding)
-        return m_binding->GetPosition();
-    return Vec3(m_initialPosition.m_x, m_initialPosition.m_y, m_initialDepth);
-}
-
 Vec3 Actor::GetInitialLocalPosition() const
 {
     if (m_binding)
         return m_binding->GetInitialPosition();
+    return Vec3(m_initialPosition.m_x, m_initialPosition.m_y, m_initialDepth);
+}
+
+Vec3 Actor::GetLocalPosition() const
+{
+    if (m_binding)
+        return m_binding->GetPosition();
     Vec3 position = GetScenePosition();
     return position;
 }
 
-void Actor::SetInitialLocalPosition(const Vec3& x)
+void Actor::SetLocalPosition(const Vec3& x)
 {
     if (m_binding)
     {
-        m_binding->SetInitialPosition(x);
+        m_binding->SetPosition(x);
         UpdateInParent();
     }
     else
@@ -996,50 +996,50 @@ void Actor::SetInitialLocalPosition(const Vec3& x)
     }
 }
 
-void Actor::SetInitialLocalPosition(const Vec2& x)
+void Actor::SetLocalPosition(const Vec2& x)
 {
     if (m_binding)
     {
-        m_binding->SetInitialPosition(x);
+        m_binding->SetPosition(x);
         UpdateInParent();
     }
     else
         SetScenePosition(Vec2(x));
 }
 
-f32 Actor::GetLocalAngle() const
+f32 Actor::GetInitialLocalAngle() const
 {
     if (m_binding)
-        return m_binding->GetAngle();
+        return m_binding->GetInitialAngle();
     return m_initialAngle;
 }
 
 void Actor::SetLocalAngle(f32 x)
 {
     if (m_binding)
-        m_binding->SetInitialAngle(x);
+        m_binding->SetAngle(x);
     else
         SetSceneAngle(x);
-}
-
-Vec2 Actor::GetLocalScale() const
-{
-    if (m_binding && m_binding->HasOwnScale())
-        return m_binding->GetScale();
-    return m_initialScale;
 }
 
 Vec2 Actor::GetInitialLocalScale() const
 {
     if (m_binding && m_binding->HasOwnScale())
         return m_binding->GetInitialScale();
+    return m_initialScale;
+}
+
+Vec2 Actor::GetLocalScale() const
+{
+    if (m_binding && m_binding->HasOwnScale())
+        return m_binding->GetScale();
     return m_scale;
 }
 
-void Actor::SetInitialLocalScale(const Vec2& x)
+void Actor::SetLocalScale(const Vec2& x)
 {
     if (m_binding && m_binding->HasOwnScale())
-        m_binding->SetInitialScale(x);
+        m_binding->SetScale(x);
     else
         SetScale(Vec2(x));
 }
@@ -1053,7 +1053,7 @@ void Actor::GetSceneTransform(Vec3& position, f32& angle, bbool& flip, Vec2& sca
         {
             Vec3 place;
             f32 placeAngle;
-            if (parent->m_children.GetScenePlace(m_binding, m_binding->GetPosition(), m_binding->GetAngle(), place, placeAngle))
+            if (parent->m_children.GetScenePlace(m_binding, m_binding->GetInitialPosition(), m_binding->GetInitialAngle(), place, placeAngle))
             {
                 position = place;
                 angle = placeAngle;

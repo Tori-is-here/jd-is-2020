@@ -25,6 +25,36 @@ private:
     Vec2 m_max;
 };
 
+// The same with a depth
+class Box {
+public:
+    Box() : m_min(Vec3()), m_max(Vec3()) {}
+
+    void Add(const Box& x)
+    {
+        SetMin(x.m_min);
+        SetMax(x.m_max);
+    }
+    void SetMin(const Vec3& x)
+    {
+        Vec3 difference(m_min.m_x - x.m_x, m_min.m_y - x.m_y, m_min.m_z - x.m_z);
+        m_min.m_x = Select(difference.m_x, x.m_x, m_min.m_x);
+        m_min.m_y = Select(difference.m_y, x.m_y, m_min.m_y);
+        m_min.m_z = Select(difference.m_z, x.m_z, m_min.m_z);
+    }
+    void SetMax(const Vec3& x)
+    {
+        Vec3 difference(m_max.m_x - x.m_x, m_max.m_y - x.m_y, m_max.m_z - x.m_z);
+        m_max.m_x = Select(difference.m_x, m_max.m_x, x.m_x);
+        m_max.m_y = Select(difference.m_y, m_max.m_y, x.m_y);
+        m_max.m_z = Select(difference.m_z, m_max.m_z, x.m_z);
+    }
+
+private:
+    Vec3 m_min;
+    Vec3 m_max;
+};
+
 }  // namespace engine
 
 #endif  // ENGINE_AABB_H

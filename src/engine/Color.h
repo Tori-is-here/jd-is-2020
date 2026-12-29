@@ -23,6 +23,8 @@ public:
         return *this;
     }
 
+    f32 GetAlpha() const { return m_a; }
+
     static const Color& Zero()
     {
         static const Color s_color(0.0f, 0.0f, 0.0f, 0.0f);

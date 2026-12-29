@@ -180,6 +180,12 @@ public:
             m_size = last;
     }
 
+    void pop_back()
+    {
+        if (m_size)
+            m_size = m_size - 1;
+    }
+
     void erase(Iterator i)
     {
         EraseAt(size() - 1, (reinterpret_cast<u32>(i.m_p) - reinterpret_cast<u32>(m_data.m_data)) / sizeof(T));

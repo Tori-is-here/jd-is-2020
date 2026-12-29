@@ -12,18 +12,6 @@ static inline Vec2 Scale(const Vec2& a, const Vec2& b)
     return result;
 }
 
-static inline f32 Dot(const Vec2& a, const Vec2& b)
-{
-    register FloatPair x = a.Load(), y = b.Load();
-    register f32 result;
-    asm
-    {
-        ps_mul x, x, y
-        ps_sum0 result, x, x, x
-    }
-    return result;
-}
-
 static inline FloatPair GetNormal(register FloatPair x)
 {
     register FloatPair negated, result;

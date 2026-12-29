@@ -82,6 +82,13 @@ inline f32 Abs(register f32 x)
     return result;
 }
 
+inline f32 AbsSingle(register f32 x)
+{
+    register f32 result;
+    asm { fabs result, x }
+    return result;
+}
+
 inline f32 Sqrt(f32 x)
 {
     f32 root = InverseSqrt(x) * x;

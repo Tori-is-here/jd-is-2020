@@ -1,7 +1,9 @@
 #ifndef ENGINE_ACTOR_COMPONENT_H
 #define ENGINE_ACTOR_COMPONENT_H
 
+#include "Color.h"
 #include "GameEvent.h"
+#include "StringId.h"
 #include "Template.h"
 
 namespace engine {
@@ -99,6 +101,69 @@ public:
 
     const LinkComponentTemplate* GetTemplate() const { return static_cast<const LinkComponentTemplate*>(m_template); }
     void Send(GameEvent* event, bbool unk);
+};
+
+// A bone of an animation, at the current time
+struct Bone {
+    Vec2 m_position;
+    u8 m_unk8[0x18];
+    Vec2 m_xAxis;
+    u8 m_unk28[0xC];
+    f32 m_alpha;
+};
+
+// Shows an animation
+class AnimComponent : public ActorComponent {
+public:
+    static const u32 c_id = 0xA6E4EFBA;
+
+    bbool IsReady() const;
+    // Its place, or -1
+    u32 FindBone(const StringId& name) const;
+    Bone* GetBone(u32 i);
+
+    bbool IsPlaying() const { return m_playing.size() != 0; }
+    f32 GetAlpha() const { return m_alpha; }
+    const Color& GetColor() const { return m_color; }
+    void SetHasBoundActors()
+    {
+        m_unk244_12 = 1;
+        m_unk244_11 = 1;
+    }
+
+private:
+    u8 m_unk10[8];
+    f32 m_alpha;
+    u8 m_unk1C[0x64];
+    Vector<u32> m_playing;
+    u8 m_unk8C[0x184];
+    Color m_color;
+    u8 m_unk220[0x24];
+    u32 m_unk244_0 : 11;
+    u32 m_unk244_11 : 1;
+    u32 m_unk244_12 : 1;
+    u32 m_unk244_13 : 19;
+};
+
+// Shows a picture
+class GraphicComponent : public ActorComponent {
+public:
+    static const u32 c_id = 0x804757FE;
+
+    f32 GetAlpha() const { return m_alpha * m_color.GetAlpha(); }
+    const Color& GetColor() const { return m_color; }
+    bbool HasMoved() const { return m_moved; }
+    void ClearMoved() { m_moved = 0; }
+
+private:
+    u8 m_unk10[8];
+    f32 m_alpha;
+    u8 m_unk1C[0x10];
+    u32 m_unk2C_0 : 5;
+    u32 m_moved : 1;
+    u32 m_unk2C_6 : 26;
+    u8 m_unk30[0xC];
+    Color m_color;
 };
 
 class PhysComponent : public ActorComponent {

@@ -1,6 +1,7 @@
 #ifndef ENGINE_GAME_EVENT_H
 #define ENGINE_GAME_EVENT_H
 
+#include "Color.h"
 #include "ObjectFactory.h"
 #include "Vec.h"
 
@@ -13,6 +14,8 @@ class Mutex;
 // data, but that is also the name of the class that threads wait for
 class GameEvent : public FactoryObject {
 public:
+    GameEvent() : m_unk4(0), m_sender(NULL), m_unkC(0) {}
+
     u32 m_unk4;
     EventSender* m_sender;
     u32 m_unkC;
@@ -120,6 +123,43 @@ private:
     Vec3 m_position;
     f32 m_angle;
     Vec2 m_scale;
+};
+
+// Tells an actor the color or the alpha value of the one that it follows
+class EventParentColor : public GameEvent {
+public:
+    static const u32 c_id = 0x06A5D850;
+
+    EventParentColor()
+        : m_alpha(1.0f), m_unk14(0.0f), m_hasColor(0), m_hasAlpha(0), m_color(Color::White()), m_unk30(0), m_unk34(0)
+    {
+    }
+
+    virtual bbool IsClass(u32 id) const;
+    virtual u32 GetClassId() const;
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const;
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
+
+    void SetColor(const Color& x)
+    {
+        m_hasColor = 1;
+        m_color = x;
+    }
+    void SetAlpha(f32 x)
+    {
+        m_hasAlpha = 1;
+        m_alpha = x;
+    }
+
+private:
+    f32 m_alpha;
+    f32 m_unk14;
+    bbool m_hasColor;
+    bbool m_hasAlpha;
+    Color m_color;
+    u32 m_unk30;
+    u32 m_unk34;
 };
 
 }  // namespace engine

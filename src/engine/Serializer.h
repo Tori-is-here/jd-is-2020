@@ -133,7 +133,7 @@ public:
     virtual void SerializeS32(const char* name, s32& x) = 0;
     virtual void SerializeU16(const char* name, u16& x) = 0;
     virtual void SerializeU32(const char* name, u32& x) = 0;
-    virtual void Unk50(const char* name, u32& x) = 0;
+    virtual void Unk50(const char* name, u32& x, u32 unk) = 0;
     virtual void SerializeU64(const char* name, u64& x) = 0;
     virtual void SerializeF32(const char* name, f32& x) = 0;
     virtual void SerializeF64(const char* name, f64& x) = 0;
@@ -158,7 +158,7 @@ public:
     virtual void SerializeArchive(const char* name, Archive& x) {}
     // Between these come the values that it can have
     virtual void BeginEnum(const char* name, u32& x) = 0;
-    virtual void UnkB0(const char* name, u32& x) { BeginEnum(name, x); }
+    virtual void UnkB0(const char* name, u32& x, u32 unk) { BeginEnum(name, x); }
     virtual void UnkB4() {}
     virtual void DescribeEnumValue(u32 value, const char* name) = 0;
     virtual void EndEnum() = 0;
@@ -171,7 +171,7 @@ public:
     // Whether members are used that depend on the flags
     virtual bbool BeginCondition(u32 flags, u32 condition) = 0;
     virtual void EndCondition() {}
-    virtual void UnkE0() {}
+    virtual void UnkE0(bbool x) {}
     virtual void UnkE4() {}
     virtual void DescribeFactory(const char* name, ObjectFactory* factory, u32 unk) {}
     virtual void DescribeArray(const char* name, u32 unk1, const char* type, u32 unk2, u32 unk3) {}
@@ -204,7 +204,7 @@ public:
 
     virtual void Unk8C(const char* name, Path& x) { SerializePath(name, x); }
     virtual void Unk84(const char* name, u32& x) { Unk80(name, x); }
-    virtual void Unk50(const char* name, u32& x) { SerializeU32(name, x); }
+    virtual void Unk50(const char* name, u32& x, u32 unk) { SerializeU32(name, x); }
     virtual bbool BeginCondition(u32 flags, u32 condition);
 
     // What an object with this size needs is added, unless it is part of

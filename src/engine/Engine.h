@@ -1082,8 +1082,26 @@ public:
     bbool m_unk4;
 };
 
+// Objects are updated and drawn after the ones that their cells are in
+class Cell {
+public:
+    Cell* GetParent() const { return m_parent; }
+
+private:
+    u8 m_unk0[0x18];
+    Cell* m_parent;
+};
+
+class CellTree {
+public:
+    void Attach(Cell* parent, Cell* child);
+    void Detach(Cell* parent, Cell* child);
+};
+
 class Object328 {
 public:
+    CellTree& GetCells() { return m_cells; }
+
     void Remove(Pickable* object, bbool unk);
     void Init();
     void BeginFrame();
@@ -1093,6 +1111,10 @@ public:
     void Unk34121C();
     void Unk34351C();
     void Unk3437F4();
+
+private:
+    u8 m_unk0[0x120];
+    CellTree m_cells;
 };
 
 // Everything the engine's parts share

@@ -5,6 +5,7 @@
 
 // The engine is compiled so that no other function is inlined
 #define ALWAYS_INLINE __attribute__((always_inline))
+#define NEVER_INLINE __attribute__((never_inline))
 
 namespace engine {
 

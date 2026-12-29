@@ -124,20 +124,21 @@ public:
     void SetPosition(const Vec3& x, bbool unk);
     void MoveTo(const Vec3& x);
     f32 GetInitialSceneAngle(bbool inScene) const;
-    Vec3 GetLocalPosition() const;
     Vec3 GetInitialLocalPosition() const;
-    void SetInitialLocalPosition(const Vec3& x);
-    void SetInitialLocalPosition(const Vec2& x);
-    f32 GetLocalAngle() const;
+    Vec3 GetLocalPosition() const;
+    void SetLocalPosition(const Vec3& x);
+    void SetLocalPosition(const Vec2& x);
+    f32 GetInitialLocalAngle() const;
     void SetLocalAngle(f32 x);
-    Vec2 GetLocalScale() const;
     Vec2 GetInitialLocalScale() const;
-    void SetInitialLocalScale(const Vec2& x);
+    Vec2 GetLocalScale() const;
+    void SetLocalScale(const Vec2& x);
 
     template <class T>
     T* GetComponent();
 
     ActorBinding* GetBinding() const { return m_binding; }
+    ActorChildren& GetChildren() { return m_children; }
     ObjectReference GetParentReference() const { return m_binding ? m_binding->GetParent() : ObjectReference(); }
     Actor* GetParent() const
     {

@@ -4,6 +4,8 @@
 #include "Archive.h"
 #include "FloatMath.h"
 
+#include <math.h>
+
 namespace engine {
 
 struct Vec2 {
@@ -44,6 +46,9 @@ struct Vec2 {
         archive.Serialize(m_x);
         archive.Serialize(m_y);
     }
+
+    // Makes the length 1, unless it is about 0
+    inline void Normalize();
 
     f32 m_x, m_y;
 };
@@ -127,6 +132,41 @@ inline Vec2 GetNormal(const Vec2& x) { return Vec2(-x.m_y, x.m_x); }
 Vec2 GetDirection(f32 angle);
 Vec2 GetDirectionFast(f32 angle);  // less exact
 
+inline Vec2 Rotate(const Vec2& x, f32 angle) { return Rotate(x, GetDirection(angle)); }
+
+inline f32 Dot(const Vec2& a, const Vec2& b)
+{
+    register FloatPair x = a.Load(), y = b.Load();
+    register f32 result;
+    asm
+    {
+        ps_mul x, x, y
+        ps_sum0 result, x, x, x
+    }
+    return result;
+}
+
+// The angle of the x axis after a rotation
+inline f32 GetAngle(const Vec2& x) { return atan2(Dot(GetNormal(Vec2::c_xAxis), x), Dot(Vec2::c_xAxis, x)); }
+
+inline bool IsNearlyEqual(f32 a, f32 b) { return AbsSingle(a - b) <= 0.00002f; }
+inline bool IsNearlyEqual(const Vec2& a, const Vec2& b)
+{
+    return IsNearlyEqual(a.m_x, b.m_x) && IsNearlyEqual(a.m_y, b.m_y);
+}
+
+inline void Vec2::Normalize()
+{
+    f32 squared = Dot(*this, *this);
+    if (squared > 1e-10f)
+        *this = *this * ReciprocalSqrt(squared);
+    else
+    {
+        m_x = 0.0f;
+        m_y = 0.0f;
+    }
+}
+
 struct Vec3 {
     static const Vec3 c_xAxis;
     static const Vec3 c_yAxis;
@@ -153,6 +193,13 @@ struct Vec3 {
     Vec3& operator=(const Vec3& x)
     {
         Copy(x);
+        return *this;
+    }
+    Vec3& operator+=(const Vec3& x)
+    {
+        m_x += x.m_x;
+        m_y += x.m_y;
+        m_z += x.m_z;
         return *this;
     }
     Vec3 operator+(const Vec3& x) const { return Vec3(m_x + x.m_x, m_y + x.m_y, m_z + x.m_z); }

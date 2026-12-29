@@ -13,6 +13,7 @@ namespace engine {
 class Actor;
 class ActorBinding;
 class ActorTemplate;
+class Cell;
 class GameEvent;
 
 // An object of a scene that can be picked in the editor
@@ -93,6 +94,11 @@ public:
     f32 GetAngle() const { return m_angle; }
     const Vec2& GetScale() const { return m_scale; }
     bbool IsFlipped() const { return m_flip; }
+    bbool IsActive() const { return m_active; }
+    bbool HaveBoundsChanged() const { return m_boundsChanged; }
+    const String8& GetName() const { return m_name; }
+    const Box& GetBounds() const { return m_bounds; }
+    Cell* GetCell() const { return m_cell; }
 
     static Pickable* Find(const ActorBinding* binding);
     Pickable* FindParent(const ActorBinding* binding);
@@ -100,7 +106,8 @@ public:
     static void FindName(Pickable* parent, ObjectPath* path);
 
     void Unk18();
-    void AddToBounds(const Aabb& bounds);
+    void AddToBounds(const Box& bounds);
+    void SetBounds(const Box& bounds);
     void SetBounds(const Aabb& bounds);
     void SetUpdateMode(u32 mode);
     void Unk315C4C(bbool unk);
@@ -116,6 +123,11 @@ public:
     void SetScenePosition(const Vec2& x);
     void SetSceneAngle(f32 x);
     void SetScale(const Vec2& x);
+    void SetFlip(bbool x);
+    Vec2 GetInitialSceneScale() const;
+    void SetInitialSceneScale(const Vec2& x, bbool unk, Scene* scene);
+    bbool GetInitialSceneFlip() const;
+    void SetInitialSceneFlip(bbool x, bbool unk, Scene* scene);
 
 protected:
     u32 m_isRemoved : 1;
@@ -142,8 +154,7 @@ protected:
     u32 m_unk8_21 : 11;
     String8 m_name;
     u32 m_unk18;
-    Aabb m_bounds;
-    u8 m_unk2C[8];
+    Box m_bounds;
     Vec3 m_position;
     Vec2 m_initialPosition;
     f32 m_initialDepth;
@@ -154,7 +165,7 @@ protected:
     ActorTemplate* m_template;
     Path m_templatePath;
     Scene* m_scene;
-    void* m_cell;
+    Cell* m_cell;
     ResourceSet m_resources;
 };
 
