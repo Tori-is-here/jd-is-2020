@@ -1070,6 +1070,10 @@ config.libs = [
             Object(Matching, "engine/String8.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/StringReplacer.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/StringId.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/MemoryCopy.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/SystemTime.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/Utf8.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/DataVersion.cpp", cflags=cflags_engine_core),
         ],
     },
     {

@@ -1861,6 +1861,21 @@ engine/Thread.cpp:
 	.sbss       start:0x8072CDD0 end:0x8072CDD8
 	.bss        start:0x807A2558 end:0x807A2570
 
+engine/MemoryCopy.cpp:
+	.text       start:0x801490DC end:0x801496F4
+
+engine/SystemTime.cpp:
+	.text       start:0x801496F4 end:0x801497E8
+	.rodata     start:0x806A9E30 end:0x806A9E68
+	.data       start:0x806FC228 end:0x806FC260
+
+engine/Utf8.cpp:
+	.text       start:0x801497F4 end:0x8014985C
+	.rodata     start:0x806A9E68 end:0x806A9FD8
+
+engine/DataVersion.cpp:
+	.text       start:0x8014985C end:0x80149928
+
 PowerPC_EABI_Support/Runtime/Src/__va_arg.c:
 	.text       start:0x803AF6C8 end:0x803AF790
 

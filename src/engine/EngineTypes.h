@@ -8,7 +8,7 @@
 
 namespace engine {
 
-void CopyMemory(void* to, const void* from, size_t size);
+void* CopyMemory(void* to, const void* from, size_t size);
 void FillMemory(void* to, int value, size_t size);
 
 template <class T>
