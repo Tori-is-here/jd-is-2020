@@ -1050,6 +1050,7 @@ config.libs = [
             Object(Matching, "engine/RfpFile.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/PackFile.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/NandFile.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/PackStorage.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/Pack.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/String8.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/StringId.cpp", cflags=cflags_engine_core),

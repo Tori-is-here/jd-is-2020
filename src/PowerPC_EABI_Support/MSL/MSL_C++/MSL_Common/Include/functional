@@ -91,6 +91,23 @@ inline binder1st<Op> bind1st(const Op& op, const T& x)
     return binder1st<Op>(op, x);
 }
 
+template <class R, class C>
+class mem_fun_ref_t
+{
+public:
+    explicit mem_fun_ref_t(R (C::*f)()) : f_(f) {}
+    R operator()(C& c) const { return (c.*f_)(); }
+
+private:
+    R (C::*f_)();
+};
+
+template <class R, class C>
+inline mem_fun_ref_t<R, C> mem_fun_ref(R (C::*f)())
+{
+    return mem_fun_ref_t<R, C>(f);
+}
+
 } // namespace std
 
 #endif

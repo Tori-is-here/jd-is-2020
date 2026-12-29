@@ -1702,6 +1702,13 @@ engine/NandFile.cpp:
 	.data       start:0x806FBAE8 end:0x806FBB28
 	.sdata2     start:0x8072DEE0 end:0x8072DEE8
 
+engine/PackStorage.cpp:
+	.text       start:0x80129F64 end:0x8012C9B0
+	.rodata     start:0x806A97B8 end:0x806A97C8
+	.data       start:0x806FBB28 end:0x806FBB40
+	.sdata      start:0x8072AF50 end:0x8072AF70
+	.sdata2     start:0x8072DEE8 end:0x8072DEF8
+
 engine/Pack.cpp:
 	.text       start:0x8012C9B0 end:0x8012D548
 	.ctors      start:0x806A3BB0 end:0x806A3BB4

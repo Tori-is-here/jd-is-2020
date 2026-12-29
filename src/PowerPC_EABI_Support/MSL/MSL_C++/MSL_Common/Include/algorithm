@@ -56,6 +56,13 @@ inline void fill(I first, I last, const T& value)
         *first = value;
 }
 
+template <class I, class N, class T>
+inline void fill_n(I first, N n, const T& value)
+{
+    for (; n > 0; --n, ++first)
+        *first = value;
+}
+
 template <class T>
 inline void fill(char* first, char* last, const T& value)
 {
@@ -223,6 +230,170 @@ inline I remove(I first, I last, const T& value)
         }
     }
     return first;
+}
+
+template <class I, class T>
+inline ptrdiff_t count(I first, I last, const T& value)
+{
+    ptrdiff_t n = 0;
+    for (; first != last; ++first)
+    {
+        if (*first == value)
+            ++n;
+    }
+    return n;
+}
+
+template <class I, class C>
+inline I __min_element(I first, I last, C& comp)
+{
+    I result = first;
+    if (first != last)
+    {
+        for (++first; first != last; ++first)
+        {
+            if (comp(*first, *result))
+                result = first;
+        }
+    }
+    return result;
+}
+
+// Puts the middle one of three last
+template <class I, class C>
+void __sort132(I a, I b, I c, C& comp)
+{
+    bool ac = !comp(*c, *a);
+    bool cb = !comp(*b, *c);
+    if (ac && cb)
+        return;
+    if (!ac && !cb)
+    {
+        swap(*a, *b);
+        return;
+    }
+    if (comp(*b, *a))
+        swap(*a, *b);
+    if (ac)
+        swap(*b, *c);
+    else
+        swap(*a, *c);
+}
+
+template <class I, class C>
+void __selection_sort(I first, I last, C& comp)
+{
+    if (first == last)
+        return;
+    for (; first != last - 1; ++first)
+    {
+        I i = __min_element(first, last, comp);
+        if (i != first)
+            swap(*i, *first);
+    }
+}
+
+template <class I, class C>
+void __sort(I first, I last, C& comp)
+{
+    while (true)
+    {
+        ptrdiff_t n = last - first;
+        if (n <= 1)
+            return;
+        if (n <= 20)
+        {
+            __selection_sort(first, last, comp);
+            return;
+        }
+        static long seed = -4;
+        I i = first + (n / 4 + seed % 5);
+        if (++seed >= 5)
+            seed = -4;
+        ptrdiff_t k = n * 3 / 4;
+        I j = first + (k + seed % 5);
+        if (++seed >= 5)
+            seed = -4;
+        I pivot = last - 1;
+        __sort132(i, j, pivot, comp);
+        i = first;
+        j = pivot;
+        while (comp(*i, *pivot))
+            ++i;
+        do
+        {
+            if (i == --j)
+                break;
+        } while (!comp(*j, *pivot));
+        if (i < j)
+        {
+            swap(*i, *j);
+            ++i;
+            while (true)
+            {
+                while (comp(*i, *pivot))
+                    ++i;
+                while (!comp(*--j, *pivot))
+                    ;
+                if (i >= j)
+                    break;
+                swap(*i, *j);
+                ++i;
+            }
+        }
+        if (i == first)
+        {
+            // Nothing is less than the pivot: skip all that are equal to it
+            swap(*i, *pivot);
+            ++i;
+            j = last - 1;
+            if (!comp(*first, *j))
+            {
+                goto test;
+next:
+                ++i;
+test:
+                if (i != last)
+                    if (!comp(*first, *i))
+                        goto next;
+                if (i < j)
+                    swap(*i, *j);
+            }
+            if (i < j)
+            {
+                while (true)
+                {
+                    while (!comp(*first, *i))
+                        ++i;
+                    while (comp(*first, *--j))
+                        ;
+                    if (i >= j)
+                        break;
+                    swap(*i, *j);
+                    ++i;
+                }
+            }
+            first = i;
+            continue;
+        }
+        if (i - first < last - i)
+        {
+            __sort(first, i, comp);
+            first = i;
+        }
+        else
+        {
+            __sort(i, last, comp);
+            last = i;
+        }
+    }
+}
+
+template <class T>
+inline void sort(T* first, T* last)
+{
+    less<T> comp;
+    __sort(first, last, comp);
 }
 
 } // namespace std

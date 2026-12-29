@@ -6,6 +6,9 @@
 namespace std
 {
 
+template <class T>
+inline void swap(T& a, T& b);
+
 template <class T1, class T2>
 struct pair
 {
@@ -17,6 +20,19 @@ struct pair
     T1 first;
     T2 second;
 };
+
+template <class T1, class T2>
+inline bool operator<(const pair<T1, T2>& a, const pair<T1, T2>& b)
+{
+    return a.first < b.first || (!(b.first < a.first) && a.second < b.second);
+}
+
+template <class T1, class T2>
+inline void swap(pair<T1, T2>& a, pair<T1, T2>& b)
+{
+    swap(a.first, b.first);
+    swap(a.second, b.second);
+}
 
 } // namespace std
 
