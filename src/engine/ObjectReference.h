@@ -1,0 +1,23 @@
+#ifndef ENGINE_OBJECT_REFERENCE_H
+#define ENGINE_OBJECT_REFERENCE_H
+
+#include "HandleTable.h"
+
+namespace engine {
+
+// Refers to an object that may be gone already
+class ObjectReference {
+public:
+    ObjectReference() {}
+    ObjectReference(const Handle& handle) : m_handle(handle) {}
+    ObjectReference(const ObjectReference& x) : m_handle(x.m_handle) {}
+
+    void* Get() const { return HandleTable::Get(m_handle); }
+
+private:
+    Handle m_handle;
+};
+
+}  // namespace engine
+
+#endif  // ENGINE_OBJECT_REFERENCE_H

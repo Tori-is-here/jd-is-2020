@@ -31,6 +31,8 @@ enum MemoryId {
     MemoryId_Game = 18,
     MemoryId_World = 23,
     MemoryId_Thread = 26,
+    MemoryId_Template = 49,
+    MemoryId_Actor = 54,
     MemoryId_Serializer = 55,
     MemoryId_ReadBuffer = 57,
     MemoryId_File = 58,

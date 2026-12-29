@@ -1953,6 +1953,15 @@ engine/Utf8.cpp:
 engine/DataVersion.cpp:
 	.text       start:0x8014985C end:0x80149928
 
+engine/Actor.cpp:
+	.text       start:0x80149928 end:0x80150840
+	.ctors      start:0x806A3BE8 end:0x806A3BEC
+	.rodata     start:0x806A9FD8 end:0x806A9FF8
+	.data       start:0x806FC260 end:0x806FC370
+	.sdata      start:0x8072AFD0 end:0x8072AFF0
+	.sbss       start:0x8072CDE8 end:0x8072CDF0
+	.sdata2     start:0x8072E0A0 end:0x8072E0A8
+
 PowerPC_EABI_Support/Runtime/Src/__va_arg.c:
 	.text       start:0x803AF6C8 end:0x803AF790
 

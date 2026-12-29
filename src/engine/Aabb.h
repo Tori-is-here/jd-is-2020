@@ -10,6 +10,9 @@ class Serializer;
 // A rectangle whose sides are parallel to the axes
 class Aabb {
 public:
+    Aabb() {}
+    explicit Aabb(const Vec2& position) : m_min(position), m_max(position) {}
+
     void Serialize(Serializer& serializer, u32 flags);
     void SerializeMembers(Serializer& serializer, u32 flags);
 

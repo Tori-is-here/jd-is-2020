@@ -1093,6 +1093,7 @@ config.libs = [
             Object(Matching, "engine/Utf8.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/FileListLoader.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/BaseObject.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/Actor.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/Aabb.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/Color.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/DataVersion.cpp", cflags=cflags_engine_core),

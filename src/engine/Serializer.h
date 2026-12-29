@@ -56,6 +56,8 @@ public:
     // Its elements are in the memory
     template <class T>
     void SetVector(Vector<T>& x, u32 count);
+    template <class T>
+    T* New();
     // Makes the object in the memory
     void* CreateObject(const ObjectFactory::Entry& entry)
     {
@@ -74,6 +76,19 @@ public:
 private:
     u8* m_data;
 };
+
+template <class T>
+T* ObjectMemory::New()
+{
+    if (m_data)
+    {
+        Align(4);
+        void* p = m_data + m_position;
+        m_position += sizeof(T);
+        return new (p) T;
+    }
+    return new (MemoryId_Serializer) T;
+}
 
 template <class T>
 void ObjectMemory::SetVector(Vector<T>& x, u32 count)
@@ -100,8 +115,8 @@ class SerializerInterface {
 public:
     virtual ~SerializerInterface() {}
 
-    virtual void Unk0C() {}
-    virtual void Unk10() {}
+    virtual void Unk0C(const char* name) {}
+    virtual void Unk10(const char* name) {}
     virtual void Unk14(const char* name, u32 unk) {}
     virtual void Unk18(const char* name, u32 unk) {}
     virtual void Unk1C() {}
@@ -337,6 +352,149 @@ inline void SerializeObject(Serializer& serializer, T*& x, ObjectFactory* factor
                 serializer.SerializeName(id);
             }
             serializer.EndObject();
+        }
+    }
+}
+
+// The same for all elements of a vector
+template <class T>
+inline void SerializeObjects(Serializer& serializer, Vector<T*>& x, ObjectFactory* factory, u32 flags)
+{
+    if (serializer.IsDescribing())
+        serializer.DescribeArray(NULL, 1, T::GetTypeName(), 0, 0);
+    else
+    {
+        ObjectFactory* used = factory;
+        if (!used)
+            used = serializer.m_factory;
+        serializer.DescribeFactory(NULL, used, 1);
+        if (serializer.m_reading)
+        {
+            u32 count;
+            if (serializer.ReadCount(NULL, count))
+            {
+                for (u32 i = count; i < x.size(); ++i)
+                {
+                    delete x[i];
+                    x[i] = NULL;
+                }
+                u32 item = 0;
+                serializer.m_memory.SetVector(x, count);
+                for (u32 i = 0; i < count; ++i, ++item)
+                {
+                    if (serializer.BeginItem(NULL, item))
+                    {
+                        StringId id;
+                        serializer.SerializeName(id);
+                        const ObjectFactory::Entry* entry = used->Find(id.Get());
+                        T* object = x[i];
+                        if (object)
+                        {
+                            if (object->GetClassId() == id.Get())
+                                goto created;
+                        }
+                        delete object;
+                        object = NULL;
+                        if (id.IsValid() && entry)
+                            object = static_cast<T*>(serializer.m_memory.CreateObject(*entry));
+                        created:
+                        if (object)
+                        {
+                            object->Serialize(serializer, flags);
+                            x[i] = object;
+                        }
+                        else
+                        {
+                            x.RemoveAt(i);
+                            --i;
+                            --count;
+                        }
+                        serializer.EndObject();
+                    }
+                }
+            }
+        }
+        else
+        {
+            u32 count = x.size();
+            serializer.WriteCount(NULL, count);
+            if (count)
+            {
+                serializer.m_size.Add(count * sizeof(T*), 4);
+                for (u32 i = 0; i < count; ++i)
+                {
+                    if (serializer.BeginItem(NULL, i))
+                    {
+                        T* object = x[i];
+                        if (object)
+                        {
+                            StringId id(object->GetClassId());
+                            serializer.SerializeName(id);
+                            const ObjectFactory::Entry* entry = used->Find(object->GetClassId());
+                            serializer.m_size.Add(entry->m_size, entry->m_alignment);
+                            object->Serialize(serializer, flags);
+                        }
+                        serializer.EndObject();
+                    }
+                }
+            }
+        }
+    }
+}
+
+// A member that isn't always there
+template <class T>
+inline void SerializeOptional(Serializer& serializer, T*& x, u32 flags)
+{
+    if (serializer.IsDescribing())
+    {
+        if (serializer.BeginType(T::GetTypeName(), 0))
+        {
+            T object;
+            object.Serialize(serializer, flags);
+        }
+        serializer.DescribeObject(NULL, T::GetTypeName(), 0, 1);
+    }
+    else if (serializer.m_reading)
+    {
+        bbool exists = 0;
+        if (serializer.m_flags & Serializer::Flag_Unk1)
+            serializer.SerializeS32("read", exists);
+        else
+            exists = serializer.BeginObject(NULL);
+        if (exists)
+        {
+            if (!x)
+                x = serializer.m_memory.New<T>();
+            x->Serialize(serializer, flags);
+            serializer.EndObject();
+        }
+        else if (x)
+        {
+            delete x;
+            x = NULL;
+        }
+    }
+    else
+    {
+        bbool exists = 0;
+        if (x)
+        {
+            exists = 1;
+            if (serializer.m_flags & Serializer::Flag_Unk1)
+                serializer.SerializeS32("read", exists);
+            if (serializer.BeginObject(NULL))
+            {
+                serializer.m_size.Add(sizeof(T), 4);
+                x->Serialize(serializer, flags);
+                serializer.EndObject();
+            }
+        }
+        else
+        {
+            exists = 0;
+            if (serializer.m_flags & Serializer::Flag_Unk1)
+                serializer.SerializeS32("read", exists);
         }
     }
 }

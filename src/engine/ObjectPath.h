@@ -42,6 +42,8 @@ public:
     void SerializeMembers(Serializer& serializer, u32 flags);
     void GetText(String8& text) const;
     bbool IsEmpty() const;
+    const String8& GetName() const { return m_name; }
+    bbool IsAbsolute() const { return m_isAbsolute; }
     bbool operator<(const ObjectPath& x) const;
 
 private:

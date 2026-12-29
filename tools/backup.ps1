@@ -21,9 +21,12 @@ $temp = "$final.partial"
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [IO.Compression.ZipFile]::Open($temp, 'Create')
+$gone = 0
 try {
     foreach ($f in $files) {
         $entry = $f.FullName.Substring($rootPrefix.Length).Replace('\', '/')
+        # A build or git may delete its temporary files meanwhile
+        if (-not (Test-Path -LiteralPath $f.FullName)) { $gone++; continue }
         [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $f.FullName, $entry, 'Fastest')
     }
 } finally { $zip.Dispose() }
@@ -31,7 +34,7 @@ try {
 # Read the finished zip back before giving it its final name.
 $check = [IO.Compression.ZipFile]::OpenRead($temp)
 try { $count = $check.Entries.Count } finally { $check.Dispose() }
-if ($count -ne @($files).Count) { throw "Backup is incomplete: $count of $(@($files).Count) files" }
+if ($count -ne @($files).Count - $gone) { throw "Backup is incomplete: $count of $(@($files).Count) files" }
 Move-Item $temp $final
 
 # Only prune backups this script made, oldest first.

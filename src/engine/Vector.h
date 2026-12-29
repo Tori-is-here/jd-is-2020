@@ -81,7 +81,7 @@ public:
     };
 
     VectorBase(const Allocator<T>& a) : m_data(a) { Init(); }
-    VectorBase(const VectorBase& x) : m_data(x)
+    VectorBase(const VectorBase& x) : Allocator<T>(x), m_data(x)
     {
         Init();
         *this = x;
@@ -95,7 +95,32 @@ public:
         }
     }
 
-    VectorBase& operator=(const VectorBase& x);
+    VectorBase& operator=(const VectorBase& x)
+    {
+        if (&x == this)
+            return *this;
+        if (x.size() > m_capacity)
+        {
+            T* data = this->Allocate(x.m_capacity, this, 1);
+            T* to = data;
+            for (u32 i = 0; i < x.size(); ++i)
+                Construct(to++, x.m_data.m_data[i]);
+            clear();
+            this->Deallocate(m_data.m_data);
+            m_capacity = x.m_capacity;
+            m_data.m_data = data;
+        }
+        else
+        {
+            for (u32 i = 0; i < size(); ++i)
+                Destroy(&m_data.m_data[i]);
+            T* to = m_data.m_data;
+            for (u32 i = 0; i < x.size(); ++i)
+                Construct(to++, x.m_data.m_data[i]);
+        }
+        m_size = x.size();
+        return *this;
+    }
 
     u32 size() const { return m_size; }
     u32 capacity() const { return m_capacity; }
@@ -161,6 +186,16 @@ public:
         --m_size;
     }
 
+    void RemoveAt(u32 i) { erase(Iterator(m_data.m_data + i)); }
+    // x is put before the element
+    void insert(Iterator i, const T& x)
+    {
+        u32 index = (reinterpret_cast<u32>(i.m_p) - reinterpret_cast<u32>(m_data.m_data)) / sizeof(T);
+        Grow(size() + 1, index, 0);
+        Construct(m_data.m_data + index, x);
+        ++m_size;
+    }
+
     void resize(u32 count)
     {
         if (count == 0)
@@ -199,7 +234,7 @@ protected:
     void Shrink(u32 count) { RemoveAt(count, count); }
 
     // Leaves count elements, by removing some from at
-    void RemoveAt(u32 count, u32 at)
+    void RemoveAt(const u32 count, const u32 at)
     {
         u32 removed = size() - count;
         if (size() > count)
@@ -257,34 +292,6 @@ protected:
     u32 m_size : 31;
     VectorData<T> m_data;
 };
-
-template <class T>
-VectorBase<T>& VectorBase<T>::operator=(const VectorBase<T>& x)
-{
-    if (&x == this)
-        return *this;
-    if (x.size() > m_capacity)
-    {
-        T* data = this->Allocate(x.m_capacity, this, 1);
-        T* to = data;
-        for (u32 i = 0; i < x.size(); ++i)
-            Construct(to++, x.m_data.m_data[i]);
-        clear();
-        this->Deallocate(m_data.m_data);
-        m_capacity = x.m_capacity;
-        m_data.m_data = data;
-    }
-    else
-    {
-        for (u32 i = 0; i < size(); ++i)
-            Destroy(&m_data.m_data[i]);
-        T* to = m_data.m_data;
-        for (u32 i = 0; i < x.size(); ++i)
-            Construct(to++, x.m_data.m_data[i]);
-    }
-    m_size = x.size();
-    return *this;
-}
 
 // Makes room for count elements, with a gap before the elements from at
 template <class T>

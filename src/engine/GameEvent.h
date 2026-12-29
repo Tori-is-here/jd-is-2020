@@ -1,0 +1,127 @@
+#ifndef ENGINE_GAME_EVENT_H
+#define ENGINE_GAME_EVENT_H
+
+#include "ObjectFactory.h"
+#include "Vec.h"
+
+namespace engine {
+
+class EventSender;
+class Mutex;
+
+// Something that objects tell each other. It is called an event in the game's
+// data, but that is also the name of the class that threads wait for
+class GameEvent : public FactoryObject {
+public:
+    u32 m_unk4;
+    EventSender* m_sender;
+    u32 m_unkC;
+};
+
+class EventListener {
+public:
+    virtual ~EventListener() {}
+    virtual void OnEvent(GameEvent* event) = 0;
+    virtual String8 GetListenerName() = 0;
+};
+
+// The name is in a template so that the files share it
+template <class T>
+struct ListenerName {
+    static char s_name[];
+};
+
+template <class T>
+char ListenerName<T>::s_name[] = "_Listener";
+
+// Passes events on to the listeners that asked for them
+class EventSender : public EventListener {
+public:
+    EventSender(const String8& name, bbool threadSafe);
+    virtual ~EventSender();
+
+    virtual void OnEvent(GameEvent* event) { Send(event); }
+    virtual String8 GetListenerName() { return ListenerName<EventSender>::s_name; }
+    virtual bbool Unk14() { return 0; }
+    virtual bbool Unk18(GameEvent* event, EventListener* listener) { return listener != this; }
+    virtual bbool BeginSending(GameEvent* event) { return 1; }
+    virtual bbool CanSendTo(GameEvent* event, EventListener* listener) { return 1; }
+    virtual void EndSending(GameEvent* event) {}
+    virtual void Unk28() {}
+
+    void Send(GameEvent* event);
+    void RemoveListener(EventListener* listener);
+
+protected:
+    // Who wants the events of a class
+    struct ListenerList {
+        u32 m_event;
+        Vector<EventListener*> m_listeners;
+    };
+
+    Vector<ListenerList> m_lists;
+    u32 m_unk10;
+    Mutex* m_mutex;
+};
+
+// Moves an object to another place at once
+class EventTeleport : public GameEvent {
+public:
+    static const u32 c_id = 0x4017E956;
+
+    bbool HasTransform() const { return m_hasTransform; }
+    const Vec3& GetPosition() const { return m_position; }
+    f32 GetAngle() const { return m_angle; }
+    bbool IsReset() const { return m_reset; }
+
+private:
+    bbool m_hasTransform;
+    Vec3 m_position;
+    f32 m_angle;
+    bbool m_reset;
+};
+
+class EventPause : public GameEvent {
+public:
+    static const u32 c_id = 0x31779023;
+
+    bbool IsPaused() const { return m_paused; }
+
+private:
+    bbool m_paused;
+};
+
+// Asks where an object is. The first one that can answer does
+class EventQueryPosition : public GameEvent {
+public:
+    static const u32 c_id = 0xB87B76E3;
+
+    bbool IsQuestion() const { return m_isQuestion; }
+    bbool IsAnswered() const { return m_answered; }
+    void SetPosition(const Vec3& x)
+    {
+        m_position = x;
+        m_answered = 1;
+    }
+    void SetAngle(f32 x)
+    {
+        m_angle = x;
+        m_answered = 1;
+    }
+    void SetScale(const Vec2& x)
+    {
+        m_scale = x;
+        m_answered = 1;
+    }
+
+private:
+    bbool m_isQuestion;
+    bbool m_answered;
+    Vec3 m_position;
+    f32 m_angle;
+    Vec2 m_scale;
+};
+
+}  // namespace engine
+
+#endif  // ENGINE_GAME_EVENT_H

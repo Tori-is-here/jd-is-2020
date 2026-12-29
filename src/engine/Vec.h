@@ -69,6 +69,20 @@ inline FloatPair Subtract(register FloatPair a, register FloatPair b)
     return result;
 }
 
+inline FloatPair Multiply2(register FloatPair a, register FloatPair b)
+{
+    register FloatPair result;
+    asm { ps_mul result, a, b }
+    return result;
+}
+
+inline FloatPair Divide(register FloatPair a, register FloatPair b)
+{
+    register FloatPair result;
+    asm { ps_div result, a, b }
+    return result;
+}
+
 inline FloatPair Swap(register FloatPair x)
 {
     register FloatPair result;
@@ -80,6 +94,16 @@ inline Vec2 operator+(const Vec2& a, const Vec2& b) { return Add(a.Load(), b.Loa
 inline Vec2 operator-(const Vec2& a, const Vec2& b) { return Subtract(a.Load(), b.Load()); }
 inline Vec2 operator*(const Vec2& a, f32 b) { return Multiply(a.Load(), b); }
 inline Vec2 operator*(f32 a, const Vec2& b) { return Multiply(b.Load(), a); }
+inline Vec2 operator*(const Vec2& a, const Vec2& b)
+{
+    FloatPair y = b.Load();
+    return Multiply2(a.Load(), y);
+}
+inline Vec2 operator/(const Vec2& a, const Vec2& b)
+{
+    FloatPair y = b.Load();
+    return Divide(a.Load(), y);
+}
 
 // The direction is that of the x axis after the rotation
 inline Vec2 Rotate(const Vec2& x, const Vec2& direction)

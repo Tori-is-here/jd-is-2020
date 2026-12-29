@@ -1,6 +1,3 @@
-// The game was made with a limit on how deep functions are inlined
-#pragma inline_depth(5)
-
 #include "StringReplacer.h"
 
 namespace engine {

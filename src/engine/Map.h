@@ -155,9 +155,12 @@ private:
     bbool IsLess(const K& a, const K& b) const { return a < b; }
     bbool IsLess(const K& a, const Node* b) const { return a < b->m_value.m_first; }
 
+    static Node* InitNode(void* p, const Value& x) { return new (p) Node(x); }
+    static Node* ConstructNode(void* p, const Value& x) { return InitNode(p, x); }
+    Node* CreateNode(const Value& x) { return ConstructNode(Allocate(), x); }
     Node* InsertAt(Node* node, Node* parent, const Value& x)
     {
-        TreeNode* made = new (Allocate()) Node(x);
+        TreeNode* made = CreateNode(x);
         bbool left;
         if (parent == &this->m_header || node || IsLess(GetKey()(x), parent))
             left = 1;

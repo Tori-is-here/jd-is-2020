@@ -36,6 +36,7 @@ private:
     u32 m_x, m_y, m_z, m_w;
 };
 
+class BaseFile;
 class FileManager;
 class FileServer;
 class GfxAdapter;
@@ -453,10 +454,10 @@ public:
     virtual void Unk24() = 0;
     virtual bbool Exists(const Path& path) = 0;
     virtual void Unk2C() = 0;
-    virtual void Unk30() = 0;
+    virtual BaseFile* Open(const Path& path, u32 mode) = 0;
     virtual void Unk34() = 0;
     virtual void Unk38() = 0;
-    virtual void Unk3C() = 0;
+    virtual void Close(BaseFile* file) = 0;
     virtual void Unk40() = 0;
     virtual void Unk44() = 0;
     virtual void Unk48() = 0;
@@ -499,18 +500,37 @@ private:
     bbool m_unk4C;
 };
 
-class ResourceManager {
+class ObjectReference;
+class SharedTemplate;
+
+class ResourceManager : public Mutex {
 public:
     void EnableUnk1() { m_unk18_1 = 1; }
     void EnableUnk0() { m_unk18_0 = 1; }
     void SetUnk44(bbool x) { m_unk44 = x; }
     void Update(bbool unk);
 
-    u8 m_unk0[0x18];
+    // The template that is in the file. See ResourceManager.h
+    template <class T>
+    T* GetTemplate(Path& path, const ObjectReference& user);
+    template <class T>
+    T* LoadTemplate(Path& path);
+    template <class T>
+    void ReadBlock(const Path& path, T*& x);
+    template <class T>
+    void ReadBinary(const Path& path, T*& x);
+    template <class T>
+    void MakeBlock(const Path& path, T*& x);
+    template <class T>
+    void MakeEmpty(const Path& path, T*& x);
+    void OnTemplateUsed(u32 id);
+    void InitTemplate(SharedTemplate* x);
+
     u32 m_unk18_0 : 1;
     u32 m_unk18_1 : 1;
     u32 m_unk18_2 : 30;
-    u8 m_unk1C[0x28];
+    Map<u32, SharedTemplate*> m_templates;
+    u8 m_unk34[0x10];
     bbool m_unk44;
 };
 
@@ -681,6 +701,24 @@ public:
 class ObjectF4 {
 public:
     void Init();
+    Path Unk241AA4(const Path& path);
+};
+
+class Pickable;
+
+// The data that the scenes' objects had at the start
+class ObjectStates {
+public:
+    struct State {
+        Archive* m_saved;
+        u32 m_unk4;
+        Archive* m_initial;
+    };
+
+    State* Find(const Pickable* object);
+    bbool Contains(const Pickable* object);
+    void Unk1C3318(Pickable* object);
+    void Unk1C2CC8(Pickable* object);
 };
 
 class GameManager80 {
@@ -697,7 +735,10 @@ public:
     virtual void Unk2C() = 0;
     virtual void Unk30() = 0;
 
-    u8 m_unk4[0x540];
+    ObjectFactory m_componentFactory;
+    u8 m_unk4[0x150 - sizeof(ObjectFactory)];
+    ObjectFactory m_componentTemplateFactory;
+    u8 m_unk154[0x3F0 - sizeof(ObjectFactory)];
     ObjectFactory m_factory;
 };
 
@@ -1043,6 +1084,7 @@ public:
 
 class Object328 {
 public:
+    void Remove(Pickable* object, bbool unk);
     void Init();
     void BeginFrame();
     void Update(f32 time);
@@ -1079,7 +1121,8 @@ struct Engine {
     u8 m_unk58[0x24];
     Config* m_config;
     GameManager80* m_unk80;
-    u8 m_unk84[8];
+    ObjectStates* m_states;
+    u8 m_unk88[4];
     ResourceManager* m_resources;
     u8 m_unk90[8];
     GameManager* m_game;

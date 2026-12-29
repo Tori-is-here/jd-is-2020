@@ -73,6 +73,11 @@ private:
 class ScopedLock {
 public:
     ScopedLock(Mutex& mutex) : m_mutex(&mutex) { m_mutex->Lock(); }
+    ScopedLock(Mutex* mutex) : m_mutex(mutex)
+    {
+        if (m_mutex)
+            m_mutex->Lock();
+    }
     virtual ~ScopedLock()
     {
         Mutex* none = NULL;

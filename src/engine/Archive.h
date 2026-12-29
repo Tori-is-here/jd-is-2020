@@ -29,6 +29,9 @@ public:
 
     void Serialize(Archive& archive);
 
+    void* GetData() { return m_data; }
+    const void* GetData() const { return m_data; }
+    s32 GetSize() const { return m_size; }
     bbool IsReading() const { return m_reading; }
     s32 GetPosition() const { return m_position; }
     void SetPosition(s32 position) { m_position = position; }

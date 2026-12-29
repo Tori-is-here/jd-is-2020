@@ -1,0 +1,163 @@
+#ifndef ENGINE_PICKABLE_H
+#define ENGINE_PICKABLE_H
+
+#include "Aabb.h"
+#include "BaseObject.h"
+#include "Engine.h"
+#include "ObjectReference.h"
+#include "Path.h"
+#include "Vec.h"
+
+namespace engine {
+
+class Actor;
+class ActorBinding;
+class ActorTemplate;
+class GameEvent;
+
+// An object of a scene that can be picked in the editor
+class Pickable : public BaseObject {
+public:
+    static const u32 c_id = 0x2371CC09;
+
+    static bbool IsClassId(u32 id)
+    {
+        if (id == c_id)
+            return 1;
+        return id == BaseObject::c_id;
+    }
+
+    // The place of everything in a scene
+    struct SceneTransform {
+        u8 m_unk0[0x2C];
+        u32 m_unk2C_0 : 6;
+        u32 m_flip : 1;
+        u32 m_unk2C_7 : 25;
+        u8 m_unk30[0x14];
+        Vec3 m_position;
+        f32 m_angle;
+        Vec2 m_scale;
+    };
+
+    class Scene {
+    public:
+        u8 m_unk0[0xB4];
+        SceneTransform* m_transform;
+        u8 m_unkB8[0x10];
+        Pickable* m_holder;  // the object that the scene is part of
+    };
+
+    struct ResourceSet {
+        ResourceSet();
+        ~ResourceSet();
+
+        u8 m_unk0[0x18];
+    };
+
+    Pickable();
+    virtual ~Pickable();
+
+    virtual bbool IsClass(u32 id) const;
+    virtual u32 GetClassId() const;
+    virtual void Serialize(Serializer& serializer, u32 flags) {}
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
+    virtual void Remove();
+    virtual void GetSceneTransform(Vec3& position, f32& angle, bbool& flip, Vec2& scale) const;
+    virtual void GetBaseTransform(Vec3& position, f32& angle, bbool& flip, Vec2& scale) const;
+    virtual void Load(u32 mode);
+    virtual void Start(bbool unk);
+    virtual void Stop(bbool unk);
+    virtual void Prepare(bbool enabled, u32 mode);
+    virtual void LoadResources();
+    virtual void Unload(bbool unk);
+    virtual bbool Unk48() { return 0; }
+    virtual void Update(f32 time) {}
+    virtual void Draw(void* unk) {}
+    virtual void OnEvent(GameEvent* event) {}
+    virtual void Activate();
+    virtual void Deactivate();
+    virtual void Unk60();
+    virtual void Unk64();
+    virtual void Unk68() {}
+    virtual void Unk6C();
+    virtual void Unk70() {}
+    virtual void Unk74() {}
+    virtual void OnDepthChanged(f32 depth) {}
+    virtual void Unk7C() {}
+    virtual void OnScaleChanged(const Vec2& scale) {}
+    virtual void Unk84() {}
+    virtual void LoadTemplate() = 0;
+
+    bbool IsEnabled() const { return m_enabled; }
+    const Vec3& GetPosition() const { return m_position; }
+    f32 GetAngle() const { return m_angle; }
+    const Vec2& GetScale() const { return m_scale; }
+    bbool IsFlipped() const { return m_flip; }
+
+    static Pickable* Find(const ActorBinding* binding);
+    Pickable* FindParent(const ActorBinding* binding);
+    static void MakePath(Pickable* from, Pickable* to, ObjectPath* path);
+    static void FindName(Pickable* parent, ObjectPath* path);
+
+    void Unk18();
+    void AddToBounds(const Aabb& bounds);
+    void SetBounds(const Aabb& bounds);
+    void SetUpdateMode(u32 mode);
+    void Unk315C4C(bbool unk);
+    void SetPosition(const Vec3& x, bbool unk1, bbool unk2, bbool unk3);
+    void SetAngle(f32 x, bbool unk1, bbool unk2);
+    void MoveTo(const Vec3& x);
+    void TurnTo(f32 x);
+    void UpdateTransform();
+    Vec3 GetInitialScenePosition() const;
+    Vec3 GetScenePosition() const;
+    f32 GetSceneAngle() const;
+    void SetScenePosition(const Vec3& x);
+    void SetScenePosition(const Vec2& x);
+    void SetSceneAngle(f32 x);
+    void SetScale(const Vec2& x);
+
+protected:
+    u32 m_isRemoved : 1;
+    u32 m_isSaved : 1;
+    u32 m_loaded : 1;
+    u32 m_unk8_3 : 1;
+    u32 m_started : 1;
+    u32 m_active : 1;
+    u32 m_unk8_6 : 1;
+    u32 m_unk8_7 : 1;
+    u32 m_unk8_8 : 1;
+    u32 m_unk8_9 : 1;
+    u32 m_unk8_10 : 1;
+    u32 m_isRemoving : 1;
+    u32 m_unk8_12 : 1;
+    u32 m_unk8_13 : 1;
+    u32 m_unk8_14 : 1;
+    u32 m_unk8_15 : 1;
+    u32 m_unk8_16 : 1;
+    u32 m_boundsChanged : 1;
+    u32 m_enabled : 1;
+    u32 m_initialFlip : 1;
+    u32 m_flip : 1;
+    u32 m_unk8_21 : 11;
+    String8 m_name;
+    u32 m_unk18;
+    Aabb m_bounds;
+    u8 m_unk2C[8];
+    Vec3 m_position;
+    Vec2 m_initialPosition;
+    f32 m_initialDepth;
+    f32 m_initialAngle;
+    f32 m_angle;
+    Vec2 m_initialScale;
+    Vec2 m_scale;
+    ActorTemplate* m_template;
+    Path m_templatePath;
+    Scene* m_scene;
+    void* m_cell;
+    ResourceSet m_resources;
+};
+
+}  // namespace engine
+
+#endif  // ENGINE_PICKABLE_H

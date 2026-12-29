@@ -21,6 +21,7 @@ public:
     bbool IsValid() const { return m_value != 0; }
     u32 GetThread() const { return m_value & 0xF; }
     u32 GetIndex() const { return m_value >> 4 & 0xFFFFF; }
+    u32 GetGeneration() const { return m_value >> 24; }
 
 private:
     u32 m_value;
@@ -36,6 +37,22 @@ public:
     Handle Add(void* object);
     void Remove(const Handle& handle);
     void Reset();
+
+    // The object, or NULL if it is gone
+    static void* Get(const Handle& handle)
+    {
+        if (!handle.IsValid())
+            return NULL;
+        return s_instance->Get(handle.GetIndex(), handle.GetThread(), handle.GetGeneration());
+    }
+
+    void* Get(u32 index, u32 thread, u32 generation)
+    {
+        Entry& entry = m_parts[thread].m_entries[index];
+        if (entry.m_generation != generation)
+            return NULL;
+        return entry.m_object;
+    }
 
 private:
     // Only these threads have handles
