@@ -73,7 +73,7 @@ bbool File::Open(const Path& path, u32 mode, u32 unk)
     String8 unused;
     if (IsSavePath(p))
     {
-        m_file = new (MemoryId_File) NandFile;
+        m_file = new (MemoryId_File) PackFile;
         Path save;
         result = ToSavePath(p, save) && m_file->Open(save, mode, unk);
     }
@@ -146,7 +146,7 @@ bbool FileExists(const Path& path)
     if (IsSavePath(path))
     {
         Path save;
-        bbool result = ToSavePath(path, save) && NandFileExists(save);
+        bbool result = ToSavePath(path, save) && PackFileExists(save);
         return result;
     }
     return CallFileCallback(DVDConvertPathToEntrynum(GetFiles()->MakeName(path).CStr()) != -1, 2);
@@ -158,7 +158,7 @@ bbool DeleteFile(const Path& path)
     if (IsSavePath(path))
     {
         Path save;
-        result = ToSavePath(path, save) && NandDelete(save);
+        result = ToSavePath(path, save) && PackDelete(save);
     }
     return result;
 }
@@ -190,7 +190,7 @@ bbool ListFiles(const Path& path, Vector<FileEntry>& files, bbool unk)
     if (IsSavePath(path))
     {
         Path save;
-        result = ToSavePath(path, save) && NandListFiles(save, files, unk);
+        result = ToSavePath(path, save) && PackListFiles(save, files, unk);
         if (result)
         {
             for (i = files.begin(), end = files.end(); i != end; ++i)
@@ -212,7 +212,7 @@ bbool DirectoryExists(const Path& path)
         Path save;
         result = ToSavePath(path, save);
         if (!save.IsDefault())
-            result = result && NandDirectoryExists(save);
+            result = result && PackDirectoryExists(save);
     }
     return result;
 }
@@ -225,7 +225,7 @@ bbool CreateDirectory(const Path& path)
         Path save;
         result = ToSavePath(path, save);
         if (!save.IsDefault())
-            result = result && NandCreateDirectory(save);
+            result = result && PackCreateDirectory(save);
     }
     return result;
 }

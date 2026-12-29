@@ -106,13 +106,13 @@ private:
     u32 m_file;
 };
 
-// A file in the console's memory
-class NandFile : public BaseFile {
+// A file in "ps.bin", which holds many files, in the console's memory
+class PackFile : public BaseFile {
 public:
-    NandFile();
-    virtual ~NandFile();
+    PackFile();
+    virtual ~PackFile();
     virtual bbool Open(const Path& path, u32 mode, u32 unk);
-    virtual u64 GetTime();
+    virtual u64 GetTime() { return 0; }
     virtual bbool Read(void* data, u32 size, u32* done);
     virtual bbool Read(void* data, u32 size);
     virtual bbool Write(const void* data, u32 size, u32* done);
@@ -120,18 +120,19 @@ public:
     virtual void Close();
     virtual u64 GetSize();
     virtual u64 Seek(u64 offset, u16 origin);
+    virtual void* GetHandle() { return &m_file; }
 
 private:
-    u32 m_unk8;
-    u32 m_unkC;
-    u32 m_unk10;
+    u32 m_file;
+    u32 m_position;
+    bbool m_isOpen;
 };
 
-bbool NandDelete(const Path& path);
-bbool NandListFiles(const Path& path, Vector<FileEntry>& files, bbool unk);
-bbool NandFileExists(const Path& path);
-bbool NandDirectoryExists(const Path& path);
-bbool NandCreateDirectory(const Path& path);
+bbool PackDelete(const Path& path);
+bbool PackListFiles(const Path& path, Vector<FileEntry>& files, bbool unk);
+bbool PackFileExists(const Path& path);
+bbool PackDirectoryExists(const Path& path);
+bbool PackCreateDirectory(const Path& path);
 
 }  // namespace engine
 

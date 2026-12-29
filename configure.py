@@ -1048,6 +1048,7 @@ config.libs = [
             Object(Matching, "engine/ReadBuffer.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/DiscFile.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/RfpFile.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/PackFile.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/String8.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/StringId.cpp", cflags=cflags_engine_core),
         ],
