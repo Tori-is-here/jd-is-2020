@@ -149,9 +149,8 @@ private:
         if (node)
         {
             DeleteNodes(node->m_left);
-            Node* old;
             TreeNode* right = node->m_right;
-            old = static_cast<Node*>(node);
+            Node* old = static_cast<Node*>(node);
             Destroy(old);
             m_allocator.Deallocate(old);
             old = NULL;

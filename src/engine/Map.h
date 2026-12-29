@@ -42,18 +42,45 @@ public:
         Node* m_node;
     };
 
+    class ConstIterator {
+    public:
+        ConstIterator(const Node* node) : m_node(node) {}
+
+        const Value& operator*() const { return m_node->m_value; }
+        const Value* operator->() const { return &m_node->m_value; }
+        bool operator!=(const ConstIterator& x) const { return m_node != x.m_node; }
+        ConstIterator& operator++()
+        {
+            m_node = static_cast<const Node*>(TreeRoot::GetNext(const_cast<Node*>(m_node)));
+            return *this;
+        }
+
+        const Node* m_node;
+    };
+
     typedef Pair<Iterator, bool> InsertResult;
 
     Iterator GetBegin() { return Iterator(static_cast<Node*>(this->m_header.m_left)); }
     Iterator GetEnd() { return Iterator(static_cast<Node*>(&this->m_header)); }
+    ConstIterator GetBegin() const { return ConstIterator(static_cast<const Node*>(this->m_header.m_left)); }
+    ConstIterator GetEnd() const { return ConstIterator(static_cast<const Node*>(&this->m_header)); }
 
-    Iterator Find(const K& key)
+    Iterator Find(const K& key) { return Iterator(FindNode(key)); }
+
+    // The node with the key, or the header
+    Node* FindNode(const K& key)
     {
         Node* found = NULL;
         Node* node = static_cast<Node*>(this->m_header.m_parent);
         while (node)
         {
-            if (node->m_value.m_first < key) goto right; found = node; node = static_cast<Node*>(node->m_left); continue; right: node = static_cast<Node*>(node->m_right);
+            if (node->m_value.m_first < key)
+                goto right;
+            found = node;
+            node = static_cast<Node*>(node->m_left);
+            continue;
+        right:
+            node = static_cast<Node*>(node->m_right);
         }
         if (!found)
             goto none;
@@ -62,10 +89,14 @@ public:
         none:
             found = static_cast<Node*>(&this->m_header);
         }
-        return Iterator(found);
+        return found;
     }
 
-    V& operator[](const K& key) { return FindOrInsert(key).m_second; }
+    V& operator[](const K& key)
+    {
+        Value& x = FindOrInsert(key);
+        return x.m_second;
+    }
 
     Value& FindOrInsert(const K& key)
     {

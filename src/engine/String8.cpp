@@ -1,5 +1,6 @@
 #include "String8.h"
 
+#include "Archive.h"
 #include "SmallVector.h"
 #include "Thread.h"
 #include "Vector.h"
@@ -12,6 +13,30 @@
 extern "C" int stricmp(const char* a, const char* b);
 
 namespace engine {
+
+const String8 String8::c_empty;
+
+void String8::Serialize(Archive& archive)
+{
+    if (!archive.IsReading())
+    {
+        u32 length = m_length;
+        archive.Serialize(length);
+        archive.SerializeBytes(const_cast<char*>(CStr()), length);
+        if (m_data)
+            m_data[length] = '\0';
+    }
+    else
+    {
+        u32 length;
+        archive.Serialize(length);
+        Reserve(length, 1);
+        archive.SerializeBytes(m_data, length);
+        if (m_data)
+            m_data[length] = '\0';
+        m_length = length;
+    }
+}
 
 // Unlike Min, this doesn't copy the value
 template <class T>

@@ -72,8 +72,7 @@ public:
     {
         if (!m_static)
         {
-            clear();
-            this->Deallocate(m_data.m_data);
+            FreeData();
             Init();
         }
     }
@@ -123,6 +122,12 @@ public:
                 Destroy(&m_data.m_data[i]);
         }
         m_size = 0;
+    }
+
+    void FreeData() ALWAYS_INLINE
+    {
+        clear();
+        this->Deallocate(m_data.m_data);
     }
 
     // Uses memory that isn't the vector's own
