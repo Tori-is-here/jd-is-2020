@@ -133,10 +133,10 @@ PointerTable::PointerTable(Archive* archive) : m_archive(archive) { m_reading = 
 
 void* PointerTable::Get(u32 id)
 {
-    Objects::Node* node = m_objects.Find(id);
-    if (node == m_objects.GetEnd())
+    Objects::Iterator i = m_objects.Find(id);
+    if (i == m_objects.GetEnd())
         return NULL;
-    return reinterpret_cast<void*>(node->m_value.m_second);
+    return reinterpret_cast<void*>(i->m_second);
 }
 
 void PointerTable::Add(void* p)

@@ -32,6 +32,8 @@ private:
 };
 
 struct EventData {
+    EventData() : m_set(0), m_autoReset(0) {}
+
     OSMutex m_mutex;
     OSCond m_condition;
     bbool m_set;
@@ -49,6 +51,7 @@ public:
     void Reset();
     void Set();
     void Wait();
+    void Shutdown();
 
 private:
     EventData m_data;

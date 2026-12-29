@@ -79,6 +79,11 @@ public:
     const String8& GetName() const { return m_name; }
     u32 GetFlags() const { return m_flags; }
     bbool IsWritable() const { return m_flags & Flag_Writable; }
+    void Reset()
+    {
+        Clear();
+        m_flags = 0;
+    }
     void SetReadOnly() { SetFlag(Flag_Writable, 0); }
     void SetWritable() { SetFlag(Flag_Writable, 1); }
 

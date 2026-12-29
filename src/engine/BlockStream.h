@@ -33,6 +33,8 @@ public:
     virtual u64 Seek(u64 offset, u16 origin);
     virtual u64 GetSize() { return m_size; }
 
+    u64 GetTime() const { return m_time; }
+
 private:
     struct Block {
         u8* m_data;

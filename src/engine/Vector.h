@@ -38,9 +38,11 @@ public:
     Allocator() ALWAYS_INLINE {}
     // It is empty, but still has a byte that is copied
     Allocator(const Allocator& x) { *reinterpret_cast<u8*>(this) = *reinterpret_cast<const u8*>(&x); }
+    Allocator& operator=(const Allocator& x) { return *this; }
 
     T* Allocate(u32 count, const void*, bbool unk) { return static_cast<T*>(engine::Allocate(count * sizeof(T), unk)); }
     void Deallocate(T*& data) { Free(data); }
+    u32 GetMemoryId(u32) const { return MemoryId_Std; }
 };
 
 template <class T>

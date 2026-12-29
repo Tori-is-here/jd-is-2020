@@ -1,4 +1,5 @@
 #include "ApplicationFramework.h"
+#include "FileCache.h"
 #include "GameLog.h"
 #include "Memory.h"
 
@@ -458,8 +459,8 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
         g_engine.m_save->Init();
         g_engine.m_save->SetUnk28(1);
     }
-    if (GetUnk2D4())
-        GetUnk2D4()->Init();
+    if (GetFileCache())
+        GetFileCache()->Init();
     GetSystem()->Unk44();
     GetSystem()->UnkC0();
     Unk50();
@@ -583,7 +584,7 @@ void ApplicationFramework::MainLoop()
     {
         UpdateAutoSave();
         Unk23CD54();
-        GetUnk310()->Update();
+        GetThreadFactory()->Update();
         GetSystem()->Unk1C(0);
         bbool active = GetSystem()->Unk20();
         if (s_quit)
@@ -680,8 +681,8 @@ void ApplicationFramework::Shutdown()
         GetUnk2F8()->Shutdown();
     if (GetUnk2E8())
         GetUnk2E8()->Shutdown(1);
-    if (GetUnk2D4())
-        GetUnk2D4()->Shutdown();
+    if (GetFileCache())
+        GetFileCache()->Shutdown();
     if (GetSystem())
         GetSystem()->Unk34();
     if (GetUnk314())

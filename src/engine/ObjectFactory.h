@@ -46,9 +46,9 @@ public:
 
     Entry* Find(u32 id)
     {
-        Map<u32, u32>::Node* node = m_indices.Find(id);
-        if (node != m_indices.GetEnd())
-            return &m_entries[node->m_value.m_second];
+        Map<u32, u32>::Iterator i = m_indices.Find(id);
+        if (i != m_indices.GetEnd())
+            return &m_entries[i->m_second];
         return NULL;
     }
 

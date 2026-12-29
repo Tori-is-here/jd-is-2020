@@ -1670,6 +1670,14 @@ engine/Path.cpp:
 	.sdata      start:0x8072AF30 end:0x8072AF38
 	.bss        start:0x807977D8 end:0x80799010
 
+engine/FileCache.cpp:
+	.text       start:0x8011FF9C end:0x80125460
+	.ctors      start:0x806A3BAC end:0x806A3BB0
+	.rodata     start:0x806A9758 end:0x806A9798
+	.data       start:0x806FB930 end:0x806FB9C0
+	.sdata      start:0x8072AF38 end:0x8072AF40
+	.bss        start:0x80799010 end:0x80799180
+
 engine/WiiFile.cpp:
 	.text       start:0x8012585C end:0x801275F0
 	.rodata     start:0x806A9798 end:0x806A97B0

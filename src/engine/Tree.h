@@ -53,9 +53,14 @@ private:
 
 // Where the nodes are, if they aren't allocated one by one
 template <class T>
-class TreeAllocator {
+class TreeAllocator : public Allocator<T> {
 public:
     TreeAllocator() : m_nodes(NULL) {}
+    TreeAllocator(const TreeAllocator& x) : Allocator<T>(x), m_nodes(NULL) {}
+
+    Allocator<T>& Get() { return GetBase(); }
+    const Allocator<T>& Get() const { return *this; }
+    Allocator<T>& GetBase() { return *this; }
 
     void Deallocate(T*& node) ALWAYS_INLINE
     {
@@ -73,28 +78,79 @@ protected:
 
 public:
     TreeBase() { Reset(); }
+    TreeBase(const TreeBase& x) : TreeRoot(x), m_allocator(x.m_allocator)
+    {
+        Reset();
+        *this = x;
+    }
     ~TreeBase()
     {
         if (!IsStatic())
             clear();
     }
 
+    TreeBase& operator=(const TreeBase& x)
+    {
+        if (&x != this)
+        {
+            m_allocator.Get() = x.m_allocator.Get();
+            clear();
+            if (x.GetCount() == 0)
+                Reset();
+            else
+            {
+                GetTop() = CopyNodes(static_cast<const Node*>(x.m_header.m_parent), &m_header);
+                GetFirstNode() = GetFirst(GetTop());
+                GetLastNode() = GetLast(GetTop());
+                m_count = x.m_count;
+            }
+        }
+        return *this;
+    }
+
     bbool IsStatic() const { return m_allocator.m_nodes != NULL; }
     void clear()
     {
-        DeleteNodes(m_header.m_parent);
+        DeleteNodes(GetTop());
         Reset();
     }
 
 private:
+    TreeNode*& GetTop() ALWAYS_INLINE { return m_header.m_parent; }
+    TreeNode*& GetFirstNode() { return m_header.m_left; }
+    TreeNode*& GetLastNode() { return m_header.m_right; }
+
+    // The node, and everything under it
+    Node* CopyNodes(const Node* x, TreeNode* parent)
+    {
+        Node* top = m_allocator.Allocate(1, this, m_allocator.Get().GetMemoryId(108));
+        Construct(top, *x);
+        top->m_parent = parent;
+        if (x->m_right)
+            top->m_right = CopyNodes(static_cast<const Node*>(x->m_right), top);
+        parent = top;
+        x = static_cast<const Node*>(x->m_left);
+        while (x)
+        {
+            Node* node = m_allocator.Allocate(1, this, m_allocator.Get().GetMemoryId(108));
+            Construct(node, *x);
+            parent->m_left = node;
+            node->m_parent = parent;
+            if (x->m_right)
+                node->m_right = CopyNodes(static_cast<const Node*>(x->m_right), node);
+            parent = node;
+            x = static_cast<const Node*>(x->m_left);
+        }
+        return top;
+    }
+
     void DeleteNodes(TreeNode* node)
     {
         if (node)
         {
-            Node* old;
-            TreeNode* right;
             DeleteNodes(node->m_left);
-            right = node->m_right;
+            Node* old;
+            TreeNode* right = node->m_right;
             old = static_cast<Node*>(node);
             Destroy(old);
             m_allocator.Deallocate(old);

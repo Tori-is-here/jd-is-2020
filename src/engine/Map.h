@@ -26,6 +26,13 @@ public:
 
         Value& operator*() const { return m_node->m_value; }
         bool operator==(const Iterator& x) const { return m_node == x.m_node; }
+        bool operator!=(const Iterator& x) const { return m_node != x.m_node; }
+        Value* operator->() const { return &m_node->m_value; }
+        Iterator& operator++()
+        {
+            m_node = static_cast<Node*>(TreeRoot::GetNext(m_node));
+            return *this;
+        }
         Iterator& operator--()
         {
             m_node = static_cast<Node*>(TreeRoot::GetPrevious(m_node));
@@ -38,21 +45,15 @@ public:
     typedef Pair<Iterator, bool> InsertResult;
 
     Iterator GetBegin() { return Iterator(static_cast<Node*>(this->m_header.m_left)); }
-    Node* GetEnd() { return static_cast<Node*>(&this->m_header); }
+    Iterator GetEnd() { return Iterator(static_cast<Node*>(&this->m_header)); }
 
-    Node* Find(const K& key)
+    Iterator Find(const K& key)
     {
         Node* found = NULL;
         Node* node = static_cast<Node*>(this->m_header.m_parent);
         while (node)
         {
-            if (node->m_value.m_first >= key)
-            {
-                found = node;
-                node = static_cast<Node*>(node->m_left);
-            }
-            else
-                node = static_cast<Node*>(node->m_right);
+            if (node->m_value.m_first < key) goto right; found = node; node = static_cast<Node*>(node->m_left); continue; right: node = static_cast<Node*>(node->m_right);
         }
         if (!found)
             goto none;
@@ -61,20 +62,32 @@ public:
         none:
             found = static_cast<Node*>(&this->m_header);
         }
-        return found;
+        return Iterator(found);
     }
 
     V& operator[](const K& key) { return FindOrInsert(key).m_second; }
 
     Value& FindOrInsert(const K& key)
     {
-        Node* node = Find(key);
-        if (node == static_cast<Node*>(&this->m_header))
+        Iterator i = Find(key);
+        if (i == GetEnd())
+            return *Insert(Value(key, V())).m_first;
+        return *i;
+    }
+
+    Iterator erase(Iterator i)
+    {
+        Iterator next = i;
+        if (i != GetEnd())
         {
-            Value& made = *Insert(Value(key, V())).m_first;
-            return made;
+            ++next;
+            Node* node = i.m_node;
+            TreeRoot::Remove(node, this->m_header.m_parent, this->m_header.m_left, this->m_header.m_right);
+            Destroy(node);
+            this->m_allocator.Deallocate(node);
+            --this->m_count;
         }
-        return node->m_value;
+        return next;
     }
 
     InsertResult Insert(const Value& x)
@@ -114,7 +127,12 @@ private:
     Node* InsertAt(Node* node, Node* parent, const Value& x)
     {
         TreeNode* made = new (Allocate()) Node(x);
-        TreeRoot::Insert(made, parent, parent == &this->m_header || node || x.m_first < parent->m_value.m_first);
+        bbool left;
+        if (parent == &this->m_header || node || IsLess(GetKey()(x), parent))
+            left = 1;
+        else
+            left = 0;
+        TreeRoot::Insert(made, parent, left);
         return static_cast<Node*>(made);
     }
 

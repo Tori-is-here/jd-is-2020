@@ -104,6 +104,17 @@ public:
 
     iterator insert(iterator pos, const T& x);
     bool pop_back();
+    iterator erase(iterator pos)
+    {
+        node_base* p = pos.ptr_;
+        node_base* next = p->next_;
+        node_base* prev = p->prev_;
+        prev->next_ = next;
+        next->prev_ = prev;
+        this->alloc().deallocate(p);
+        --this->size_;
+        return iterator(next);
+    }
     iterator insert_node(const T& x, node_base* prev, node_base* next);
 
     bool empty() const { return this->end_.node_.next_ == &this->end_.node_; }

@@ -1044,6 +1044,7 @@ config.libs = [
             Object(NonMatching, "engine/Heap.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/MemoryManager.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/Path.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/FileCache.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/WiiFile.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/ReadBuffer.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/DiscFile.cpp", cflags=cflags_engine_core),

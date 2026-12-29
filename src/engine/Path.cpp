@@ -32,9 +32,9 @@ private:
     Path::Directory& Get(const char* name, u32 hash)
     {
         Bucket& bucket = m_buckets[(hash + (hash >> 8)) & 0xFF];
-        Bucket::Node* node = bucket.Find(hash);
-        if (node != bucket.GetEnd())
-            return node->m_value.m_second;
+        Bucket::Iterator i = bucket.Find(hash);
+        if (i != bucket.GetEnd())
+            return i->m_second;
         Path::Directory& directory = bucket[hash];
         directory.m_name = name;
         directory.m_count = 0;

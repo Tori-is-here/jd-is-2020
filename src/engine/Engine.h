@@ -9,6 +9,7 @@
 #include "SystemAdapter.h"
 #include "Tree.h"
 #include "Thread.h"
+#include "ThreadFactory.h"
 #include "Vec.h"
 
 #include <revolution/os.h>
@@ -92,7 +93,7 @@ class FileServer;
 class GfxAdapter;
 class InputAdapter;
 class InputManager;
-class Object2D4;
+class FileCache;
 class Object2D8;
 class Object2DC;
 class Object2E0;
@@ -104,16 +105,12 @@ class Object2F4;
 class Object2F8;
 class Object300;
 class Object30C;
-class Object310;
 class Object314;
 class Object324;
 class Object328;
 class SceneManager;
 class SoundManager;
-class SystemAdapter;
 
-inline SystemAdapter* GetSystem() ALWAYS_INLINE;
-inline SystemAdapter* GetSystem() { return Singleton<SystemAdapter>::s_instance; }
 inline SceneManager* GetScenes() ALWAYS_INLINE;
 inline SceneManager* GetScenes() { return Singleton<SceneManager>::s_instance; }
 inline Object328* GetUnk328() ALWAYS_INLINE;
@@ -128,8 +125,8 @@ inline GfxAdapter* GetGfx() ALWAYS_INLINE;
 inline GfxAdapter* GetGfx() { return Singleton<GfxAdapter>::s_instance; }
 inline Object314* GetUnk314() ALWAYS_INLINE;
 inline Object314* GetUnk314() { return Singleton<Object314>::s_instance; }
-inline Object310* GetUnk310() ALWAYS_INLINE;
-inline Object310* GetUnk310() { return Singleton<Object310>::s_instance; }
+inline ThreadFactory* GetThreadFactory() ALWAYS_INLINE;
+inline ThreadFactory* GetThreadFactory() { return Singleton<ThreadFactory>::s_instance; }
 inline Object30C* GetUnk30C() ALWAYS_INLINE;
 inline Object30C* GetUnk30C() { return Singleton<Object30C>::s_instance; }
 inline SoundManager* GetSound() ALWAYS_INLINE;
@@ -158,8 +155,8 @@ inline Object2DC* GetUnk2DC() ALWAYS_INLINE;
 inline Object2DC* GetUnk2DC() { return Singleton<Object2DC>::s_instance; }
 inline Object2D8* GetUnk2D8() ALWAYS_INLINE;
 inline Object2D8* GetUnk2D8() { return Singleton<Object2D8>::s_instance; }
-inline Object2D4* GetUnk2D4() ALWAYS_INLINE;
-inline Object2D4* GetUnk2D4() { return Singleton<Object2D4>::s_instance; }
+inline FileCache* GetFileCache() ALWAYS_INLINE;
+inline FileCache* GetFileCache() { return Singleton<FileCache>::s_instance; }
 
 template <class T>
 void CreateSingleton()
@@ -1002,12 +999,6 @@ public:
     } m_unk28;
 };
 
-class Object2D4 {
-public:
-    void Init();
-    void Shutdown();
-};
-
 class Object2D8 {
 public:
     void Init();
@@ -1077,17 +1068,6 @@ public:
     void Unk1F9478(bbool unk);
     void Unk1F9330(View* view);
     void Unk1F93D8(View* view);
-};
-
-class Object310 {
-public:
-    virtual void Unk08() = 0;
-    virtual void Unk0C() = 0;
-    virtual void Unk10() = 0;
-    virtual void Unk14() = 0;
-    virtual void Unk18() = 0;
-    virtual void Unk1C() = 0;
-    virtual void Update() = 0;
 };
 
 class Object314 {

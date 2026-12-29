@@ -6,6 +6,7 @@
 
 namespace engine {
 
+class Path;
 class View;
 class Writer;
 
@@ -37,7 +38,7 @@ public:
     virtual bbool Unk20() { return 1; }
     virtual void Unk24() = 0;
     virtual void Unk28() = 0;
-    virtual void Unk2C() = 0;
+    virtual bbool Unk2C() = 0;  // whether the game is ending
     virtual void Unk30() = 0;
     virtual void Unk34() { m_unk24 = 1; }
     virtual void Unk38() = 0;
@@ -54,10 +55,10 @@ public:
     virtual void Unk64() = 0;
     virtual void Unk68() = 0;
     virtual void Unk6C() = 0;
-    virtual void Unk70() = 0;
-    virtual void Unk74() = 0;
-    virtual void Unk78() = 0;
-    virtual void Unk7C() = 0;
+    virtual bbool HasStorage() = 0;
+    virtual Path GetStorage() = 0;
+    virtual bbool HasOtherStorage() = 0;
+    virtual Path GetOtherStorage() = 0;
     virtual void Unk80() = 0;
     virtual void Unk84() = 0;
     virtual void Unk88() = 0;
@@ -103,6 +104,9 @@ public:
     u8 m_unk28[8];
     bbool m_silent;
 };
+
+inline SystemAdapter* GetSystem() ALWAYS_INLINE;
+inline SystemAdapter* GetSystem() { return Singleton<SystemAdapter>::s_instance; }
 
 }  // namespace engine
 
