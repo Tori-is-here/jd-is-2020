@@ -22,6 +22,7 @@ public:
     };
 
     enum Flag {
+        Flag_Writable = 0x1,
         Flag_NameTooLong = 0x4,
         Flag_NoName = 0x8,
         Flag_NotAscii = 0x10,
@@ -71,6 +72,8 @@ public:
     Path WithName(const String8& name) const;
     void SetExtension(const String8& extension);
     Path WithExtension(const String8& extension) const;
+
+    void SetWritable() { SetFlag(Flag_Writable, 1); }
 
     bbool IsEmpty() const { return m_directory == NULL && m_name.IsEmpty(); }
     bbool IsDefault() const { return IsEmpty() && m_flags == 0; }

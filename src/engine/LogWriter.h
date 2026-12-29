@@ -7,7 +7,13 @@
 
 namespace engine {
 
-class MemoryWriter {
+class Writer {
+public:
+    virtual ~Writer() {}
+    virtual bbool Write(const void* data, u32 size) = 0;
+};
+
+class MemoryWriter : public Writer {
 public:
     MemoryWriter(void* data, u32 size);
     virtual ~MemoryWriter() {}
@@ -48,11 +54,11 @@ private:
 };
 
 // Collects what is written, so that the file gets it in large pieces
-class BufferedWriter {
+class BufferedWriter : public Writer {
 public:
     BufferedWriter();
-    virtual ~BufferedWriter() {}
-    virtual bool Write(const void* data, u32 size);
+    virtual ~BufferedWriter();
+    virtual bbool Write(const void* data, u32 size);
     virtual bool Open(const Path& path);
 
     void Flush();

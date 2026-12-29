@@ -31,7 +31,8 @@ enum MemoryId {
     MemoryId_World = 23,
     MemoryId_Thread = 26,
     MemoryId_File = 58,
-    MemoryId_Archive = 62
+    MemoryId_Archive = 62,
+    MemoryId_GameLog = 63
 };
 
 void* Allocate(size_t size);

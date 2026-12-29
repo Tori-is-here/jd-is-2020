@@ -1664,6 +1664,22 @@ engine/Memory.cpp:
 	.sdata      start:0x8072AF90 end:0x8072AFB0
 	.sbss       start:0x8072CD90 end:0x8072CD98
 
+engine/LogEvents.cpp:
+	.text       start:0x8013A320 end:0x8013A9C0
+	.data       start:0x806FBC40 end:0x806FBCA0
+	.sbss       start:0x8072CD98 end:0x8072CDA0
+
+engine/LogHeader.cpp:
+	.text       start:0x8013A9C0 end:0x8013AC34
+	.rodata     start:0x806A9818 end:0x806A9830
+
+engine/GameLog.cpp:
+	.text       start:0x8013AC34 end:0x8013B770
+	.rodata     start:0x806A9830 end:0x806A98A0
+	.data       start:0x806FBCA0 end:0x806FBCC8
+	.sbss       start:0x8072CDA0 end:0x8072CDA8
+	.bss        start:0x807994D0 end:0x80799920
+
 engine/Heap.cpp:
 	.text       start:0x8013B7F4 end:0x8013CF54
 	.rodata     start:0x806A98A0 end:0x806A99A0

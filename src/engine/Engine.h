@@ -270,12 +270,24 @@ struct Config {
 struct SystemTime {
     SystemTime() { FillMemory(this, 0, sizeof(*this)); }
 
-    u32 m_unk0;
-    u32 m_unk4;
+    const char* GetMonthName() const;
+
+    u32 m_second : 6;
+    u32 m_minute : 6;
+    u32 m_hour : 5;
+    u32 m_day : 5;
+    u32 m_month : 4;
+    u32 m_unk0 : 6;
+    u32 m_unk4 : 20;
+    u32 m_year : 12;
 };
+
+class Writer;
 
 class SystemAdapter {
 public:
+    typedef void (*ModuleFunction)(const char* name, u32 address, u32 size, Writer& writer);
+
     virtual void Unk08() = 0;
     virtual bbool Init() = 0;
     virtual bbool CreateMainWindow(u32 width, u32 height, u32 unk1, u32 unk2, u32 unk3, u32 fullscreen, u32 unk4, const String8& title, bbool waitVbl, const String8& shadersFolder, bbool visible) = 0;
@@ -320,14 +332,24 @@ public:
     virtual void UnkAC() = 0;
     virtual void UnkB0() = 0;
     virtual void UnkB4() = 0;
-    virtual void UnkB8() = 0;
-    virtual void UnkBC() = 0;
+    virtual void GetTicks(u64& ticks) = 0;
+    virtual void GetDate(u64& date) = 0;
     virtual void UnkC0() {}
     virtual void UnkC4() = 0;
     virtual void UnkC8() = 0;
     virtual void UnkCC() = 0;
     virtual void UnkD0() = 0;
     virtual bbool ShowMessage(const String8& title, const String8& text, u32 buttons, u32 icon, u32 unk) = 0;
+    virtual void UnkD8() = 0;
+    virtual void UnkDC() = 0;
+    virtual void UnkE0() = 0;
+    virtual void UnkE4() = 0;
+    virtual void UnkE8() = 0;
+    virtual void UnkEC() = 0;
+    virtual void UnkF0() = 0;
+    virtual void UnkF4() = 0;
+    virtual void UnkF8() = 0;
+    virtual void ForEachModule(ModuleFunction function, Writer& writer) = 0;
 
     void SetUnkC(bbool x) { m_unkC = x; }
     void SetSilent(bbool x) { m_silent = x; }

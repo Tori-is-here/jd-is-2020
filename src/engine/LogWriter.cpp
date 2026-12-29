@@ -36,9 +36,11 @@ bool FileWriter::Write(const void* data, u32 size) { return m_file.Write(data, s
 
 BufferedWriter::BufferedWriter() : m_memory(m_buffer, c_bufferSize) {}
 
+BufferedWriter::~BufferedWriter() {}
+
 bool BufferedWriter::Open(const Path& path) { return m_writer->Open(path); }
 
-bool BufferedWriter::Write(const void* data, u32 size)
+bbool BufferedWriter::Write(const void* data, u32 size)
 {
     if (m_memory.GetSize() + size > c_flushSize)
         Flush();
