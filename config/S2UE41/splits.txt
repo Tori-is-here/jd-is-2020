@@ -1721,6 +1721,9 @@ engine/HandleTable.cpp:
 	.data       start:0x806FBB40 end:0x806FBB50
 	.sdata      start:0x8072AF78 end:0x8072AF80
 
+engine/Lzo.cpp:
+	.text       start:0x8012E2D4 end:0x8012E5CC
+
 engine/Memory.cpp:
 	.text       start:0x80139F98 end:0x8013A320
 	.sdata      start:0x8072AF90 end:0x8072AFB0
