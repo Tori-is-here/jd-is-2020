@@ -1,4 +1,5 @@
 #include "Archive.h"
+#include "Color.h"
 #include "ObjectPath.h"
 #include "Path.h"
 #include "Serializer.h"
@@ -59,8 +60,6 @@ void BinarySerializer::SerializeVec3(const char* name, Vec3& x) { x.Serialize(*m
 
 extern "C" {
 void fn_801363B4(void* x, Archive& archive);
-void fn_80117908(void* x, Archive& archive);
-void fn_80117B3C(void* x, Archive& archive);
 }
 
 void BinarySerializer::Unk6C(const char* name, void* x) { fn_801363B4(x, *m_archive); }
@@ -80,8 +79,8 @@ void BinarySerializer::SerializeObjectPath(const char* name, ObjectPath& x)
     }
 }
 
-void BinarySerializer::Unk74(const char* name, void* x) { fn_80117908(x, *m_archive); }
-void BinarySerializer::Unk78(const char* name, void* x) { fn_80117B3C(x, *m_archive); }
+void BinarySerializer::SerializeColor(const char* name, Color& x) { x.Serialize(*m_archive); }
+void BinarySerializer::SerializeColorInteger(const char* name, ColorInteger& x) { x.Serialize(*m_archive); }
 void BinarySerializer::Unk80(const char* name, u32& x) { m_archive->Serialize(x); }
 void BinarySerializer::SerializePath(const char* name, Path& x) { x.Serialize(*m_archive); }
 

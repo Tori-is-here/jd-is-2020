@@ -14,9 +14,11 @@ public:
     static const u32 c_maxThreads = 16;
     static const u32 c_maxIndex = 1 << 20;
 
+    Handle() : m_value(0) {}
     Handle(u32 thread, u32 index, u32 generation) : m_value(generation << 24 | index << 4 | thread) {}
     Handle(const Handle& x) : m_value(x.m_value) {}
 
+    bbool IsValid() const { return m_value != 0; }
     u32 GetThread() const { return m_value & 0xF; }
     u32 GetIndex() const { return m_value >> 4 & 0xFFFFF; }
 
@@ -61,6 +63,9 @@ private:
     u32 m_unk510;
     Mutex m_mutex;
 };
+
+inline HandleTable* GetHandles() ALWAYS_INLINE;
+inline HandleTable* GetHandles() { return Singleton<HandleTable>::s_instance; }
 
 }  // namespace engine
 

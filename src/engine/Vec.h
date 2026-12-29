@@ -68,6 +68,9 @@ inline Vec2 operator-(const Vec2& a, const Vec2& b) { return Subtract(a.Load(), 
 inline Vec2 operator*(const Vec2& a, f32 b) { return Multiply(a.Load(), b); }
 inline Vec2 operator*(f32 a, const Vec2& b) { return Multiply(b.Load(), a); }
 
+// The x axis after a rotation, with a length of 1
+Vec2 GetDirection(f32 angle);
+
 struct Vec3 {
     static const Vec3 c_zero;
 

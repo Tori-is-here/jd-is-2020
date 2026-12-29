@@ -1630,6 +1630,16 @@ engine/Archive.cpp:
 	.text       start:0x80115C14 end:0x80116AD4
 	.sdata      start:0x8072AF00 end:0x8072AF08
 
+engine/BaseObject.cpp:
+	.text       start:0x801172A4 end:0x80117468
+	.data       start:0x806FB810 end:0x806FB850
+
+engine/Aabb.cpp:
+	.text       start:0x80117654 end:0x80117908
+
+engine/Color.cpp:
+	.text       start:0x80117908 end:0x80117CE0
+
 engine/CommandArgs.cpp:
 	.text       start:0x80117CE0 end:0x80118ACC
 	.rodata     start:0x806A96E0 end:0x806A9710

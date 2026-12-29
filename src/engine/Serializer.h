@@ -8,6 +8,8 @@
 namespace engine {
 
 class Archive;
+class Color;
+class ColorInteger;
 class ObjectPath;
 class Path;
 class PathPointer;
@@ -124,8 +126,8 @@ public:
     virtual void SerializeVec3(const char* name, Vec3& x) = 0;
     virtual void Unk6C(const char* name, void* x) = 0;
     virtual void SerializeObjectPath(const char* name, ObjectPath& x) = 0;
-    virtual void Unk74(const char* name, void* x) = 0;
-    virtual void Unk78(const char* name, void* x) = 0;
+    virtual void SerializeColor(const char* name, Color& x) = 0;
+    virtual void SerializeColorInteger(const char* name, ColorInteger& x) = 0;
     virtual void SerializeString(const char* name, String8& x) = 0;
     virtual void Unk80(const char* name, u32& x) = 0;
     virtual void Unk84(const char* name, u32& x) = 0;
@@ -342,8 +344,8 @@ public:
     virtual void SerializeVec3(const char* name, Vec3& x);
     virtual void Unk6C(const char* name, void* x);
     virtual void SerializeObjectPath(const char* name, ObjectPath& x);
-    virtual void Unk74(const char* name, void* x);
-    virtual void Unk78(const char* name, void* x);
+    virtual void SerializeColor(const char* name, Color& x);
+    virtual void SerializeColorInteger(const char* name, ColorInteger& x);
     virtual void SerializeString(const char* name, String8& x);
     virtual void Unk80(const char* name, u32& x);
     virtual void SerializePath(const char* name, Path& x);
