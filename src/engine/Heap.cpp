@@ -5,15 +5,8 @@
 
 namespace engine {
 
-// Without a branch, all bits if the numbers are equal
-static inline s32 GetEqualMask(s32 a, s32 b) { return ~((a - b) | (b - a)) >> 31; }
-
 // The bits of a word after the given one
-static inline u32 GetMaskAfter(u32 bit)
-{
-    s32 equal = GetEqualMask(bit, 31);
-    return ~equal & (0xFFFFFFFF >> (bit + 1));
-}
+static inline u32 GetMaskAfter(u32 bit) { return bit == 31 ? 0 : 0xFFFFFFFF >> (bit + 1); }
 
 static inline u32 RoundUp(u32 x) { return (x + 3) & ~3; }
 
@@ -115,8 +108,8 @@ void* Heap::Resize(void* p, u32 size)
 
         Check(block);
         Block* rest = block->At(blockSize);
-        Block* next = block->At(block->GetSize());
         u32 restSize = block->GetSize() - blockSize;
+        Block* next = reinterpret_cast<Block*>(reinterpret_cast<u8*>(block) + block->GetSize());
         void* unk;
         u32 unkSize;
         if (next->m_isFree) {
@@ -150,6 +143,7 @@ u32 Heap::GetSize(void* p) const
 
 void* Heap::Allocate(u32 size, u32 alignment)
 {
+    Block* block;
     if (size == 0)
         return NULL;
     if (alignment <= 4)
@@ -169,8 +163,9 @@ void* Heap::Allocate(u32 size, u32 alignment)
     if (!first)
         return NULL;
 
-    u32 data = (reinterpret_cast<u32>(first) + alignment + 0x10) & ~(alignment - 1);
-    Block* block = reinterpret_cast<Block*>(data - c_headerSize);
+    u8* data = reinterpret_cast<u8*>(first) + alignment + 0x10;
+    data = reinterpret_cast<u8*>(reinterpret_cast<u32>(data) & ~(alignment - 1));
+    block = reinterpret_cast<Block*>(data - c_headerSize);
     u32 firstSize = reinterpret_cast<u8*>(block) - reinterpret_cast<u8*>(first);
     u32 total = first->GetFreeSize() - firstSize;
     u32 rest = total - blockSize;
@@ -258,7 +253,8 @@ void* Heap::SetUsed(Block* block, u32 blockSize, u32 size, bbool isPreviousFree,
     block->m_isFree = 0;
     block->m_isPreviousFree = isPreviousFree != 0;
     block->m_size = blockSize / 4;
-    block->m_unused = blockSize - size;
+    blockSize -= size;
+    block->m_unused = blockSize;
     if (!isNextKept) {
         Block* next = block->At(block->GetSize());
         if (!next->m_isFree)
@@ -423,8 +419,8 @@ void* Heap::AllocateSmall(u32 size)
 {
     s32 sizeIndex = GetSizeIndex(size);
     u32& list = m_sizePages[sizeIndex];
+    Page* page = GetPage(list);
     u32 index = list;
-    Page* page = GetPage(index);
     if (!page) {
         if (m_freePage == c_noPage) {
             if (m_pageCount < c_noPage - 1) {
@@ -466,7 +462,7 @@ void* Heap::AllocateSmall(u32 size, u32 alignment)
 void Heap::FreeSmall(void* p)
 {
     u32 index = GetPageIndex(p);
-    Page* page = GetPage(index);
+    Page* page = reinterpret_cast<Page*>(GetPageStart(index));
     u32 sizeIndex = page->m_sizeIndex;
     if (page->IsFull())
         MovePage(index, m_sizePages[sizeIndex], m_fullPage);
@@ -476,13 +472,13 @@ void Heap::FreeSmall(void* p)
     page->GetFreeBits(pageSizeIndex)[block >> 5] |= 0x80000000 >> (block & 31);
     if (page->IsEmpty()) {
         MovePage(index, m_freePage, m_sizePages[sizeIndex]);
-        u8* start = m_pages;
-        while (start < m_end && reinterpret_cast<Page*>(start)->IsEmpty()) {
+        u8* pages = m_pages;
+        while (pages < m_end && reinterpret_cast<Page*>(pages)->IsEmpty()) {
             u32 none = c_noPage;
             MovePage(m_pageCount - 1, none, m_freePage);
             --m_pageCount;
-            start = MovePages(c_pageSize);
-            m_pages = start;
+            pages = MovePages(c_pageSize);
+            m_pages = pages;
         }
     }
 }
@@ -513,8 +509,7 @@ inline u32 Heap::GetFullWord(u32 word, u32 sizeIndex)
     u32 last = s_wordCounts[sizeIndex] - 1;
     if (word < last || (s_blockCounts[sizeIndex] & 31) == 0)
         return 0xFFFFFFFF;
-    s32 equal = GetEqualMask(word, last);
-    return equal & ~(0xFFFFFFFF >> (s_blockCounts[sizeIndex] - (last << 5)));
+    return word == last ? ~(0xFFFFFFFF >> (s_blockCounts[sizeIndex] - (last << 5))) : 0;
 }
 
 void Heap::Page::Init(u32 size)

@@ -89,10 +89,8 @@ private:
     static u32 GetFullWord(u32 word, u32 sizeIndex);
 
     u32 GetPageIndex(const void* p) const { return static_cast<u32>(m_end - (static_cast<const u8*>(p) + 1)) / c_pageSize; }
-    Page* GetPage(u32 index) const
-    {
-        return index == c_noPage ? NULL : reinterpret_cast<Page*>(m_end - (index + 1) * c_pageSize);
-    }
+    u8* GetPageStart(u32 index) const { return index == c_noPage ? NULL : m_end - (index + 1) * c_pageSize; }
+    Page* GetPage(u32 index) const { return reinterpret_cast<Page*>(GetPageStart(index)); }
     Block* GetLast() const { return reinterpret_cast<Block*>(m_pages - c_headerSize); }
 
     void FreeLarge(void* p);
