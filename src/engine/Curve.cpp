@@ -20,7 +20,7 @@ void Curve::SerializeMembers(Serializer& serializer, u32 flags)
 {
     if (serializer.BeginCondition(flags, Serializer::Condition_Data))
     {
-        SERIALIZE_VECTOR(serializer, m_nodes, Node, flags);
+        SerializeVector(serializer, m_nodes, flags);
     }
     serializer.EndCondition();
 }

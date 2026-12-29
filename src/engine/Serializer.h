@@ -1,17 +1,16 @@
 #ifndef ENGINE_SERIALIZER_H
 #define ENGINE_SERIALIZER_H
 
+#include "ObjectFactory.h"
+#include "StringId.h"
 #include "Vector.h"
 
 namespace engine {
 
 class Archive;
-class ObjectFactory;
 class ObjectPath;
 class Path;
 class PathPointer;
-class String8;
-class StringId;
 class Unk11117C;
 struct Vec2;
 struct Vec3;
@@ -54,6 +53,20 @@ public:
     // Its elements are in the memory
     template <class T>
     void SetVector(Vector<T>& x, u32 count);
+    // Makes the object in the memory
+    void* CreateObject(const ObjectFactory::Entry& entry)
+    {
+        void* object;
+        if (m_data)
+        {
+            Align(entry.m_alignment);
+            object = entry.m_createAt(m_data + m_position);
+            m_position += entry.m_size;
+        }
+        else
+            object = entry.m_create();
+        return object;
+    }
 
 private:
     u8* m_data;
@@ -153,6 +166,7 @@ class Serializer : public SerializerInterface {
 public:
     enum Flag {
         Flag_Unk1 = 0x1,
+        Flag_Unk4 = 0x4,
         Flag_WriteSizes = 0x8,
         Flag_Unk10 = 0x10,
         Flag_Unk20 = 0x20
@@ -176,75 +190,134 @@ public:
     // What an object with this size needs is added, unless it is part of
     // another object
     void BeginClass(u32 size, u32 alignment);
-    void AddSize(u32 size, u32 alignment)
-    {
-        m_size.Align(alignment);
-        m_size.Add(size);
-    }
-
-    bbool IsReading() const { return m_reading; }
-    ObjectMemory& GetMemory() { return m_memory; }
-
-protected:
-    void Reset();
 
     bbool m_reading;
     ObjectFactory* m_factory;
     u32 m_flags;
     ObjectMemory m_memory;
     MemoryPosition m_size;  // the memory that the written objects need
+
+protected:
+    void Reset();
+
     bbool m_first;
     u32 m_version;
 };
 
 // The members of a class don't need their names in this version
-#define SERIALIZE_VECTOR(serializer, x, Type, flags)                                                                   \
-    if (serializer.IsDescribing())                                                                                     \
-    {                                                                                                                  \
-        if (serializer.BeginType(Type::GetTypeName(), 0))                                                              \
-        {                                                                                                              \
-            Type element;                                                                                              \
-            element.Serialize(serializer, flags);                                                                      \
-        }                                                                                                              \
-        serializer.DescribeArray(NULL, 1, Type::GetTypeName(), 0, 0);                                                  \
-    }                                                                                                                  \
-    else                                                                                                               \
-    {                                                                                                                  \
-        serializer.DescribeArray(NULL, 1, Type::GetTypeName(), 0, 0);                                                  \
-        if (serializer.IsReading())                                                                                    \
-        {                                                                                                              \
-            u32 count;                                                                                                 \
-            if (serializer.ReadCount(NULL, count))                                                                     \
-            {                                                                                                          \
-                serializer.GetMemory().SetVector(x, count);                                                            \
-                for (u32 i = 0; i < count; ++i)                                                                        \
-                {                                                                                                      \
-                    if (serializer.BeginItem(NULL, i))                                                                 \
-                    {                                                                                                  \
-                        x[i].Serialize(serializer, flags);                                                             \
-                        serializer.EndObject();                                                                        \
-                    }                                                                                                  \
-                }                                                                                                      \
-            }                                                                                                          \
-        }                                                                                                              \
-        else                                                                                                           \
-        {                                                                                                              \
-            u32 count = x.size();                                                                                      \
-            serializer.WriteCount(NULL, x.size());                                                                     \
-            if (count)                                                                                                 \
-            {                                                                                                          \
-                serializer.AddSize(count * sizeof(Type), 4);                                                               \
-                for (u32 i = 0; i < count; ++i)                                                                        \
-                {                                                                                                      \
-                    if (serializer.BeginItem(NULL, i))                                                                 \
-                    {                                                                                                  \
-                        x[i].Serialize(serializer, flags);                                                             \
-                        serializer.EndObject();                                                                        \
-                    }                                                                                                  \
-                }                                                                                                      \
-            }                                                                                                          \
-        }                                                                                                              \
+template <class T>
+inline void SerializeVector(Serializer& serializer, Vector<T>& x, u32 flags)
+{
+    if (serializer.IsDescribing())
+    {
+        if (serializer.BeginType(T::GetTypeName(), 0))
+        {
+            T element;
+            element.Serialize(serializer, flags);
+        }
+        serializer.DescribeArray(NULL, 1, T::GetTypeName(), 0, 0);
     }
+    else
+    {
+        serializer.DescribeArray(NULL, 1, T::GetTypeName(), 0, 0);
+        if (serializer.m_reading)
+        {
+            u32 count;
+            if (serializer.ReadCount(NULL, count))
+            {
+                serializer.m_memory.SetVector(x, count);
+                for (u32 i = 0; i < count; ++i)
+                {
+                    if (serializer.BeginItem(NULL, i))
+                    {
+                        x[i].Serialize(serializer, flags);
+                        serializer.EndObject();
+                    }
+                }
+            }
+        }
+        else
+        {
+            u32 count = x.size();
+            serializer.WriteCount(NULL, count);
+            if (count)
+            {
+                serializer.m_size.Add(count * sizeof(T), 4);
+                for (u32 i = 0; i < count; ++i)
+                {
+                    if (serializer.BeginItem(NULL, i))
+                    {
+                        x[i].Serialize(serializer, flags);
+                        serializer.EndObject();
+                    }
+                }
+            }
+        }
+    }
+}
+
+// An object of a class that is known from an id before it
+template <class T>
+inline void SerializeObject(Serializer& serializer, T*& x, ObjectFactory* factory, u32 flags)
+{
+    if (serializer.IsDescribing())
+        serializer.DescribeObject(NULL, T::GetTypeName(), 1, 0);
+    else
+    {
+        if (!factory)
+            factory = serializer.m_factory;
+        serializer.DescribeFactory(NULL, factory, 0);
+        if (serializer.m_reading)
+        {
+            if (serializer.BeginObject(NULL))
+            {
+                StringId id;
+                serializer.SerializeName(id);
+                if (id.IsValid())
+                {
+                    const ObjectFactory::Entry* entry = factory->Find(id.Get());
+                    if (entry)
+                    {
+                        if (x)
+                        {
+                            if (id.Get() == x->GetClassId())
+                                goto created;
+                        }
+                        delete x;
+                        x = NULL;
+                        x = static_cast<T*>(serializer.m_memory.CreateObject(*entry));
+                    }
+                    created:
+                    if (x)
+                        x->Serialize(serializer, flags);
+                }
+                else
+                {
+                    delete x;
+                    x = NULL;
+                }
+                serializer.EndObject();
+            }
+        }
+        else if (serializer.BeginObject(NULL))
+        {
+            if (x)
+            {
+                StringId id(x->GetClassId());
+                serializer.SerializeName(id);
+                const ObjectFactory::Entry* entry = factory->Find(x->GetClassId());
+                serializer.m_size.Add(entry->m_size, entry->m_alignment);
+                x->Serialize(serializer, flags);
+            }
+            else
+            {
+                StringId id;
+                serializer.SerializeName(id);
+            }
+            serializer.EndObject();
+        }
+    }
+}
 
 // Keeps the members in an archive, without their names
 class BinarySerializer : public Serializer {

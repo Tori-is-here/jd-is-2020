@@ -6,9 +6,32 @@
 
 namespace engine {
 
+typedef __vec2x32float__ FloatPair;  // two numbers in one register
+
 struct Vec2 {
     Vec2() {}
     Vec2(f32 x, f32 y) : m_x(x), m_y(y) {}
+    Vec2(const Vec2& x) { Store(x.Load()); }
+    Vec2(FloatPair x) { Store(x); }
+
+    Vec2& operator=(const Vec2& x)
+    {
+        Store(x.Load());
+        return *this;
+    }
+
+    FloatPair Load() const
+    {
+        register const Vec2* from = this;
+        register FloatPair result;
+        asm { psq_l result, 0(from), 0, 0 }
+        return result;
+    }
+    void Store(register FloatPair x)
+    {
+        register Vec2* to = this;
+        asm { psq_st x, 0(to), 0, 0 }
+    }
 
     void Serialize(Archive& archive)
     {
@@ -18,6 +41,23 @@ struct Vec2 {
 
     f32 m_x, m_y;
 };
+
+inline FloatPair Multiply(register FloatPair a, register f32 b)
+{
+    register FloatPair result;
+    asm { ps_muls0 result, a, b }
+    return result;
+}
+
+inline FloatPair Add(register FloatPair a, register FloatPair b)
+{
+    register FloatPair result;
+    asm { ps_add result, a, b }
+    return result;
+}
+
+inline Vec2 operator+(const Vec2& a, const Vec2& b) { return Add(a.Load(), b.Load()); }
+inline Vec2 operator*(f32 a, const Vec2& b) { return Multiply(b.Load(), a); }
 
 struct Vec3 {
     static const Vec3 c_zero;

@@ -36,7 +36,8 @@ enum MemoryId {
     MemoryId_File = 58,
     MemoryId_Stream = 59,
     MemoryId_Archive = 62,
-    MemoryId_GameLog = 63
+    MemoryId_GameLog = 63,
+    MemoryId_KeyFrames = 87
 };
 
 void* Allocate(size_t size);

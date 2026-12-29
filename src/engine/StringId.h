@@ -11,12 +11,14 @@ class Archive;
 class StringId {
 public:
     StringId() : m_id(s_invalid) {}
+    StringId(u32 id) : m_id(id) {}
     StringId(const char* text);
     StringId(const String8& text);
 
     void Set(const char* text, u32 length);
 
     bbool IsValid() const { return m_id != s_invalid; }
+    const u32& Get() const { return m_id; }
     u32 GetValue() const { return m_id; }
     void Clear() { m_id = s_invalid; }
     void Serialize(Archive& archive);

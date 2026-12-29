@@ -108,6 +108,8 @@ public:
     u32 capacity() const { return m_capacity; }
     T& operator[](u32 i) { return m_data.m_data[i]; }
     const T& operator[](u32 i) const { return m_data.m_data[i]; }
+    const T* begin() const { return m_data.m_data; }
+    const T* end() const { return m_data.m_data + size(); }
     T* begin() { return m_data.m_data; }
     T* end() { return m_data.m_data + size(); }
 

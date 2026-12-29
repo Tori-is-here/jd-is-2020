@@ -1730,6 +1730,14 @@ engine/Curve.cpp:
 	.sdata      start:0x8072AF80 end:0x8072AF88
 	.sdata2     start:0x8072DEF8 end:0x8072DF10
 
+engine/BezierCurveFloat.cpp:
+	.text       start:0x80130E1C end:0x801334E8
+	.ctors      start:0x806A3BB8 end:0x806A3BBC
+	.data       start:0x806FBB50 end:0x806FBC40
+	.sdata      start:0x8072AF88 end:0x8072AF90
+	.sbss       start:0x8072CD38 end:0x8072CD40
+	.sdata2     start:0x8072DF10 end:0x8072DF30
+
 engine/Memory.cpp:
 	.text       start:0x80139F98 end:0x8013A320
 	.sdata      start:0x8072AF90 end:0x8072AFB0

@@ -3,6 +3,7 @@
 
 #include "CommandArgs.h"
 #include "List.h"
+#include "ObjectFactory.h"
 #include "Path.h"
 #include "Singleton.h"
 #include "SystemAdapter.h"
@@ -750,6 +751,9 @@ public:
     virtual void Unk28() = 0;
     virtual void Unk2C() = 0;
     virtual void Unk30() = 0;
+
+    u8 m_unk4[0x540];
+    ObjectFactory m_factory;
 };
 
 class GameManager {
