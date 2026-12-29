@@ -14,6 +14,7 @@ class ObjectPath;
 class Path;
 class PathPointer;
 class Unk11117C;
+struct Matrix44;
 struct Vec2;
 struct Vec3;
 
@@ -124,7 +125,7 @@ public:
     virtual void Unk60(const char* name, u8& x) = 0;
     virtual void SerializeVec2(const char* name, Vec2& x) = 0;
     virtual void SerializeVec3(const char* name, Vec3& x) = 0;
-    virtual void Unk6C(const char* name, void* x) = 0;
+    virtual void SerializeMatrix44(const char* name, Matrix44& x) = 0;
     virtual void SerializeObjectPath(const char* name, ObjectPath& x) = 0;
     virtual void SerializeColor(const char* name, Color& x) = 0;
     virtual void SerializeColorInteger(const char* name, ColorInteger& x) = 0;
@@ -342,7 +343,7 @@ public:
     virtual void Unk60(const char* name, u8& x);
     virtual void SerializeVec2(const char* name, Vec2& x);
     virtual void SerializeVec3(const char* name, Vec3& x);
-    virtual void Unk6C(const char* name, void* x);
+    virtual void SerializeMatrix44(const char* name, Matrix44& x);
     virtual void SerializeObjectPath(const char* name, ObjectPath& x);
     virtual void SerializeColor(const char* name, Color& x);
     virtual void SerializeColorInteger(const char* name, ColorInteger& x);

@@ -1063,6 +1063,7 @@ config.libs = [
             Object(NonMatching, "engine/Curve.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/BezierCurveFloat.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/FloatMath.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/Matrix44.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/Vec2.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/Vec3.cpp", cflags=cflags_engine_core),
             Object(Matching, "md5/md5.c", cflags=cflags_md5),

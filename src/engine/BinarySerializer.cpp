@@ -3,6 +3,7 @@
 #include "ObjectPath.h"
 #include "Path.h"
 #include "Serializer.h"
+#include "Matrix44.h"
 #include "Vec.h"
 
 namespace engine {
@@ -58,11 +59,7 @@ void BinarySerializer::SerializeVec2(const char* name, Vec2& x) { x.Serialize(*m
 
 void BinarySerializer::SerializeVec3(const char* name, Vec3& x) { x.Serialize(*m_archive); }
 
-extern "C" {
-void fn_801363B4(void* x, Archive& archive);
-}
-
-void BinarySerializer::Unk6C(const char* name, void* x) { fn_801363B4(x, *m_archive); }
+void BinarySerializer::SerializeMatrix44(const char* name, Matrix44& x) { x.Serialize(*m_archive); }
 
 void BinarySerializer::SerializeObjectPath(const char* name, ObjectPath& x)
 {

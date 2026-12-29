@@ -1767,6 +1767,10 @@ engine/FloatMath.cpp:
 	.sbss       start:0x8072CD40 end:0x8072CD50
 	.sdata2     start:0x8072DF30 end:0x8072DFD0
 
+engine/Matrix44.cpp:
+	.text       start:0x8013541C end:0x8013652C
+	.sdata2     start:0x8072E008 end:0x8072E010
+
 engine/Vec2.cpp:
 	.text       start:0x80138A8C end:0x80138D98
 	.ctors      start:0x806A3BC4 end:0x806A3BC8
