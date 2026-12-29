@@ -5,10 +5,11 @@ namespace engine {
 
 static FileCallback s_callback;
 
-void CallFileCallback(u32 unk2, u32 unk1)
+bbool CallFileCallback(bbool result, u32 operation)
 {
     if (s_callback)
-        s_callback(unk1, unk2);
+        return s_callback(operation, result);
+    return result;
 }
 
 FileCallback SetFileCallback(FileCallback callback)

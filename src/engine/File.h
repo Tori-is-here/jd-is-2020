@@ -60,13 +60,32 @@ private:
     BaseFile* m_file;
 };
 
-typedef void (*FileCallback)(u32 unk1, u32 unk2);
+typedef bbool (*FileCallback)(u32 operation, bbool result);
 
-void CallFileCallback(u32 unk2, u32 unk1);
+// Lets the game change the result of a file operation
+bbool CallFileCallback(bbool result, u32 operation);
 FileCallback SetFileCallback(FileCallback callback);
 
 bbool ReadFile(BaseFile& file, const Path& path, void*& data, u32& size, u32 unk, u32 heaps);
 bbool WriteFile(BaseFile& file, const Path& path, const void* data, u32 size, u32 unk);
+
+// A file in a directory
+struct FileEntry {
+    Path m_path;
+    u64 m_size;
+    u64 m_time;
+};
+
+bbool PathExists(const Path& path);  // a file or a directory
+bbool MakeDirectory(const Path& path);
+bbool FileExists(const Path& path);
+bbool DeleteFile(const Path& path);
+const String8& GetHomeDirectory();
+bbool HasRoom(u32 blocks, u32 files, u32* answer);
+bbool ListFiles(const Path& path, Vector<FileEntry>& files, bbool unk);
+bbool DirectoryExists(const Path& path);
+bbool CreateDirectory(const Path& path);
+const char* GetSavePrefix();
 
 }  // namespace engine
 

@@ -53,6 +53,8 @@ public:
     u32 size() const { return m_size; }
     T& operator[](u32 i) { return m_data.m_data[i]; }
     const T& operator[](u32 i) const { return m_data.m_data[i]; }
+    T* begin() { return m_data.m_data; }
+    T* end() { return m_data.m_data + m_size; }
 
     void clear()
     {
