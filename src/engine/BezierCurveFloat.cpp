@@ -265,7 +265,7 @@ void BezierCurveFloat::Simplify()
         BezierCurveFloatMulti* old = DynamicCast<BezierCurveFloatMulti>(m_curve);
         BezierCurveFloatLinear* curve =
             new (Allocate(sizeof(BezierCurveFloatLinear), MemoryId_KeyFrames)) BezierCurveFloatLinear;
-        const KeyFloat* keys = old->GetKeys().begin();
+        const KeyFloat* keys = &old->GetKeys()[0];
         curve->m_start = keys[0].m_position;
         curve->m_end = keys[1].m_position;
         curve->m_out = keys[0].m_out;

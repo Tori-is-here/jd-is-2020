@@ -1785,6 +1785,23 @@ engine/MemoryManager.cpp:
 	.sbss       start:0x8072CDB0 end:0x8072CDB8
 	.bss        start:0x80799938 end:0x807A0CB0
 
+engine/ObjectPath.cpp:
+	.text       start:0x8013DF48 end:0x8013F1EC
+	.rodata     start:0x806A99F0 end:0x806A9A08
+	.bss        start:0x807A0CB0 end:0x807A0DB0
+
+engine/Platform.cpp:
+	.text       start:0x8013F1EC end:0x8013FAB0
+	.rodata     start:0x806A9A08 end:0x806A9A90
+	.data       start:0x806FBE48 end:0x806FBE78
+
+engine/ObjectFactory.cpp:
+	.text       start:0x8013FAB0 end:0x80140454
+	.ctors      start:0x806A3BD0 end:0x806A3BD4
+	.rodata     start:0x806A9A90 end:0x806A9AA0
+	.sdata      start:0x8072AFB0 end:0x8072AFB8
+	.bss        start:0x807A0DB0 end:0x807A0E08
+
 engine/MemoryPosition.cpp:
 	.text       start:0x80140454 end:0x8014047C
 

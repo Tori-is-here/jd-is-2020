@@ -9,9 +9,10 @@ namespace engine {
 // Texts, and what they are replaced with in a string
 class StringReplacer {
 public:
+    ~StringReplacer();
+
     void Set(const String8& text, const String8& replacement);
     void Replace(String8& x) const;
-    void Clear();
     void Add(const StringReplacer& x);
 
 private:

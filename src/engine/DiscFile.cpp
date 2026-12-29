@@ -34,7 +34,7 @@ void StopDiscReads()
 {
     ScopedLock lock(s_mutex);
     s_canRead = 0;
-    for (PendingRead** i = s_pending->begin(); i != s_pending->end(); ++i)
+    for (Vector<PendingRead*>::Iterator i = s_pending->begin(); i != s_pending->end(); ++i)
     {
         PendingRead* pending = *i;
         pending->m_result = PendingRead::c_stopped;
@@ -218,7 +218,7 @@ static inline bbool AddPendingRead(PendingRead* pending)
 static inline void RemovePendingRead(PendingRead* pending)
 {
     ScopedLock lock(s_mutex);
-    PendingRead** i = Find(s_pending->begin(), s_pending->end(), pending);
+    Vector<PendingRead*>::Iterator i = Find(s_pending->begin(), s_pending->end(), pending);
     if (IsDifferent(i, s_pending->end()))
         s_pending->erase(i);
 }

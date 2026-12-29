@@ -17,12 +17,12 @@ inline void Destroy(T* p) { p->~T(); }
 
 template <class T>
 inline bbool IsEqual(const T& a, const T& b) { return a == b; }
-template <class T>
-inline bbool IsDifferent(T* a, T* b) { return a != b; }
+template <class I>
+inline bbool IsDifferent(const I& a, const I& b) { return a != b; }
 
 // Where x is, or last
-template <class T>
-inline T* Find(T* first, T* last, const T& x)
+template <class I, class T>
+inline I Find(I first, I last, const T& x)
 {
     for (; IsDifferent(first, last); ++first)
     {
@@ -62,6 +62,24 @@ struct VectorData : VectorPointer<T> {
 template <class T>
 class VectorBase : public Allocator<T> {
 public:
+    class Iterator {
+    public:
+        Iterator() {}
+        Iterator(T* p) : m_p(p) {}
+
+        T& operator*() const { return *m_p; }
+        T* operator->() const { return m_p; }
+        bool operator==(const Iterator& x) const { return m_p == x.m_p; }
+        bool operator!=(const Iterator& x) const { return m_p != x.m_p; }
+        Iterator& operator++()
+        {
+            ++m_p;
+            return *this;
+        }
+
+        T* m_p;
+    };
+
     VectorBase(const Allocator<T>& a) : m_data(a) { Init(); }
     VectorBase(const VectorBase& x) : Allocator<T>(x), m_data(*this)
     {
@@ -111,8 +129,8 @@ public:
     const T& operator[](u32 i) const { return m_data.m_data[i]; }
     const T* begin() const { return m_data.m_data; }
     const T* end() const { return m_data.m_data + size(); }
-    T* begin() { return m_data.m_data; }
-    T* end() { return m_data.m_data + size(); }
+    Iterator begin() { return Iterator(m_data.m_data); }
+    Iterator end() { return Iterator(m_data.m_data + size()); }
 
     void clear()
     {
@@ -163,9 +181,9 @@ public:
             m_size = last;
     }
 
-    void erase(T* i)
+    void erase(Iterator i)
     {
-        RemoveAt(size() - 1, (reinterpret_cast<u32>(i) - reinterpret_cast<u32>(m_data.m_data)) / sizeof(T));
+        EraseAt(size() - 1, (reinterpret_cast<u32>(i.m_p) - reinterpret_cast<u32>(m_data.m_data)) / sizeof(T));
         --m_size;
     }
 
@@ -206,6 +224,7 @@ protected:
 
     void Shrink(u32 count) { RemoveAt(count, count); }
 
+    // Leaves count elements, by removing some from at
     void RemoveAt(u32 count, u32 at)
     {
         u32 removed = size() - count;
@@ -219,6 +238,29 @@ protected:
             {
                 T* to = m_data.Get() + at;
                 T* from = m_data.Get() + (at + removed);
+                for (u32 i = 0; i < after; ++i, ++from, ++to)
+                {
+                    Construct(to, *from);
+                    Destroy(from);
+                }
+            }
+        }
+    }
+
+    // The same, for erase
+    void EraseAt(u32 count, u32 at)
+    {
+        u32 removed = size() - count;
+        if (size() > count)
+        {
+            T* p = m_data.m_data + at;
+            for (u32 i = 0; i < removed; ++i, ++p)
+                Destroy(p);
+            u32 after = size() - (at + removed);
+            if (after)
+            {
+                T* to = m_data.m_data + at;
+                T* from = m_data.m_data + (at + removed);
                 for (u32 i = 0; i < after; ++i, ++from, ++to)
                 {
                     Construct(to, *from);

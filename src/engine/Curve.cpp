@@ -69,7 +69,7 @@ void Curve::Update(u32 sampleCount)
     {
         Segment& segment = m_segments[i];
         const Node& start = m_nodes[i];
-        const Node& end = m_nodes.begin()[s32(i) + 1];
+        const Node& end = (&m_nodes[0])[s32(i) + 1];
         segment.m_start = m_nodes[i].m_position;
         segment.m_out = start.m_out;
         segment.m_in = end.m_in;

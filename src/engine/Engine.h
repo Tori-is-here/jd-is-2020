@@ -1191,23 +1191,6 @@ public:
     static u32 s_mode;
 };
 
-// A set of names, kept in the order of their use
-class NameTable {
-public:
-    ~NameTable() { Unk13FC64(); }
-
-    void Unk13FC64();
-
-private:
-    struct Entry {
-        u8 m_unk0[0x1C];
-    };
-
-    String8 m_name;
-    Vector<Entry> m_entries;
-    Tree<u32> m_tree;
-};
-
 struct Reference {
     u32 m_unk0;
 };
@@ -1230,7 +1213,7 @@ private:
         List<Reference> m_list;
     };
 
-    NameTable m_names;
+    ObjectFactory m_factory;
     Tree<Value> m_lists;
     Tree<Reference> m_references;
     bool m_unk60;

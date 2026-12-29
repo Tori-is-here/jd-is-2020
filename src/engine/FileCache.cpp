@@ -248,12 +248,11 @@ void FileCache::Scan(s32 id)
     {
         Vector<FileEntry> files;
         ListFiles(cache.m_path, files, 1);
-        const Settings& settings = s_settings[id];
-        for (FileEntry* i = files.begin(), *end = files.end(); i != end; ++i)
+        for (Vector<FileEntry>::Iterator i = files.begin(), end = files.end(); i != end; ++i)
         {
             if (GetSystem()->Unk2C())
                 break;
-            if (settings.m_temporary)
+            if (s_settings[id].m_temporary)
                 DeleteFile(i->m_path);
             else
             {

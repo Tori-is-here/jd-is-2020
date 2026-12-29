@@ -1,3 +1,6 @@
+// The game was made with a limit on how deep functions are inlined
+#pragma inline_depth(5)
+
 #include "StringReplacer.h"
 
 namespace engine {
@@ -15,7 +18,7 @@ void StringReplacer::Replace(String8& x) const
         x.Replace(i->m_first.CStr(), i->m_second.CStr());
 }
 
-void StringReplacer::Clear() { m_texts.clear(); }
+StringReplacer::~StringReplacer() {}
 
 void StringReplacer::Add(const StringReplacer& x)
 {

@@ -184,8 +184,8 @@ bbool HasRoom(u32 blocks, u32 files, u32* answer)
 
 bbool ListFiles(const Path& path, Vector<FileEntry>& files, bbool unk)
 {
-    FileEntry* i;
-    FileEntry* end;
+    Vector<FileEntry>::Iterator i;
+    Vector<FileEntry>::Iterator end;
     bbool result = 0;
     if (IsSavePath(path))
     {

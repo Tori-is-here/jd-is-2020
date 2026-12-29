@@ -2,6 +2,7 @@
 #define ENGINE_OBJECT_FACTORY_H
 
 #include "Map.h"
+#include "String8.h"
 #include "Vector.h"
 
 namespace engine {
@@ -31,31 +32,39 @@ inline T* DynamicCast(U* x)
     return NULL;
 }
 
-// Knows how to make objects from the ids of their classes
+// Knows how to make objects from the ids of their classes. All factories are in
+// a list, except the global one
 class ObjectFactory {
 public:
     struct Entry {
         void* (*m_create)();
         void* (*m_createAt)(void* memory);
         u32 m_unk8;
-        u32 m_unkC;
+        u32 m_id;
         u32 m_alignment;
         u32 m_size;
         u32 m_unk18;
     };
 
+    ObjectFactory(const String8& name);
+    ~ObjectFactory() { Unregister(); }
+
+    void Register();
+    void Unregister();
+    void Add(u32 id, void* (*create)(), void* (*createAt)(void* memory), u32 unk8, u32 alignment, u32 size, u32 unk18);
+
     Entry* Find(u32 id)
     {
-        Map<u32, u32>::Iterator i = m_indices.Find(id);
+        Map<u32, s32>::Iterator i = m_indices.Find(id);
         if (i != m_indices.GetEnd())
             return &m_entries[i->m_second];
         return NULL;
     }
 
 private:
-    u8 m_unk0[0xC];
+    String8 m_name;
     Vector<Entry> m_entries;
-    Map<u32, u32> m_indices;
+    Map<u32, s32> m_indices;
 };
 
 }  // namespace engine

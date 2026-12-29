@@ -1,7 +1,8 @@
 #ifndef ENGINE_OBJECT_PATH_H
 #define ENGINE_OBJECT_PATH_H
 
-#include "EngineTypes.h"
+#include "String8.h"
+#include "Vector.h"
 
 namespace engine {
 
@@ -16,12 +17,38 @@ struct ObjectPathName {
 template <class T>
 char ObjectPathName<T>::s_name[] = "ObjectPath";
 
-// Where an object is in the scenes
+// Where an object is in the scenes: the way from another object to it, and its
+// name
 class ObjectPath {
 public:
+    struct Level {
+        Level() : m_isParent(0) {}
+        Level(const Level& x) : m_name(x.m_name), m_isParent(x.m_isParent) {}
+
+        static const char* GetTypeName();
+        void Serialize(Serializer& serializer, u32 flags);
+        void SerializeMembers(Serializer& serializer, u32 flags);
+
+        String8 m_name;
+        bbool m_isParent;  // it goes up, and doesn't have a name
+    };
+
+    ObjectPath();
+    ~ObjectPath();
+
     static const char* GetTypeName() { return ObjectPathName<ObjectPath>::s_name; }
 
     void Serialize(Serializer& serializer, u32 flags);
+    void SerializeMembers(Serializer& serializer, u32 flags);
+    void GetText(String8& text) const;
+    bbool IsEmpty() const;
+    bbool operator<(const ObjectPath& x) const;
+
+private:
+    Vector<Level> m_levels;
+    String8 m_name;
+    u32 m_unk18;
+    bbool m_isAbsolute;
 };
 
 }  // namespace engine

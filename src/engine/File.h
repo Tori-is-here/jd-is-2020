@@ -47,7 +47,7 @@ public:
     File();
     virtual ~File();
     virtual bbool Open(const Path& path, u32 mode, u32 unk);
-    virtual u64 GetTime();
+    virtual u64 GetTime() { return 0; }
     virtual bbool Read(void* data, u32 size, u32* done);
     virtual bbool Read(void* data, u32 size);
     virtual bbool Write(const void* data, u32 size, u32* done);
