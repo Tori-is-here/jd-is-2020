@@ -28,6 +28,36 @@ public:
     void Serialize(Archive& archive);
 
     bbool IsReading() const { return m_reading; }
+    s32 GetPosition() const { return m_position; }
+    void SetPosition(s32 position) { m_position = position; }
+    // To read what has been written
+    void StartReading()
+    {
+        m_position = 0;
+        m_reading = 1;
+    }
+
+    void Serialize(f32& x)
+    {
+        u32* p = reinterpret_cast<u32*>(&x);
+        Serialize(*p);
+    }
+
+    void SerializeBytes(void* data, u32 size)
+    {
+        if (!m_reading)
+            Write(data, size);
+        else
+            Read(data, size);
+    }
+    template <class T>
+    void SerializeBytes(T& x)
+    {
+        if (!m_reading)
+            Write(&x, sizeof(x));
+        else
+            Read(&x, sizeof(x));
+    }
 
     void Serialize(u32& x)
     {

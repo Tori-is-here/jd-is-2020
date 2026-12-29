@@ -32,6 +32,8 @@ public:
         Flag_KeepCase = 0x100
     };
 
+    static const Path c_empty;
+
     static const u32 c_maxLength = 256;
     static const u32 c_maxName = 65;
 
@@ -73,6 +75,7 @@ public:
     void SetExtension(const String8& extension);
     Path WithExtension(const String8& extension) const;
 
+    String8& GetName() { return m_name; }
     const String8& GetName() const { return m_name; }
     u32 GetFlags() const { return m_flags; }
     bbool IsWritable() const { return m_flags & Flag_Writable; }
@@ -114,6 +117,7 @@ public:
     ~PathPointer();
 
     void Set(const Path& path);
+    const Path& Get() const { return m_path ? *m_path : Path::c_empty; }
 
 private:
     Path* m_path;

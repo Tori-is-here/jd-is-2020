@@ -64,6 +64,7 @@ public:
     }
 
     char operator[](u32 i) const { return m_data[i]; }
+    char* GetData() { return m_data; }
     u32 GetLength() const { return m_length; }
     bbool IsEmpty() const { return m_data == NULL || *m_data == '\0'; }
     void Clear()

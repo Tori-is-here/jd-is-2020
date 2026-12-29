@@ -1757,6 +1757,32 @@ engine/MemoryManager.cpp:
 	.sbss       start:0x8072CDB0 end:0x8072CDB8
 	.bss        start:0x80799938 end:0x807A0CB0
 
+engine/MemoryPosition.cpp:
+	.text       start:0x80140454 end:0x8014047C
+
+engine/ObjectMemory.cpp:
+	.text       start:0x8014047C end:0x80140514
+
+engine/BlockSerializer.cpp:
+	.text       start:0x80140514 end:0x80140C0C
+	.data       start:0x806FBE78 end:0x806FBF78
+	.sdata      start:0x8072AFB8 end:0x8072AFC0
+
+engine/Serializer.cpp:
+	.text       start:0x80140C0C end:0x80140D90
+	.rodata     start:0x806A9AA0 end:0x806A9AA8
+	.data       start:0x806FBF78 end:0x806FC078
+
+engine/BinarySerializer.cpp:
+	.text       start:0x80140D90 end:0x80141B08
+	.rodata     start:0x806A9AA8 end:0x806A9AB8
+	.data       start:0x806FC078 end:0x806FC188
+
+engine/Timer.cpp:
+	.text       start:0x80141B08 end:0x80141F44
+	.data       start:0x806FC188 end:0x806FC198
+	.sdata2     start:0x8072E080 end:0x8072E098
+
 engine/String8.cpp:
 	.text       start:0x80142208 end:0x801454F8
 	.rodata     start:0x806A9AB8 end:0x806A9AD8
