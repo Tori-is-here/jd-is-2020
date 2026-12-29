@@ -36,6 +36,8 @@ template <class T>
 class Allocator {
 public:
     Allocator() ALWAYS_INLINE {}
+    // It is empty, but still has a byte that is copied
+    Allocator(const Allocator& x) { *reinterpret_cast<u8*>(this) = *reinterpret_cast<const u8*>(&x); }
 
     T* Allocate(u32 count, const void*, bbool unk) { return static_cast<T*>(engine::Allocate(count * sizeof(T), unk)); }
     void Deallocate(T*& data) { Free(data); }
@@ -44,6 +46,8 @@ public:
 template <class T>
 struct VectorPointer {
     VectorPointer(const Allocator<T>&, T* const& data) : m_data(data) {}
+
+    T*& Get() { return m_data; }
 
     T* m_data;
 };
@@ -57,6 +61,11 @@ template <class T>
 class VectorBase : public Allocator<T> {
 public:
     VectorBase(const Allocator<T>& a) : m_data(a) { Init(); }
+    VectorBase(const VectorBase& x) : Allocator<T>(x), m_data(*this)
+    {
+        Init();
+        *this = x;
+    }
     ~VectorBase()
     {
         if (!m_static)
@@ -65,6 +74,34 @@ public:
             this->Deallocate(m_data.m_data);
             Init();
         }
+    }
+
+    VectorBase& operator=(const VectorBase& x)
+    {
+        if (&x != this)
+        {
+            if (x.size() > m_capacity)
+            {
+                T* data = this->Allocate(x.m_capacity, this, 1);
+                T* to = data;
+                for (u32 i = 0; i < x.size(); ++i)
+                    Construct(to++, x.m_data.m_data[i]);
+                clear();
+                this->Deallocate(m_data.m_data);
+                m_capacity = x.m_capacity;
+                m_data.m_data = data;
+            }
+            else
+            {
+                for (u32 i = 0; i < size(); ++i)
+                    Destroy(&m_data.m_data[i]);
+                T* to = m_data.m_data;
+                for (u32 i = 0; i < x.size(); ++i)
+                    Construct(to++, x.m_data.m_data[i]);
+            }
+            m_size = x.size();
+        }
+        return *this;
     }
 
     u32 size() const { return m_size; }
@@ -82,6 +119,22 @@ public:
                 Destroy(&m_data.m_data[i]);
         }
         m_size = 0;
+    }
+
+    // Uses memory that isn't the vector's own
+    void SetStatic(void* data, u32 count)
+    {
+        if (!m_static)
+        {
+            clear();
+            this->Deallocate(m_data.m_data);
+        }
+        m_data.m_data = static_cast<T*>(data);
+        for (u32 i = 0; i < count; ++i)
+            Construct(&m_data.m_data[i], T());
+        m_size = count;
+        m_capacity = count;
+        m_static = 1;
     }
 
     void push_back(const T& x)
@@ -118,7 +171,7 @@ public:
             if (size() < count)
             {
                 reserve(count, 1);
-                Fill(m_data.m_data, m_size, count);
+                Fill(m_data.Get(), m_size, count);
             }
             else if (count)
                 Shrink(count);
@@ -149,14 +202,14 @@ protected:
         u32 removed = size() - count;
         if (size() > count)
         {
-            T* p = m_data.m_data + at;
+            T* p = m_data.Get() + at;
             for (u32 i = 0; i < removed; ++i, ++p)
                 Destroy(p);
             u32 after = size() - (at + removed);
             if (after)
             {
-                T* to = m_data.m_data + at;
-                T* from = m_data.m_data + (at + removed);
+                T* to = m_data.Get() + at;
+                T* from = m_data.Get() + (at + removed);
                 for (u32 i = 0; i < after; ++i, ++from, ++to)
                 {
                     Construct(to, *from);
