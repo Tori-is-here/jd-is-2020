@@ -29,16 +29,16 @@ static inline bbool ToSavePath(const Path& path, Path& to)
     return result;
 }
 
-bbool PathExists(const Path& path)
+bbool MakeDirectory(const Path& path)
 {
     if (FileExists(path))
         return 1;
-    return DirectoryExists(path);
+    return CreateDirectory(path);
 }
 
-bbool MakeDirectory(const Path& path)
+bbool RemoveDirectory(const Path& path)
 {
-    return CreateDirectory(path);
+    return DeleteDirectory(path);
 }
 
 void Unk1258A4()
@@ -204,19 +204,6 @@ bbool ListFiles(const Path& path, Vector<FileEntry>& files, bbool unk)
     return result;
 }
 
-bbool DirectoryExists(const Path& path)
-{
-    bbool result = 0;
-    if (IsSavePath(path))
-    {
-        Path save;
-        result = ToSavePath(path, save);
-        if (!save.IsDefault())
-            result = result && PackDirectoryExists(save);
-    }
-    return result;
-}
-
 bbool CreateDirectory(const Path& path)
 {
     bbool result = 0;
@@ -226,6 +213,19 @@ bbool CreateDirectory(const Path& path)
         result = ToSavePath(path, save);
         if (!save.IsDefault())
             result = result && PackCreateDirectory(save);
+    }
+    return result;
+}
+
+bbool DeleteDirectory(const Path& path)
+{
+    bbool result = 0;
+    if (IsSavePath(path))
+    {
+        Path save;
+        result = ToSavePath(path, save);
+        if (!save.IsDefault())
+            result = result && PackDeleteDirectory(save);
     }
     return result;
 }

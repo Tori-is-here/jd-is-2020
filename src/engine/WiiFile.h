@@ -106,6 +106,8 @@ private:
     u32 m_file;
 };
 
+struct PackedFile;
+
 // A file in "ps.bin", which holds many files, in the console's memory
 class PackFile : public BaseFile {
 public:
@@ -123,7 +125,7 @@ public:
     virtual void* GetHandle() { return &m_file; }
 
 private:
-    u32 m_file;
+    PackedFile* m_file;
     u32 m_position;
     bbool m_isOpen;
 };
@@ -131,8 +133,8 @@ private:
 bbool PackDelete(const Path& path);
 bbool PackListFiles(const Path& path, Vector<FileEntry>& files, bbool unk);
 bbool PackFileExists(const Path& path);
-bbool PackDirectoryExists(const Path& path);
 bbool PackCreateDirectory(const Path& path);
+bbool PackDeleteDirectory(const Path& path);
 
 }  // namespace engine
 

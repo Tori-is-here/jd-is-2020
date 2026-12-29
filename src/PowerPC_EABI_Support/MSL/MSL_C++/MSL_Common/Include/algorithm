@@ -49,6 +49,19 @@ inline void advance(I& i, ptrdiff_t n)
     i += n;
 }
 
+template <class I, class T>
+inline void fill(I first, I last, const T& value)
+{
+    for (; first != last; ++first)
+        *first = value;
+}
+
+template <class T>
+inline void fill(char* first, char* last, const T& value)
+{
+    memset(first, static_cast<unsigned char>(static_cast<char>(value)), last - first);
+}
+
 template <class I, class T, class C>
 I lower_bound(I first, I last, const T& value, C comp)
 {

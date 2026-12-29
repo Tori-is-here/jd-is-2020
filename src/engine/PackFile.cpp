@@ -145,18 +145,18 @@ bbool PackFileExists(const Path& path)
     return GetPack()->GetEntry(name.CStr(), entry);
 }
 
-bbool PackDirectoryExists(const Path& path)
-{
-    String8 name;
-    path.ToString(name);
-    return GetPack()->DirectoryExists(name.CStr());
-}
-
 bbool PackCreateDirectory(const Path& path)
 {
     String8 name;
     path.ToString(name);
     return GetPack()->CreateDirectory(name.CStr());
+}
+
+bbool PackDeleteDirectory(const Path& path)
+{
+    String8 name;
+    path.ToString(name);
+    return GetPack()->DeleteDirectory(name.CStr());
 }
 
 }  // namespace engine

@@ -77,15 +77,15 @@ struct FileEntry {
     u64 m_time;
 };
 
-bbool PathExists(const Path& path);  // a file or a directory
-bbool MakeDirectory(const Path& path);
+bbool MakeDirectory(const Path& path);  // unless there is something already
+bbool RemoveDirectory(const Path& path);
 bbool FileExists(const Path& path);
 bbool DeleteFile(const Path& path);
 const String8& GetHomeDirectory();
 bbool HasRoom(u32 blocks, u32 files, u32* answer);
 bbool ListFiles(const Path& path, Vector<FileEntry>& files, bbool unk);
-bbool DirectoryExists(const Path& path);
 bbool CreateDirectory(const Path& path);
+bbool DeleteDirectory(const Path& path);
 const char* GetSavePrefix();
 
 }  // namespace engine
