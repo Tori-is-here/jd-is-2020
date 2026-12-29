@@ -4,6 +4,7 @@
 #include "CommandArgs.h"
 #include "List.h"
 #include "Path.h"
+#include "Singleton.h"
 #include "Tree.h"
 #include "Thread.h"
 
@@ -88,25 +89,6 @@ private:
 
     u32 m_x, m_y, m_z, m_w;
 };
-
-// One object of a class, which everyone can use
-template <class T>
-class Singleton {
-public:
-    Singleton() ALWAYS_INLINE { s_instance = static_cast<T*>(this); }
-    virtual ~Singleton()
-    {
-        if (s_instance == this)
-            s_instance = NULL;
-    }
-
-    static bbool Exists() { return s_instance != NULL; }
-
-    static T* s_instance;
-};
-
-template <class T>
-T* Singleton<T>::s_instance = NULL;
 
 class FileManager;
 class FileServer;

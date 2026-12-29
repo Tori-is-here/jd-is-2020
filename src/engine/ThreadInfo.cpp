@@ -1,17 +1,10 @@
+#include "HandleTable.h"
 #include "String8.h"
 #include "Thread.h"
 
 namespace engine {
 
-// Memory of each thread that is only for the current frame
-class FrameMemory {
-public:
-    void Reset();
-
-    static FrameMemory* s_instance;
-};
-
-// The name, the processor, the priority, the size of the frame memory, the
+// The name, the processor, the priority, the number of handles, the
 // number of short strings, the size of the stack, the number of the thread,
 // whether it keeps this number, whether it is detached, and two unknown values
 ThreadInfo g_threadInfo[ThreadInfo::c_count] = {
@@ -74,7 +67,7 @@ ThreadInfo g_threadInfo[ThreadInfo::c_count] = {
 
 void ResetThreadMemory()
 {
-    FrameMemory::s_instance->Reset();
+    HandleTable::s_instance->Reset();
     String8::UpdatePool();
 }
 

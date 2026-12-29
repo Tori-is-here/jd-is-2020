@@ -1716,6 +1716,11 @@ engine/Pack.cpp:
 	.sbss       start:0x8072CD28 end:0x8072CD30
 	.bss        start:0x807991E0 end:0x807991F0
 
+engine/HandleTable.cpp:
+	.text       start:0x8012D548 end:0x8012E2C8
+	.data       start:0x806FBB40 end:0x806FBB50
+	.sdata      start:0x8072AF78 end:0x8072AF80
+
 engine/Memory.cpp:
 	.text       start:0x80139F98 end:0x8013A320
 	.sdata      start:0x8072AF90 end:0x8072AFB0

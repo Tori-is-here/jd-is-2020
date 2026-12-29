@@ -58,6 +58,7 @@ public:
         {
             if (size > m_capacity)
                 Reserve(size);
+            Fill(m_data, m_size, size);
             m_size = size;
         }
         else if (size < m_size)
@@ -77,6 +78,13 @@ public:
     }
 
     void SetCapacity(u32 capacity);
+    static void Fill(T* data, u32 first, u32 last)
+    {
+        T* p = data + first;
+        T* end = data + last;
+        for (; p < end; ++p)
+            new (p) T;
+    }
 
 private:
     T* m_data;

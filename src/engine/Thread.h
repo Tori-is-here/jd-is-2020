@@ -192,14 +192,14 @@ struct ThreadInfo {
     static const u32 c_count = 55;
     static const u32 c_nameSize = 64;
 
-    ThreadInfo(const char* name, u32 processor, s32 priority, u32 frameMemorySize, u32 stringCount, u32 stackSize, u32 id,
+    ThreadInfo(const char* name, u32 processor, s32 priority, u32 handleCount, u32 stringCount, u32 stackSize, u32 id,
                bbool hasId, bbool detached, u32 unk64, u32 unk68)
     {
         strncpy(m_name, name, c_nameSize);
         m_name[c_nameSize - 1] = '\0';
         m_processor = processor;
         m_priority = priority;
-        m_frameMemorySize = frameMemorySize;
+        m_handleCount = handleCount;
         m_stringCount = stringCount;
         m_stackSize = stackSize;
         m_id = id;
@@ -213,7 +213,7 @@ struct ThreadInfo {
     char m_name[c_nameSize];
     u32 m_processor;  // the Wii has only one
     s32 m_priority;
-    u32 m_frameMemorySize;
+    u32 m_handleCount;  // of its part of the handle table, at the start
     u32 m_stringCount;  // how many short strings it can have at a time
     u32 m_stackSize;
     u32 m_id;

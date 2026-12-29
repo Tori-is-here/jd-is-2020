@@ -92,6 +92,15 @@ public:
         ++m_size;
     }
 
+    void Reserve(u32 count) { reserve(count, 0); }
+    T& back() { return m_data.m_data[m_size - 1]; }
+    void RemoveLast()
+    {
+        u32 last = m_size - 1;
+        if (m_size)
+            m_size = last;
+    }
+
     void erase(T* i)
     {
         RemoveAt(size() - 1, (reinterpret_cast<u32>(i) - reinterpret_cast<u32>(m_data.m_data)) / sizeof(T));
