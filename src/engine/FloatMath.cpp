@@ -1,5 +1,6 @@
 #include "FloatMath.h"
 
+#include "SinCos.h"
 #include "Vec.h"
 
 namespace engine {
@@ -7,14 +8,6 @@ namespace engine {
 const Angle Angle::c_zero(0.0f);
 const Angle Angle::c_full(6.2831855f);
 const Angle Angle::c_half(3.1415927f);
-
-// The same angle from 0 to a full turn, for angles that aren't too negative
-static inline f32 Wrap(f32 x)
-{
-    f32 turns = x * 0.15915494f;
-    turns = Select(turns, turns, turns - 1.0f);
-    return x - 6.2831855f * f32(s32(turns));
-}
 
 f32 Cos(f32 x)
 {
@@ -160,247 +153,39 @@ f32 Sin(f32 x)
     return result;
 }
 
-struct FloatPairValue {
-    f32 m_sin, m_cos;
-};
-
 // Both polynomials at once
-static const FloatPairValue c_sinCosLimits = {3.1415927f, 1.5707964f};
-static const FloatPairValue c_sinCos1 = {-2.39e-08f, -2.605e-07f};
-static const FloatPairValue c_sinCos2 = {2.7526e-06f, 2.47609e-05f};
-static const FloatPairValue c_sinCos3 = {0.000198409f, 0.0013888397f};
-static const FloatPairValue c_sinCos4 = {0.008333332f, 0.04166664f};
-static const FloatPairValue c_sinCos5 = {0.16666667f, 0.5f};
+const FloatPairValue c_sinCosLimits = {3.1415927f, 1.5707964f};
+const FloatPairValue c_sinCos1 = {-2.39e-08f, -2.605e-07f};
+const FloatPairValue c_sinCos2 = {2.7526e-06f, 2.47609e-05f};
+const FloatPairValue c_sinCos3 = {0.000198409f, 0.0013888397f};
+const FloatPairValue c_sinCos4 = {0.008333332f, 0.04166664f};
+const FloatPairValue c_sinCos5 = {0.16666667f, 0.5f};
 
-void SinCos(register f32& sin, register f32& cos, f32 x)
+void SinCos(register f32& cos, register f32& sin, f32 x)
 {
-    static const f32 s_one = 1.0f;
-    static const f32 s_quarter = 1.5707964f;
-    static const FloatPairValue s_sign2 = {1.0f, -1.0f};
-    static const f32 s_threeQuarters = 4.712389f;
-    static const f32 s_half = 3.1415927f;
-    static const f32 s_sign3 = -1.0f;
-    static const FloatPairValue s_sign4 = {-1.0f, 1.0f};
-    register f32 y, square, temp, one, c5, c4, c3, c2, result;
-    register const FloatPairValue *p5, *p4, *sign, *p3, *p2, *p1, *limits;
-    y = Wrap(x);
-    limits = &c_sinCosLimits;
-    asm { psq_l temp, 0(limits), 0, 0 }
-    p1 = &c_sinCos1;
-    asm { psq_l result, 0(p1), 0, 0 }
-    p2 = &c_sinCos2;
-    asm { psq_l c2, 0(p2), 0, 0 }
-    p3 = &c_sinCos3;
-    asm { psq_l c3, 0(p3), 0, 0 }
-    p4 = &c_sinCos4;
-    asm { psq_l c4, 0(p4), 0, 0 }
-    p5 = &c_sinCos5;
-    asm { psq_l c5, 0(p5), 0, 0 }
-    asm { lfs one, s_one }
+    register FloatPair result = GetSinCos(x);
+    register FloatPair swapped;
     asm
     {
-        ps_merge00 y, y, y
-        ps_cmpu0 cr0, y, temp
-        bgt secondHalf
-        ps_cmpu1 cr1, y, temp
-        bgt cr1, secondQuarter
-        ps_mul square, y, y
-        ps_madd result, result, square, c2
-        ps_msub result, result, square, c3
-        ps_madd result, result, square, c4
-        ps_msub result, result, square, c5
-        ps_madd temp, result, square, one
-        ps_mul result, temp, y
-        ps_merge01 result, result, temp
-    }
-    goto done;
-secondQuarter:
-    asm { lfs temp, s_quarter }
-    asm
-    {
-        ps_sub y, y, temp
-        ps_sub y, temp, y
-        ps_mul square, y, y
-        ps_madd result, result, square, c2
-        ps_msub result, result, square, c3
-        ps_madd result, result, square, c4
-        ps_msub result, result, square, c5
-        ps_madd temp, result, square, one
-        ps_mul result, temp, y
-        ps_merge01 result, result, temp
-    }
-    sign = &s_sign2;
-    asm { psq_l c2, 0(sign), 0, 0 }
-    asm
-    {
-        ps_mul result, result, c2
-    }
-    goto done;
-secondHalf:
-    asm { lfs temp, s_threeQuarters }
-    asm
-    {
-        ps_cmpu0 cr0, y, temp
-        bgt fourthQuarter
-    }
-    asm { lfs temp, s_half }
-    asm
-    {
-        ps_sub y, y, temp
-        ps_mul square, y, y
-        ps_madd result, result, square, c2
-        ps_msub result, result, square, c3
-        ps_madd result, result, square, c4
-        ps_msub result, result, square, c5
-        ps_madd temp, result, square, one
-        ps_mul result, temp, y
-        ps_merge01 result, result, temp
-    }
-    asm { lfs c2, s_sign3 }
-    asm
-    {
-        ps_mul result, result, c2
-    }
-    goto done;
-fourthQuarter:
-    asm
-    {
-        ps_sub y, y, temp
-    }
-    asm { lfs temp, s_quarter }
-    asm
-    {
-        ps_sub y, temp, y
-        ps_mul square, y, y
-        ps_madd result, result, square, c2
-        ps_msub result, result, square, c3
-        ps_madd result, result, square, c4
-        ps_msub result, result, square, c5
-        ps_madd temp, result, square, one
-        ps_mul result, temp, y
-        ps_merge01 result, result, temp
-    }
-    sign = &s_sign4;
-    asm { psq_l c2, 0(sign), 0, 0 }
-    asm
-    {
-        ps_mul result, result, c2
-    }
-done:
-    asm
-    {
-        ps_merge10 y, result, result
-        psq_st result, 0(cos), 1, 0
-        psq_st y, 0(sin), 1, 0
+        ps_merge10 swapped, result, result
+        psq_st result, 0(sin), 1, 0
+        psq_st swapped, 0(cos), 1, 0
     }
 }
 
-static const FloatPairValue c_sinCosFastLimits = {3.1415927f, 1.5707964f};
-static const FloatPairValue c_sinCosFast1 = {0.00761f, 0.03705f};
-static const FloatPairValue c_sinCosFast2 = {0.16605f, 0.4967f};
+const FloatPairValue c_sinCosFastLimits = {3.1415927f, 1.5707964f};
+const FloatPairValue c_sinCosFast1 = {0.00761f, 0.03705f};
+const FloatPairValue c_sinCosFast2 = {0.16605f, 0.4967f};
 
-void SinCosFast(register f32& sin, register f32& cos, f32 x)
+void SinCosFast(register f32& cos, register f32& sin, f32 x)
 {
-    static const f32 s_one = 1.0f;
-    static const f32 s_quarter = 1.5707964f;
-    static const FloatPairValue s_sign2 = {1.0f, -1.0f};
-    static const f32 s_threeQuarters = 4.712389f;
-    static const f32 s_half = 3.1415927f;
-    static const f32 s_sign3 = -1.0f;
-    static const FloatPairValue s_sign4 = {-1.0f, 1.0f};
-    register f32 y, square, one, temp, c2, result;
-    register const FloatPairValue *p2, *p1, *sign, *limits;
-    y = Wrap(x);
-    limits = &c_sinCosFastLimits;
-    asm { psq_l temp, 0(limits), 0, 0 }
-    p1 = &c_sinCosFast1;
-    asm { psq_l result, 0(p1), 0, 0 }
-    p2 = &c_sinCosFast2;
-    asm { psq_l c2, 0(p2), 0, 0 }
-    asm { lfs one, s_one }
+    register FloatPair result = GetSinCosFast(x);
+    register FloatPair swapped;
     asm
     {
-        ps_merge00 y, y, y
-        ps_cmpu0 cr0, y, temp
-        bgt secondHalf
-        ps_cmpu1 cr1, y, temp
-        bgt cr1, secondQuarter
-        ps_mul square, y, y
-        ps_msub result, result, square, c2
-        ps_madd temp, result, square, one
-        ps_mul result, temp, y
-        ps_merge01 result, result, temp
-    }
-    goto done;
-secondQuarter:
-    asm { lfs temp, s_quarter }
-    asm
-    {
-        ps_sub y, y, temp
-        ps_sub y, temp, y
-        ps_mul square, y, y
-        ps_msub result, result, square, c2
-        ps_madd temp, result, square, one
-        ps_mul result, temp, y
-        ps_merge01 result, result, temp
-    }
-    sign = &s_sign2;
-    asm { psq_l c2, 0(sign), 0, 0 }
-    asm
-    {
-        ps_mul result, result, c2
-    }
-    goto done;
-secondHalf:
-    asm { lfs temp, s_threeQuarters }
-    asm
-    {
-        ps_cmpu0 cr0, y, temp
-        bgt fourthQuarter
-    }
-    asm { lfs temp, s_half }
-    asm
-    {
-        ps_sub y, y, temp
-        ps_mul square, y, y
-        ps_msub result, result, square, c2
-        ps_madd temp, result, square, one
-        ps_mul result, temp, y
-        ps_merge01 result, result, temp
-    }
-    asm { lfs c2, s_sign3 }
-    asm
-    {
-        ps_mul result, result, c2
-    }
-    goto done;
-fourthQuarter:
-    asm
-    {
-        ps_sub y, y, temp
-    }
-    asm { lfs temp, s_quarter }
-    asm
-    {
-        ps_sub y, temp, y
-        ps_mul square, y, y
-        ps_msub result, result, square, c2
-        ps_madd temp, result, square, one
-        ps_mul result, temp, y
-        ps_merge01 result, result, temp
-    }
-    sign = &s_sign4;
-    asm { psq_l c2, 0(sign), 0, 0 }
-    asm
-    {
-        ps_mul result, result, c2
-    }
-done:
-    asm
-    {
-        ps_merge10 y, result, result
-        psq_st result, 0(cos), 1, 0
-        psq_st y, 0(sin), 1, 0
+        ps_merge10 swapped, result, result
+        psq_st result, 0(sin), 1, 0
+        psq_st swapped, 0(cos), 1, 0
     }
 }
 

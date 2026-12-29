@@ -5,6 +5,8 @@
 
 namespace engine {
 
+typedef __vec2x32float__ FloatPair;  // two numbers in one register
+
 struct Vec2;
 
 struct Angle {
@@ -20,8 +22,8 @@ struct Angle {
 // These take radians
 f32 Cos(f32 x);
 f32 Sin(f32 x);
-void SinCos(f32& sin, f32& cos, f32 x);
-void SinCosFast(f32& sin, f32& cos, f32 x);  // less exact
+void SinCos(f32& cos, f32& sin, f32 x);
+void SinCosFast(f32& cos, f32& sin, f32 x);  // less exact
 // From minus a half turn to a half turn
 f32 GetAngleDifference(f32 from, f32 to);
 
@@ -66,6 +68,14 @@ inline f32 Sqrt(f32 x)
 {
     f32 root = InverseSqrt(x) * x;
     return Select(-Abs(x), 0.0f, root);
+}
+
+// The same angle from 0 to a full turn, for angles that aren't too negative
+inline f32 Wrap(f32 x)
+{
+    f32 turns = x * 0.15915494f;
+    turns = Select(turns, turns, turns - 1.0f);
+    return x - 6.2831855f * f32(s32(turns));
 }
 
 }  // namespace engine

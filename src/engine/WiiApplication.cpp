@@ -1,5 +1,7 @@
 #include "WiiApplication.h"
 
+#include "SinCos.h"  // not used here, but the constants in it belong to this file
+
 namespace engine {
 
 void Unk1258A4();

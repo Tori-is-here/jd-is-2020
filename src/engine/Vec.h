@@ -6,8 +6,6 @@
 
 namespace engine {
 
-typedef __vec2x32float__ FloatPair;  // two numbers in one register
-
 struct Vec2 {
     Vec2() {}
     Vec2(f32 x, f32 y) : m_x(x), m_y(y) {}
