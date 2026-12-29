@@ -134,11 +134,11 @@ u64 File::Seek(u64 offset, u16 origin)
     return 0;
 }
 
-bbool File::Unk38()
+void* File::GetHandle()
 {
     if (m_file)
-        return m_file->Unk38();
-    return -1;
+        return m_file->GetHandle();
+    return reinterpret_cast<void*>(-1);
 }
 
 bbool FileExists(const Path& path)

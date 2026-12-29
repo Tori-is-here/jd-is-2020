@@ -32,7 +32,7 @@ public:
     virtual u64 GetSize() = 0;
     virtual u64 GetStoredSize() { return GetSize(); }
     virtual u64 Seek(u64 offset, u16 origin) = 0;
-    virtual bbool Unk38() { return 0; }
+    virtual void* GetHandle() { return NULL; }  // of the system
 
 protected:
     u32 m_unk4_0 : 1;
@@ -54,7 +54,7 @@ public:
     virtual void Close();
     virtual u64 GetSize();
     virtual u64 Seek(u64 offset, u16 origin);
-    virtual bbool Unk38();
+    virtual void* GetHandle();
 
 private:
     BaseFile* m_file;

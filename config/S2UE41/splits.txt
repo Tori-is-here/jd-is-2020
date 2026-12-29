@@ -1678,6 +1678,10 @@ engine/WiiFile.cpp:
 	.sdata2     start:0x8072DED8 end:0x8072DEE0
 	.bss        start:0x80799180 end:0x80799198
 
+engine/RfpFile.cpp:
+	.text       start:0x8012856C end:0x80128A10
+	.data       start:0x806FBA68 end:0x806FBAA8
+
 engine/Memory.cpp:
 	.text       start:0x80139F98 end:0x8013A320
 	.sdata      start:0x8072AF90 end:0x8072AFB0
