@@ -1039,6 +1039,7 @@ config.libs = [
             Object(Matching, "engine/LogEvents.cpp", cflags=[*cflags_engine_core, "-i src/zlib"]),
             Object(Matching, "engine/LogHeader.cpp", cflags=[*cflags_engine_core, "-i src/zlib"]),
             Object(Matching, "engine/GameLog.cpp", cflags=[*cflags_engine_core, "-i src/zlib"]),
+            Object(Matching, "engine/FileManager.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/Heap.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/MemoryManager.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/Path.cpp", cflags=cflags_engine_core),

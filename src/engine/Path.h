@@ -73,6 +73,9 @@ public:
     void SetExtension(const String8& extension);
     Path WithExtension(const String8& extension) const;
 
+    const String8& GetName() const { return m_name; }
+    bbool IsWritable() const { return m_flags & Flag_Writable; }
+    void SetReadOnly() { SetFlag(Flag_Writable, 0); }
     void SetWritable() { SetFlag(Flag_Writable, 1); }
 
     bbool IsEmpty() const { return m_directory == NULL && m_name.IsEmpty(); }

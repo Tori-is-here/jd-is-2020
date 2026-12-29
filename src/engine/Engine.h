@@ -93,6 +93,7 @@ private:
 template <class T>
 class Singleton {
 public:
+    Singleton() ALWAYS_INLINE { s_instance = static_cast<T*>(this); }
     virtual ~Singleton()
     {
         if (s_instance == this)
@@ -639,16 +640,32 @@ public:
     virtual void Unk64() {}
 };
 
-class FileManager {
+// Knows where the files of the game are
+class FileManager : public Singleton<FileManager> {
 public:
+    FileManager();
+    virtual ~FileManager();
+
     bbool HasUnk4C() const { return m_unk4C; }
     void SetApplication(class ApplicationFramework* x) { m_unk48 = x; }
     Path MakePath(const String8& path);
+    String8 MakeName(const Path& path);
     Path Resolve(const Path& path, bbool unk);
+    Path Resolve(const Path& path, const u32& platform, bbool unk);
+    Path ResolveCache(const Path& path);
     void SetRoot(const String8& root);
     void SetPlatform(const u32& platform);
 
-    u8 m_unk0[0x48];
+private:
+    bbool GetCookedDirectory(Path& to, const Path& path);
+    bbool GetCookedDirectory(Path& to, const Path& path, const u32& platform);
+    String8 GetCookedName(const String8& name, bbool unk, const u32& platform, const String8& extension);
+
+    u32 m_unk4;
+    String8 m_root;
+    Path m_cooked;
+    Path m_cache;
+    u32 m_platform;
     void* m_unk48;
     bbool m_unk4C;
 };
