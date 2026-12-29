@@ -8,7 +8,8 @@ namespace engine {
 enum FileMode {
     FileMode_Create = 1 << 0,  // without what the file had
     FileMode_Read = 1 << 1,
-    FileMode_Write = 1 << 2
+    FileMode_Write = 1 << 2,
+    FileMode_Temporary = 1 << 3  // in "/tmp/"
 };
 
 enum SeekOrigin {
