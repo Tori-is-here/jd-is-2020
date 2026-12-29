@@ -368,6 +368,11 @@ cflags_engine_core = [
     *["-O4,p" if f == "-O4,s" else f for f in cflags_engine if "inline_max_size" not in f],
 ]
 
+cflags_md5 = [
+    *cflags_engine_core,
+    "-i src/md5",
+]
+
 cflags_videodecoder = [
     *cflags_thirdparty,
     "-i src/videodecoder",
@@ -1026,6 +1031,7 @@ config.libs = [
             Object(Matching, "engine/ApplicationFramework_Draw.cpp"),
             Object(Matching, "engine/WiiApplication.cpp"),
             Object(Matching, "engine/main.cpp"),
+            Object(Matching, "md5/md5.c", cflags=cflags_md5),
             Object(Matching, "engine/Memory.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/Archive.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/CommandArgs.cpp", cflags=cflags_engine_core),
@@ -1057,7 +1063,7 @@ config.libs = [
             Object(Matching, "engine/Lzo.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/Curve.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/BezierCurveFloat.cpp", cflags=cflags_engine_core),
-            Object(NonMatching, "engine/FloatMath.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/FloatMath.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/ObjectPath.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/Platform.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/ObjectFactory.cpp", cflags=cflags_engine_core),

@@ -29,6 +29,7 @@ engine/WiiApplication.cpp:
 	.text       start:0x8000EC8C end:0x8000EE48
 	.rodata     start:0x806A4428 end:0x806A4450
 	.data       start:0x806D6FE8 end:0x806D7038
+	.sdata2     start:0x8072D8F0 end:0x8072D940
 
 engine/main.cpp:
 	.text       start:0x8000EE48 end:0x8000F2E8
@@ -1765,6 +1766,9 @@ engine/FloatMath.cpp:
 	.ctors      start:0x806A3BBC end:0x806A3BC0
 	.sbss       start:0x8072CD40 end:0x8072CD50
 	.sdata2     start:0x8072DF30 end:0x8072DFD0
+
+md5/md5.c:
+	.text       start:0x80138E60 end:0x80139F98
 
 engine/Memory.cpp:
 	.text       start:0x80139F98 end:0x8013A320
