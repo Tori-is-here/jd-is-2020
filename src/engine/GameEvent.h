@@ -21,7 +21,7 @@ public:
 class EventListener {
 public:
     virtual ~EventListener() {}
-    virtual void OnEvent(GameEvent* event) = 0;
+    virtual void ReceiveEvent(GameEvent* event) = 0;
     virtual String8 GetListenerName() = 0;
 };
 
@@ -40,7 +40,7 @@ public:
     EventSender(const String8& name, bbool threadSafe);
     virtual ~EventSender();
 
-    virtual void OnEvent(GameEvent* event) { Send(event); }
+    virtual void ReceiveEvent(GameEvent* event) { Send(event); }
     virtual String8 GetListenerName() { return ListenerName<EventSender>::s_name; }
     virtual bbool Unk14() { return 0; }
     virtual bbool Unk18(GameEvent* event, EventListener* listener) { return listener != this; }

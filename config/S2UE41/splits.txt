@@ -1961,6 +1961,7 @@ engine/Actor.cpp:
 	.sdata      start:0x8072AFD0 end:0x8072AFF0
 	.sbss       start:0x8072CDE8 end:0x8072CDF0
 	.sdata2     start:0x8072E0A0 end:0x8072E0A8
+	.bss        start:0x807A2628 end:0x807A2648
 
 PowerPC_EABI_Support/Runtime/Src/__va_arg.c:
 	.text       start:0x803AF6C8 end:0x803AF790

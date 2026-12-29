@@ -120,6 +120,9 @@ inline Vec2 Rotate(const Vec2& x, const Vec2& direction)
     return result;
 }
 
+// x turned by 90 degrees to the left
+inline Vec2 GetNormal(const Vec2& x) { return Vec2(-x.m_y, x.m_x); }
+
 // The x axis after a rotation, with a length of 1
 Vec2 GetDirection(f32 angle);
 Vec2 GetDirectionFast(f32 angle);  // less exact

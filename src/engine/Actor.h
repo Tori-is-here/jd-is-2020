@@ -19,7 +19,6 @@ public:
             return 1;
         return TemplatePickable::IsClassId(id);
     }
-    static ActorTemplate* New() { return new (MemoryId_Serializer) ActorTemplate; }
 
     ActorTemplate();
     virtual ~ActorTemplate();
@@ -27,7 +26,7 @@ public:
     virtual bbool IsClass(u32 id) const { return IsClassId(id); }
     virtual u32 GetClassId() const { return c_id; }
     virtual void Serialize(Serializer& serializer, u32 flags);
-    virtual void* Create() const { return New(); }
+    virtual void* Create() const { return NewObject<ActorTemplate>(); }
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
     virtual bbool Load(bbool unk);
     virtual void Unload(bbool unk);
@@ -62,8 +61,9 @@ public:
     static void CreatePool();
     static void DestroyPool();
     static void* operator new(size_t size);
-    static void operator delete(void* p);
+    static void* operator new(size_t size, MemoryId) { return operator new(size); }
     static Actor* New();
+    static void operator delete(void* p);
 
     Actor();
     virtual ~Actor();
@@ -76,7 +76,7 @@ public:
     }
     virtual u32 GetClassId() const { return c_id; }
     virtual void Serialize(Serializer& serializer, u32 flags);
-    virtual void* Create() const { return New(); }
+    virtual void* Create() const { return NewObject<Actor>(); }
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
     virtual void Remove();
     virtual void GetSceneTransform(Vec3& position, f32& angle, bbool& flip, Vec2& scale) const;
@@ -88,7 +88,7 @@ public:
     virtual bbool Unk48();
     virtual void Update(f32 time);
     virtual void Draw(void* unk);
-    virtual void OnEvent(GameEvent* event) { EventSender::OnEvent(event); }
+    virtual void OnEvent(GameEvent* event) { EventSender::ReceiveEvent(event); }
     virtual void Activate();
     virtual void Deactivate();
     virtual void Unk60();

@@ -67,6 +67,13 @@ private:
     Map<u32, s32> m_indices;
 };
 
+// Makes an object of a class that a factory knows
+template <class T>
+T* NewObject()
+{
+    return new (MemoryId_Serializer) T;
+}
+
 }  // namespace engine
 
 #endif  // ENGINE_OBJECT_FACTORY_H

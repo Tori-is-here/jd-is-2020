@@ -69,6 +69,12 @@ private:
 
 Actor::Pool* Actor::s_pool;
 
+// Only code that the linker removed used these: some tool must have converted
+// old actors
+static SmallVector<u32, 1, 5> s_convertedObjects;
+
+const char* GetLegacyConvertedDataFolder() { return "cache/legacyconverteddata"; }
+
 void Actor::Serialize(Serializer& serializer, u32 flags)
 {
     serializer.BeginClass(sizeof(*this), 4);
@@ -448,12 +454,13 @@ void Actor::Unk70()
 // The position is that of the middle
 Vec3 Actor::GetFoot()
 {
-    f32 sin, cos;
-    SinCos(cos, sin, GetAngle());
+    Vec2 direction;
+    SinCos(direction.m_x, direction.m_y, GetAngle());
+    Vec2 up = GetNormal(direction);
     Vec2 position(m_position.m_x, m_position.m_y);
-    Vec2 up(-sin, cos);
     position = position - up * GetRadius();
-    return Vec3(position.m_x, position.m_y, m_position.m_z);
+    const f32 depth = m_position.m_z;
+    return Vec3(position.m_x, position.m_y, depth);
 }
 
 bbool Actor::BeginSending(GameEvent* event)
