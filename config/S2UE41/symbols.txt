@@ -6279,11 +6279,11 @@ IntersectLines__6engineFRCQ26engine4Vec2RCQ26engine4Vec2RCQ26engine4Vec2RCQ26eng
 IntersectLines__6engineFRCQ26engine4Vec2RCQ26engine4Vec2RCQ26engine4Vec2RCQ26engine4Vec2Rf = .text:0x80133B40; // type:function size:0x74
 GetAngleDifference__6engineFff = .text:0x80133BB4; // type:function size:0x3C8
 __sinit_\FloatMath_cpp = .text:0x80133F7C; // type:function size:0x1C
-fn_80133F98 = .text:0x80133F98; // type:function size:0x548
-fn_801344E0 = .text:0x801344E0; // type:function size:0x294
-fn_80134774 = .text:0x80134774; // type:function size:0x118
-fn_8013488C = .text:0x8013488C; // type:function size:0x4B4
-fn_80134D40 = .text:0x80134D40; // type:function size:0x598
+Update__Q26engine8EdgeTreeFUl = .text:0x80133F98; // type:function size:0x548
+Init__Q26engine8EdgeTreeFPCQ26engine4Vec2Ul = .text:0x801344E0; // type:function size:0x294
+Crosses__Q26engine8EdgeTreeCFRCQ26engine4Vec2RCQ26engine4Vec2UlUl = .text:0x80134774; // type:function size:0x118
+Crosses__Q26engine8EdgeTreeCFUlUl = .text:0x8013488C; // type:function size:0x4B4
+Triangulate__6engineFPCQ26engine4Vec2UlPUs = .text:0x80134D40; // type:function size:0x598
 Floor__6engineFf = .text:0x801352D8; // type:function size:0x24
 Set__Q26engine5PlaneFRCQ26engine4Vec3RCQ26engine4Vec3RCQ26engine4Vec3 = .text:0x801352FC; // type:function size:0x120
 Multiply__6engineFRQ26engine8Matrix44RCQ26engine8Matrix44RCQ26engine8Matrix44 = .text:0x8013541C; // type:function size:0x34C

@@ -1767,6 +1767,10 @@ engine/FloatMath.cpp:
 	.sbss       start:0x8072CD40 end:0x8072CD50
 	.sdata2     start:0x8072DF30 end:0x8072DFD0
 
+engine/Triangulate.cpp:
+	.text       start:0x80133F98 end:0x801352D8
+	.sdata2     start:0x8072DFD0 end:0x8072DFF8
+
 engine/Floor.cpp:
 	.text       start:0x801352D8 end:0x801352FC
 

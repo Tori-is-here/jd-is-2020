@@ -8,7 +8,7 @@ $root = Split-Path $PSScriptRoot -Parent
 $dest = Join-Path $root '.backups'
 New-Item -ItemType Directory -Force $dest | Out-Null
 
-$exclude = 'game_files', 'orig', 'build', '.tools', '.backups'
+$exclude = 'game_files', 'orig', 'build', '.tools', '.backups', '.ninja_lock'
 $rootPrefix = $root.TrimEnd('\') + '\'
 $files = Get-ChildItem $root -Force |
     Where-Object { $exclude -notcontains $_.Name } |
