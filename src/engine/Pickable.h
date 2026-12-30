@@ -15,6 +15,7 @@ class ActorBinding;
 class ActorTemplate;
 class Cell;
 class GameEvent;
+class ObjectPath;
 
 // An object of a scene that can be picked in the editor
 class Pickable : public BaseObject {
@@ -101,6 +102,7 @@ public:
     virtual void LoadTemplate() = 0;
 
     bbool IsLoaded() const { return m_unk8_7; }
+    bbool IsSaved() const { return m_isSaved; }
     bbool IsEnabled() const { return m_enabled; }
     const Vec3& GetPosition() const { return m_position; }
     const Vec2& GetPosition2() const { return reinterpret_cast<const Vec2&>(m_position); }

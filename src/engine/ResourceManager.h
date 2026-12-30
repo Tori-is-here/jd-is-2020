@@ -10,6 +10,9 @@
 
 namespace engine {
 
+// Does nothing in this version of the game
+inline void ResourceManager::OnTemplateUsed(u32 id) {}
+
 template <class T>
 T* ResourceManager::GetTemplate(Path& path, const ObjectReference& user)
 {

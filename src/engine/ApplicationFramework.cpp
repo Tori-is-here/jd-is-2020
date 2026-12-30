@@ -1,5 +1,6 @@
 #include "ApplicationFramework.h"
 #include "CameraController.h"
+#include "ContextIconsManager.h"
 #include "FileCache.h"
 #include "GameLog.h"
 #include "Memory.h"
@@ -478,7 +479,7 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
     }
 
     g_engine.m_unkAC->Init();
-    g_engine.m_unkB0->Init();
+    g_engine.m_contextIcons->Init();
     GetUnk2F4()->Init();
     Unk1E4D50();
     if (!GetConfig()->m_editor)
@@ -533,7 +534,7 @@ void ApplicationFramework::UpdateServices()
 
 void ApplicationFramework::UpdateGame(f32 time, f32 gameTime)
 {
-    g_engine.m_unkB0->Update();
+    g_engine.m_contextIcons->Update();
     g_engine.m_game->Update(time);
     g_engine.m_unk80->Update(time);
     GetUnk328()->Update(time);

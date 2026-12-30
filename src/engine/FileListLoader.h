@@ -11,7 +11,7 @@ namespace engine {
 class FileListLoader {
 public:
     FileListLoader() {}
-    virtual ~FileListLoader();
+    virtual ~FileListLoader() {}
     virtual void Unk0C() {}
     virtual void LoadIfExists(const Path& path);
     virtual void Load(const Path& path) {}

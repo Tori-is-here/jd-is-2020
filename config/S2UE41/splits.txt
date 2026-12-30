@@ -2160,6 +2160,18 @@ engine/TexturePatcherComponent.cpp:
 	.rodata     start:0x806AA120 end:0x806AA128
 	.data       start:0x806FE138 end:0x806FE208
 
+engine/ObjectStates.cpp:
+	.text       start:0x801C22B4 end:0x801C36A0
+	.data       start:0x806FE208 end:0x806FE220
+	.sdata      start:0x8072B130 end:0x8072B138
+
+engine/ContextIconsManager.cpp:
+	.text       start:0x801C36A0 end:0x801C61E8
+	.rodata     start:0x806AA128 end:0x806AA140
+	.data       start:0x806FE220 end:0x806FE260
+	.sdata      start:0x8072B138 end:0x8072B140
+	.bss        start:0x807A35B8 end:0x807A36B8
+
 engine/SoundSequence.cpp:
 	.text       start:0x8036562C end:0x80365CF4
 	.sdata2     start:0x8072F530 end:0x8072F550

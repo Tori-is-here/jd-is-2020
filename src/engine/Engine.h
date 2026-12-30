@@ -608,7 +608,7 @@ public:
     void MakeBlock(const Path& path, T*& x);
     template <class T>
     void MakeEmpty(const Path& path, T*& x);
-    void OnTemplateUsed(u32 id);
+    void OnTemplateUsed(u32 id) NEVER_INLINE;
     void ReleaseTemplate(const Path& path, const ObjectReference& user);
     void InitTemplate(SharedTemplate* x);
 
@@ -656,11 +656,7 @@ public:
     void Init();
 };
 
-class ObjectB0 {
-public:
-    void Init();
-    void Update();
-};
+class ContextIconsManager;
 
 class ObjectB4 {
 public:
@@ -788,20 +784,7 @@ public:
 
 class Pickable;
 
-// The data that the scenes' objects had at the start
-class ObjectStates {
-public:
-    struct State {
-        Archive* m_saved;
-        u32 m_unk4;
-        Archive* m_initial;
-    };
-
-    State* Find(const Pickable* object);
-    bbool Contains(const Pickable* object);
-    void Unk1C3318(Pickable* object);
-    void Unk1C2CC8(Pickable* object);
-};
+class ObjectStates;
 
 class GameManager80 {
 public:
@@ -1155,7 +1138,16 @@ public:
 
 class Object300 {
 public:
+    // Finds the files that belong to names
+    class Paths {
+    public:
+        Path& Find(const String8& name);
+    };
+
     void Init();
+
+    u8 m_unk0[4];
+    Paths m_paths;
 };
 
 // Most names are guesses
@@ -1330,7 +1322,7 @@ struct Engine {
     u8 m_unkA0[8];
     ObjectA8* m_unkA8;
     ObjectAC* m_unkAC;
-    ObjectB0* m_unkB0;
+    ContextIconsManager* m_contextIcons;
     ObjectB4* m_unkB4;
     ObjectB8* m_unkB8;
     u8 m_unkBC[0x14];

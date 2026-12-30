@@ -10,6 +10,5 @@ void FileListLoader::LoadIfExists(const Path& path)
         Load(path);
 }
 
-FileListLoader::~FileListLoader() {}
 
 }  // namespace engine

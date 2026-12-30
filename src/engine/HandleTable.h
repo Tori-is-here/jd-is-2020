@@ -25,6 +25,7 @@ public:
         return *this;
     }
     bbool IsValid() const { return m_value != 0; }
+    u32 GetValue() const { return m_value; }
     u32 GetThread() const { return m_value & 0xF; }
     u32 GetIndex() const { return m_value >> 4 & 0xFFFFF; }
     u32 GetGeneration() const { return m_value >> 24; }

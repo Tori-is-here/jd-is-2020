@@ -23,6 +23,7 @@ SECTIONS
 	"Grow__Q26engine37VectorBase<PQ26engine13ObjectFactory>FUlUll" = "Grow__Q26engine14VectorBase<Ul>FUlUll";
 	"Grow__Q26engine84VectorBase<PFPCQ26engine23CameraModifier_TemplatePQ26engine20CameraModifierValues_v>FUlUll" = "Grow__Q26engine14VectorBase<Ul>FUlUll";
 	"Grow__Q26engine75VectorBase<PFPCQ26engine14CameraModifierPQ26engine20CameraModifierValues_v>FUlUll" = "Grow__Q26engine14VectorBase<Ul>FUlUll";
+    "Grow__Q26engine37VectorBase<Q26engine14LocalisationId>FUlUll" = "Grow__Q26engine14VectorBase<Ul>FUlUll";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

@@ -3,6 +3,7 @@
 #include "Engine.h"
 #include "LinkComponent.h"
 #include "ResourceManager.h"
+#include "ObjectStates.h"
 #include "Serializer.h"
 #include "Thread.h"
 
