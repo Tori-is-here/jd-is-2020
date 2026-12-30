@@ -91,6 +91,7 @@ public:
     virtual void Unk84() {}
     virtual void LoadTemplate() = 0;
 
+    bbool IsLoaded() const { return m_unk8_7; }
     bbool IsEnabled() const { return m_enabled; }
     const Vec3& GetPosition() const { return m_position; }
     f32 GetDepth() const { return m_position.m_z; }
@@ -102,6 +103,7 @@ public:
     bbool HaveBoundsChanged() const { return m_boundsChanged; }
     const String8& GetName() const { return m_name; }
     const Box& GetBounds() const { return m_bounds; }
+    ResourceSet* GetResources() { return &m_resources; }
     Scene* GetScene() const { return m_scene; }
     Cell* GetCell() const { return m_cell; }
 

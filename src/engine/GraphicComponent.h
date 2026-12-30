@@ -144,6 +144,7 @@ public:
 
     const Aabb& GetBounds() const { return m_bounds; }
     const Vec2& GetOffset() const { return m_offset; }
+    f32 GetAngle() const { return m_angle; }
 
     SerializedMaterial m_material;
     u32 m_unk13C;

@@ -174,6 +174,37 @@ Vec2 GetDirectionFast(f32 angle);  // less exact
 
 inline Vec2 Rotate(const Vec2& x, f32 angle) { return Rotate(x, GetDirection(angle)); }
 
+inline FloatPair Negate(register FloatPair x)
+{
+    register FloatPair result;
+    asm { ps_neg result, x }
+    return result;
+}
+
+inline f32 GetSum(register FloatPair x)
+{
+    register f32 result;
+    asm { ps_sum0 result, x, x, x }
+    return result;
+}
+
+// The second element of a, and the first one of b
+inline FloatPair Merge10(register FloatPair a, register FloatPair b)
+{
+    register FloatPair result;
+    asm { ps_merge10 result, a, b }
+    return result;
+}
+
+// The rotation in the other direction
+inline Vec2 RotateBack(const Vec2& x, const Vec2& direction)
+{
+    FloatPair a = x.Load(), d = direction.Load();
+    FloatPair normal = Merge10(a, Negate(a));
+    return Vec2(GetSum(Multiply2(a, d)), GetSum(Multiply2(normal, d)));
+}
+inline Vec2 RotateBack(const Vec2& x, f32 angle) { return RotateBack(x, GetDirection(angle)); }
+
 inline f32 Dot(const Vec2& a, const Vec2& b)
 {
     register const f32* from = &a.m_x;

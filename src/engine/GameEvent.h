@@ -152,6 +152,7 @@ class EventQueryPosition : public GameEvent {
 public:
     static const u32 c_id = 0xB87B76E3;
 
+    const StringId& GetName() const { return m_name; }
     bbool IsQuestion() const { return m_isQuestion; }
     bbool IsAnswered() const { return m_answered; }
     void SetPosition(const Vec3& x)
@@ -176,6 +177,7 @@ private:
     Vec3 m_position;
     f32 m_angle;
     Vec2 m_scale;
+    StringId m_name;  // of a part of the object
 };
 
 // Changes the color or the alpha value of an object
@@ -196,6 +198,8 @@ public:
 
     f32 GetAlpha() const { return m_alpha; }
     f32 GetDuration() const { return m_duration; }
+    bbool HasColor() const { return m_hasColor; }
+    const Color& GetColor() const { return m_color; }
     bbool HasAlpha() const { return m_hasAlpha; }
     bbool IsRemovedAfter() const { return m_removeAfter; }
     bbool IsDisabledAfter() const { return m_disableAfter; }

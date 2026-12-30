@@ -3,6 +3,8 @@
 
 #include "Vec.h"
 
+#include <float.h>
+
 namespace engine {
 
 class Serializer;
@@ -28,10 +30,28 @@ public:
 
     const Vec2& GetMin() const { return m_min; }
     const Vec2& GetMax() const { return m_max; }
+    bbool IsValid() const { return m_min.m_x <= m_max.m_x && m_min.m_y <= m_max.m_y; }
+    bbool IsEmpty() const { return m_min == Vec2::c_zero && m_max == Vec2::c_zero; }
+    // Makes it smaller than anything that is added to it
+    void SetEmpty()
+    {
+        m_min.m_x = m_min.m_y = FLT_MAX;
+        m_max.m_x = m_max.m_y = -FLT_MAX;
+    }
     void Scale(const Vec2& x)
     {
         m_min = m_min * x;
-        Set(m_min, m_max * x);
+        m_max = m_max * x;
+        Set(m_min, m_max);
+    }
+    // Swaps the sides that are in the wrong order
+    void Sort()
+    {
+        FloatPair high = m_max.Load();
+        FloatPair low = m_min.Load();
+        FloatPair difference = Subtract(high, low);
+        m_min.Store(Select(difference, low, high));
+        m_max.Store(Select(difference, m_max.Load(), low));
     }
     void Set(const Vec2& p, const Vec2& q)
     {
@@ -49,8 +69,25 @@ public:
     }
     void Add(const Aabb& x)
     {
-        m_min = engine::GetMin(m_min, x.m_min);
-        m_max = engine::GetMax(m_max, x.m_max);
+        FloatPair a = x.m_min.Load(), low = m_min.Load();
+        m_min.Store(Select(Subtract(a, low), low, a));
+        FloatPair b = x.m_max.Load(), high = m_max.Load();
+        m_max.Store(Select(Subtract(b, high), b, high));
+    }
+
+    void Grow(const Aabb& x)
+    {
+        if (IsValid())
+            Add(x);
+        else
+            *this = x;
+    }
+    // Swaps the left and the right side
+    void Flip(f32 axis)
+    {
+        f32 min = m_min.m_x;
+        m_min.m_x = axis - (m_max.m_x - axis);
+        m_max.m_x = axis - (min - axis);
     }
 
     static const char* GetTypeName();

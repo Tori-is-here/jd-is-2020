@@ -20,6 +20,9 @@ template <class T>
 inline T Max(const T& a, const T& b) ALWAYS_INLINE;
 template <class T>
 inline T Max(const T& a, const T& b) { return a > b ? a : b; }
+// The larger one itself
+template <class T>
+inline const T& GetLarger(const T& a, const T& b) { return a < b ? b : a; }
 
 // The engine's own boolean, as large as a register
 typedef s32 bbool;
@@ -27,6 +30,7 @@ typedef s32 bbool;
 // What the memory is for, given to operator new
 enum MemoryId {
     MemoryId_Std = 1,
+    MemoryId_Animation = 7,
     MemoryId_CommandArgs = 9,
     MemoryId_Default = 10,
     MemoryId_Graphic = 15,

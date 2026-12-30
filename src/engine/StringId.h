@@ -17,6 +17,7 @@ public:
 
     void Set(const char* text, u32 length);
 
+    bbool operator<(const StringId& x) const { return m_id < x.m_id; }
     bbool IsValid() const { return m_id != s_invalid; }
     const u32& Get() const { return m_id; }
     u32 GetValue() const { return m_id; }

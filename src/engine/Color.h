@@ -16,6 +16,7 @@ public:
         m_g = g;
         m_b = b;
     }
+    Color(const Color& x) : m_r(x.m_r), m_g(x.m_g), m_b(x.m_b), m_a(x.m_a) {}
     Color& operator=(const Color& x)
     {
         m_b = x.m_b;
@@ -24,6 +25,8 @@ public:
         m_a = x.m_a;
         return *this;
     }
+
+    bbool operator==(const Color& x) const { return m_r == x.m_r && m_g == x.m_g && m_b == x.m_b && m_a == x.m_a; }
 
     const f32& GetAlpha() const { return m_a; }
 
@@ -65,6 +68,8 @@ public:
 
 inline Color operator+(const Color& a, const Color& b) { return Color(a.m_a + b.m_a, a.m_r + b.m_r, a.m_g + b.m_g, a.m_b + b.m_b); }
 inline Color operator*(const Color& a, f32 b) { return Color(a.m_a * b, a.m_r * b, a.m_g * b, a.m_b * b); }
+
+inline Color operator*(const Color& a, const Color& b) { return Color(a.m_a * b.m_a, a.m_r * b.m_r, a.m_g * b.m_g, a.m_b * b.m_b); }
 
 // a at 0, b at 1
 inline Color Mix(const Color& a, const Color& b, f32 position)

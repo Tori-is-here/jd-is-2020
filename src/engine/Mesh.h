@@ -9,6 +9,7 @@
 namespace engine {
 
 class Serializer;
+class Texture;
 class VertexBuffer;
 
 // What everything that is drawn has in common
@@ -34,8 +35,12 @@ public:
 
     Primitive(u32 unk);
 
-    virtual void Unk08() = 0;
+    virtual ~Primitive() {}
 
+    void AddTexture(Texture* texture, u32 unk);
+
+    u32 GetFlags() const { return m_flags; }
+    void SetFlags(u32 x) { m_flags = x; }
     void ClearFlag(u32 x) { m_flags &= ~x; }
 
 protected:
@@ -90,9 +95,7 @@ public:
     };
 
     Mesh();
-    ~Mesh();
-
-    virtual void Unk08();
+    virtual ~Mesh();
 
     u32 CreateBuffers(const ShortVector<u32>& unk, const VertexFormat& vertices, const IndexFormat& indices);
     void DestroyBuffers(bbool unk);

@@ -1,7 +1,7 @@
 #include "ActorBinding.h"
 
 #include "Actor.h"
-#include "GraphicComponent.h"
+#include "AnimLightComponent.h"
 #include "Engine.h"
 #include "Serializer.h"
 #include "Transform2.h"

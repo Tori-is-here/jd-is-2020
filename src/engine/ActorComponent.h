@@ -88,6 +88,7 @@ public:
     virtual bbool Load(bbool unk);
     virtual void Unload(bbool unk);
 
+    ActorTemplate* GetActorTemplate() const { return m_actorTemplate; }
     void SetActorTemplate(ActorTemplate* x) { m_actorTemplate = x; }
 
 protected:
@@ -120,48 +121,6 @@ public:
 
 private:
     Vector<Child> m_children;
-};
-
-// A bone of an animation, at the current time
-struct Bone {
-    Vec2 m_position;
-    u8 m_unk8[0x18];
-    Vec2 m_xAxis;
-    u8 m_unk28[0xC];
-    f32 m_alpha;
-};
-
-// Shows an animation
-class AnimLightComponent : public ActorComponent {
-public:
-    static const u32 c_id = 0xA6E4EFBA;
-
-    bbool IsReady() const;
-    // Its place, or -1
-    u32 FindBone(const StringId& name) const;
-    Bone* GetBone(u32 i);
-
-    bbool IsPlaying() const { return m_playing.size() != 0; }
-    f32 GetAlpha() const { return m_alpha; }
-    const Color& GetColor() const { return m_color; }
-    void SetHasBoundActors()
-    {
-        m_unk244_12 = 1;
-        m_unk244_11 = 1;
-    }
-
-private:
-    u8 m_unk10[8];
-    f32 m_alpha;
-    u8 m_unk1C[0x64];
-    Vector<u32> m_playing;
-    u8 m_unk8C[0x184];
-    Color m_color;
-    u8 m_unk220[0x24];
-    u32 m_unk244_0 : 11;
-    u32 m_unk244_11 : 1;
-    u32 m_unk244_12 : 1;
-    u32 m_unk244_13 : 19;
 };
 
 class PhysComponent : public ActorComponent {

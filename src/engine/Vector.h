@@ -203,6 +203,23 @@ public:
         ++m_size;
     }
 
+    // The same as resize, but isn't faster for 0
+    void SetSize(u32 count)
+    {
+        if (count != size())
+        {
+            if (size() < count)
+            {
+                reserve(count, 1);
+                for (u32 i = size(); i < count; ++i)
+                    Construct(&m_data.m_data[i], T());
+            }
+            else
+                Shrink(count);
+            m_size = count;
+        }
+    }
+
     void resize(u32 count)
     {
         if (count == 0)

@@ -5,7 +5,9 @@
 #include "CommandArgs.h"
 #include "List.h"
 #include "ObjectFactory.h"
+#include "ObjectReference.h"
 #include "Path.h"
+#include "Plane.h"
 #include "Singleton.h"
 #include "SystemAdapter.h"
 #include "Tree.h"
@@ -199,8 +201,24 @@ class Camera {
 public:
     void SetPosition(const Vec3& x);
 
+    // Whether a part of the box may be in the picture
+    bbool IsVisible(const Box& box) const
+    {
+        const Plane* plane = m_planes;
+        for (s32 i = 0; i < c_planeCount; ++i, ++plane)
+        {
+            if (Dot(plane->GetNearest(box), plane->GetNormal()) > plane->GetDistance())
+                return 0;
+        }
+        return 1;
+    }
+
+    static const s32 c_planeCount = 5;
+
     u8 m_unk0[0xBC];
     f32 m_fieldOfView;
+    u8 m_unkC0[0x28];
+    Plane m_planes[c_planeCount];  // the sides of what can be seen
 };
 
 class View {
@@ -229,9 +247,9 @@ public:
     static Vector<View*> s_views[2];
 };
 
-class Mesh;
 class ObjectReference;
 class PostProcessParameters;
+class Primitive;
 class World;
 
 class WorldList {
@@ -239,7 +257,8 @@ public:
     void* GetActive();
     // Changes the picture in the views after what is at the depth
     void AddPostProcess(void* views, PostProcessParameters* parameters, f32 depth, const ObjectReference& object, World* world);
-    void AddMesh(void* views, Mesh* mesh, f32 depth, const ObjectReference& object, World* world);
+    void AddMesh(void* views, Primitive* primitive, f32 depth, const ObjectReference& object, World* world);
+    void Unk2AFC4C(void* views, Primitive* primitive, f32 depth, const ObjectReference& object, World* world);
     void Shutdown();
 
     u32 m_unk0;
@@ -1073,12 +1092,27 @@ public:
     void SetVolume(f32 decibels);
 };
 
+struct AnimationMeshData;
+
 class Object30C {
 public:
+    // An animation whose bones are updated by another thread
+    struct Animation {
+        Animation(const ObjectReference& actor, AnimationMeshData* data) : m_unk0(0), m_actor(actor), m_data(data) {}
+
+        u32 m_unk0;
+        ObjectReference m_actor;
+        AnimationMeshData* m_data;
+    };
+
     void Update();
     void Unk1F9478(bbool unk);
     void Unk1F9330(View* view);
     void Unk1F93D8(View* view);
+    void AddAnimation(const ObjectReference& actor, AnimationMeshData* data) { m_animations.Add(Animation(actor, data)); }
+
+    u8 m_unk0[0x50];
+    SmallVector<Animation, 1, 5> m_animations;
 };
 
 class Object314 {
@@ -1118,6 +1152,7 @@ class CellTree {
 public:
     void Attach(Cell* parent, Cell* child);
     void Detach(Cell* parent, Cell* child);
+    Vector<View*>& GetViews(u32 i);
 };
 
 class Object328 {

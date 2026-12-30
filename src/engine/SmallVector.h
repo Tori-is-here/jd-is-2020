@@ -29,7 +29,35 @@ public:
         m_static = 0;
         Reserve(capacity);
     }
+    SmallVector(const SmallVector& x)
+    {
+        FillMemory(m_storage, 0, sizeof(m_storage));
+        m_lastFound = 0;
+        m_memoryId = x.m_memoryId;
+        m_size = 0;
+        m_capacity = 0;
+        m_data = NULL;
+        u32 size = x.m_size;
+        if (size > m_capacity)
+            Reserve(size);
+        m_size = size;
+        if (m_data)
+            CopyMemory(m_data, x.m_data, m_size * sizeof(T));
+    }
     ~SmallVector() { SetCapacity(0); }
+
+    SmallVector& operator=(const SmallVector& x)
+    {
+        if (this != &x)
+        {
+            SetCapacity(x.m_size);
+            Resize(x.m_size);
+            CopyMemory(m_data, x.m_data, m_size * sizeof(T));
+            m_lastFound = 0;
+            m_memoryId = x.m_memoryId;
+        }
+        return *this;
+    }
 
     u32 GetSize() const { return m_size; }
     T* GetData() { return m_data; }
