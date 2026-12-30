@@ -232,6 +232,15 @@ inline FloatPair Merge10(register FloatPair a, register FloatPair b)
     return result;
 }
 
+// x of the first and y of the second
+inline Vec2 Merge(const Vec2& x, const Vec2& y)
+{
+    register FloatPair a = x.Load(), b = y.Load();
+    register FloatPair result;
+    asm { ps_merge01 result, a, b }
+    return result;
+}
+
 // The rotation in the other direction
 inline Vec2 RotateBack(const Vec2& x, const Vec2& direction)
 {

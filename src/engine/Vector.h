@@ -79,6 +79,36 @@ public:
         T* operator->() const { return m_p; }
         bool operator==(const Iterator& x) const { return m_p == x.m_p; }
         bool operator!=(const Iterator& x) const { return m_p != x.m_p; }
+        bool operator<(const Iterator& x) const { return m_p < x.m_p; }
+        bool operator>=(const Iterator& x) const { return m_p >= x.m_p; }
+        s32 operator-(const Iterator& x) const { return m_p - x.m_p; }
+        Iterator& operator+=(s32 x)
+        {
+            m_p += x;
+            return *this;
+        }
+        Iterator& operator-=(s32 x)
+        {
+            m_p -= x;
+            return *this;
+        }
+        Iterator operator+(s32 x) const
+        {
+            Iterator result = *this;
+            result += x;
+            return result;
+        }
+        Iterator operator-(s32 x) const
+        {
+            Iterator result = *this;
+            result -= x;
+            return result;
+        }
+        Iterator& operator--()
+        {
+            --m_p;
+            return *this;
+        }
         Iterator& operator++()
         {
             ++m_p;
@@ -174,6 +204,15 @@ public:
             reserve(size() + 1, 0);
         Construct(m_data.m_data + size(), x);
         ++m_size;
+    }
+
+    // The new element is not set
+    T& push_back()
+    {
+        if (size() >= capacity())
+            reserve(size() + 1, 0);
+        ++m_size;
+        return back();
     }
 
     void Reserve(u32 count) { reserve(count, 0); }

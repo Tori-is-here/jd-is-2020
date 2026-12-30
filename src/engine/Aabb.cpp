@@ -20,15 +20,6 @@ void Aabb::SerializeMembers(Serializer& serializer, u32 flags)
     serializer.SerializeVec2(NULL, m_max);
 }
 
-// x of the first and y of the second
-static inline Vec2 Merge(const Vec2& x, const Vec2& y)
-{
-    register FloatPair a = x.Load(), b = y.Load();
-    register FloatPair result;
-    asm { ps_merge01 result, a, b }
-    return result;
-}
-
 static inline Vec2 Min(const Vec2& x, const Vec2& y)
 {
     register FloatPair a = x.Load(), b = y.Load();

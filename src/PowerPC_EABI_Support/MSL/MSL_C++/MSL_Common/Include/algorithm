@@ -280,21 +280,33 @@ void __sort132(I a, I b, I c, C& comp)
         swap(*a, *c);
 }
 
+template <class I>
+inline void iter_swap(I a, I b)
+{
+    swap(*a, *b);
+}
+
 template <class I, class C>
 void __selection_sort(I first, I last, C& comp)
 {
     if (first == last)
         return;
-    for (; first != last - 1; ++first)
+    I end = last;
+    --end;
+    for (; first != end; ++first)
     {
         I i = __min_element(first, last, comp);
         if (i != first)
-            swap(*i, *first);
+            iter_swap(i, first);
     }
 }
 
+// The function that compares is copied once, and not in the recursion
+template <class C> struct __reference { typedef C& type; };
+template <class C> struct __reference<C&> { typedef C& type; };
+
 template <class I, class C>
-void __sort(I first, I last, C& comp)
+void sort(I first, I last, C comp)
 {
     while (true)
     {
@@ -311,8 +323,10 @@ void __sort(I first, I last, C& comp)
         if (++seed >= 5)
             seed = -4;
         ptrdiff_t k = n * 3 / 4;
-        I j = first + (k + seed % 5);
-        if (++seed >= 5)
+        ptrdiff_t s = k + seed % 5;
+        ++seed;
+        I j = first + s;
+        if (seed >= 5)
             seed = -4;
         I pivot = last - 1;
         __sort132(i, j, pivot, comp);
@@ -378,12 +392,12 @@ test:
         }
         if (i - first < last - i)
         {
-            __sort(first, i, comp);
+            sort<I, typename __reference<C>::type>(first, i, comp);
             first = i;
         }
         else
         {
-            __sort(i, last, comp);
+            sort<I, typename __reference<C>::type>(i, last, comp);
             last = i;
         }
     }
@@ -393,7 +407,7 @@ template <class T>
 inline void sort(T* first, T* last)
 {
     less<T> comp;
-    __sort(first, last, comp);
+    sort<T*, less<T>&>(first, last, comp);
 }
 
 } // namespace std

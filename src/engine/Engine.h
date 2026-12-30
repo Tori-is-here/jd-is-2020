@@ -248,7 +248,9 @@ public:
     bbool m_enabled;
     u8 m_unk10[0x64];
     s32 m_type;
-    u8 m_unk78[0x44];
+    u8 m_unk78[0xC];
+    u32 m_mask;  // one bit
+    u8 m_unk88[0x34];
     void* m_unkBC;
     u8 m_unkC0[0x20];
     bbool m_visible;
@@ -258,6 +260,9 @@ public:
     static View* s_current;
     static Vector<View*> s_views[2];
 };
+
+// The bits of all these
+u32 GetViewMask(const Vector<View*>& views);
 
 class ObjectReference;
 class PostProcessParameters;
@@ -1108,6 +1113,11 @@ public:
 };
 
 struct AnimationMeshData;
+class AnimMeshVertex;
+struct AnimMeshVertexInstance;
+struct AnimMeshVertexSettings;
+class Material;
+struct Transform2;
 
 class Object30C {
 public:
@@ -1124,6 +1134,13 @@ public:
     void Unk1F9478(bbool unk);
     void Unk1F9330(View* view);
     void Unk1F93D8(View* view);
+    // Gives the index of the material, which is added if it is new
+    u32 AddMaterial(const Material& material);
+    void DrawInstances(const AnimMeshVertex* data, const Vector<AnimMeshVertexInstance>& instances, const AnimMeshVertexSettings& settings,
+                       const Transform2& transform, f32 unk1, bbool unk2);
+    void DrawInstances(const AnimMeshVertex* data, VectorBase<AnimMeshVertexInstance>::Iterator first,
+                       VectorBase<AnimMeshVertexInstance>::Iterator last, const AnimMeshVertexSettings& settings, const Transform2& transform, f32 unk1,
+                       bbool unk2);
     void AddAnimation(const ObjectReference& actor, AnimationMeshData* data) { m_animations.Add(Animation(actor, data)); }
 
     u8 m_unk0[0x50];

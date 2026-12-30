@@ -125,6 +125,7 @@ public:
         m_min.m_x = axis - (m_max.m_x - axis);
         m_max.m_x = axis - (min - axis);
     }
+    void Flip() { Flip(0.0f); }
 
     static const char* GetTypeName();
     void Serialize(Serializer& serializer, u32 flags);

@@ -1,0 +1,33 @@
+#ifndef ENGINE_RESOURCE_KEY_H
+#define ENGINE_RESOURCE_KEY_H
+
+#include "Path.h"
+#include "TextureReference.h"
+
+namespace engine {
+
+// Where a resource is. The class's name is a guess
+struct ResourceKey {
+    ResourceKey(const Path& path) : m_path(path) { m_isFile = IsFile(m_path); }
+
+    static bbool IsFile(const Path& path)
+    {
+        String8 text;
+        path.ToString(text);
+        return !text.StartsWith("https://") && !text.StartsWith("http://");
+    }
+
+    Path m_path;
+    bbool m_isFile;  // and not on the internet
+};
+
+enum ResourceType {
+    ResourceType_AnimMeshVertex = 10
+};
+
+// All types of resources have the same kind of reference
+TextureReference LoadResource(void* user, u32 type, const ResourceKey& key);
+
+}  // namespace engine
+
+#endif  // ENGINE_RESOURCE_KEY_H

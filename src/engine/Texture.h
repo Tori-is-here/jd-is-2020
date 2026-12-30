@@ -51,9 +51,13 @@ public:
 
     bbool NeedsUnk2D877C() const { return m_unkCE; }
     TextureAtlas* GetAtlas() const { return m_atlas; }
+    // For the other types of resources
+    void* GetData() const { return m_data; }
 
 private:
-    u8 m_unk0[0xC0];
+    u8 m_unk0[0x54];
+    void* m_data;
+    u8 m_unk58[0x68];
     TextureAtlas* m_atlas;
     u8 m_unkC4[0xA];
     u8 m_unkCE;

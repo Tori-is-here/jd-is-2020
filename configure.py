@@ -1099,6 +1099,7 @@ config.libs = [
             Object(NonMatching, "engine/AFXPostProcessComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/AnimatedComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/AnimLightComponent.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/AnimMeshVertexComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/AtlasAnimationComponent.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/BaseCameraComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/Camera3DComponent.cpp", cflags=cflags_engine_core),

@@ -352,7 +352,7 @@ void AnimLightComponent::UpdateMeshBounds()
     {
         data.m_patchBounds.Scale(GetScale());
         if (m_actor->IsFlipped())
-            data.m_patchBounds.Flip(0.0f);
+            data.m_patchBounds.Flip();
         data.m_patchBounds.Rotate(GetAngle());
         Vec3 position = GetPosition();
         data.m_patchBounds.Move(reinterpret_cast<const Vec2&>(position));
@@ -469,7 +469,7 @@ Aabb AnimLightComponent::GetBounds() const
     Aabb bounds = m_bounds;
     bounds.Scale(GetScale());
     if (m_actor->IsFlipped())
-        bounds.Flip(0.0f);
+        bounds.Flip();
     bounds.Rotate(GetAngle());
     Vec3 position = GetPosition();
     bounds.Move(reinterpret_cast<const Vec2&>(position));
@@ -486,7 +486,7 @@ Aabb AnimLightComponent::GetCurrentBounds() const
         return GetBounds();
     bounds.Scale(GetScale());
     if (m_actor->IsFlipped())
-        bounds.Flip(0.0f);
+        bounds.Flip();
     bounds.Rotate(GetAngle());
     Vec3 position = GetPosition();
     bounds.Move(reinterpret_cast<const Vec2&>(position));
