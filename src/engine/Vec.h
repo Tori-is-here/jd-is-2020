@@ -316,6 +316,7 @@ struct Vec3 {
     }
     Vec3 operator+(const Vec3& x) const { return Vec3(m_x + x.m_x, m_y + x.m_y, m_z + x.m_z); }
     Vec3 operator-(const Vec3& x) const { return Vec3(m_x - x.m_x, m_y - x.m_y, m_z - x.m_z); }
+    Vec3 operator-() const { return Vec3(-m_x, -m_y, -m_z); }
 
     f32 GetSquaredLength() const { return m_x * m_x + m_y * m_y + m_z * m_z; }
     f32 GetLength() const { return Sqrt(m_x * m_x + m_y * m_y + m_z * m_z); }

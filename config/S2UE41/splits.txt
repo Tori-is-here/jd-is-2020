@@ -2002,6 +2002,21 @@ engine/AtlasAnimationComponent.cpp:
 	.data       start:0x806FC9F0 end:0x806FCAC8
 	.sdata2     start:0x8072E150 end:0x8072E178
 
+engine/BaseCameraComponent.cpp:
+	.text       start:0x801765D0 end:0x801769EC
+	.data       start:0x806FCAC8 end:0x806FCBC0
+	.sdata2     start:0x8072E178 end:0x8072E180
+
+engine/Camera3DComponent.cpp:
+	.text       start:0x801769EC end:0x8017769C
+	.data       start:0x806FCBC0 end:0x806FCCE8
+	.sdata2     start:0x8072E180 end:0x8072E190
+
+engine/FixedCameraComponent.cpp:
+	.text       start:0x80180E8C end:0x801814E8
+	.data       start:0x806FCE48 end:0x806FCF48
+	.sdata2     start:0x8072E228 end:0x8072E230
+
 engine/GraphicComponent.cpp:
 	.text       start:0x8018C51C end:0x8018EB40
 	.data       start:0x806FD3A8 end:0x806FD480
