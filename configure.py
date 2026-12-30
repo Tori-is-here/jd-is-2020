@@ -1127,6 +1127,7 @@ config.libs = [
             Object(Matching, "engine/ContextIconsManager.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FeedbackFXManager.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/LinkManager.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/UITextManager.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/ClearColorComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FogBoxComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FxBankComponent.cpp", cflags=cflags_engine_core),

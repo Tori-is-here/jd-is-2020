@@ -19,13 +19,19 @@ SECTIONS
 	   label in symbols.txt */
 	GetCount__Q26engine8TreeRootCFv = GXGetTexObjUserData;
 	/* The same for the Grow of two lists in the handle table and two in CameraModifier.cpp, until DiscFile.cpp is linked */
-	"Grow__Q26engine13VectorBase<l>FUlUll" = "Grow__Q26engine14VectorBase<Ul>FUlUll";
-	"Grow__Q26engine37VectorBase<PQ26engine13ObjectFactory>FUlUll" = "Grow__Q26engine14VectorBase<Ul>FUlUll";
-	"Grow__Q26engine84VectorBase<PFPCQ26engine23CameraModifier_TemplatePQ26engine20CameraModifierValues_v>FUlUll" = "Grow__Q26engine14VectorBase<Ul>FUlUll";
-	"Grow__Q26engine75VectorBase<PFPCQ26engine14CameraModifierPQ26engine20CameraModifierValues_v>FUlUll" = "Grow__Q26engine14VectorBase<Ul>FUlUll";
-    "Grow__Q26engine37VectorBase<Q26engine14LocalisationId>FUlUll" = "Grow__Q26engine14VectorBase<Ul>FUlUll";
-    "Grow__Q26engine38VectorBase<Q26engine15ObjectReference>FUlUll" = "Grow__Q26engine14VectorBase<Ul>FUlUll";
+	"Grow__Q26engine13VectorBase<l>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+	"Grow__Q26engine37VectorBase<PQ26engine13ObjectFactory>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+	"Grow__Q26engine84VectorBase<PFPCQ26engine23CameraModifier_TemplatePQ26engine20CameraModifierValues_v>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+	"Grow__Q26engine75VectorBase<PFPCQ26engine14CameraModifierPQ26engine20CameraModifierValues_v>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "Grow__Q26engine37VectorBase<Q26engine14LocalisationId>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "Grow__Q26engine38VectorBase<Q26engine15ObjectReference>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     "__cl__Q36engine77Map<Q26engine15ObjectReference,Q26engine34Vector<Q26engine15ObjectReference>>6GetKeyCFRCQ26engine78Pair<Q26engine15ObjectReference,Q26engine34Vector<Q26engine15ObjectReference>>" = "__cl__Q36engine32Map<Ul,Q36engine4Path9Directory>6GetKeyCFRCQ26engine33Pair<Ul,Q36engine4Path9Directory>";
+    "Serialize__Q26engine23FontEffectList_TemplateFRQ26engine10SerializerUl" = "Serialize__Q26engine32AFXPostProcessComponent_TemplateFRQ26engine10SerializerUl";
+    "__cl__Q36engine25Map<Ul,Q26engine7String8>6GetKeyCFRCQ26engine26Pair<Ul,Q26engine7String8>" = "__cl__Q36engine32Map<Ul,Q36engine4Path9Directory>6GetKeyCFRCQ26engine33Pair<Ul,Q36engine4Path9Directory>";
+    "IsLess__Q26engine25Map<Ul,Q26engine7String8>CFRCUlPCQ26engine52TreeValueNode<Q26engine26Pair<Ul,Q26engine7String8>>" = "IsLess__Q26engine32Map<Ul,Q36engine4Path9Directory>CFRCUlPCQ26engine59TreeValueNode<Q26engine33Pair<Ul,Q36engine4Path9Directory>>";
+    "__mm__Q36engine25Map<Ul,Q26engine7String8>8IteratorFv" = "__mm__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorFv";
+    "__ml__Q36engine25Map<Ul,Q26engine7String8>8IteratorCFv" = "__ml__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorCFv";
+    "IsLess__Q26engine25Map<Ul,Q26engine7String8>CFRCUlRCUl" = "IsLess__Q26engine32Map<Ul,Q36engine4Path9Directory>CFRCUlRCUl";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

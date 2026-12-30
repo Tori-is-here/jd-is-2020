@@ -5,6 +5,7 @@
 #include "FileCache.h"
 #include "GameLog.h"
 #include "Memory.h"
+#include "UITextManager.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -479,7 +480,7 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
             return 0;
     }
 
-    g_engine.m_unkAC->Init();
+    g_engine.m_textManager->Init();
     g_engine.m_contextIcons->Init();
     GetUnk2F4()->Init();
     Unk1E4D50();

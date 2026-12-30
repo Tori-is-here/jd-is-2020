@@ -637,10 +637,7 @@ public:
 
 class FeedbackFXManager;
 
-class ObjectAC {
-public:
-    void Init();
-};
+class UITextManager;
 
 class ContextIconsManager;
 
@@ -1307,7 +1304,7 @@ struct Engine {
     Scheduler* m_scheduler;
     u8 m_unkA0[8];
     FeedbackFXManager* m_feedbackFX;
-    ObjectAC* m_unkAC;
+    UITextManager* m_textManager;
     ContextIconsManager* m_contextIcons;
     ObjectB4* m_unkB4;
     ObjectB8* m_unkB8;
