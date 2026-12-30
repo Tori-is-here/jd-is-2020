@@ -177,7 +177,7 @@ void FxBankComponent::Update(f32 time)
     {
         if (i->m_generator)
         {
-            s32 mode = i->m_generator->m_unk37C;
+            s32 mode = i->m_generator->m_parameters.m_unk1C8;
             if ((mode == 2 && i->m_state == State_Stopping) || (mode != 2 && !i->IsActive()))
             {
                 Remove(&*i);
@@ -210,7 +210,7 @@ void FxBankComponent::Draw(void* views)
             bbool isVisible = m_playing[i].m_generator->HasStarted();
             for (u32 j = 0; j < list.size() && !isVisible; ++j)
             {
-                isVisible |= list[j]->m_camera->IsVisible(Box(generator->m_area.GetBounds(), m_actor->GetDepth()));
+                isVisible |= list[j]->m_camera->IsVisible(Box(generator->m_parameters.GetBounds(), m_actor->GetDepth()));
             }
             if (!isVisible)
                 continue;
@@ -218,7 +218,7 @@ void FxBankComponent::Draw(void* views)
         color = generator->m_primitive.m_color;
         generator->m_primitive = m_parameters;
         generator->m_primitive.m_color = color;
-        generator->m_unkAB4 = m_unk30;
+        generator->m_parameters.m_unk900 = m_unk30;
         if (m_playing[i].m_usesAlpha)
             generator->m_alpha = m_alpha * m_playing[i].m_alpha;
         generator->m_color = m_parameters.m_color;
@@ -343,7 +343,7 @@ u32 FxBankComponent::Play(const StringId& name, const Settings& settings)
         playing.m_usesSpeed = settings.m_usesSpeed;
         playing.m_usesAngle = settings.m_usesAngle;
         playing.m_usesAlpha = settings.m_usesAlpha;
-        playing.m_generator->SetStartTime(settings.m_startTime);
+        playing.m_generator->m_parameters.SetStartTime(settings.m_startTime);
         playing.m_bone = settings.m_bone;
         playing.m_angleMode = settings.m_angleMode;
         RandomGenerator& random = RandomGenerator::Get();
@@ -500,13 +500,13 @@ void FxBankComponent::UpdatePlace(Playing* playing)
                 {
                     f32 offset = playing->m_descriptor->Get()->m_angle.m_radians;
                     f32 boneAngle = GetAngle(bone->m_xAxis);
-                    if (isFlipped && playing->m_generator->m_isFlipped)
+                    if (isFlipped && playing->m_generator->m_parameters.m_isFlipped)
                         angle = boneAngle + offset;
                     else
                         angle = boneAngle - offset;
                     playing->m_generator->m_startAngle = angle;
                 }
-                else if (playing->m_angleMode == ParticleGenerator::Mode_AtStart)
+                else if (playing->m_angleMode == ParticleParameters::Mode_AtStart)
                     angle = playing->m_generator->m_startAngle;
                 SetInput(StringId(0x22918533), bone->m_alpha);  // "BoneAlpha"
             }
@@ -521,28 +521,28 @@ void FxBankComponent::UpdatePlace(Playing* playing)
     if (playing->m_place != Place_PositionAndDepth)
         position.m_z = m_actor->GetDepth();
     if (playing->m_usesSpeed && m_phys)
-        playing->m_generator->m_speed = playing->m_descriptor->Get()->m_generator.GetParameters().m_speed * SquareRoot(GetSquaredLength(m_phys->GetVelocity()));
+        playing->m_generator->m_parameters.m_speed = playing->m_descriptor->Get()->m_generator.GetParameters().m_speed * SquareRoot(GetSquaredLength(m_phys->GetVelocity()));
     if (0.0f != playing->m_angle)
     {
         angle += playing->m_angle;
-        playing->m_generator->SetAngle(Angle(angle));
+        playing->m_generator->m_parameters.SetAngle(Angle(angle));
     }
     else if (playing->m_usesAngle)
-        playing->m_generator->SetAngle(Angle(angle));
+        playing->m_generator->m_parameters.SetAngle(Angle(angle));
     Vec3 direction = Vec3::c_xAxis;
     if (angle)
         SinCosFast(direction.m_x, direction.m_y, angle);
-    if (playing->m_generator->IsSet(playing->m_generator->m_angleMode))
+    if (playing->m_generator->IsSet(playing->m_generator->m_parameters.m_angleMode))
     {
         playing->m_generator->m_startAngle = angle;
         playing->m_generator->SetScale(m_actor->GetScale());
-        playing->m_generator->m_area.SetDirection(Vec3::c_xAxis);
+        playing->m_generator->m_parameters.SetDirection(Vec3::c_xAxis);
     }
-    else if (playing->m_generator->m_angleMode == ParticleGenerator::Mode_Never)
-        playing->m_generator->m_area.SetDirection(direction);
+    else if (playing->m_generator->m_parameters.m_angleMode == ParticleParameters::Mode_Never)
+        playing->m_generator->m_parameters.SetDirection(direction);
     playing->m_generator->SetFlipped(isFlipped);
-    Vec3 offset = playing->m_generator->m_area.Rotate(direction);
-    playing->m_generator->m_area.SetPosition(position + offset);
+    Vec3 offset = playing->m_generator->m_parameters.GetOffset(direction);
+    playing->m_generator->m_parameters.SetPosition(position + offset);
 }
 
 void FxBankComponent::UpdateInputs(Playing* playing, f32 time)
@@ -550,32 +550,32 @@ void FxBankComponent::UpdateInputs(Playing* playing, f32 time)
     const InputFunction& frequencyInput = playing->m_descriptor->Get()->m_frequencyInput;
     if (frequencyInput.IsUsed())
     {
-        f32 frequency = frequencyInput.Get(m_inputs, Invert(playing->m_generator->m_period), time);
-        playing->m_generator->m_period = frequency ? 1.0f / frequency : 0.0f;
+        f32 frequency = frequencyInput.Get(m_inputs, Invert(playing->m_generator->m_parameters.m_period), time);
+        playing->m_generator->m_parameters.m_period = frequency ? 1.0f / frequency : 0.0f;
     }
     const InputFunction& countInput = playing->m_descriptor->Get()->m_countInput;
     if (countInput.IsUsed())
-        playing->m_generator->m_area.m_count = u32(countInput.Get(m_inputs, playing->m_generator->m_area.m_count, time));
+        playing->m_generator->m_parameters.m_count = u32(countInput.Get(m_inputs, playing->m_generator->m_parameters.m_count, time));
     const InputFunction& unkB1C = playing->m_descriptor->Get()->m_unkB1C;
     if (unkB1C.IsUsed())
         playing->m_generator->m_unk18 = u32(unkB1C.Get(m_inputs, playing->m_generator->m_unk18, time));
     const InputFunction& speedInput = playing->m_descriptor->Get()->m_speedInput;
     if (speedInput.IsUsed())
-        playing->m_generator->m_speed = speedInput.Get(m_inputs, playing->m_generator->m_speed, time);
+        playing->m_generator->m_parameters.m_speed = speedInput.Get(m_inputs, playing->m_generator->m_parameters.m_speed, time);
     const InputFunction& unkB54 = playing->m_descriptor->Get()->m_unkB54;
     if (unkB54.IsUsed())
-        playing->m_generator->m_unk23C = unkB54.Get(m_inputs, playing->m_generator->m_unk23C, time);
+        playing->m_generator->m_parameters.m_unk88 = unkB54.Get(m_inputs, playing->m_generator->m_parameters.m_unk88, time);
     const InputFunction& unkB70 = playing->m_descriptor->Get()->m_unkB70;
     if (unkB70.IsUsed())
     {
-        f32 degrees = unkB70.Get(m_inputs, ToDegrees(playing->m_generator->m_unk26C), time);
-        playing->m_generator->m_unk26C = FromDegrees(degrees);
+        f32 degrees = unkB70.Get(m_inputs, ToDegrees(playing->m_generator->m_parameters.m_unkB8), time);
+        playing->m_generator->m_parameters.m_unkB8 = FromDegrees(degrees);
     }
     const InputFunction& unkB8C = playing->m_descriptor->Get()->m_unkB8C;
     if (unkB8C.IsUsed())
     {
-        f32 degrees = unkB8C.Get(m_inputs, ToDegrees(playing->m_generator->m_unk270), time);
-        playing->m_generator->m_unk270 = FromDegrees(degrees);
+        f32 degrees = unkB8C.Get(m_inputs, ToDegrees(playing->m_generator->m_parameters.m_unkBC), time);
+        playing->m_generator->m_parameters.m_unkBC = FromDegrees(degrees);
     }
     const InputFunction& alphaInput = playing->m_descriptor->Get()->m_alphaInput;
     if (alphaInput.IsUsed())
@@ -590,14 +590,14 @@ void FxBankComponent::UpdateInputs(Playing* playing, f32 time)
 void FxBankComponent::UpdateBounds(Playing* playing)
 {
     const ParticleGenerator* generator = playing->m_generator;
-    const ParticleGenerator::Area& area = generator->m_area;
+    const ParticleParameters& parameters = generator->m_parameters;
     if (generator->m_isInWorld)
-        m_actor->AddToBounds(area.GetBounds());
+        m_actor->AddToBounds(parameters.GetBounds());
     else
     {
-        Aabb bounds(MultiplyEach(area.GetBounds().GetMin(), m_actor->GetScale()));
-        bounds.Include(MultiplyEach(area.GetBounds().GetMax(), m_actor->GetScale()));
-        bounds.Move(area.GetPosition2());
+        Aabb bounds(MultiplyEach(parameters.GetBounds().GetMin(), m_actor->GetScale()));
+        bounds.Include(MultiplyEach(parameters.GetBounds().GetMax(), m_actor->GetScale()));
+        bounds.Move(parameters.GetPosition2());
         m_actor->AddToBounds(bounds);
     }
 }
@@ -623,7 +623,7 @@ void FxBankComponent::Playing::Reset()
     m_usesAlpha = 1;
     m_angle = 0.0f;
     m_bone = -1;
-    m_angleMode = ParticleGenerator::Mode_Never;
+    m_angleMode = ParticleParameters::Mode_Never;
     m_position = Vec3::c_zero;
     m_delay = 0.0f;
     m_name = StringId::c_invalid;

@@ -81,6 +81,8 @@ public:
         Flag_Sine = 0x8
     };
 
+    static const char* GetTypeName();
+
     InputFunction();
 
     bbool IsUsed() const { return m_input.IsValid(); }

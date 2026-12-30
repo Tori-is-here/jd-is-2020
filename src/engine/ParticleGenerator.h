@@ -92,33 +92,55 @@ struct ParticlePhase {
 struct ParticleParameters {
     static const u32 c_infinite = -1;
 
+    // When something is set
+    enum Mode {
+        Mode_Never,
+        Mode_Always,
+        Mode_AtStart
+    };
+
     ParticleParameters();
 
-    Aabb m_unk0;
+    // Where they go to, which is changed by m_angleOffset and m_angleRange
+    void SetDirection(const Vec3& x);
+    // The result of the direction as the x axis
+    Vec3 GetOffset(const Vec3& x) const
+    {
+        return Vec3(m_offset.m_x * x.m_x - m_offset.m_y * x.m_y, m_offset.m_x * x.m_y + m_offset.m_y * x.m_x, m_offset.m_z);
+    }
+    const Aabb& GetBounds() const { return m_bounds; }
+    const Vec3& GetPosition() const { return m_position; }
+    const Vec2& GetPosition2() const { return reinterpret_cast<const Vec2&>(m_position); }
+    void SetPosition(const Vec3& x) { m_position = x; }
+    void SetAngle(Angle x) { m_angle = x; }
+    // 1 if it is negative
+    void SetStartTime(f32 x) { m_startTime = x >= 0.0f ? x : 1.0f; }
+
+    Aabb m_bounds;
     Aabb m_unk10;
     Color m_unk20;
-    u32 m_unk30;
-    u32 m_count;  // of the particles that are made, or c_infinite
-    Vec3 m_unk38;
-    Vec3 m_unk44;
+    u32 m_capacity;  // how many there can be at the same time
+    u32 m_count;     // of the particles that are made, or c_infinite
+    Vec3 m_position;
+    Vec3 m_offset;  // of the position, before a rotation
     Vec2 m_unk50;
     f32 m_speed;
-    f32 m_unk5C;
-    f32 m_unk60;
-    Vec3 m_unk64;
+    f32 m_angleOffset;
+    f32 m_angleRange;
+    Vec3 m_direction;
     Vec3 m_unk70;
     Vec3 m_unk7C;
     f32 m_unk88;
     f32 m_unk8C;
-    f32 m_unk90;
+    f32 m_depth;
     u32 m_unk94;
-    f32 m_unk98;
+    f32 m_period;  // between two that are made
     f32 m_unk9C;
     u32 m_unkA0;
     u32 m_unkA4;
     u32 m_unkA8;
     u32 m_unkAC;
-    Angle m_unkB0;
+    Angle m_angle;
     Angle m_unkB4;
     Angle m_unkB8;
     Angle m_unkBC;
@@ -126,7 +148,7 @@ struct ParticleParameters {
     u32 m_unkC4;
     f32 m_unkC8;
     f32 m_unkCC;
-    f32 m_unkD0;
+    f32 m_startTime;
     Material m_material;
     u32 m_unk1C4;
     u32 m_unk1C8;
@@ -181,7 +203,7 @@ struct ParticleParameters {
     u32 m_unk8C8;
     Angle m_unk8CC;
     Angle m_unk8D0;
-    u32 m_unk8D4;
+    bbool m_isFlipped;
     u32 m_unk8D8;
     u32 m_unk8DC;
     u32 m_unk8E0;
@@ -193,7 +215,7 @@ struct ParticleParameters {
     u32 m_unk8F8;
     u32 m_unk8FC;
     u32 m_unk900;
-    u32 m_unk904;
+    Mode m_angleMode;
     u32 m_unk908;
     u32 m_unk90C;
     Vec2 m_unk910;
@@ -210,6 +232,8 @@ struct ParticleParameters {
 class ParticleGenerator_Template : public SharedTemplate {
 public:
     static const u32 c_id = 0x3F672664;
+
+    static const char* GetTypeName();
 
     ParticleGenerator_Template();
     virtual ~ParticleGenerator_Template();
@@ -246,66 +270,42 @@ private:
 // Makes particles and moves them
 class ParticleGenerator {
 public:
-    enum Mode {
-        Mode_Never,
-        Mode_Always,
-        Mode_AtStart
-    };
-
-    // Where the particles are made
-    class Area {
-    public:
-        void SetDirection(const Vec3& x);
-        // The result of the direction as the x axis
-        Vec3 Rotate(const Vec3& x) const
-        {
-            return Vec3(m_cos * x.m_x - m_sin * x.m_y, m_cos * x.m_y + m_sin * x.m_x, m_depth);
-        }
-        const Aabb& GetBounds() const { return m_bounds; }
-        const Vec3& GetPosition() const { return m_position; }
-        const Vec2& GetPosition2() const { return reinterpret_cast<const Vec2&>(m_position); }
-        void SetPosition(const Vec3& x) { m_position = x; }
-
-        Aabb m_bounds;
-        u8 m_unk10[0x24];
-        u32 m_count;
-        Vec3 m_position;
-        f32 m_cos;
-        f32 m_sin;
-        f32 m_depth;
-        u8 m_unk50[8];
-    };
-
     // Takes one that isn't used, whose index is given. It is NULL if there are
     // too many
     static ParticleGenerator* Create(s32& index);
     static void Release(ParticleGenerator* x, s32 index);
 
+    ParticleGenerator();
     ~ParticleGenerator();
 
     void SetTemplate(const ParticleGenerator_Template* x);
     void SetMaterial(const Material& x);
+    // How many particles there can be at the same time
+    void SetCapacity(u32 count);
+    // Finds the animations of the texture that the particles use
+    void InitAnimations();
+    void Reset();
     void Stop();
     void StopNow();
     void Update(f32 time, bbool isStopping);
     void Draw(ActorComponent* component, void* views);
     void SetFlipped(bbool x);
-    // 1 if it is negative
-    void SetStartTime(f32 x) { m_startTime = x >= 0.0f ? x : 1.0f; }
-    void SetAngle(Angle x) { m_angle = x; }
     void SetScale(const Vec2& x)
     {
         m_scale = x;
         m_scale = MultiplyEach(m_scale, m_unkC2C);
     }
     // Whether something with the mode is set in this frame
-    bbool IsSet(Mode mode) const { return mode == Mode_AtStart ? m_hasStarted == 0 : mode != Mode_Never; }
+    bbool IsSet(ParticleParameters::Mode mode) const
+    {
+        return mode == ParticleParameters::Mode_AtStart ? m_hasStarted == 0 : mode != ParticleParameters::Mode_Never;
+    }
 
     bbool HasStarted() const { return m_hasStarted != 0; }
     bbool IsActive() const
     {
         if (m_isRunning)
-            return m_hasStarted || m_madeCount < m_area.m_count;
+            return m_hasStarted || m_madeCount < m_parameters.m_count;
         return m_hasStarted != 0;
     }
     bbool IsInfinite() const { return m_template->GetParameters().m_count == ParticleParameters::c_infinite; }
@@ -320,28 +320,8 @@ public:
     u8 m_unk20[4];
     const ParticleGenerator_Template* m_template;
     u8 m_unk28[0x18C];
-    Area m_area;
-    f32 m_speed;
-    u8 m_unk210[0x2C];
-    f32 m_unk23C;
-    u8 m_unk240[0xC];
-    f32 m_period;
-    u8 m_unk250[0x14];
-    Angle m_angle;
-    u8 m_unk268[4];
-    Angle m_unk26C;
-    Angle m_unk270;
-    u8 m_unk274[0x10];
-    f32 m_startTime;
-    Material m_material;
-    u8 m_unk378[4];
-    s32 m_unk37C;
-    u8 m_unk380[0x708];
-    bbool m_isFlipped;
-    u8 m_unkA8C[0x28];
-    s32 m_unkAB4;
-    Mode m_angleMode;
-    u8 m_unkABC[0x38];
+    ParticleParameters m_parameters;
+    u8 m_unkAEC[8];
     bbool m_isInWorld;
     u8 m_unkAF8[4];
     f32 m_time;

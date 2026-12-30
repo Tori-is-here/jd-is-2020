@@ -2108,6 +2108,11 @@ engine/MusicTrackComponent.cpp:
 	.data       start:0x806FDAB0 end:0x806FDB98
 	.sdata      start:0x8072B0F0 end:0x8072B0F8
 
+engine/ParticleGeneratorComponent.cpp:
+	.text       start:0x801B6C08 end:0x801B849C
+	.data       start:0x806FDB98 end:0x806FDC70
+	.sdata2     start:0x8072E360 end:0x8072E378
+
 engine/CurveParams.cpp:
 	.text       start:0x803A088C end:0x803A130C
 	.data       start:0x80703B40 end:0x80703B88

@@ -36,7 +36,7 @@ public:
     // How to show an effect
     struct Settings {
         u32 m_bone;                           // or -1
-        ParticleGenerator::Mode m_angleMode;  // for the angle of the bone
+        ParticleParameters::Mode m_angleMode;  // for the angle of the bone
         bbool m_isAtFoot;
         bbool m_usesSpeed;
         bbool m_usesAngle;
@@ -96,7 +96,7 @@ private:
         bbool m_usesAlpha;
         f32 m_angle;
         u32 m_bone;
-        ParticleGenerator::Mode m_angleMode;
+        ParticleParameters::Mode m_angleMode;
         Vec3 m_position;
         f32 m_delay;  // that is left
         StringId m_name;

@@ -113,6 +113,12 @@ private:
     bbool m_start;
 };
 
+// Removes the particles of something
+class EventUnk42BB4EF3 : public GameEvent {
+public:
+    static const u32 c_id = 0x42BB4EF3;
+};
+
 class EventUnk72A2AA9D : public GameEvent {
 public:
     static const u32 c_id = 0x72A2AA9D;

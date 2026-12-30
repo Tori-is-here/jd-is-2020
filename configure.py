@@ -1113,6 +1113,7 @@ config.libs = [
             Object(Matching, "engine/CameraSettingsComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/MusicControllerComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/MusicTrackComponent.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/ParticleGeneratorComponent.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/ClearColorComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FogBoxComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FxBankComponent.cpp", cflags=cflags_engine_core),
