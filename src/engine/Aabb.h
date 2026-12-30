@@ -43,6 +43,12 @@ public:
             return 0;
         return 1;
     }
+    // Puts the center at 0
+    void SetSize(const Vec2& half)
+    {
+        m_max = half;
+        m_min.Store(Negate(half.Load()));
+    }
     f32 GetWidth() const { return m_max.m_x - m_min.m_x; }
     f32 GetHeight() const { return m_max.m_y - m_min.m_y; }
     bbool IsValid() const { return m_min.m_x <= m_max.m_x && m_min.m_y <= m_max.m_y; }
@@ -58,6 +64,13 @@ public:
         m_min = m_min * x;
         m_max = m_max * x;
         Set(m_min, m_max);
+    }
+    // The same as Scale, but compiled in another way
+    void Stretch(const Vec2& x)
+    {
+        m_min.Store(Multiply2(m_min.Load(), x.Load()));
+        m_max.Store(Multiply2(m_max.Load(), x.Load()));
+        Sort();
     }
     void ScaleAroundCenter(const Vec2& x)
     {

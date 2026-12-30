@@ -95,6 +95,7 @@ public:
     bbool IsLoaded() const { return m_unk8_7; }
     bbool IsEnabled() const { return m_enabled; }
     const Vec3& GetPosition() const { return m_position; }
+    const Vec2& GetPosition2() const { return reinterpret_cast<const Vec2&>(m_position); }
     f32 GetDepth() const { return m_position.m_z; }
     f32 GetAngle() const { return m_angle; }
     const Vec2& GetScale() const { return m_scale; }
@@ -104,6 +105,12 @@ public:
     bbool HaveBoundsChanged() const { return m_boundsChanged; }
     const String8& GetName() const { return m_name; }
     const Box& GetBounds() const { return m_bounds; }
+    // Without the depth
+    Aabb GetFlatBounds() const
+    {
+        return Aabb(reinterpret_cast<const Vec2&>(m_bounds.GetMin()), reinterpret_cast<const Vec2&>(m_bounds.GetMax()));
+    }
+    ActorTemplate* GetTemplate() const { return m_template; }
     ResourceSet* GetResources() { return &m_resources; }
     SceneTransform* GetScenePlace() const;
     Scene* GetScene() const { return m_scene; }

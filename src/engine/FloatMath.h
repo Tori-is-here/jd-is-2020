@@ -10,6 +10,7 @@ typedef __vec2x32float__ FloatPair;  // two numbers in one register
 struct Vec2;
 
 struct Angle {
+    Angle() : m_radians(0.0f) {}
     explicit Angle(f32 radians) : m_radians(radians) {}
 
     static const Angle c_zero;

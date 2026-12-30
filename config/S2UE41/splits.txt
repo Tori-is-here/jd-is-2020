@@ -2025,6 +2025,12 @@ engine/CameraControllerManager.cpp:
 	.sdata2     start:0x8072E190 end:0x8072E1B8
 	.bss        start:0x807A2C58 end:0x807A2C70
 
+engine/CameraModifierComponent.cpp:
+	.text       start:0x8017D360 end:0x8017F3F0
+	.data       start:0x806FCD28 end:0x806FCDF8
+	.sdata      start:0x8072B088 end:0x8072B0A0
+	.sdata2     start:0x8072E1B8 end:0x8072E208
+
 engine/CameraShakeConfig.cpp:
 	.text       start:0x8017F3F0 end:0x80180E8C
 	.data       start:0x806FCDF8 end:0x806FCE48
@@ -2034,6 +2040,10 @@ engine/FixedCameraComponent.cpp:
 	.text       start:0x80180E8C end:0x801814E8
 	.data       start:0x806FCE48 end:0x806FCF48
 	.sdata2     start:0x8072E228 end:0x8072E230
+
+engine/CameraModifier.cpp:
+	.text       start:0x801814FC end:0x80183038
+	.sdata2     start:0x8072E230 end:0x8072E238
 
 engine/CameraGraphicComponent.cpp:
 	.text       start:0x80183038 end:0x80183700
