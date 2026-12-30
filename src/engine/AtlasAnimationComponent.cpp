@@ -1,6 +1,7 @@
 #include "AtlasAnimationComponent.h"
 
 #include "Actor.h"
+#include "Scene.h"
 #include "Serializer.h"
 #include "Transform2.h"
 
@@ -42,7 +43,7 @@ void AtlasAnimationComponent::Draw(void* view)
     parameters.m_color.m_a = parameters.m_color.m_a * alpha;
     m_quads.SetParameters(parameters);
     m_quads.Add(m_frame, m_corners[0], m_corners[1], m_corners[2], m_corners[3], 0xFFFFFFFF, 0.0f);
-    World* world = m_actor->GetScene()->m_world;
+    RenderWorld* world = m_actor->GetScene()->GetRenderWorld();
     m_quads.Draw(view, m_actor->GetDepth(), m_actor->GetHandle(), world);
 }
 

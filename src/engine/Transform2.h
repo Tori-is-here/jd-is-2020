@@ -152,7 +152,7 @@ inline Transform2 Transform2::Transform(const Transform2& x) const
 
 inline Vec3 Transform2::InverseTransform(const Vec3& x) const
 {
-    Vec2 v = reinterpret_cast<const Vec2&>(x) - m_position;
+    Vec2 v = SubtractEach(reinterpret_cast<const Vec2&>(x), m_position);
     f32 xSquared = GetSquaredLength(m_xAxis);
     f32 ySquared = GetSquaredLength(m_yAxis);
     f32 b = Dot(v, m_yAxis) / ySquared;

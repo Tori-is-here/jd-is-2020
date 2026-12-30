@@ -2,6 +2,7 @@
 
 #include "Actor.h"
 #include "Engine.h"
+#include "Scene.h"
 #include "SceneData.h"
 #include "Serializer.h"
 
@@ -84,7 +85,7 @@ void PleoTextureGraphicComponent::Register()
     {
         if (GetTemplate()->m_usesSceneChannel)
         {
-            m_scene = m_actor->GetScenePlace()->GetFirstPart()->m_id;
+            m_scene = m_actor->GetWorld()->GetFirstScene()->GetHandle().GetValue();
             m_channelFlag = GetChannelFlag();
             if (!Singleton<SceneDataManager>::s_instance->GetChannelUser(u32(m_scene), m_channelFlag))
                 Singleton<SceneDataManager>::s_instance->SetChannelUser(u32(m_scene), m_channelFlag, this);

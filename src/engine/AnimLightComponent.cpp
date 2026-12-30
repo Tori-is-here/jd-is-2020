@@ -2,6 +2,7 @@
 
 #include "Actor.h"
 #include "Engine.h"
+#include "Scene.h"
 #include "Serializer.h"
 
 namespace engine {
@@ -599,9 +600,9 @@ void AnimLightComponent::Draw(void* view)
         DrawLayer(view, 1, depth + GetTemplate()->m_frontDepth);
     }
     else if (m_unk38)
-        GetGfx()->m_worlds.Unk2AFC4C(view, mesh, GetTemplate()->GetFrontDepth() + m_actor->GetDepth(), m_actor->GetHandle(), m_actor->GetScene()->m_world);
+        GetGfx()->m_worlds.Unk2AFC4C(view, mesh, GetTemplate()->GetFrontDepth() + m_actor->GetDepth(), m_actor->GetHandle(), m_actor->GetScene()->GetRenderWorld());
     else
-        GetGfx()->m_worlds.AddMesh(view, mesh, GetTemplate()->GetFrontDepth() + m_actor->GetDepth(), m_actor->GetHandle(), m_actor->GetScene()->m_world);
+        GetGfx()->m_worlds.AddMesh(view, mesh, GetTemplate()->GetFrontDepth() + m_actor->GetDepth(), m_actor->GetHandle(), m_actor->GetScene()->GetRenderWorld());
 }
 
 void AnimLightComponent::DrawLayer(void* view, u32 index, f32 depth)
@@ -612,7 +613,7 @@ void AnimLightComponent::DrawLayer(void* view, u32 index, f32 depth)
         m_layers[index] = new (MemoryId_Animation) AnimationMeshLayer(m_mesh, index);
         m_layers[index]->SetFlags(m_mesh->GetFlags());
     }
-    GetGfx()->m_worlds.AddMesh(view, m_layers[index], depth, m_actor->GetHandle(), m_actor->GetScene()->m_world);
+    GetGfx()->m_worlds.AddMesh(view, m_layers[index], depth, m_actor->GetHandle(), m_actor->GetScene()->GetRenderWorld());
 }
 
 void AnimLightComponent::Unk88()

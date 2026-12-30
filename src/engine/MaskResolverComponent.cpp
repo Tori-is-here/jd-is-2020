@@ -3,6 +3,7 @@
 #include "Aabb.h"
 #include "Actor.h"
 #include "Engine.h"
+#include "Scene.h"
 #include "Serializer.h"
 
 namespace engine {
@@ -60,7 +61,7 @@ void MaskResolverComponent::Draw(void* views)
     m_resolver.SetBackLightInverted(m_isBackLightInverted);
     m_resolver.SetBlurSize(m_blurSize);
     m_resolver.SetBlurQuality(m_blurQuality);
-    World* world = m_actor->GetScene()->m_world;
+    RenderWorld* world = m_actor->GetScene()->GetRenderWorld();
     GetGfx()->m_worlds.AddMesh(views, &m_resolver, m_actor->GetDepth(), m_actor->GetHandle(), world);
 }
 

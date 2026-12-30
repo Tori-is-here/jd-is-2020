@@ -4,7 +4,9 @@
 #include "LinkComponent.h"
 #include "ResourceManager.h"
 #include "ObjectStates.h"
+#include "Scene.h"
 #include "Serializer.h"
+#include "SubSceneActor.h"
 #include "Thread.h"
 
 namespace engine {
@@ -849,7 +851,7 @@ Vec3 Actor::GetInitialScenePosition(bbool inScene) const
         f32 depth = initial.m_z;
         if (m_scene)
         {
-            Pickable* holder = m_scene->m_holder;
+            Pickable* holder = m_scene->GetHolder();
             if (holder)
             {
                 Vec3 origin = holder->GetPosition();
@@ -863,14 +865,14 @@ Vec3 Actor::GetInitialScenePosition(bbool inScene) const
             }
             else
             {
-                const SceneTransform* transform = m_scene->m_transform;
-                f32 angle = transform->m_angle;
-                if (transform->m_flip)
+                const World* world = m_scene->GetWorld();
+                f32 angle = world->GetAngle();
+                if (world->IsFlipped())
                     position.m_x = -position.m_x;
-                position.m_x *= transform->m_scale.m_x;
-                position.m_y *= transform->m_scale.m_y;
-                position = Rotate(position, GetDirection(angle)) + reinterpret_cast<const Vec2&>(transform->m_position);
-                depth += transform->m_position.m_z;
+                position.m_x *= world->GetScale().m_x;
+                position.m_y *= world->GetScale().m_y;
+                position = Rotate(position, GetDirection(angle)) + reinterpret_cast<const Vec2&>(world->GetPosition());
+                depth += world->GetPosition().m_z;
             }
         }
         return Vec3(position.m_x, position.m_y, depth);
@@ -944,17 +946,17 @@ f32 Actor::GetInitialSceneAngle(bbool inScene) const
         f32 angle = m_initialAngle;
         if (m_scene)
         {
-            Pickable* holder = m_scene->m_holder;
+            Pickable* holder = m_scene->GetHolder();
             if (holder)
             {
                 if (holder->IsFlipped())
                     angle = -angle;
                 return angle + holder->GetAngle();
             }
-            const SceneTransform* transform = m_scene->m_transform;
-            if (transform->m_flip)
+            const World* world = m_scene->GetWorld();
+            if (world->IsFlipped())
                 angle = -angle;
-            angle += transform->m_angle;
+            angle += world->GetAngle();
         }
         return angle;
     }
@@ -969,7 +971,7 @@ f32 Actor::GetInitialSceneAngle(bbool inScene) const
                 return angle;
         }
     }
-    return GetSceneAngle();
+    return Pickable::GetInitialSceneAngle();
 }
 
 Vec3 Actor::GetInitialLocalPosition() const
@@ -1066,8 +1068,8 @@ void Actor::GetSceneTransform(Vec3& position, f32& angle, bbool& flip, Vec2& sca
                 flip = m_initialFlip;
                 if (m_scene)
                 {
-                    const Pickable* holder = m_scene->m_holder;
-                    const SceneTransform* transform = m_scene->m_transform;
+                    const Pickable* holder = m_scene->GetHolder();
+                    const World* world = m_scene->GetWorld();
                     if (holder)
                     {
                         Vec3 holderPosition;
@@ -1079,11 +1081,11 @@ void Actor::GetSceneTransform(Vec3& position, f32& angle, bbool& flip, Vec2& sca
                             flip = !flip;
                         scale = scale * holderScale;
                     }
-                    else if (transform)
+                    else if (world)
                     {
-                        if (transform->m_flip)
+                        if (world->IsFlipped())
                             flip = !flip;
-                        scale = scale * transform->m_scale;
+                        scale = scale * world->GetScale();
                     }
                 }
                 return;

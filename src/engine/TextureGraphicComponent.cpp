@@ -2,6 +2,7 @@
 
 #include "Actor.h"
 #include "Engine.h"
+#include "Scene.h"
 #include "Serializer.h"
 #include "Texture.h"
 
@@ -144,10 +145,10 @@ void TextureGraphicComponent::Draw(void* views)
     {
         if (m_unk38)
             GetGfx()->m_worlds.Unk2AFC4C(views, &m_quad, m_actor->GetPosition().m_z + GetTemplate()->GetDepth(), ObjectReference::c_none,
-                                         m_actor->GetScene()->m_world);
+                                         m_actor->GetScene()->GetRenderWorld());
         else
             GetGfx()->m_worlds.AddMesh(views, &m_quad, m_actor->GetPosition().m_z + GetTemplate()->GetDepth(), m_actor->GetHandle(),
-                                       m_actor->GetScene()->m_world);
+                                       m_actor->GetScene()->GetRenderWorld());
     }
 }
 

@@ -3,6 +3,7 @@
 #include "Actor.h"
 #include "Engine.h"
 #include "Matrix44.h"
+#include "Scene.h"
 #include "Serializer.h"
 #include "SystemAdapter.h"
 #include "Triangulate.h"
@@ -446,7 +447,7 @@ void MaterialGraphicComponent::Draw(void* views)
     if (m_isVisible && m_alpha > 1.0f / 255.0f)
     {
         if (m_unk38)
-            GetGfx()->m_worlds.Unk2AFC4C(views, &m_mesh, m_actor->GetDepth(), ObjectReference::c_none, m_actor->GetScene()->m_world);
+            GetGfx()->m_worlds.Unk2AFC4C(views, &m_mesh, m_actor->GetDepth(), ObjectReference::c_none, m_actor->GetScene()->GetRenderWorld());
         else
         {
             Vector<View*>& all = *static_cast<Vector<View*>*>(views);
@@ -455,7 +456,7 @@ void MaterialGraphicComponent::Draw(void* views)
                 if (m_mesh.IsVisible(*i))
                     s_visibleViews.push_back(*i);
             }
-            GetGfx()->m_worlds.AddMesh(&s_visibleViews, &m_mesh, m_actor->GetDepth(), m_actor->GetHandle(), m_actor->GetScene()->m_world);
+            GetGfx()->m_worlds.AddMesh(&s_visibleViews, &m_mesh, m_actor->GetDepth(), m_actor->GetHandle(), m_actor->GetScene()->GetRenderWorld());
             s_visibleViews.clear();
         }
     }

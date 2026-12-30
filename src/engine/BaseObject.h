@@ -12,6 +12,8 @@ public:
     static const u32 c_id = 0xBFC64EFB;
 
     enum Type {
+        Type_Actor = 4,
+        Type_Scene = 6,
         Type_Unknown = 9
     };
 
@@ -25,7 +27,7 @@ public:
     virtual void Serialize(Serializer& serializer, u32 flags);
     virtual void* Create() const;
     virtual void SerializeMembers(Serializer& serializer, u32 flags) {}
-    virtual u32 GetType() const { return Type_Unknown; }
+    virtual Type GetType() const { return Type_Unknown; }
 
     const Handle& GetHandle() const { return m_handle; }
 

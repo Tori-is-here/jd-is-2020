@@ -1,6 +1,7 @@
 #include "MusicTrackComponent.h"
 
 #include "Actor.h"
+#include "Scene.h"
 #include "SceneData.h"
 #include "Serializer.h"
 
@@ -47,7 +48,7 @@ void MusicTrackComponent::SerializeMembers(Serializer& serializer, u32 flags)
 
 void MusicTrackComponent::Start()
 {
-    m_scene = m_actor->GetScenePlace()->GetFirstPart()->m_id;
+    m_scene = m_actor->GetWorld()->GetFirstScene()->GetHandle().GetValue();
     Singleton<SceneDataManager>::s_instance->Add<MusicTrackData>(u32(m_scene), GetTemplate()->GetData());
 }
 

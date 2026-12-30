@@ -70,12 +70,14 @@ public:
     Actor();
     virtual ~Actor();
 
-    virtual bbool IsClass(u32 id) const
+    static bbool IsClassId(u32 id)
     {
         if (id == c_id)
             return 1;
         return Pickable::IsClassId(id);
     }
+
+    virtual bbool IsClass(u32 id) const { return IsClassId(id); }
     virtual u32 GetClassId() const { return c_id; }
     virtual void Serialize(Serializer& serializer, u32 flags);
     virtual void* Create() const { return NewObject<Actor>(); }
@@ -153,7 +155,7 @@ public:
         return NULL;
     }
 
-private:
+protected:
     class Pool;
 
     void UpdateTemplatePath();

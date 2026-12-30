@@ -1,6 +1,7 @@
 #include "AFXPostProcessComponent.h"
 
 #include "Actor.h"
+#include "Scene.h"
 #include "Serializer.h"
 
 namespace engine {
@@ -82,7 +83,7 @@ void AFXPostProcessComponent::Update(f32 time)
 void AFXPostProcessComponent::Draw(void* unk)
 {
     if (m_isVisible)
-        GetGfx()->m_worlds.AddPostProcess(unk, m_parameters, m_actor->GetDepth(), ObjectReference::c_none, m_actor->GetScene()->m_world);
+        GetGfx()->m_worlds.AddPostProcess(unk, m_parameters, m_actor->GetDepth(), ObjectReference::c_none, m_actor->GetScene()->GetRenderWorld());
 }
 
 void AFXPostProcessComponent::Load(u32 mode)

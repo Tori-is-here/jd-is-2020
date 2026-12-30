@@ -80,16 +80,26 @@ class EventTeleport : public GameEvent {
 public:
     static const u32 c_id = 0x4017E956;
 
+    virtual bbool IsClass(u32 id) const;
+    virtual u32 GetClassId() const;
+
     bbool HasTransform() const { return m_hasTransform; }
     const Vec3& GetPosition() const { return m_position; }
     f32 GetAngle() const { return m_angle; }
     bbool IsReset() const { return m_reset; }
+    void SetPlace(const Vec3& position, f32 angle)
+    {
+        m_position = position;
+        m_angle = angle;
+    }
 
 private:
     bbool m_hasTransform;
     Vec3 m_position;
     f32 m_angle;
     bbool m_reset;
+    u32 m_unk28;
+    u32 m_unk2C;
 };
 
 class EventReset : public GameEvent {

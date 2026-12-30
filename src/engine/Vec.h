@@ -135,6 +135,20 @@ inline Vec2 operator-(const Vec2& a, const Vec2& b)
     FloatPair x = a.Load(), y = b.Load();
     return Subtract(x, y);
 }
+// The same as the operator, but compiled in another way
+inline Vec2 SubtractEach(const Vec2& a, const Vec2& b)
+{
+    register const f32* from = &a.m_x;
+    register const f32* with = &b.m_x;
+    register FloatPair x, y;
+    asm
+    {
+        psq_l x, 0(from), 0, 0
+        psq_l y, 0(with), 0, 0
+        ps_sub y, x, y
+    }
+    return y;
+}
 inline Vec2 operator*(const Vec2& a, f32 b) { return Multiply(a.Load(), b); }
 inline Vec2 operator*(f32 a, const Vec2& b) { return Multiply(b.Load(), a); }
 // The same as the operator, but compiled in another way
@@ -218,15 +232,15 @@ inline Vec2 Rotate(const Vec2& x, const Vec2& direction)
 {
     register const f32* from = &x.m_x;
     register const f32* by = &direction.m_x;
-    register FloatPair d, normal, a, result;
+    register FloatPair d, normal, a, sum, result;
     asm
     {
         psq_l a, 0(from), 0, 0
         psq_l d, 0(by), 0, 0
         ps_neg normal, d
-        ps_muls0 result, d, a
+        ps_muls0 sum, d, a
         ps_merge10 normal, normal, d
-        ps_madds1 result, normal, a, result
+        ps_madds1 result, normal, a, sum
     }
     return result;
 }
@@ -404,6 +418,7 @@ struct Vec3 {
     Vec3 operator+(const Vec3& x) const { return Vec3(m_x + x.m_x, m_y + x.m_y, m_z + x.m_z); }
     Vec3 operator-(const Vec3& x) const { return Vec3(m_x - x.m_x, m_y - x.m_y, m_z - x.m_z); }
     Vec3 operator-() const { return Vec3(-m_x, -m_y, -m_z); }
+    bbool operator==(const Vec3& x) const { return m_x == x.m_x && m_y == x.m_y && m_z == x.m_z; }
     // The same as !=, but compiled in another way
     bbool Differs(const Vec3& x) const { return m_x != x.m_x || m_y != x.m_y || m_z != x.m_z; }
     bbool operator!=(const Vec3& x) const

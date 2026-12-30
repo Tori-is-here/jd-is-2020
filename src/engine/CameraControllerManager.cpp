@@ -4,6 +4,7 @@
 #include "Engine.h"
 #include "LinkComponent.h"
 #include "ResourceManager.h"
+#include "Scene.h"
 
 #include <float.h>
 #include <math.h>
@@ -639,8 +640,8 @@ bbool CameraControllerManager::IsActive(CameraController* controller)
     Actor* actor = controller->GetActor();
     if (actor)
     {
-        Pickable::SceneTransform* scene = actor->GetScenePlace();
-        if (scene && scene->m_isActive)
+        World* world = actor->GetWorld();
+        if (world && world->IsActive())
             return 1;
     }
     return 0;
@@ -677,8 +678,8 @@ void CameraControllerManager::UpdateSubjects()
                     m_activeSubjects.Add(subject);
                 else
                 {
-                    Pickable::SceneTransform* scene = pickable->GetScenePlace();
-                    if (scene && scene->m_isActive)
+                    World* world = pickable->GetWorld();
+                    if (world && world->IsActive())
                         m_activeSubjects.Add(subject);
                 }
             }

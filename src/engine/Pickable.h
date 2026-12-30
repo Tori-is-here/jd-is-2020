@@ -16,6 +16,8 @@ class ActorTemplate;
 class Cell;
 class GameEvent;
 class ObjectPath;
+class Scene;
+class World;
 
 // An object of a scene that can be picked in the editor
 class Pickable : public BaseObject {
@@ -28,37 +30,6 @@ public:
             return 1;
         return id == BaseObject::c_id;
     }
-
-    // The place of everything in a scene
-    struct SceneTransform {
-        u8 m_unk0[0x2C];
-        u32 m_isActive : 1;
-        u32 m_unk2C_1 : 5;
-        u32 m_flip : 1;
-        u32 m_unk2C_7 : 25;
-        struct Part {
-            u32 m_unk0;
-            u32 m_id;
-        };
-        const Part* GetFirstPart() const;
-
-        Part** m_parts;
-        u32 m_partCount;
-        u8 m_unk38[0xC];
-        Vec3 m_position;
-        f32 m_angle;
-        Vec2 m_scale;
-    };
-
-    class Scene {
-    public:
-        u8 m_unk0[0xB4];
-        SceneTransform* m_transform;
-        u8 m_unkB8[0x10];
-        Pickable* m_holder;  // the object that the scene is part of
-        u8 m_unkCC[0x40];
-        World* m_world;
-    };
 
     struct ResourceSet {
         ResourceSet();
@@ -94,10 +65,10 @@ public:
     virtual void Unk68() {}
     virtual void Unk6C();
     virtual void Unk70() {}
-    virtual void Unk74() {}
-    virtual void OnDepthChanged(f32 depth) {}
-    virtual void Unk7C() {}
-    virtual void OnScaleChanged(const Vec2& scale) {}
+    virtual void OnMoved(const Vec3& from) {}
+    virtual void OnDepthChanged(f32 from) {}
+    virtual void OnTurned(f32 from) {}
+    virtual void OnScaleChanged(const Vec2& from) {}
     virtual void Unk84() {}
     virtual void LoadTemplate() = 0;
 
@@ -108,6 +79,7 @@ public:
     const Vec2& GetPosition2() const { return reinterpret_cast<const Vec2&>(m_position); }
     f32 GetDepth() const { return m_position.m_z; }
     f32 GetAngle() const { return m_angle; }
+    f32 GetInitialAngle() const { return m_initialAngle; }
     const Vec2& GetScale() const { return m_scale; }
     bbool IsFlipped() const { return m_flip; }
     void Disable() { m_enabled = 0; }
@@ -123,7 +95,7 @@ public:
     }
     ActorTemplate* GetTemplate() const { return m_template; }
     ResourceSet* GetResources() { return &m_resources; }
-    SceneTransform* GetScenePlace() const;
+    World* GetWorld() const;
     Scene* GetScene() const { return m_scene; }
     Cell* GetCell() const { return m_cell; }
 
@@ -143,13 +115,19 @@ public:
     void SetInitialPosition(const Vec3& x);
     // From a position that is relative to this object
     void ToWorld(Vec3& x) const;
+    void ToWorld(Vec2& x) const;
+    void ToLocal(Vec2& x) const;
     void SetPosition(const Vec3& x, bbool unk1, bbool unk2, bbool unk3);
     void SetAngle(f32 x, bbool unk1, bbool unk2);
     void MoveTo(const Vec3& x);
+    void MoveTo(const Vec2& x);
     void TurnTo(f32 x);
     void UpdateTransform();
+    void Unk318550();
+    void Unk3185A8();
     Vec3 GetInitialScenePosition() const;
     Vec3 GetScenePosition() const;
+    f32 GetInitialSceneAngle() const;
     f32 GetSceneAngle() const;
     void SetScenePosition(const Vec3& x);
     void SetScenePosition(const Vec2& x);

@@ -2,6 +2,7 @@
 
 #include "Actor.h"
 #include "Engine.h"
+#include "Scene.h"
 #include "Serializer.h"
 
 namespace engine {
@@ -305,7 +306,7 @@ void GraphicComponent::DrawShadow(void* view)
         {
             CopyMemory(data, m_shadow->m_vertices, vertexCount * sizeof(MeshVertex));
             GetGfx()->m_buffers.Unlock(buffer);
-            GetGfx()->m_worlds.AddMesh(view, mesh, m_actor->GetDepth() - 0.01f + GetTemplate()->m_shadowOffset.m_z, m_actor->GetHandle(), m_actor->GetScene()->m_world);
+            GetGfx()->m_worlds.AddMesh(view, mesh, m_actor->GetDepth() - 0.01f + GetTemplate()->m_shadowOffset.m_z, m_actor->GetHandle(), m_actor->GetScene()->GetRenderWorld());
         }
     }
 }

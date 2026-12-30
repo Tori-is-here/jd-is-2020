@@ -4,6 +4,7 @@
 #include "Engine.h"
 #include "PathVector.h"
 #include "Quaternion.h"
+#include "Scene.h"
 #include "Serializer.h"
 #include "Texture.h"
 
@@ -440,7 +441,7 @@ void Mesh3DComponent::DrawMesh(void* views, const TextureReference& model, Skinn
         mesh.m_mesh.SetParameters(parameters);
         static_cast<ModelData*>(resource->GetModelData())->UpdateMesh(mesh.m_mesh, 0.0f, m_hasMatrices ? &m_matrices : NULL);
         mesh.m_matrices.clear();
-        GetGfx()->m_worlds.AddMesh(views, &mesh, m_actor->GetDepth(), m_actor->GetHandle(), m_actor->GetScene()->m_world);
+        GetGfx()->m_worlds.AddMesh(views, &mesh, m_actor->GetDepth(), m_actor->GetHandle(), m_actor->GetScene()->GetRenderWorld());
     }
 }
 
@@ -486,7 +487,7 @@ void Mesh3DComponent::GetInitialTransform(Matrix44& result) const
     scale.GetX() = GetActor()->GetInitialSceneScale().GetX();
     scale.GetY() = GetActor()->GetInitialSceneScale().GetY();
     scale.GetZ() = m_depthScale ? m_depthScale : scale.GetX();
-    result.SetRotationZ(GetActor()->GetSceneAngle());
+    result.SetRotationZ(GetActor()->Pickable::GetInitialSceneAngle());
     result.Scale(scale);
     result.SetPosition(GetActor()->Pickable::GetInitialScenePosition());
 }

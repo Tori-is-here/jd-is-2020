@@ -4,6 +4,7 @@
 #include "Engine.h"
 #include "GameEvent.h"
 #include "ResourceKey.h"
+#include "Scene.h"
 #include "SceneData.h"
 #include "Serializer.h"
 #include "Texture.h"
@@ -81,7 +82,7 @@ void PleoComponent::Unload()
 
 void PleoComponent::Start()
 {
-    m_scene = m_actor->GetScenePlace()->GetFirstPart()->m_id;
+    m_scene = m_actor->GetWorld()->GetFirstScene()->GetHandle().GetValue();
     m_isPlayWanted = GetTemplate()->m_playsAtStart;
     m_clock = new (MemoryId_Video) VideoClock;
     if (GetTemplate()->m_filePath.IsDefault())

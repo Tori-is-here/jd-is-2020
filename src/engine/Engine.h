@@ -286,15 +286,15 @@ u32 GetViewMask(const Vector<View*>& views);
 class ObjectReference;
 class PostProcessParameters;
 class Primitive;
-class World;
+class RenderWorld;
 
 class WorldList {
 public:
     void* GetActive();
     // Changes the picture in the views after what is at the depth
-    void AddPostProcess(void* views, PostProcessParameters* parameters, f32 depth, const ObjectReference& object, World* world);
-    void AddMesh(void* views, Primitive* primitive, f32 depth, const ObjectReference& object, World* world);
-    void Unk2AFC4C(void* views, Primitive* primitive, f32 depth, const ObjectReference& object, World* world);
+    void AddPostProcess(void* views, PostProcessParameters* parameters, f32 depth, const ObjectReference& object, RenderWorld* world);
+    void AddMesh(void* views, Primitive* primitive, f32 depth, const ObjectReference& object, RenderWorld* world);
+    void Unk2AFC4C(void* views, Primitive* primitive, f32 depth, const ObjectReference& object, RenderWorld* world);
     void Shutdown();
 
     u32 m_unk0;
@@ -1235,10 +1235,24 @@ public:
 // Objects are updated and drawn after the ones that their cells are in
 class Cell {
 public:
+    static const u32 c_allViews = 0xFFFFFFFF;
+
+    // The views that show the object, one bit for each
+    u32 GetViews() const { return m_views; }
+    void SetViews(u32 x)
+    {
+        if (m_views != x)
+        {
+            m_views = x;
+            m_unk4 = 0;
+        }
+    }
     Cell* GetParent() const { return m_parent; }
 
 private:
-    u8 m_unk0[0x18];
+    u32 m_views;
+    u32 m_unk4;
+    u8 m_unk8[0x10];
     Cell* m_parent;
 };
 
