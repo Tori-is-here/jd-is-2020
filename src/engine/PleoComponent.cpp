@@ -190,7 +190,7 @@ void PleoComponent::Open(f64 start, f64 end)
     }
 }
 
-bbool PleoComponent::IsReady() const { return m_player.IsReady(); }
+bbool PleoComponent::IsReady() { return m_player.IsReady(); }
 
 void PleoComponent::Play()
 {
@@ -228,19 +228,19 @@ bbool PleoComponent::IsAtEnd() const { return m_player.IsAtEnd(); }
 
 void PleoComponent::UpdateInfo()
 {
-    m_info.m_unk3C = GetTemplate()->m_unk40;
+    m_info.m_hasAlpha = GetTemplate()->m_unk40;
     m_info.m_channel = !m_channel.IsEmpty() ? m_channel : GetTemplate()->m_channel;
-    m_info.m_unk38 = GetTemplate()->m_unk38;
+    m_info.m_loadsFirst = GetTemplate()->m_unk38;
     m_info.m_path = !m_path.IsDefault() ? m_path : GetTemplate()->m_path;
-    m_info.m_unk40 = GetTemplate()->m_unk48;
+    m_info.m_audio = GetTemplate()->m_unk48;
     m_info.m_loops = GetTemplate()->m_loops;
-    m_info.m_unk48 = GetTemplate()->m_unk4C;
-    m_info.m_type = GetTemplate()->m_type;
+    m_info.m_downloads = GetTemplate()->m_unk4C;
+    m_info.m_soundType = GetTemplate()->m_type;
     if (!m_audio.IsEmpty())
-        m_info.m_audio = m_audio;
+        m_info.m_url = m_audio;
     else
-        m_info.m_audio = GetTemplate()->m_audio;
-    m_info.m_file = m_file.Get() ? m_file.Get()->GetData() : NULL;
+        m_info.m_url = GetTemplate()->m_audio;
+    m_info.m_file = m_file.Get() ? static_cast<videodecoder::MPD*>(m_file.Get()->GetData()) : NULL;
 }
 
 PleoComponent::~PleoComponent() {}

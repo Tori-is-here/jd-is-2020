@@ -70,17 +70,17 @@ void VideoManager::AddPlayer(StringId channel, VideoConsumer* x)
     m_channels->Add(channel, x);
 }
 
-void VideoManager::RemovePlayer(StringId channel, VideoConsumer* x)
+void VideoManager::RemovePlayer(const StringId& channel, VideoConsumer* x)
 {
     m_channels->Remove(channel, x);
 }
 
-void VideoManager::ShowPlayer(StringId channel, VideoConsumer* x)
+void VideoManager::ShowPlayer(const StringId& channel, VideoConsumer* x)
 {
     m_channels->Show(channel, x);
 }
 
-void VideoManager::HidePlayer(StringId channel, VideoConsumer* x)
+void VideoManager::HidePlayer(const StringId& channel, VideoConsumer* x)
 {
     m_channels->Hide(channel, x);
 }

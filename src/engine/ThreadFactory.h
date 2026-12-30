@@ -2,6 +2,7 @@
 #define ENGINE_THREAD_FACTORY_H
 
 #include "Thread.h"
+#include "Vector.h"
 
 namespace engine {
 
@@ -14,6 +15,7 @@ public:
     virtual Thread* Create(u32 (*function)(void* argument), void* argument, ThreadInfo* info) = 0;
     virtual void Destroy(Thread* thread) = 0;
     virtual void Update() = 0;
+    virtual const Vector<Thread*>& GetThreads() = 0;
 };
 
 }  // namespace engine

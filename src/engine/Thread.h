@@ -272,6 +272,8 @@ public:
     void Terminate();
 
     const ThreadInfo* GetInfo() const { return m_info; }
+    bbool IsRunning() const { return m_running; }
+    const char* GetName() const { return m_info->m_name; }
 
 private:
     struct StartData {

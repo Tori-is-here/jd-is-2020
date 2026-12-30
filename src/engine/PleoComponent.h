@@ -42,7 +42,7 @@ public:
 
     bbool IsOpen() const { return m_state != State_Closed; }
     void Open(f64 start, f64 end);
-    bbool IsReady() const;
+    bbool IsReady();
     void Play();
     void StopPlaying();
     void Close();

@@ -57,7 +57,8 @@ struct FacadeParams {
 
 enum VideoClipFlags {
     VideoClipFlag_StartLater = 1 << 0,  // open the video shortly before it starts
-    VideoClipFlag_CloseAtEnd = 1 << 1
+    VideoClipFlag_CloseAtEnd = 1 << 1,
+    VideoClipFlag_Loop = 1 << 2
 };
 
 enum VideoClipType {
@@ -75,7 +76,7 @@ struct VideoClipInfo {
 
 class ClockCreator {
 public:
-    virtual void Unk08() = 0;
+    virtual ~ClockCreator() {}
     virtual Clock* Create() = 0;
 };
 

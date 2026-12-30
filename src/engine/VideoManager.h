@@ -32,9 +32,9 @@ public:
     void WaitForClosedVideos();
 
     void AddPlayer(StringId channel, VideoConsumer* x);
-    void RemovePlayer(StringId channel, VideoConsumer* x);
-    void ShowPlayer(StringId channel, VideoConsumer* x);
-    void HidePlayer(StringId channel, VideoConsumer* x);
+    void RemovePlayer(const StringId& channel, VideoConsumer* x);
+    void ShowPlayer(const StringId& channel, VideoConsumer* x);
+    void HidePlayer(const StringId& channel, VideoConsumer* x);
 
     void Add(PleoTextureGraphicComponent* x);
     void Remove(PleoTextureGraphicComponent* x);

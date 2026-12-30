@@ -148,7 +148,9 @@ struct Config {
     u32 m_dataVersion;
     bbool m_noWarnings;
     CaptureConfig m_capture;
-    u8 m_unk8C[0x38];
+    u8 m_unk8C[0x28];
+    bbool m_unkB4;
+    u8 m_unkB8[0xC];
     u32 m_unkC4;
     bbool m_waitVbl;
     bbool m_unkCC;

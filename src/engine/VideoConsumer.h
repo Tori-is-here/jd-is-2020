@@ -133,6 +133,9 @@ public:
     s32 GetFormat() const { return m_format; }
     TextureReference GetTexture() const { return m_texture; }
     void SetHasPictures() { m_hasPictures = true; }
+    bool IsAtEnd() const { return m_isAtEnd; }
+    void StartSeek() { m_unk36 = false; }
+    bool IsSeekDone() const { return m_unk36; }
 
 protected:
     static const s32 c_soundCount = 32;

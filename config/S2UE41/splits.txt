@@ -2233,6 +2233,11 @@ engine/VideoManager.cpp:
 	.text       start:0x801E4BE8 end:0x801E51C0
 	.data       start:0x806FE8E0 end:0x806FE940
 
+engine/VideoClock.cpp:
+	.text       start:0x8031BADC end:0x8031BC24
+	.data       start:0x80701000 end:0x80701030
+	.sdata2     start:0x8072F2E0 end:0x8072F2E8
+
 engine/VideoConsumer.cpp:
 	.text       start:0x8031BC24 end:0x80321278
 
@@ -2291,6 +2296,9 @@ engine/VideoMemory.cpp:
 engine/VideoTextures.cpp:
 	.text       start:0x803245CC end:0x80325888
 	.ctors      start:0x806A3C58 end:0x806A3C5C
+
+engine/VideoPlayer.cpp:
+	.text       start:0x80325888 end:0x80326B70
 
 engine/VideoThreads.cpp:
 	.text       start:0x80326B70 end:0x80327000
