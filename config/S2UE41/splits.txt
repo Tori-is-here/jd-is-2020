@@ -2236,6 +2236,9 @@ engine/VideoManager.cpp:
 engine/VideoConsumer.cpp:
 	.text       start:0x8031BC24 end:0x80321278
 
+engine/CreateVideoConsumer.cpp:
+	.text       start:0x80321278 end:0x803212DC
+
 engine/VideoChannel.cpp:
 	.text       start:0x803212DC end:0x80321A88
 
@@ -2296,6 +2299,20 @@ engine/VideoThreads.cpp:
 
 engine/VideoParams.cpp:
 	.text       start:0x80327000 end:0x80327130
+
+engine/WiiVideoConsumer.cpp:
+	.text       start:0x80327130 end:0x80327B7C
+	.data       start:0x807013F8 end:0x80701440
+	.sbss       start:0x8072CF30 end:0x8072CF38
+	.bss        start:0x807AA910 end:0x807AA928
+
+engine/Resource.cpp:
+	.text       start:0x80327B7C end:0x80328204
+	.ctors      start:0x806A3C5C end:0x806A3C60
+	.data       start:0x80701440 end:0x80701478
+	.sbss       start:0x8072CF38 end:0x8072CF40
+	.sdata2     start:0x8072F330 end:0x8072F338
+	.bss        start:0x807AA928 end:0x807AA940
 
 engine/SoundSequence.cpp:
 	.text       start:0x8036562C end:0x80365CF4

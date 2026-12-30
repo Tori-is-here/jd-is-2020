@@ -3,6 +3,7 @@
 
 #include "Map.h"
 #include "Path.h"
+#include "Resource.h"
 #include "Vec.h"
 
 namespace engine {
@@ -65,13 +66,8 @@ private:
     Vec2 m_size;
 };
 
-class Texture {
+class Texture : public Resource {
 public:
-    void AddUser();
-    void RemoveUser();
-    // That need it to be loaded soon
-    void AddLoadingUser();
-    void RemoveLoadingUser();
     void Unk2D877C();
 
     bbool NeedsUnk2D877C() const { return m_unkCE; }
@@ -79,22 +75,12 @@ public:
     // For the other types of resources
     void* GetData() const { return m_data; }
     void* GetModelData() const { return m_modelData; }
-    const Path& GetPath() const { return m_path; }
     u32 GetWidth() const { return m_width; }
     u32 GetHeight() const { return m_height; }
-    bbool IsLoaded() const { return m_isLoaded; }
 
     void SetUnk5C(bbool x) { m_unk5C = x; }
 
 private:
-    u32 m_unk0;
-    Path m_path;
-    u8 m_unk1C[0x20];
-    s32 m_userCount;
-    s32 m_loadingUserCount;
-    u8 m_unk44[4];
-    bbool m_isLoaded;
-    u8 m_unk4C[8];
     void* m_data;
     void* m_modelData;  // or of a skeleton, or of an animation
     bbool m_unk5C;  // of a sound
@@ -105,6 +91,17 @@ private:
     u32 m_width;
     u32 m_height;
 };
+
+struct TextureSettings {
+    u32 m_width;
+    u32 m_height;
+    u32 m_levels;
+    s32 m_type;
+};
+
+// A texture that isn't in a file, but will be drawn into
+Texture* CreateBlankTexture(const TextureSettings& settings, const Path& path);
+void DestroyBlankTexture(Texture* x);
 
 }  // namespace engine
 
