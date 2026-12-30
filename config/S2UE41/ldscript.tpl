@@ -74,6 +74,16 @@ SECTIONS
     "DestroyPlayer__Q26engine6FXClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
     "DestroyPlayer__Q26engine17GameplayEventClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
     "DestroyPlayer__Q26engine10MarkerClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
+    "DestroyPlayer__Q26engine31MaterialGraphicDiffuseAlphaClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
+    "DestroyPlayer__Q26engine31MaterialGraphicDiffuseColorClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
+    "DestroyPlayer__Q26engine30MaterialGraphicEnableLayerClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
+    "DestroyPlayer__Q26engine33MaterialGraphicUVAnimRotationClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
+    "DestroyPlayer__Q26engine29MaterialGraphicUVRotationClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
+    "DestroyPlayer__Q26engine26MaterialGraphicUVScaleClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
+    "DestroyPlayer__Q26engine27MaterialGraphicUVScrollClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
+    "DestroyPlayer__Q26engine32MaterialGraphicUVTranslationClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
+    "__dt__Q26engine25MaterialGraphicClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
+    "__dt__Q26engine15ColorClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

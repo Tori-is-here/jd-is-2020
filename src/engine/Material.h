@@ -39,17 +39,17 @@ private:
 
 // Where a part of a texture is on the surface
 struct TextureTransform {
-    TextureTransform() : m_position(0.0f, 0.0f), m_unk8(0), m_flags(0), m_angle(0.0f), m_unk14(0.5f, 0.5f), m_unk1C(0), m_scale(1.0f, 1.0f), m_center(0.5f, 0.5f) {}
+    TextureTransform() : m_position(0.0f, 0.0f), m_movesX(0), m_movesY(0), m_angle(0.0f), m_rotationCenter(0.5f, 0.5f), m_rotates(0), m_scale(1.0f, 1.0f), m_center(0.5f, 0.5f) {}
     TextureTransform(const TextureTransform& x)
     {
         m_position.m_x = x.m_position.m_x;
         m_position.m_y = x.m_position.m_y;
-        m_unk8 = x.m_unk8;
-        m_flags = x.m_flags;
+        m_movesX = x.m_movesX;
+        m_movesY = x.m_movesY;
         m_angle = x.m_angle;
-        m_unk14.m_x = x.m_unk14.m_x;
-        m_unk14.m_y = x.m_unk14.m_y;
-        m_unk1C = x.m_unk1C;
+        m_rotationCenter.m_x = x.m_rotationCenter.m_x;
+        m_rotationCenter.m_y = x.m_rotationCenter.m_y;
+        m_rotates = x.m_rotates;
         m_scale.m_x = x.m_scale.m_x;
         m_scale.m_y = x.m_scale.m_y;
         m_center.m_x = x.m_center.m_x;
@@ -57,11 +57,12 @@ struct TextureTransform {
     }
 
     Vec2 m_position;
-    u32 m_unk8;
-    u32 m_flags;
+    // Whether they are speeds
+    bbool m_movesX;
+    bbool m_movesY;
     f32 m_angle;
-    Vec2 m_unk14;
-    u32 m_unk1C;
+    Vec2 m_rotationCenter;
+    bbool m_rotates;
     Vec2 m_scale;
     Vec2 m_center;
 };
@@ -75,7 +76,7 @@ struct TextureLayer {
     Vector<TextureTransform> m_transforms;
     Color m_color;
     u32 m_unk2C;
-    u32 m_unk30;
+    bbool m_isUsedByDefault;
 };
 
 // What a material has instead of the values of its shader

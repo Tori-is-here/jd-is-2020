@@ -166,6 +166,7 @@ public:
     MeshPart& GetPart(u32 i) { return m_parts[i]; }
     Material& GetMaterial(u32 i) { return m_materials[i]; }
     const Material& GetMaterial(u32 i) const { return m_materials[i]; }
+    u32 GetMaterialCount() const { return m_materials.GetSize(); }
     // NULL if there are none
     Material* GetFirstMaterial() { return m_materials.GetSize() ? &m_materials[0] : NULL; }
     void ClearParts()

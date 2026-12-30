@@ -79,6 +79,7 @@ public:
     bbool GetFullNodeMatrix(s32 node, Matrix44& result) const;
     const Skeleton3D* GetSkeleton() const { return m_player.GetSkeleton(); }
     void SetTexture(u32 index, const TextureReference& x) { m_mesh.m_mesh.GetMaterial(0).SetTexture(index, x); }
+    SkinnedMesh& GetFirstMesh() { return m_meshes.size() ? m_meshes[0] : m_mesh; }
     void SetRotation(f32 x, f32 y);
     void SetRotation(const Matrix44& x) { m_rotation = x; }
 

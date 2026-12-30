@@ -6,6 +6,8 @@ ClipPlayer::ClipPlayer() : m_isActive(0), m_player(NULL) { SetClip(NULL); }
 
 ClipPlayer::ClipPlayer(Clip* clip) : m_isActive(0), m_player(NULL) { SetClip(clip); }
 
+bbool ClipPlayer::IsActive() const { return m_isActive; }
+
 void ClipPlayer::OnSeek()
 {
     if (m_isActive)

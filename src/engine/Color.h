@@ -27,6 +27,7 @@ public:
 
     bbool operator==(const Color& x) const { return m_r == x.m_r && m_g == x.m_g && m_b == x.m_b && m_a == x.m_a; }
 
+    void SetAlpha(f32 x) { m_a = x; }
     const f32& GetAlpha() const { return m_a; }
 
     static const Color& Zero()

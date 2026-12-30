@@ -29,7 +29,7 @@ public:
     virtual void OnSeek();
 
 private:
-    void SetColor(const CurveValues<3>& values);
+    void SetColor(CurveValues<3>& values);
 };
 
 // Changes the color of actors

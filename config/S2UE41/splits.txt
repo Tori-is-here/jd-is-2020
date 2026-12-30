@@ -2440,6 +2440,48 @@ engine/MarkerClipPlayer.cpp:
 	.text       start:0x8037B858 end:0x8037B8EC
 	.data       start:0x807025A0 end:0x80702628
 
+engine/MaterialGraphicClipPlayer.cpp:
+	.text       start:0x8037B8EC end:0x8037BE64
+
+engine/MaterialGraphicDiffuseAlphaClipPlayer.cpp:
+	.text       start:0x8037BE64 end:0x8037C07C
+	.data       start:0x80702628 end:0x807026B8
+	.sdata2     start:0x8072F628 end:0x8072F630
+
+engine/MaterialGraphicDiffuseColorClipPlayer.cpp:
+	.text       start:0x8037C07C end:0x8037C258
+	.data       start:0x807026B8 end:0x80702748
+	.sdata2     start:0x8072F630 end:0x8072F638
+
+engine/MaterialGraphicEnableLayerClipPlayer.cpp:
+	.text       start:0x8037C258 end:0x8037C464
+	.data       start:0x80702748 end:0x807027D8
+
+engine/MaterialGraphicUVAnimRotationClipPlayer.cpp:
+	.text       start:0x8037C464 end:0x8037C708
+	.data       start:0x807027D8 end:0x80702868
+	.sdata2     start:0x8072F638 end:0x8072F640
+
+engine/MaterialGraphicUVRotationClipPlayer.cpp:
+	.text       start:0x8037C708 end:0x8037C920
+	.data       start:0x80702868 end:0x807028F8
+	.sdata2     start:0x8072F640 end:0x8072F648
+
+engine/MaterialGraphicUVScaleClipPlayer.cpp:
+	.text       start:0x8037C920 end:0x8037CB4C
+	.data       start:0x807028F8 end:0x80702988
+	.sdata2     start:0x8072F648 end:0x8072F650
+
+engine/MaterialGraphicUVScrollClipPlayer.cpp:
+	.text       start:0x8037CB4C end:0x8037CDA4
+	.data       start:0x80702988 end:0x80702A18
+	.sdata2     start:0x8072F650 end:0x8072F658
+
+engine/MaterialGraphicUVTranslationClipPlayer.cpp:
+	.text       start:0x8037CDA4 end:0x8037CF70
+	.data       start:0x80702A18 end:0x80702AA8
+	.sdata2     start:0x8072F658 end:0x8072F660
+
 engine/TapeReferenceClip.cpp:
 	.text       start:0x80381384 end:0x80382AA0
 	.rodata     start:0x806AB138 end:0x806AB140
@@ -2487,6 +2529,42 @@ engine/GameplayEventClip.cpp:
 engine/MarkerClip.cpp:
 	.text       start:0x803850EC end:0x803853EC
 	.data       start:0x807032B8 end:0x80703300
+
+engine/MaterialGraphicClip.cpp:
+	.text       start:0x803853EC end:0x80385678
+	.data       start:0x80703300 end:0x80703348
+
+engine/MaterialGraphicDiffuseAlphaClip.cpp:
+	.text       start:0x80385678 end:0x8038596C
+	.data       start:0x80703348 end:0x80703390
+
+engine/MaterialGraphicDiffuseColorClip.cpp:
+	.text       start:0x8038596C end:0x80385DF8
+	.data       start:0x80703390 end:0x807033D8
+
+engine/MaterialGraphicEnableLayerClip.cpp:
+	.text       start:0x80385DF8 end:0x80386088
+	.data       start:0x807033D8 end:0x80703420
+
+engine/MaterialGraphicUVAnimRotationClip.cpp:
+	.text       start:0x80386088 end:0x80386248
+	.data       start:0x80703420 end:0x80703468
+
+engine/MaterialGraphicUVRotationClip.cpp:
+	.text       start:0x80386248 end:0x80386408
+	.data       start:0x80703468 end:0x807034B0
+
+engine/MaterialGraphicUVScaleClip.cpp:
+	.text       start:0x80386408 end:0x80386960
+	.data       start:0x807034B0 end:0x807034F8
+
+engine/MaterialGraphicUVScrollClip.cpp:
+	.text       start:0x80386960 end:0x80386D20
+	.data       start:0x807034F8 end:0x80703540
+
+engine/MaterialGraphicUVTranslationClip.cpp:
+	.text       start:0x80386D20 end:0x80386ED8
+	.data       start:0x80703540 end:0x80703588
 
 engine/CurveValues.cpp:
 	.text       start:0x80390DE8 end:0x803913A4

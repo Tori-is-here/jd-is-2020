@@ -25,7 +25,7 @@ void ColorClipPlayer::Update(f64 ticks)
     }
 }
 
-static inline void ChangeColor(Color& color, const CurveValues<3>& values)
+static inline void ChangeColor(Color& color, CurveValues<3>& values)
 {
     if (values.m_isSet[0])
         color.m_r = values.m_values[0];
@@ -35,7 +35,7 @@ static inline void ChangeColor(Color& color, const CurveValues<3>& values)
         color.m_b = values.m_values[2];
 }
 
-static void SetActorColor(Actor* actor, const CurveValues<3>& values)
+static void SetActorColor(Actor* actor, CurveValues<3>& values)
 {
     if (GraphicComponent* graphic = actor->GetComponent<GraphicComponent>())
     {
@@ -58,7 +58,7 @@ static void SetActorColor(Actor* actor, const CurveValues<3>& values)
 }
 
 // Also changes everything in a scene
-static void SetColorOfAll(Actor* actor, const CurveValues<3>& values)
+static void SetColorOfAll(Actor* actor, CurveValues<3>& values)
 {
     SubSceneActor* subScene = DynamicCast<SubSceneActor>(actor);
     if (subScene)
@@ -88,7 +88,7 @@ void ColorClipPlayer::OnSeek()
     SetColor(values);
 }
 
-void ColorClipPlayer::SetColor(const CurveValues<3>& values)
+void ColorClipPlayer::SetColor(CurveValues<3>& values)
 {
     const Vector<Actor*>& actors = GetActors();
     for (Actor* const* i = actors.begin(); i != actors.end(); ++i)
