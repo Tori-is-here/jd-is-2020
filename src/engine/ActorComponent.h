@@ -102,6 +102,11 @@ public:
     static const u32 c_id = 0x4CABF630;
 
     f32 GetRadius() const;
+    const Vec2& GetVelocity() const { return m_velocity; }
+
+private:
+    u8 m_unk10[0x14];
+    Vec2 m_velocity;
 };
 
 }  // namespace engine

@@ -33,6 +33,8 @@ public:
 
     Vector<ActorComponentTemplate*>& GetComponents() { return m_components; }
     const Vector<ActorComponentTemplate*>& GetComponents() const { return m_components; }
+    template <class T>
+    T* GetComponentTemplate();
     bbool GetUnk54() const { return m_unk54; }
     bbool IsHidden() const { return m_isHidden; }
     bbool GetUnk5C() const { return m_unk5C; }
@@ -179,6 +181,21 @@ private:
     ActorBinding* m_binding;
     LinkComponent* m_link;
 };
+
+template <class T>
+T* ActorTemplate::GetComponentTemplate()
+{
+    for (u32 i = 0; i < m_components.size(); ++i)
+    {
+        ActorComponentTemplate* component = m_components[i];
+        if (component)
+        {
+            if (component->IsClass(T::c_id))
+                return static_cast<T*>(component);
+        }
+    }
+    return NULL;
+}
 
 template <class T>
 T* Actor::GetComponent()

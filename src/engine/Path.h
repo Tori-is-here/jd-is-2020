@@ -121,6 +121,8 @@ Path MakePath(const String8& directory, const String8& name, u32 flags);
 // A path that only takes memory when there is one
 class PathPointer {
 public:
+    PathPointer() : m_path(NULL) {}
+    PathPointer(const PathPointer& x) : m_path(NULL) { Set(x.Get()); }
     ~PathPointer();
 
     void Set(const Path& path);

@@ -17,6 +17,7 @@ public:
     static const u32 c_textureCount = 8;
 
     Material();
+    Material(const Material& x);
     ~Material();
 
     Material& operator=(const Material& x);
@@ -25,6 +26,10 @@ public:
     void SetTexture(u32 i, const TextureReference& x);
     u32 GetAtlasTexture() const { return m_atlasTexture; }
     const Path& GetAtlasPath() const { return m_atlasPath; }
+
+    // To or from the textures that something keeps loaded
+    void AddTextures(void* unk) const;
+    void RemoveTextures(void* unk) const;
 
     bbool HasWave() const { return m_hasWave; }
     const Vec3& GetWaveSize() const { return m_waveSize; }

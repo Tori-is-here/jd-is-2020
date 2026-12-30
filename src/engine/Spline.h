@@ -44,6 +44,7 @@ public:
 
     Spline();
     Spline(const Spline& x);
+    ~Spline() NEVER_INLINE {}
 
     Spline& operator=(const Spline& x);
     void Serialize(Serializer& serializer, u32 flags);

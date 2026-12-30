@@ -83,6 +83,16 @@ inline f32 Min(f32 a, f32 b) { return Select(a - b, b, a); }
 // The value from low to high that is nearest to x
 inline f32 Clamp(f32 x, const f32& low, const f32& high) { return Min(Max(x, low), high); }
 
+// x, or low if it is larger
+inline f32 LimitBelow(f32 x, const f32& low) { return Max(x, low); }
+
+inline f32 ToDegrees(Angle x)
+{
+    f32 radians = x.m_radians;
+    return 57.29578f * radians;
+}
+inline Angle FromDegrees(f32 x) { return Angle(0.017453292f * x); }
+
 // a at 0, b at 1
 inline f32 Mix(f32 a, f32 b, f32 position) { return position * (b - a) + a; }
 
@@ -103,6 +113,13 @@ inline f32 AbsSingle(register f32 x)
 inline f32 Sqrt(f32 x)
 {
     f32 root = InverseSqrt(x) * x;
+    return Select(-Abs(x), 0.0f, root);
+}
+
+// The same as Sqrt, with other registers
+inline f32 SquareRoot(f32 x)
+{
+    f32 root = ReciprocalSqrt(x) * x;
     return Select(-Abs(x), 0.0f, root);
 }
 

@@ -96,6 +96,11 @@ public:
     static const u32 c_id = 0x980EC475;
 };
 
+class EventDie : public GameEvent {
+public:
+    static const u32 c_id = 0x771044C1;
+};
+
 // Starts or stops something
 class EventTrigger : public GameEvent {
 public:

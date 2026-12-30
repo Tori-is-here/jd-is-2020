@@ -138,6 +138,20 @@ inline Vec2 operator*(const Vec2& a, const Vec2& b)
     FloatPair y = b.Load();
     return Multiply2(a.Load(), y);
 }
+// The same as the operator, but compiled in another way
+inline Vec2 MultiplyEach(const Vec2& a, const Vec2& b)
+{
+    register const f32* from = &a.m_x;
+    register const f32* with = &b.m_x;
+    register FloatPair x, y;
+    asm
+    {
+        psq_l x, 0(from), 0, 0
+        psq_l y, 0(with), 0, 0
+        ps_mul y, x, y
+    }
+    return y;
+}
 inline Vec2 operator/(const Vec2& a, const Vec2& b)
 {
     FloatPair y = b.Load();

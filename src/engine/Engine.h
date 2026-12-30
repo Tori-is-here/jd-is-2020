@@ -9,6 +9,7 @@
 #include "ObjectReference.h"
 #include "Path.h"
 #include "Plane.h"
+#include "Random.h"
 #include "Singleton.h"
 #include "SystemAdapter.h"
 #include "Tree.h"
@@ -22,27 +23,14 @@ namespace engine {
 
 class View;
 
-// Makes numbers that look random
-class RandomGenerator {
-public:
-    RandomGenerator(u32 seed);
-
-    static RandomGenerator& Get()
-    {
-        static RandomGenerator s_generator(GetSeed());
-        return s_generator;
-    }
-
-private:
-    static u32 GetSeed();
-
-    u32 m_x, m_y, m_z, m_w;
-};
-
 class BaseFile;
 class FileManager;
 class FileServer;
 class FogBox;
+class Actor;
+class FxDescriptor;
+class FxDescriptorReference;
+struct FxEffect;
 class GfxAdapter;
 class InputAdapter;
 class InputManager;
@@ -631,6 +619,11 @@ class ObjectA8 {
 public:
     ObjectA8();
     void Init();
+    // The effects that a list needs from others
+    void FindDescriptors(const Vector<FxEffect>& effects, Vector<FxDescriptor*>& descriptors);
+    void ReleaseDescriptors(const Vector<FxEffect>& effects);
+    FxDescriptorReference* GetDescriptor(Actor* actor, u32 owner);
+    void ReleaseDescriptor(Actor* actor, FxDescriptorReference* descriptor);
 
     u8 m_unk0[0xC0];
 };

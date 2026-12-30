@@ -38,12 +38,6 @@ void String8::Serialize(Archive& archive)
     }
 }
 
-// Unlike Min, this doesn't copy the value
-template <class T>
-inline const T& GetSmaller(const T& a, const T& b) ALWAYS_INLINE;
-template <class T>
-inline const T& GetSmaller(const T& a, const T& b) { return b < a ? b : a; }
-
 inline bbool IsOutside(int c) { return c < 0 || c >= 256; }
 inline int IsSpace(int c)
 {

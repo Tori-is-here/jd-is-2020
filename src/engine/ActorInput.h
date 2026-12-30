@@ -81,6 +81,8 @@ public:
         Flag_Sine = 0x8
     };
 
+    InputFunction();
+
     bbool IsUsed() const { return m_input.IsValid(); }
     f32 Get(const Vector<ActorInput>& inputs, f32 value, f32 time) const;
 

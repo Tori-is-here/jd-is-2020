@@ -93,6 +93,15 @@ public:
         m_min.Store(Subtract(center, half));
         m_max.Store(engine::Add(center, half));
     }
+    // The same as Add, but compiled in another way
+    void Include(const Vec2& x)
+    {
+        FloatPair p = x.Load(), min = m_min.Load(), max = m_max.Load();
+        FloatPair low = Select(Subtract(p, min), min, p);
+        FloatPair high = Select(Subtract(p, max), p, max);
+        m_min.Store(low);
+        m_max.Store(high);
+    }
     // From two corners that are opposite to each other
     void SetCorners(FloatPair a, FloatPair b)
     {
@@ -171,6 +180,7 @@ private:
 class Box {
 public:
     Box() : m_min(Vec3()), m_max(Vec3()) {}
+    Box(const Aabb& x, f32 depth) : m_min(x.GetMin().m_x, x.GetMin().m_y, depth), m_max(x.GetMax().m_x, x.GetMax().m_y, depth) {}
 
     const Vec3& GetMin() const { return m_min; }
     const Vec3& GetMax() const { return m_max; }

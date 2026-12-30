@@ -20,6 +20,11 @@ template <class T>
 inline T Max(const T& a, const T& b) ALWAYS_INLINE;
 template <class T>
 inline T Max(const T& a, const T& b) { return a > b ? a : b; }
+// The smaller one itself
+template <class T>
+inline const T& GetSmaller(const T& a, const T& b) ALWAYS_INLINE;
+template <class T>
+inline const T& GetSmaller(const T& a, const T& b) { return b < a ? b : a; }
 // The larger one itself
 template <class T>
 inline const T& GetLarger(const T& a, const T& b) { return a < b ? b : a; }

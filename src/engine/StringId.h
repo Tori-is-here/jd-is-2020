@@ -26,6 +26,7 @@ public:
     void Serialize(Archive& archive);
 
     static const u32 s_invalid;
+    static const StringId c_invalid;
 
 private:
     u32 m_id;

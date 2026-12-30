@@ -227,6 +227,16 @@ public:
         return back();
     }
 
+    // The new element is made in its place
+    T& push_new()
+    {
+        if (size() >= capacity())
+            reserve(size() + 1, 0);
+        new (m_data.m_data + size()) T;
+        ++m_size;
+        return back();
+    }
+
     void Reserve(u32 count) { reserve(count, 0); }
     T& back() { return m_data.m_data[m_size - 1]; }
     void RemoveLast()
