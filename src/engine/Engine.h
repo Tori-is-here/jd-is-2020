@@ -215,7 +215,17 @@ public:
 
     static const s32 c_planeCount = 5;
 
-    u8 m_unk0[0xBC];
+    void SetUnk8(f32 x)
+    {
+        m_unk8 = x;
+        m_unkC = 0.0f == m_unk8 ? 0.0f : 1.0f / m_unk8;
+    }
+
+    f32 m_unk0;
+    f32 m_unk4;
+    f32 m_unk8;
+    f32 m_unkC;  // 1 / m_unk8
+    u8 m_unk10[0xAC];
     f32 m_fieldOfView;
     u8 m_unkC0[0x28];
     Plane m_planes[c_planeCount];  // the sides of what can be seen
@@ -455,6 +465,10 @@ public:
     void Unk1DC3BC(View* view);
     void Unk1DC8EC(View* view);
     void Unk1DD080(View* view);
+    // The one with the highest depth is used
+    void SetClearColor(const Color& color, f32 depth);
+    void SetFrontLightColor(const Color& color, f32 depth);
+    void SetBackLightColor(const Color& color, f32 depth);
     void Unk1DBD3C(View* view);
 
     u8 m_unk4[0x318];

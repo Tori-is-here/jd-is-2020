@@ -13,7 +13,7 @@ struct CameraView {
     Vec3 m_position;
     Vec3 m_direction;
     Vec3 m_up;
-    f32 m_unk24;
+    f32 m_fieldOfView;
     f32 m_unk28;  // a fixed camera gives its distance
     f32 m_unk2C;
     u32 m_unk30;
