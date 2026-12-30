@@ -12,7 +12,7 @@ class Serializer;
 // A rectangle whose sides are parallel to the axes
 class Aabb {
 public:
-    Aabb() {}
+    Aabb() : m_min(Vec2::c_zero), m_max(Vec2::c_zero) {}
     Aabb(const Vec2& a, const Vec2& b) : m_min(a), m_max(b) {}
     explicit Aabb(const Vec2& position) : m_min(position), m_max(position) {}
 
@@ -30,6 +30,8 @@ public:
 
     const Vec2& GetMin() const { return m_min; }
     const Vec2& GetMax() const { return m_max; }
+    f32 GetWidth() const { return m_max.m_x - m_min.m_x; }
+    f32 GetHeight() const { return m_max.m_y - m_min.m_y; }
     bbool IsValid() const { return m_min.m_x <= m_max.m_x && m_min.m_y <= m_max.m_y; }
     bbool IsEmpty() const { return m_min == Vec2::c_zero && m_max == Vec2::c_zero; }
     // Makes it smaller than anything that is added to it
@@ -43,6 +45,27 @@ public:
         m_min = m_min * x;
         m_max = m_max * x;
         Set(m_min, m_max);
+    }
+    void ScaleAroundCenter(const Vec2& x)
+    {
+        FloatPair min = m_min.Load();
+        FloatPair max = m_max.Load();
+        FloatPair size = Subtract(max, min);
+        FloatPair center = engine::Add(min, max);
+        FloatPair half = Multiply(size, 0.5f);
+        center = Multiply(center, 0.5f);
+        FloatPair low = Subtract(Vec2::c_zero.Load(), half);
+        m_min.Store(low);
+        FloatPair scale = x.Load();
+        low = Multiply2(low, scale);
+        FloatPair high = engine::Add(Vec2::c_zero.Load(), half);
+        high = Multiply2(high, scale);
+        FloatPair difference = Subtract(high, low);
+        min = Select(difference, low, high);
+        max = Select(difference, high, low);
+        half = Multiply(Subtract(max, min), 0.5f);
+        m_min.Store(Subtract(center, half));
+        m_max.Store(engine::Add(center, half));
     }
     // Swaps the sides that are in the wrong order
     void Sort()

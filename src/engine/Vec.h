@@ -113,7 +113,11 @@ inline Vec2 operator+(const Vec2& a, const Vec2& b)
     FloatPair y = b.Load();
     return Add(a.Load(), y);
 }
-inline Vec2 operator-(const Vec2& a, const Vec2& b) { return Subtract(a.Load(), b.Load()); }
+inline Vec2 operator-(const Vec2& a, const Vec2& b)
+{
+    FloatPair x = a.Load(), y = b.Load();
+    return Subtract(x, y);
+}
 inline Vec2 operator*(const Vec2& a, f32 b) { return Multiply(a.Load(), b); }
 inline Vec2 operator*(f32 a, const Vec2& b) { return Multiply(b.Load(), a); }
 inline Vec2 operator*(const Vec2& a, const Vec2& b)
@@ -145,6 +149,25 @@ inline Vec2 GetMax(const Vec2& a, const Vec2& b)
 {
     FloatPair x = a.Load(), y = b.Load();
     return Select(Subtract(y, x), y, x);
+}
+
+inline Vec2 GetAbsolute(const Vec2& x)
+{
+    register FloatPair value = x.Load();
+    asm { ps_abs value, value }
+    return value;
+}
+
+// The same, with the result in x
+inline void SetMin(Vec2& x, const Vec2& a, const Vec2& b)
+{
+    FloatPair first = a.Load(), second = b.Load();
+    x.Store(Select(Subtract(first, second), second, first));
+}
+inline void SetMax(Vec2& x, const Vec2& a, const Vec2& b)
+{
+    FloatPair first = a.Load(), second = b.Load();
+    x.Store(Select(Subtract(first, second), first, second));
 }
 
 // The direction is that of the x axis after the rotation

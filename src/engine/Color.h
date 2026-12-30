@@ -16,7 +16,6 @@ public:
         m_g = g;
         m_b = b;
     }
-    Color(const Color& x) : m_r(x.m_r), m_g(x.m_g), m_b(x.m_b), m_a(x.m_a) {}
     Color& operator=(const Color& x)
     {
         m_b = x.m_b;

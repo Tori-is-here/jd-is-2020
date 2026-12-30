@@ -41,6 +41,7 @@ private:
 class BaseFile;
 class FileManager;
 class FileServer;
+class FogBox;
 class GfxAdapter;
 class InputAdapter;
 class InputManager;
@@ -474,6 +475,7 @@ public:
     u8 m_unk4[0x318];
     struct Unk31C {
         void Unk25071C();
+        void AddFogBox(const FogBox& x);
         u8 m_unk0[0x148];
     } m_unk31C;
     bbool m_unk464;
