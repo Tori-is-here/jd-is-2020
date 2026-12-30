@@ -10,34 +10,8 @@ namespace engine {
 
 class Actor;
 class ActorComponent;
+class ActorComponentTemplate;
 class ActorTemplate;
-
-// What the components of a kind have in common
-class ActorComponentTemplate : public FactoryObject {
-public:
-    static const u32 c_id = 0x8DA3A87A;
-
-    static const char* GetTypeName() { return GetName(); }
-    static const char* GetName();
-
-    virtual ~ActorComponentTemplate() {}
-
-    virtual bbool IsClass(u32 id) const { return id == c_id; }
-    virtual u32 GetClassId() const { return c_id; }
-    virtual void SerializeMembers(Serializer& serializer, u32 flags) {}
-    virtual void SetInBlock() { m_inBlock = 1; }
-    virtual ActorComponent* CreateComponent() const = 0;
-    virtual u32 GetComponentId() const = 0;
-    virtual bbool Load(bbool unk) { return 1; }
-    virtual void Unload(bbool unk) {}
-
-    void SetActorTemplate(ActorTemplate* x) { m_actorTemplate = x; }
-
-protected:
-    bbool m_inBlock;
-    u32 m_unk8;
-    ActorTemplate* m_actorTemplate;
-};
 
 // Something that an actor can do
 class ActorComponent : public FactoryObject, public EventListener {
@@ -47,11 +21,12 @@ public:
     static const char* GetTypeName() { return GetName(); }
     static const char* GetName();
 
+    ActorComponent();
     virtual ~ActorComponent() {}
 
     virtual bbool IsClass(u32 id) const { return id == c_id; }
     virtual u32 GetClassId() const { return c_id; }
-    virtual void OnEvent(GameEvent* event) {}
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
     virtual bbool NeedsUpdate() const = 0;
     virtual bbool NeedsDraw() const = 0;
     virtual bbool Unk3C() { return 0; }
@@ -71,12 +46,12 @@ public:
     virtual void Unk74() {}
     virtual void Unload() {}
     virtual bbool Unk7C() { return 1; }
-    virtual void Unk80() {}
+    virtual void ReceiveEvent(GameEvent* event) {}
     virtual String8 GetListenerName();
     virtual void Unk88() {}
     virtual void Unk8C() {}
     virtual void Unk90() {}
-    virtual void Unk94() {}
+    virtual void Unk94(bbool& x) { x = 1; }
 
     void SetActor(Actor* x) { m_actor = x; }
     void SetTemplate(const ActorComponentTemplate* x);
@@ -84,6 +59,37 @@ public:
 protected:
     Actor* m_actor;
     const ActorComponentTemplate* m_template;
+};
+
+// What the components of a kind have in common
+class ActorComponentTemplate : public TemplateObject {
+public:
+    static const u32 c_id = 0x8DA3A87A;
+
+    static bbool IsClassId(u32 id)
+    {
+        if (id == c_id)
+            return 1;
+        return TemplateObject::IsClassId(id);
+    }
+
+    static const char* GetTypeName() { return GetName(); }
+    static const char* GetName();
+
+    ActorComponentTemplate() : m_actorTemplate(NULL) {}
+    virtual ~ActorComponentTemplate() {}
+
+    virtual bbool IsClass(u32 id) const { return IsClassId(id); }
+    virtual u32 GetClassId() const { return c_id; }
+    virtual ActorComponent* CreateComponent() const = 0;
+    virtual u32 GetComponentId() const = 0;
+    virtual bbool Load(bbool unk);
+    virtual void Unload(bbool unk);
+
+    void SetActorTemplate(ActorTemplate* x) { m_actorTemplate = x; }
+
+protected:
+    ActorTemplate* m_actorTemplate;
 };
 
 class LinkComponentTemplate : public ActorComponentTemplate {
