@@ -1764,6 +1764,7 @@ engine/Curve.cpp:
 	.rodata     start:0x806A97C8 end:0x806A97D0
 	.sdata      start:0x8072AF80 end:0x8072AF88
 	.sdata2     start:0x8072DEF8 end:0x8072DF10
+	.bss        start:0x807991F0 end:0x807992F0
 
 engine/BezierCurveFloat.cpp:
 	.text       start:0x80130E1C end:0x801334E8
@@ -2143,6 +2144,14 @@ engine/TexturePatcherComponent.cpp:
 	.text       start:0x801C0E8C end:0x801C2228
 	.rodata     start:0x806AA120 end:0x806AA128
 	.data       start:0x806FE138 end:0x806FE208
+
+engine/SoundSequence.cpp:
+	.text       start:0x8036562C end:0x80365CF4
+	.sdata2     start:0x8072F530 end:0x8072F550
+
+engine/SoundDescriptor.cpp:
+	.text       start:0x80365CF4 end:0x80368694
+	.sdata2     start:0x8072F550 end:0x8072F558
 
 engine/CurveParams.cpp:
 	.text       start:0x803A088C end:0x803A130C

@@ -262,7 +262,7 @@ inline void SerializeVector(Serializer& serializer, Vector<T>& x, u32 flags)
         }
         else
         {
-            u32 count = x.size();
+            u32 count = u32(x.size());
             serializer.WriteCount(NULL, count);
             if (count)
             {
@@ -305,7 +305,7 @@ inline void SerializeNumbers(Serializer& serializer, Vector<T>& x)
     }
     else
     {
-        u32 count = x.size();
+        u32 count = u32(x.size());
         serializer.WriteCount(NULL, count);
         serializer.m_size.Add(count * sizeof(T), 4);
         for (u32 i = 0; i < count; ++i)
@@ -341,7 +341,7 @@ inline void SerializeIds(Serializer& serializer, Vector<StringId>& x)
     }
     else
     {
-        u32 count = x.size();
+        u32 count = u32(x.size());
         serializer.WriteCount(NULL, count);
         if (count)
         {
@@ -498,7 +498,7 @@ inline void SerializeObjects(Serializer& serializer, Vector<T*>& x, ObjectFactor
         }
         else
         {
-            u32 count = x.size();
+            u32 count = u32(x.size());
             serializer.WriteCount(NULL, count);
             if (count)
             {

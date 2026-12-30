@@ -26,11 +26,15 @@ struct SoundParams {
         PlayMode_Sequence  // the first ones, the middle ones and the last ones
     };
 
+    static const char* GetTypeName() { return GetName(); }
+    static const char* GetName() NEVER_INLINE;
+
     SoundParams();
     ~SoundParams();
 
     void Serialize(Serializer& serializer, u32 flags);
     void SerializeMembers(Serializer& serializer, u32 flags);
+    void Load();
 
     u32 m_unk0;
     bbool m_loops;
@@ -63,8 +67,15 @@ struct SoundDescriptor_Template {
         UnkB4_Unk3  // it is used again if it is played already
     };
 
+    // Where the middle files of a sequence begin
+    enum MiddleMode {
+        MiddleMode_First,
+        MiddleMode_Shuffle,
+        MiddleMode_Random
+    };
+
     static const char* GetTypeName() { return GetName(); }
-    static const char* GetName();
+    static const char* GetName() NEVER_INLINE;
 
     SoundDescriptor_Template();
     ~SoundDescriptor_Template();
@@ -82,7 +93,7 @@ struct SoundDescriptor_Template {
     Vector<Path> m_firstFiles;
     Vector<Path> m_middleFiles;
     Vector<Path> m_lastFiles;
-    u32 m_unk3C;  // an enumeration
+    MiddleMode m_middleMode;
     u32 m_unk40;  // an enumeration
     StringId m_name;
     Volume m_volume;
@@ -100,22 +111,34 @@ struct SoundDescriptor_Template {
     bbool m_unkCC;
 };
 
+// The names are left out of this version
+inline const char* SoundParams::GetName() { return NULL; }
+inline const char* SoundDescriptor_Template::GetName() { return NULL; }
+
 // Chooses which file is played next
 class SoundSequence {
 public:
-    SoundSequence() : m_current(u32(-1)), m_component(NULL), m_unk1C(StringId::c_invalid), m_unk20(0) {}
+    SoundSequence() : m_current(u32(-1)), m_component(NULL), m_category(StringId::c_invalid), m_unk20(0) {}
 
     ~SoundSequence();
 
     void SetComponent(SoundComponent* x) { m_component = x; }
     u32 GetNext();
+    // The middle files end after the current one
+    void SkipMiddle();
+    // One of the last files, or -1
+    u32 GetNextLast();
     void Restart();
+    // The id of the category that it is played in
+    StringId GetCategory() const;
 
 private:
+    void Shuffle(u32 first, u32 last);
+
     SmallVector<u32, 1, 5> m_order;
     u32 m_current;
     SoundComponent* m_component;
-    StringId m_unk1C;
+    StringId m_category;  // used instead of the one that the descriptor has
     u32 m_unk20;
 };
 

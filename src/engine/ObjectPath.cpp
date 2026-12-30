@@ -76,6 +76,11 @@ bbool ObjectPath::IsEmpty() const
     return m_name.IsEmpty();
 }
 
+// The game doesn't call these, but still has their texts. What they did is a guess
+bbool ObjectPath::IsSceneName(const String8& name) { return name.Find(".isc", 0, NULL, 0) != NULL; }
+
+bbool ObjectPath::IsParentName(const String8& name) { return name.Equals(".."); }
+
 bbool ObjectPath::operator<(const ObjectPath& x) const { return m_name < x.m_name; }
 
 }  // namespace engine

@@ -43,6 +43,8 @@ public:
     void SerializeMembers(Serializer& serializer, u32 flags);
     void GetText(String8& text) const;
     bbool IsEmpty() const;
+    static bbool IsSceneName(const String8& name);
+    static bbool IsParentName(const String8& name);
     const String8& GetName() const { return m_name; }
     bbool IsAbsolute() const { return m_isAbsolute; }
     bbool operator<(const ObjectPath& x) const;

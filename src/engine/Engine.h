@@ -1155,6 +1155,13 @@ public:
 };
 
 // Most names are guesses
+// The categories of sounds. The names are guesses
+class SoundCategories {
+public:
+    // Its index, or -1
+    s32 Find(StringId name) const;
+};
+
 class SoundManager {
 public:
     void Init();
@@ -1174,7 +1181,11 @@ public:
     // One with this descriptor that is played already
     SoundHandle Find(const SoundDescriptor_Template* descriptor);
 
-    u8 m_unk0[0xCC];
+    u8 m_unk0[0xC];
+    ObjectFactory m_modifierFactory;
+    u8 m_unk0C[0x80 - sizeof(ObjectFactory)];
+    SoundCategories* m_categories;
+    u8 m_unk90[0x3C];
     bbool m_isReady;
 };
 
