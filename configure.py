@@ -1117,6 +1117,7 @@ config.libs = [
             Object(NonMatching, "engine/PleoComponent.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/PleoTextureGraphicComponent.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/ReflectionComponent.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/SoundComponent.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/ClearColorComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FogBoxComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FxBankComponent.cpp", cflags=cflags_engine_core),

@@ -55,12 +55,16 @@ public:
     void* GetData() const { return m_data; }
     bbool IsLoaded() const { return m_isLoaded; }
 
+    void SetUnk5C(bbool x) { m_unk5C = x; }
+
 private:
     u8 m_unk0[0x48];
     bbool m_isLoaded;
     u8 m_unk4C[8];
     void* m_data;
-    u8 m_unk58[0x68];
+    u8 m_unk58[4];
+    bbool m_unk5C;  // of a sound
+    u8 m_unk60[0x60];
     TextureAtlas* m_atlas;
     u8 m_unkC4[0xA];
     u8 m_unkCE;

@@ -214,7 +214,7 @@ public:
     {
         if (size() >= capacity())
             reserve(size() + 1, 0);
-        Construct(m_data.m_data + size(), x);
+        Construct(m_data.Get() + m_size, x);
         ++m_size;
     }
 
@@ -246,17 +246,12 @@ public:
             m_size = last;
     }
 
-    void swap(VectorBase& x)
+    void swap(VectorBase& x);
+    // Also frees the memory
+    void Release()
     {
-        T* data = m_data.m_data;
-        m_data.m_data = x.m_data.m_data;
-        x.m_data.m_data = data;
-        u32 capacity = m_capacity;
-        m_capacity = x.m_capacity;
-        x.m_capacity = capacity;
-        u32 size = m_size;
-        m_size = x.m_size;
-        x.m_size = size;
+        VectorBase empty((Allocator<T>()));
+        empty.swap(*this);
     }
 
     void pop_back()
@@ -395,6 +390,20 @@ protected:
     u32 m_size : 31;
     VectorData<T> m_data;
 };
+
+template <class T>
+void VectorBase<T>::swap(VectorBase& x)
+{
+    T* data = m_data.m_data;
+    m_data.m_data = x.m_data.m_data;
+    x.m_data.m_data = data;
+    u32 capacity = m_capacity;
+    m_capacity = x.m_capacity;
+    x.m_capacity = capacity;
+    u32 size = m_size;
+    m_size = x.m_size;
+    x.m_size = size;
+}
 
 // Makes room for count elements, with a gap before the elements from at
 template <class T>

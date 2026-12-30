@@ -110,6 +110,7 @@ public:
     bbool IsFlipped() const { return m_flip; }
     void Disable() { m_enabled = 0; }
     bbool IsActive() const { return m_active; }
+    bbool IsRemoving() const { return m_isRemoving; }
     bbool HaveBoundsChanged() const { return m_boundsChanged; }
     const String8& GetName() const { return m_name; }
     const Box& GetBounds() const { return m_bounds; }

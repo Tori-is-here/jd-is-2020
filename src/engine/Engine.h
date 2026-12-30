@@ -11,6 +11,7 @@
 #include "Plane.h"
 #include "Random.h"
 #include "Singleton.h"
+#include "SoundHandle.h"
 #include "SystemAdapter.h"
 #include "Tree.h"
 #include "Thread.h"
@@ -53,7 +54,10 @@ class Object314;
 class Object324;
 class Object328;
 class SceneManager;
+class SoundComponent;
+struct SoundDescriptor_Template;
 class SoundManager;
+class Texture;
 
 inline SceneManager* GetScenes() ALWAYS_INLINE;
 inline SceneManager* GetScenes() { return Singleton<SceneManager>::s_instance; }
@@ -1149,11 +1153,28 @@ public:
     void Init();
 };
 
+// Most names are guesses
 class SoundManager {
 public:
     void Init();
     void SetVolume(f32 decibels);
     void SetMusicVolume(u32 music, f32 volume);
+    // The sounds are ready, but silent until they are started
+    SoundHandle Play(Texture* resource, ObjectReference actor, SoundComponent* component, u32 unk, f32 unk2);
+    SoundHandle PlayStream(Texture* resource, ObjectReference actor, SoundComponent* component, u32 unk);
+    void Start(SoundHandle sound);
+    void Start(SoundHandle sound, const SoundFade& fade);
+    void Stop(SoundHandle sound);
+    void Cancel(SoundHandle sound);
+    void SetPosition(SoundHandle sound, const Vec3& x);
+    bbool IsPlaying(SoundHandle sound);
+    bbool IsPaused(SoundHandle sound);
+    bbool GetUnkA4(SoundHandle sound);
+    // One with this descriptor that is played already
+    SoundHandle Find(const SoundDescriptor_Template* descriptor);
+
+    u8 m_unk0[0xCC];
+    bbool m_isReady;
 };
 
 struct AnimationMeshData;

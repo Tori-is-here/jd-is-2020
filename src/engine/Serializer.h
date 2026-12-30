@@ -650,6 +650,24 @@ private:
     bbool m_finished;
 };
 
+// Writes the members of an object, and reads them into another one
+template <class T>
+void CopyObject(T& from, T& to, u32 writeFlags, u32 readFlags)
+{
+    Archive archive(sizeof(T), 0, 0);
+    BinarySerializer serializer;
+    serializer.Init(&archive, 0, NULL);
+    from.Serialize(serializer, writeFlags);
+    serializer.StartReading();
+    to.Serialize(serializer, readFlags);
+}
+
+template <class T>
+void CopyObject(T& from, T& to)
+{
+    CopyObject(from, to, 0x80, 0x40);
+}
+
 }  // namespace engine
 
 #endif  // ENGINE_SERIALIZER_H

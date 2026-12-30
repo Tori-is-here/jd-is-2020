@@ -22,12 +22,15 @@ struct ResourceKey {
 };
 
 enum ResourceType {
+    ResourceType_Sound = 1,
     ResourceType_AnimMeshVertex = 10,
+    ResourceType_SoundStream = 11,
     ResourceType_Video = 15
 };
 
 // All types of resources have the same kind of reference
 TextureReference LoadResource(void* user, u32 type, const ResourceKey& key);
+void ReleaseResource(void* user, TextureReference x);
 
 }  // namespace engine
 
