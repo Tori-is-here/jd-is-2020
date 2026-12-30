@@ -2322,6 +2322,14 @@ engine/Resource.cpp:
 	.sdata2     start:0x8072F330 end:0x8072F338
 	.bss        start:0x807AA928 end:0x807AA940
 
+engine/VideoSound.cpp:
+	.text       start:0x8035C520 end:0x8035CDFC
+	.ctors      start:0x806A3C78 end:0x806A3C7C
+	.rodata     start:0x806AB0A0 end:0x806AB0A8
+	.data       start:0x80701A80 end:0x80701B18
+	.sbss       start:0x8072CF80 end:0x8072CF88
+	.sdata2     start:0x8072F4D8 end:0x8072F4F8
+
 engine/SoundSequence.cpp:
 	.text       start:0x8036562C end:0x80365CF4
 	.sdata2     start:0x8072F530 end:0x8072F550

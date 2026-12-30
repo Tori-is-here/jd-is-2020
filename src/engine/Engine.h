@@ -61,6 +61,7 @@ class InputEvents;
 class SoundComponent;
 struct SoundDescriptor_Template;
 class SoundManager;
+class SoundPlayers;
 class Texture;
 class Music;
 
@@ -892,7 +893,9 @@ public:
     ObjectFactory m_modifierFactory;
     u8 m_unk0C[0x80 - sizeof(ObjectFactory)];
     SoundCategories* m_categories;
-    u8 m_unk90[0x3C];
+    u8 m_unk90[4];
+    SoundPlayers* m_players;
+    u8 m_unk98[0x34];
     bbool m_isReady;
 };
 

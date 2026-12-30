@@ -600,13 +600,13 @@ void VideoConsumer::UpdateSound()
 void VideoConsumer::Unk31E0A8()
 {
     if (m_sound)
-        m_sound->Unk35C77C();
+        m_sound->Start();
 }
 
 void VideoConsumer::Unk31E0BC()
 {
     if (m_sound)
-        m_sound->Unk35C790();
+        m_sound->Stop();
 }
 
 void VideoConsumer::PauseSound()

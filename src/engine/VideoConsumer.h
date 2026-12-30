@@ -7,6 +7,7 @@
 #include "TextureReference.h"
 #include "Vector.h"
 #include "VideoProfiler.h"
+#include "VideoSound.h"
 #include "../videodecoder/Consumer.h"
 
 #include <deque>
@@ -17,36 +18,6 @@ namespace engine {
 class VideoConsumer;
 
 // The names in this file are guesses
-
-// Plays the sound of a video
-class VideoSound {
-public:
-    VideoSound();
-    virtual ~VideoSound();
-
-    void Open(u32 sampleRate, StringId type);
-    void Close();
-    void Unk35C77C();
-    void Unk35C790();
-    void Pause();
-    void Resume();
-    void AddSamples(Vector<s32>& counts);
-    s32 Write(f32** samples, s32 count);
-
-    bool IsReady() const { return m_isReady; }
-    s32 GetUsed() const { return m_unk38 - m_unk40; }
-
-private:
-    u8 m_unk4[0x2C];
-    void* m_voice;
-    u32 m_unk34;
-    s32 m_unk38;
-    s32 m_unk3C;
-    s32 m_unk40;
-    bool m_unk44;
-    bool m_isReady;
-    u8 m_unk46[0x1A];
-};
 
 // A picture of a video, in textures
 struct VideoPicture : videodecoder::VideoFrame {

@@ -1149,6 +1149,7 @@ config.libs = [
             Object(Matching, "engine/VideoThreads.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/WiiVideoConsumer.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/Resource.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/VideoSound.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/VideoParams.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/OnlineVideoStream.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/LoadedVideoStream.cpp", cflags=cflags_engine_core),
