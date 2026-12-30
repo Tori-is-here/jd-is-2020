@@ -22,7 +22,7 @@ public:
     }
 
     PleoComponent();
-    virtual ~PleoComponent() {}
+    virtual ~PleoComponent();
 
     virtual u32 GetClassId() const { return c_id; }
     virtual bbool IsClass(u32 id) const { return IsClassId(id); }

@@ -8,6 +8,8 @@
 
 namespace engine {
 
+class SceneChannelUser;
+
 // Data that belongs to a whole scene, one object of each class. The names are
 // guesses
 class SceneDataManager {
@@ -40,6 +42,10 @@ public:
     void Add(const u32& scene, const T* data) NEVER_INLINE;
     template <class T>
     void Remove(const u32& scene) NEVER_INLINE;
+
+    void SetChannelUser(const u32& scene, u32 channel, SceneChannelUser* user);
+    void RemoveChannelUser(const u32& scene, u32 channel, SceneChannelUser* user);
+    SceneChannelUser* GetChannelUser(const u32& scene, u32 channel);
 
 private:
     u32 m_unk0;

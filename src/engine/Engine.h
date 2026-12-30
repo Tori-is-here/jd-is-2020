@@ -43,6 +43,7 @@ class Object2E8;
 class Object2EC;
 class Object2F0;
 class PleoComponent;
+class PleoTextureGraphicComponent;
 class Object2F4;
 class Object2F8;
 class Object300;
@@ -233,10 +234,24 @@ public:
     Plane m_planes[c_planeCount];  // the sides of what can be seen
 };
 
+// Where the surface is that everything is reflected on. The names are guesses
+struct Reflection {
+    Reflection() : m_unk8(0), m_unkC(0), m_unk10(0), m_unk14(0) {}
+
+    f32 m_height;
+    f32 m_depth;
+    u32 m_unk8;
+    u32 m_unkC;
+    u32 m_unk10;
+    u32 m_unk14;
+    u32 m_frame;  // when it was set
+};
+
 class View {
 public:
     void SetViewport(f32 near, f32 far, u32 x, u32 y, u32 width, u32 height);
     void SetWorld(void* x) { m_unkBC = x; }
+    void SetReflection(const Reflection& x) { m_reflection = x; }
     Camera* GetCamera() { return m_camera; }
     bbool Unk2E3038();
     void Update();
@@ -252,7 +267,8 @@ public:
     u32 m_mask;  // one bit
     u8 m_unk88[0x34];
     void* m_unkBC;
-    u8 m_unkC0[0x20];
+    Reflection m_reflection;
+    u8 m_unkDC[4];
     bbool m_visible;
 
     static View* s_main;
@@ -1107,6 +1123,11 @@ public:
     void Unk1E4E80();
     void Add(PleoComponent* x);
     void Remove(PleoComponent* x);
+    void Add(PleoTextureGraphicComponent* x);
+    void Remove(PleoTextureGraphicComponent* x);
+    // The video of the component's channel
+    void Show(PleoTextureGraphicComponent* x);
+    void Hide(PleoTextureGraphicComponent* x);
 
     u8 m_unk4[8];
     u32 m_unkC;

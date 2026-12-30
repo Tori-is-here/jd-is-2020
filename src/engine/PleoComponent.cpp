@@ -240,4 +240,6 @@ void PleoComponent::UpdateInfo()
     m_info.m_file = m_file.Get() ? m_file.Get()->GetData() : NULL;
 }
 
+PleoComponent::~PleoComponent() {}
+
 }  // namespace engine
