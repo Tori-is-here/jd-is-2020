@@ -1,15 +1,10 @@
 #include "BrickPlayer.h"
 
 #include "Engine.h"
+#include "MusicPosition.h"
 #include "Sort.h"
 
 namespace engine {
-
-struct MusicPosition {
-    Beat m_beat;
-    u32 m_unk4;
-    Brick* m_brick;  // that the music belongs to
-};
 
 BrickPlayer::BrickPlayer(u32 set)
     : m_set(set), m_isPaused(true), m_isSuspended(false), m_isSeekPaused(false), m_isSeeking(false), m_isWaiting(false)

@@ -73,6 +73,14 @@ public:
         return NULL;
     }
 
+    void* Create(u32 id)
+    {
+        Map<u32, s32>::Iterator i = m_indices.Find(id);
+        if (i != m_indices.GetEnd())
+            return m_entries[i->m_second].m_create();
+        return NULL;
+    }
+
 private:
     String8 m_name;
     Vector<Entry> m_entries;

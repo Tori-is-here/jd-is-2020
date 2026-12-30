@@ -58,6 +58,12 @@ SECTIONS
     "IsLess__Q26engine80Map<Q26engine15ObjectReference,Q26engine37Vector<Q36engine12TapeRegistry5Entry>>CFRCQ26engine15ObjectReferenceRCQ26engine15ObjectReference" = "IsLess__Q26engine32Map<Ul,Q36engine4Path9Directory>CFRCUlRCUl";
     "Allocate__Q26engine130Allocator<Q26engine107TreeValueNode<Q26engine81Pair<Q26engine15ObjectReference,Q26engine37Vector<Q36engine12TapeRegistry5Entry>>>>FUlPCvl" = "Allocate__Q26engine94Allocator<Q26engine72TreeValueNode<Q26engine46Pair<Q26engine7String8,PQ26engine10CachedFile>>>FUlPCvl";
     "Grow__Q26engine34VectorBase<PQ26engine10TapePlayer>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+	"RemoveAt__Q26engine27VectorBase<PQ26engine4Clip>FUl" = "RemoveAt__Q26engine38VectorBase<PQ26engine14ActorComponent>FUl";
+	"Grow__Q26engine27VectorBase<PQ26engine4Clip>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+	"RemoveAt__Q26engine32VectorBase<PQ26engine9TapeTrack>FUl" = "RemoveAt__Q26engine38VectorBase<PQ26engine14ActorComponent>FUl";
+	"Grow__Q26engine32VectorBase<PQ26engine9TapeTrack>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+	"RemoveAt__Q26engine39VectorBase<PQ26engine15TapeUnk6671DFCF>FUl" = "RemoveAt__Q26engine38VectorBase<PQ26engine14ActorComponent>FUl";
+	"Grow__Q26engine39VectorBase<PQ26engine15TapeUnk6671DFCF>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

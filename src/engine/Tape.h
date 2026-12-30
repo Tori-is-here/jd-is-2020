@@ -5,9 +5,12 @@
 #include "Beat.h"
 #include "Clip.h"
 #include "Map.h"
+#include "ObjectPath.h"
 #include "ObjectReference.h"
 #include "Path.h"
+#include "String8.h"
 #include "StringId.h"
+#include "Template.h"
 #include "Vector.h"
 
 namespace engine {
@@ -28,39 +31,125 @@ f64 GetTicks(f64 beats);
 f64 GetTicksOfHalf(f64 x);
 f64 GetHalfOfTicks(f64 ticks);
 
-// The file with the clips
-class Tape {
+// A row of clips. The name is known
+class TapeTrack : public FactoryObject {
 public:
+    static const u32 c_id = 0x052F49F8;
+
+    static const char* GetTypeName() { return GetName(); }
+    static const char* GetName() NEVER_INLINE;
+
+    TapeTrack() : m_id(0) {}
+
+    virtual bbool IsClass(u32 id) const;
+    virtual u32 GetClassId() const { return c_id; }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const;
+    virtual u32 GetTrackClassId() const { return GetClassId(); }
+
+    void SerializeMembers(Serializer& serializer, u32 flags);
+
+private:
+    u32 m_id;
+    String8 m_name;
+};
+
+class TapeUnk6671DFCF : public FactoryObject {
+public:
+    static const u32 c_id = 0x6671DFCF;
+
+    static const char* GetTypeName() { return GetName(); }
+    static const char* GetName() NEVER_INLINE;
+
+    TapeUnk6671DFCF() : m_unk4(0) {}
+
+    virtual bbool IsClass(u32 id) const;
+    virtual u32 GetClassId() const { return c_id; }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const;
+
+    __declspec(weak) void SerializeMembers(Serializer& serializer, u32 flags);
+
+private:
+    u32 m_unk4;
+};
+
+// The file with the clips
+class Tape : public SharedTemplate {
+public:
+    static const u32 c_id = 0x9E845460;
+
+    static bbool IsClassId(u32 id)
+    {
+        if (id == c_id)
+            return 1;
+        return SharedTemplate::IsClassId(id);
+    }
+
+    // What its time follows
     enum Type {
         Type_Unk0 = 0,
         Type_Unk1 = 1,
-        Type_Unk2 = 2
+        Type_Unk2 = 2,
+        Type_Unk3 = 3,
+        Type_Unk4 = 4,
+        Type_Unk5 = 5,
+        Type_Unk6 = 6
     };
 
-    // Creates a player for the clips of one kind, or all if it is invalid, that
-    // are between two times
-    TapePlayer* CreatePlayer(const ActorProviders& providers, u32 kind, s32 start, s32 end);
-    void DestroyPlayer(TapePlayer* player);
-    // One before the start of the last clip
-    s32 GetLastStart() const;
+    Tape();
+    virtual ~Tape();
 
-    const Path& GetPath() const { return m_path; }
-    const String8& GetName() const { return m_name; }
-    s32 GetLength() const;
-    Type GetType() const { return m_type; }
+    virtual bbool IsClass(u32 id) const;
+    virtual u32 GetClassId() const;
+    __declspec(weak) virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const;
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
+    virtual bbool Load(bbool unk);
+    virtual void Unload(bbool unk);
+
     Vector<Clip*>& GetClips();
+    void AddClip(Clip* clip);
+    // Adds the clips of a class
+    void FindClips(u32 id, Vector<Clip*>& clips);
+    // The same for those that are between two times
+    void FindClips(f64 from, f64 to, u32 id, Vector<Clip*>& clips);
+    // Creates a player for the clips of one class, or all if it is invalid, that
+    // are between two times
+    TapePlayer* CreatePlayer(const ActorProviders& providers, u32 id, s32 start, s32 end);
+    void DestroyPlayer(TapePlayer* player);
+    // When the first clip has to be started, 0 if none is before the start
+    s32 GetFirstStart() const;
+    // The length in seconds
+    f64 GetDuration() const;
+    void* CreateUnk6671DFCF(u32 id);
+
+    const String8& GetName() const { return m_name; }
+    __declspec(weak) s32 GetLength() const;
+    Type GetType() const { return m_type; }
     bbool IsFreedAfterPlay() const { return m_isFreedAfterPlay; }
 
 private:
-    u8 m_unk0[0x10];
-    Path m_path;
-    u8 m_unk28[0xC];
+    static Tape* New();
+    void OnEdited();
+    s32 GetLastEnd() const;
+    void UpdateLength();
+
+    s32 m_length;
     String8 m_name;
-    u8 m_unk40[0x3C];
+    String8 m_pathText;
+    Vector<Clip*> m_clips;
+    Vector<TapeTrack*> m_tracks;
+    Vector<TapeUnk6671DFCF*> m_unk64;
+    Vector<ObjectPath> m_actorPaths;
     Type m_type;
     u32 m_barCount;
     bbool m_isFreedAfterPlay;
 };
+
+// The names are left out of this version
+inline const char* TapeTrack::GetName() { return NULL; }
+inline const char* TapeUnk6671DFCF::GetName() { return NULL; }
 
 // Hears of changes of a tape player
 class TapePlayerListener {

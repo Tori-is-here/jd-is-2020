@@ -601,7 +601,11 @@ public:
     u8 m_unk154[0xF0 - sizeof(ObjectFactory)];
     ObjectFactory m_tree3DTemplateFactory;
     ObjectFactory m_tree3DFactory;
-    u8 m_unk2A4[0x2D0 - sizeof(ObjectFactory)];
+    u8 m_unk2A4[0x1B0 - sizeof(ObjectFactory)];
+    ObjectFactory m_clipFactory;
+    ObjectFactory m_trackFactory;
+    ObjectFactory m_tapeFactory484;
+    u8 m_unk4B4[0xC0 - sizeof(ObjectFactory)];
     ObjectFactory m_factory;
 };
 

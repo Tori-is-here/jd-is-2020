@@ -144,7 +144,7 @@ void TapePlayer::Update(f64 ticks)
         {
             SetState(State_Playing);
             m_startTime = ticks;
-            m_time = m_tape->GetLastStart() - 1;
+            m_time = m_tape->GetFirstStart() - 1;
         }
         break;
     case State_Stopped:
@@ -193,7 +193,7 @@ void TapePlayer::Update(f64 ticks)
 void TapePlayer::Start(bbool unk)
 {
     m_startTime = unk;
-    m_time = m_tape->GetLastStart() - 1;
+    m_time = m_tape->GetFirstStart() - 1;
     SetState(State_Playing);
 }
 

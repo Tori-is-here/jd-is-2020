@@ -2,6 +2,7 @@
 #define ENGINE_SERIALIZER_H
 
 #include "ObjectFactory.h"
+#include "ObjectPath.h"
 #include "StringId.h"
 #include "Vector.h"
 
@@ -356,6 +357,45 @@ inline void SerializeIds(Serializer& serializer, Vector<StringId>& x)
                 if (serializer.BeginItem(NULL, i))
                 {
                     serializer.SerializeId("VAL", x[i]);
+                    serializer.EndObject();
+                }
+            }
+        }
+    }
+}
+
+// Where objects are
+inline void SerializePaths(Serializer& serializer, Vector<ObjectPath>& x)
+{
+    serializer.DescribeArray(NULL, 1, ObjectPath::GetTypeName(), 0, 0);
+    if (serializer.m_reading)
+    {
+        u32 count;
+        if (serializer.ReadCount(NULL, count))
+        {
+            serializer.m_memory.SetVector(x, count);
+            for (u32 i = 0; i < count; ++i)
+            {
+                if (serializer.BeginItem(NULL, i))
+                {
+                    serializer.SerializeObjectPath("VAL", x[i]);
+                    serializer.EndObject();
+                }
+            }
+        }
+    }
+    else
+    {
+        u32 count = u32(x.size());
+        serializer.WriteCount(NULL, count);
+        if (count)
+        {
+            serializer.m_size.Add(count * sizeof(ObjectPath), 4);
+            for (u32 i = 0; i < count; ++i)
+            {
+                if (serializer.BeginItem(NULL, i))
+                {
+                    serializer.SerializeObjectPath("VAL", x[i]);
                     serializer.EndObject();
                 }
             }

@@ -125,24 +125,35 @@ class Clip : public FactoryObject {
 public:
     static const u32 c_id = 0x79D005EF;
 
+    static const char* GetTypeName() { return GetName(); }
+    static const char* GetName() NEVER_INLINE;
+
     virtual bbool IsEnabled() const;
     virtual void Unk20();
     virtual ClipPlayer* CreatePlayer();
     virtual void DestroyPlayer(ClipPlayer* player);
     virtual u32 GetPlayerId() const;
     virtual s32 GetLength() const;
-    virtual void Unk34();
+    // Whether the tape is at least as long as this
+    virtual bbool IsCounted() const;
     virtual void Unk38();
-    // How long before the start and after the end it also has to be played
+    // How much earlier than the start, as a negative number, and how much later
+    // than the end it has to be played
     virtual s32 GetLead() const;
     virtual s32 GetTail() const;
 
+    // Does nothing in this version
+    void OnTape() NEVER_INLINE;
     s32 GetStart() const { return m_start; }
     s32 GetEnd() const { return GetStart() + GetLength(); }
 
 private:
     s32 m_start;
 };
+
+// The name is left out of this version
+inline const char* Clip::GetName() { return NULL; }
+inline void Clip::OnTape() {}
 
 }  // namespace engine
 
