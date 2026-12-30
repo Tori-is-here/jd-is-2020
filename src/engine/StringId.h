@@ -24,6 +24,7 @@ public:
     bbool IsValid() const { return m_id != s_invalid; }
     const u32& Get() const { return m_id; }
     u32 GetValue() const { return m_id; }
+    const char* GetText() const;
     void Clear() { m_id = s_invalid; }
     void Serialize(Archive& archive);
 

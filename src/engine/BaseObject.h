@@ -20,7 +20,11 @@ public:
     static BaseObject* New() { return new (MemoryId_Serializer) BaseObject; }
 
     BaseObject() { m_handle = GetHandles()->Add(this); }
-    virtual ~BaseObject();
+    virtual ~BaseObject()
+    {
+        if (m_handle.IsValid())
+            GetHandles()->Remove(Handle(m_handle));
+    }
 
     virtual bbool IsClass(u32 id) const;
     virtual u32 GetClassId() const;

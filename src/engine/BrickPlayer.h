@@ -12,6 +12,8 @@ public:
     BrickPlayer(u32 set);
     ~BrickPlayer();
 
+    template <class T>
+    T* Add(const PlayRange& range, u32 set) NEVER_INLINE;
     void Update();
     void RemovePlayables(const Vector<Playable*>& playables);
     bbool IsReady();
@@ -44,6 +46,21 @@ private:
     bool m_isSeeking;
     bool m_isWaiting;  // until the music is at the new time
 };
+
+template <class T>
+T* BrickPlayer::Add(const PlayRange& range, u32 set)
+{
+    T* playable = new (MemoryId_Brick) T;
+    Brick* brick = new (MemoryId_Brick) Brick(range, set, playable);
+    m_bricks.push_back(brick);
+    return playable;
+}
+
+template <class T>
+T* SceneDataManager::AddPlayable(u32 set, const PlayRange& range)
+{
+    return m_players[set]->Add<T>(range, set);
+}
 
 }  // namespace engine
 

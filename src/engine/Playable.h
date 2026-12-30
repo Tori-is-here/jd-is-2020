@@ -21,6 +21,8 @@ struct TapeTime {
 
 // When something is played, in beats
 struct PlayRange {
+    PlayRange() : m_tapeStart(0), m_start(0), m_length(0), m_preload(8), m_once(true) {}
+
     TapeBeat m_tapeStart;
     s32 m_start;  // in the music
     s32 m_length;

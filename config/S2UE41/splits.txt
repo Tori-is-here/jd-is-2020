@@ -2258,6 +2258,18 @@ engine/PleoPlayable.cpp:
 	.sdata      start:0x8072B578 end:0x8072B580
 	.sdata2     start:0x8072F210 end:0x8072F228
 
+engine/TapePlayable.cpp:
+	.text       start:0x8030E1C0 end:0x80310348
+	.rodata     start:0x806AA8B0 end:0x806AA940
+	.data       start:0x80700C50 end:0x80700CD0
+	.sbss       start:0x8072CEF0 end:0x8072CEF8
+	.sdata2     start:0x8072F228 end:0x8072F238
+	.bss        start:0x807AA788 end:0x807AA810
+
+engine/PlayTape.cpp:
+	.text       start:0x80310348 end:0x80310608
+	.sdata2     start:0x8072F238 end:0x8072F248
+
 engine/SceneDataManager.cpp:
 	.text       start:0x80310608 end:0x80311390
 	.data       start:0x80700CD0 end:0x80700D20

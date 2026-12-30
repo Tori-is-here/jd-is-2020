@@ -16,6 +16,7 @@ class BrickProviderLibrary;
 class EventListener;
 class Playable;
 
+struct PlayRange;
 struct TapeTime;
 
 class SceneId {
@@ -68,6 +69,9 @@ public:
     void AddListener(EventListener* listener);
     void RemoveListener(EventListener* listener);
 
+    // Creates a playable and its brick
+    template <class T>
+    T* AddPlayable(u32 set, const PlayRange& range) NEVER_INLINE;
     void RemovePlayable(u32 set, Playable* playable);
     void RemovePlayables(u32 set, const Vector<Playable*>& playables);
     bbool IsReady(u32 set);

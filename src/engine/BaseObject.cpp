@@ -20,13 +20,4 @@ bbool BaseObject::IsClass(u32 id) const { return id == c_id; }
 
 void* BaseObject::Create() const { return New(); }
 
-BaseObject::~BaseObject()
-{
-    if (m_handle.IsValid())
-    {
-        Handle handle(m_handle);
-        GetHandles()->Remove(handle);
-    }
-}
-
 }  // namespace engine

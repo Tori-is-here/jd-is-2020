@@ -52,6 +52,7 @@ public:
     bbool IsLoaded() const { return m_loaded; }
     bbool IsActive() const { return m_active; }
     bbool IsStarted() const { return m_started; }
+    const String8& GetName() const { return m_name; }
     const Path& GetPath() const { return m_path; }
     const Vector<Actor*>& GetActors() const { return m_actors; }
     const Vector<Pickable*>& GetObjects() const { return m_objects; }

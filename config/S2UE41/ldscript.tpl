@@ -48,6 +48,8 @@ SECTIONS
     "__ml__Q36engine66Map<Q36engine20BrickProviderLibrary3Key,PQ26engine13BrickProvider>8IteratorCFv" = "__ml__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorCFv";
 	"Grow__Q26engine31VectorBase<PQ26engine8Playable>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
 	"Serialize__Q26engine18EventBrickProviderFRQ26engine10SerializerUl" = "Serialize__Q26engine32CameraSettingsComponent_TemplateFRQ26engine10SerializerUl";
+    "Grow__Q26engine28VectorBase<PQ26engine5Brick>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+	"GetLength__Q26engine4TapeCFv" = "GetUnk30__Q26engine8ServicesFv";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }
