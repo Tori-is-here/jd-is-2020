@@ -339,6 +339,11 @@ private:
     u32 m_unk14;
 };
 
+struct LockedTexture {
+    u32 m_stride;
+    void* m_data;
+};
+
 // Draws everything. The parts that depend on the console are in a derived class
 class GfxAdapter : public Singleton<GfxAdapter> {
 public:
@@ -367,8 +372,8 @@ public:
     virtual void Begin2D() {}
     virtual void End2D() {}
     virtual void Unk58() {}
-    virtual void Unk5C() {}
-    virtual void Unk60() {}
+    virtual void SetBlending(u32 x) {}
+    virtual void Unk60(bbool x) {}
     virtual void Unk64() {}
     virtual void SetAlphaTest(bbool enabled, bbool writesDepth)
     {
@@ -396,17 +401,17 @@ public:
     virtual void SetAlphaReference(f32 reference, f32 unk) {}
     virtual void SetStencil(bbool enabled, u32 function, u32 unk1, u32 unk2, u32 unk3, u32 reference, u32 mask, u32 writeMask) {}
     virtual void Unk90() {}
-    virtual void Unk94() {}
-    virtual void Unk98() {}
+    virtual void LockTexture(Texture* texture, LockedTexture& locked, u32 level) {}
+    virtual void UnlockTexture(Texture* texture) {}
     virtual void SetClipPlane(bbool enabled, f32 x, f32 y, f32 z, f32 w) {}
-    virtual void UnkA0() {}
+    virtual void DestroyTextureMemory(Texture* texture) {}
     virtual void UnkA4() {}
     virtual void UnkA8() {}
     virtual void SetScissor(const ScreenArea& area) {}
     virtual void UnkB0() {}
     virtual bbool UnkB4() { return 0; }
     virtual bbool UnkB8() { return 0; }
-    virtual void UnkBC() {}
+    virtual void CreateTextureMemory(Texture* texture, u32 width, u32 height, u32 levels, u32 format, u32 unk1, u32 unk2) {}
     virtual void UnkC0() {}
     virtual void UnkC4() {}
     virtual bbool UnkC8() { return 0; }
@@ -427,8 +432,8 @@ public:
     virtual void ReleaseTarget(RenderTarget* target) {}
     virtual bbool Unk108() { return 0; }
     virtual void Unk10C() {}
-    virtual bbool Unk110() { return 0; }
-    virtual void Unk114() {}
+    virtual void* BeginTextureTarget(Texture* texture) { return NULL; }
+    virtual void EndTextureTarget(Texture* texture, void* previous) {}
     virtual void Unk118() {}
     virtual void Unk11C() {}
     virtual void Unk120() {}
@@ -485,7 +490,7 @@ public:
     virtual void Unk1EC() {}
     virtual void Unk1F0() {}
     virtual void Unk1F4() {}
-    virtual void Unk1F8() {}
+    virtual void DrawTextures(const TextureReference* textures, u32 count) {}
     virtual void Unk1FC() {}
     virtual void Unk200() {}
     virtual void Unk204() {}

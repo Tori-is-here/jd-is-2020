@@ -1,0 +1,665 @@
+#ifndef _MSL_MAP
+#define _MSL_MAP
+
+// The compiler library's map, reconstructed from the game's code. It is a
+// red-black tree. The names of the internal classes and functions are guesses.
+
+#include <functional>
+#include <memory>
+#include <stddef.h>
+#include <utility>
+#include <vector>
+
+namespace std
+{
+
+struct __tree_node_base;
+
+// The parent of a node, and its color in the lowest bit
+#pragma push
+#pragma enumsalwaysint off
+enum __tree_color { __tree_black, __tree_red };
+#pragma pop
+
+class __tree_parent
+{
+public:
+    __tree_parent() {}
+    explicit __tree_parent(__tree_node_base* p) : bits_((size_t)p) {}
+
+    __tree_node_base* get() const { return (__tree_node_base*)(bits_ & ~1); }
+    void set(__tree_node_base* p) { bits_ = (size_t)p | (bits_ & 1); }
+    __tree_color color() { return (bits_ & 1) ? __tree_red : __tree_black; }
+    bool is_black() const { return (bits_ & 1) == 0; }
+    void set_red() { bits_ |= 1; }
+    void set_black() { bits_ &= ~1; }
+    void set_color(bool red)
+    {
+        if (red)
+            set_red();
+        else
+            set_black();
+    }
+
+private:
+    size_t bits_;
+};
+
+struct __tree_node_base
+{
+    __tree_node_base* left_;
+    __tree_node_base* right_;
+    __tree_parent parent_;
+};
+
+
+template <bool dummy>
+struct __tree_common
+{
+    static void balance_insert(__tree_node_base* x, __tree_node_base* root);
+    // Takes z out, and returns the node after it
+    static __tree_node_base* remove(__tree_node_base* z, __tree_node_base* root);
+    static void rotate_right(__tree_node_base* x, __tree_node_base*& root);
+    static void rotate_left(__tree_node_base* x, __tree_node_base*& root);
+};
+
+template <bool dummy>
+void __tree_common<dummy>::balance_insert(__tree_node_base* x, __tree_node_base* root)
+{
+    x->parent_.set_red();
+    while (x != root && x->parent_.get()->parent_.color() == __tree_red)
+    {
+        if (x->parent_.get() == x->parent_.get()->parent_.get()->left_)
+        {
+            __tree_node_base* y = x->parent_.get()->parent_.get()->right_;
+            if (y != 0 && y->parent_.color() == __tree_red)
+            {
+                x->parent_.get()->parent_.set_black();
+                y->parent_.set_black();
+                x = x->parent_.get()->parent_.get();
+                x->parent_.set_red();
+            }
+            else
+            {
+                if (x == x->parent_.get()->right_)
+                {
+                    x = x->parent_.get();
+                    rotate_left(x, root);
+                }
+                x->parent_.get()->parent_.set_black();
+                x->parent_.get()->parent_.get()->parent_.set_red();
+                rotate_right(x->parent_.get()->parent_.get(), root);
+            }
+        }
+        else
+        {
+            __tree_node_base* y = x->parent_.get()->parent_.get()->left_;
+            if (y != 0 && y->parent_.color() == __tree_red)
+            {
+                x->parent_.get()->parent_.set_black();
+                y->parent_.set_black();
+                x = x->parent_.get()->parent_.get();
+                x->parent_.set_red();
+            }
+            else
+            {
+                if (x == x->parent_.get()->left_)
+                {
+                    x = x->parent_.get();
+                    rotate_right(x, root);
+                }
+                x->parent_.get()->parent_.set_black();
+                x->parent_.get()->parent_.get()->parent_.set_red();
+                rotate_left(x->parent_.get()->parent_.get(), root);
+            }
+        }
+    }
+    root->parent_.set_black();
+}
+
+template <bool dummy>
+void __tree_common<dummy>::rotate_right(__tree_node_base* x, __tree_node_base*& root)
+{
+    __tree_node_base* y = x->left_;
+    if (root == x)
+        root = y;
+    x->left_ = y->right_;
+    if (y->right_ != 0)
+        y->right_->parent_.set(x);
+    y->parent_.set(x->parent_.get());
+    if (x == x->parent_.get()->left_)
+        x->parent_.get()->left_ = y;
+    else
+        x->parent_.get()->right_ = y;
+    y->right_ = x;
+    x->parent_.set(y);
+}
+
+template <bool dummy>
+void __tree_common<dummy>::rotate_left(__tree_node_base* x, __tree_node_base*& root)
+{
+    __tree_node_base* y = x->right_;
+    if (root == x)
+        root = y;
+    x->right_ = y->left_;
+    if (y->left_ != 0)
+        y->left_->parent_.set(x);
+    y->parent_.set(x->parent_.get());
+    if (x == x->parent_.get()->left_)
+        x->parent_.get()->left_ = y;
+    else
+        x->parent_.get()->right_ = y;
+    y->left_ = x;
+    x->parent_.set(y);
+}
+
+inline void __tree_increment(__tree_node_base*& p)
+{
+    if (p->right_ != 0)
+    {
+        __tree_node_base* x = p->right_;
+        while (x->left_ != 0)
+            x = x->left_;
+        p = x;
+    }
+    else
+    {
+        while (p != p->parent_.get()->left_)
+            p = p->parent_.get();
+        p = p->parent_.get();
+    }
+}
+
+inline void __tree_decrement(__tree_node_base*& p)
+{
+    if (p->left_ != 0)
+    {
+        __tree_node_base* x = p->left_;
+        while (x->right_ != 0)
+            x = x->right_;
+        p = x;
+    }
+    else
+    {
+        while (p == p->parent_.get()->left_)
+            p = p->parent_.get();
+        p = p->parent_.get();
+    }
+}
+
+template <bool dummy>
+__tree_node_base* __tree_common<dummy>::remove(__tree_node_base* z, __tree_node_base* root)
+{
+    __tree_node_base* next = z;
+    __tree_increment(next);
+    __tree_node_base* y = z;
+    if (z->left_ != 0 && z->right_ != 0)
+        y = next;
+    __tree_node_base* x = y->left_ != 0 ? y->left_ : y->right_;
+    __tree_node_base* p = y->parent_.get();
+    if (x != 0)
+        x->parent_.set(p);
+    bool left;
+    if (y == y->parent_.get()->left_)
+    {
+        y->parent_.get()->left_ = x;
+        left = true;
+    }
+    else
+    {
+        y->parent_.get()->right_ = x;
+        left = false;
+    }
+    bool rebalance = y->parent_.is_black();
+    if (y != z)
+    {
+        y->parent_.set(z->parent_.get());
+        if (z == y->parent_.get()->left_)
+            y->parent_.get()->left_ = y;
+        else
+            y->parent_.get()->right_ = y;
+        y->left_ = z->left_;
+        if (y->left_ != 0)
+            y->left_->parent_.set(y);
+        else
+            p = y;
+        y->right_ = z->right_;
+        if (y->right_ != 0)
+            y->right_->parent_.set(y);
+        else
+            p = y;
+        y->parent_.set_color(z->parent_.color());
+        if (root == z)
+            root = y;
+    }
+    else if (x == 0 && z == root)
+        rebalance = false;
+    if (rebalance)
+    {
+        while (x != root && (x == 0 || x->parent_.is_black()))
+        {
+            if (left)
+            {
+                __tree_node_base* w = p->right_;
+                if (w->parent_.color() == __tree_red)
+                {
+                    w->parent_.set_black();
+                    p->parent_.set_red();
+                    rotate_left(p, root);
+                    w = p->right_;
+                }
+                if ((w->left_ == 0 || w->left_->parent_.color() == __tree_black) &&
+                    (w->right_ == 0 || w->right_->parent_.color() == __tree_black))
+                {
+                    w->parent_.set_red();
+                    x = p;
+                    p = p->parent_.get();
+                    left = x == p->left_;
+                }
+                else
+                {
+                    if (w->right_ == 0 || w->right_->parent_.color() == __tree_black)
+                    {
+                        w->left_->parent_.set_black();
+                        w->parent_.set_red();
+                        rotate_right(w, root);
+                        w = p->right_;
+                    }
+                    w->parent_.set_color(p->parent_.color());
+                    p->parent_.set_black();
+                    w->right_->parent_.set_black();
+                    rotate_left(p, root);
+                    x = root;
+                }
+            }
+            else
+            {
+                __tree_node_base* w = p->left_;
+                if (w->parent_.color() == __tree_red)
+                {
+                    w->parent_.set_black();
+                    p->parent_.set_red();
+                    rotate_right(p, root);
+                    w = p->left_;
+                }
+                if ((w->left_ == 0 || w->left_->parent_.color() == __tree_black) &&
+                    (w->right_ == 0 || w->right_->parent_.color() == __tree_black))
+                {
+                    w->parent_.set_red();
+                    x = p;
+                    p = p->parent_.get();
+                    left = x == p->left_;
+                }
+                else
+                {
+                    if (w->left_ == 0 || w->left_->parent_.color() == __tree_black)
+                    {
+                        w->right_->parent_.set_black();
+                        w->parent_.set_red();
+                        rotate_left(w, root);
+                        w = p->left_;
+                    }
+                    w->parent_.set_color(p->parent_.color());
+                    p->parent_.set_black();
+                    w->left_->parent_.set_black();
+                    rotate_right(p, root);
+                    x = root;
+                }
+            }
+        }
+        if (x != 0)
+            x->parent_.set_black();
+    }
+    return next;
+}
+
+template <class V>
+struct __tree_node : __tree_node_base
+{
+    V value_;
+};
+
+template <class V, class Q>
+class __tree_iterator
+{
+public:
+    __tree_iterator() {}
+    explicit __tree_iterator(__tree_node_base* p) : p_(p) {}
+    __tree_iterator(const __tree_iterator<V, V>& x) : p_(x.p_) {}
+
+    Q& operator*() const { return ((__tree_node<V>*&)p_)->value_; }
+    Q* operator->() const { return &operator*(); }
+    __tree_iterator& operator++();
+    __tree_iterator operator++(int)
+    {
+        __tree_iterator x(*this);
+        ++*this;
+        return x;
+    }
+    __tree_iterator& operator--();
+
+    bool operator==(const __tree_iterator& x) const { return p_ == x.p_; }
+    bool operator!=(const __tree_iterator& x) const { return !(*this == x); }
+
+    __tree_node_base* p_;
+};
+
+template <class V, class Q>
+__tree_iterator<V, Q>& __tree_iterator<V, Q>::operator++()
+{
+    __tree_increment(p_);
+    return *this;
+}
+
+template <class V, class Q>
+__tree_iterator<V, Q>& __tree_iterator<V, Q>::operator--()
+{
+    __tree_decrement(p_);
+    return *this;
+}
+
+// Compares pairs by their first members
+template <class K, class T, class C>
+struct __pair_compare
+{
+    typedef pair<const K, T> value_type;
+
+    bool operator()(const value_type& a, const value_type& b) const { return C()(a.first, b.first); }
+    bool operator()(const K& a, const value_type& b) const { return C()(a, b.first); }
+    bool operator()(const value_type& a, const K& b) const { return C()(a.first, b); }
+};
+
+template <class V, class C, class A>
+class __tree_imp
+{
+public:
+    typedef __tree_node<V> node;
+    typedef typename A::template rebind<node>::other node_alloc_type;
+    typedef __tree_iterator<V, V> iterator;
+    typedef __tree_iterator<V, const V> const_iterator;
+
+    __tree_imp()
+    {
+        sz() = 0;
+        root() = 0;
+        begin_ = end_node();
+    }
+    ~__tree_imp();
+
+    size_t size() const { return const_cast<__tree_imp*>(this)->size_.second(); }
+    bool empty() const { return size() == 0; }
+    iterator begin() { return iterator(begin_); }
+    // The place after the last node is the root's parent
+    iterator end() { return iterator((__tree_node_base*)&end_); }
+
+    void clear();
+    pair<iterator, bool> insert(const V& x);
+    iterator erase(iterator pos);
+    iterator erase(iterator first, iterator last);
+    template <class K>
+    iterator lower_bound(const K& x) { return iterator(find_lower(x, root(), end_node())); }
+
+private:
+    struct end_type
+    {
+        __tree_node_base* left_;
+    };
+
+    // Destroys a node that isn't in the tree after all
+    class node_holder
+    {
+    public:
+        node_holder(node_alloc_type& a, node* p) : a_(a), p_(p) {}
+        ~node_holder()
+        {
+            if (p_ != 0)
+                a_.deallocate(p_, 1);
+        }
+        node* operator->() const { return p_; }
+        node* release()
+        {
+            node* p = p_;
+            p_ = 0;
+            return p;
+        }
+
+    private:
+        node_alloc_type& a_;
+        node* p_;
+    };
+
+    size_t& sz() { return size_.second(); }
+    A& alloc() { return size_.first(); }
+    node_alloc_type& node_alloc() { return end_.first(); }
+    __tree_node_base*& root() { return end_.second().left_; }
+    __tree_node_base* end_node() { return (__tree_node_base*)&end_.second(); }
+
+    void destroy(__tree_node_base* x);
+    template <class K>
+    __tree_node_base* find_lower(const K& x, __tree_node_base* n, __tree_node_base* result);
+    // Where a new value belongs. before is the node that comes before it
+    __tree_node_base* find_place(const V& x, __tree_node_base*& before, bool& left, bool& first);
+    __tree_node_base* insert_at(__tree_node_base* parent, bool left, bool first, const V& x);
+
+    __compressed_pair<A, size_t> size_;
+    __compressed_pair<node_alloc_type, end_type> end_;
+    __tree_node_base* begin_;
+};
+
+template <class V, class C, class A>
+__tree_imp<V, C, A>::~__tree_imp()
+{
+    if (root() != 0)
+        destroy(root());
+}
+
+template <class V, class C, class A>
+void __tree_imp<V, C, A>::clear()
+{
+    if (root() != 0)
+    {
+        destroy(root());
+        sz() = 0;
+        root() = 0;
+        begin_ = end_node();
+    }
+}
+
+template <class V, class C, class A>
+void __tree_imp<V, C, A>::destroy(__tree_node_base* x)
+{
+    if (x->left_ != 0)
+        destroy(x->left_);
+    if (x->right_ != 0)
+        destroy(x->right_);
+    alloc().destroy(&static_cast<node*>(x)->value_);
+    node_alloc().deallocate(static_cast<node*>(x), 1);
+}
+
+template <class V, class C, class A>
+template <class K>
+__tree_node_base* __tree_imp<V, C, A>::find_lower(const K& x, __tree_node_base* n, __tree_node_base* result)
+{
+    while (n != 0)
+    {
+        if (!C()(static_cast<node*>(n)->value_, x))
+        {
+            result = n;
+            n = n->left_;
+        }
+        else
+            n = n->right_;
+    }
+    return result;
+}
+
+template <class V, class C, class A>
+__tree_node_base* __tree_imp<V, C, A>::find_place(const V& x, __tree_node_base*& before, bool& left, bool& first)
+{
+    before = 0;
+    __tree_node_base* parent = end_node();
+    __tree_node_base* n = root();
+    left = true;
+    first = true;
+    while (n != 0)
+    {
+        parent = n;
+        if (C()(x, static_cast<node*>(n)->value_))
+        {
+            n = n->left_;
+            left = true;
+        }
+        else
+        {
+            before = n;
+            n = n->right_;
+            left = false;
+            first = false;
+        }
+    }
+    return parent;
+}
+
+template <class V, class C, class A>
+__tree_node_base* __tree_imp<V, C, A>::insert_at(__tree_node_base* parent, bool left, bool first, const V& x)
+{
+    node_holder h(node_alloc(), node_alloc().allocate(1));
+    alloc().construct(&h->value_, x);
+    node* n = h.release();
+    n->right_ = 0;
+    n->left_ = 0;
+    new (&n->parent_) __tree_parent(parent);
+    if (left)
+        parent->left_ = n;
+    else
+        parent->right_ = n;
+    ++sz();
+    __tree_common<true>::balance_insert(n, root());
+    if (first)
+        begin_ = n;
+    return n;
+}
+
+template <class V, class C, class A>
+pair<typename __tree_imp<V, C, A>::iterator, bool> __tree_imp<V, C, A>::insert(const V& x)
+{
+    __tree_node_base* before;
+    bool left;
+    bool first;
+    __tree_node_base* parent = find_place(x, before, left, first);
+    if (before != 0)
+        if (!C()(static_cast<node*>(before)->value_, x))
+            goto found;
+    return pair<iterator, bool>(iterator(insert_at(parent, left, first, x)), true);
+found:
+    return pair<iterator, bool>(iterator(before), false);
+}
+
+template <class V, class C, class A>
+typename __tree_imp<V, C, A>::iterator __tree_imp<V, C, A>::erase(iterator pos)
+{
+    node* n = static_cast<node*>(pos.p_);
+    if (n == begin_)
+    {
+        ++pos;
+        begin_ = pos.p_;
+    }
+    iterator next(__tree_common<true>::remove(n, root()));
+    alloc().destroy(&n->value_);
+    node_alloc().deallocate(n, 1);
+    --sz();
+    return next;
+}
+
+template <class V, class C, class A>
+typename __tree_imp<V, C, A>::iterator __tree_imp<V, C, A>::erase(iterator first, iterator last)
+{
+    while (first != last)
+        erase(first++);
+    return last;
+}
+
+template <class V, class C, class A>
+class __tree_root : protected __tree_imp<V, C, A>
+{
+    typedef __tree_imp<V, C, A> base;
+
+public:
+    __tree_root() {}
+    ~__tree_root() {}
+
+    using base::size;
+    using base::empty;
+    using base::begin;
+    using base::end;
+    using base::clear;
+    using base::insert;
+    using base::erase;
+    using base::lower_bound;
+};
+
+template <class K, class T, class C, class A>
+class __map : private __tree_root<pair<const K, T>, __pair_compare<K, T, C>, A>
+{
+    typedef __tree_root<pair<const K, T>, __pair_compare<K, T, C>, A> base;
+
+public:
+    __map() {}
+    ~__map() {}
+
+    using base::size;
+    using base::empty;
+    using base::begin;
+    using base::end;
+    using base::clear;
+    using base::insert;
+    using base::erase;
+    using base::lower_bound;
+};
+
+template <class K, class T, class C, class A>
+class __map_ptr : protected __map<K, T, C, A>
+{
+    typedef __map<K, T, C, A> base;
+
+public:
+    __map_ptr() {}
+    ~__map_ptr() {}
+
+    using base::size;
+    using base::empty;
+    using base::begin;
+    using base::end;
+    using base::clear;
+    using base::insert;
+    using base::erase;
+    using base::lower_bound;
+};
+
+template <class K, class T, class C = less<K>, class A = allocator<pair<const K, T> > >
+class map : private __map_ptr<K, T, C, A>
+{
+    typedef __map_ptr<K, T, C, A> base;
+
+public:
+    typedef pair<const K, T> value_type;
+    typedef __tree_iterator<value_type, value_type> iterator;
+    typedef __tree_iterator<value_type, const value_type> const_iterator;
+
+    map() {}
+    ~map() {}
+
+    using base::size;
+    using base::empty;
+    using base::begin;
+    using base::end;
+    using base::clear;
+    using base::insert;
+    iterator erase(iterator pos) { return base::erase(pos); }
+    iterator erase(iterator first, iterator last) { return base::erase(first, last); }
+    using base::lower_bound;
+};
+
+} // namespace std
+
+#endif

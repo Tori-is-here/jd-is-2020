@@ -80,6 +80,8 @@ public:
     void* GetData() const { return m_data; }
     void* GetModelData() const { return m_modelData; }
     const Path& GetPath() const { return m_path; }
+    u32 GetWidth() const { return m_width; }
+    u32 GetHeight() const { return m_height; }
     bbool IsLoaded() const { return m_isLoaded; }
 
     void SetUnk5C(bbool x) { m_unk5C = x; }
@@ -100,6 +102,8 @@ private:
     TextureAtlas* m_atlas;
     u8 m_unkC4[0xA];
     u8 m_unkCE;
+    u32 m_width;
+    u32 m_height;
 };
 
 }  // namespace engine

@@ -2233,6 +2233,9 @@ engine/VideoManager.cpp:
 	.text       start:0x801E4BE8 end:0x801E51C0
 	.data       start:0x806FE8E0 end:0x806FE940
 
+engine/VideoConsumer.cpp:
+	.text       start:0x8031BC24 end:0x80321278
+
 engine/VideoChannel.cpp:
 	.text       start:0x803212DC end:0x80321A88
 

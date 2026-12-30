@@ -67,6 +67,12 @@ struct __less
 template <class T> struct __param { typedef const T& type; };
 template <> struct __param<size_t> { typedef size_t type; };
 
+template <class T> class allocator;
+
+// How a pair gets its allocator
+template <class A> struct __alloc_arg { typedef const A& type; };
+template <class T> struct __alloc_arg<allocator<T> > { typedef allocator<T> type; };
+
 // Keeps a value together with an allocator, which takes no room if it is empty
 template <class A, class S>
 class __compressed_pair_imp
@@ -92,6 +98,23 @@ __compressed_pair_imp<A, S>::__compressed_pair_imp(typename __param<S>::type s, 
 {
 }
 
+// The same with the standard allocator, which it copies
+template <class T, class S>
+class __compressed_pair_imp<allocator<T>, S>
+{
+    typedef allocator<T> A;
+
+public:
+    __compressed_pair_imp() {}
+    explicit __compressed_pair_imp(typename __param<S>::type s) : second_(s) {}
+    __compressed_pair_imp(typename __param<S>::type s, A) : second_(s) {}
+    A& first() { return *(A*)this; }
+    S& second() { return second_; }
+
+private:
+    S second_;
+};
+
 template <class A, class S>
 class __compressed_pair_imp<A&, S>
 {
@@ -113,7 +136,7 @@ class __compressed_pair : private __compressed_pair_imp<A, S>
 public:
     __compressed_pair() {}
     explicit __compressed_pair(typename __param<S>::type s) : base(s) {}
-    __compressed_pair(typename __param<S>::type s, const A& a) : base(s, a) {}
+    __compressed_pair(typename __param<S>::type s, typename __alloc_arg<A>::type a) : base(s, a) {}
     A& first() { return base::first(); }
     S& second() { return base::second(); }
 };

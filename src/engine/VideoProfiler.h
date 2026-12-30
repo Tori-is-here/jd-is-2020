@@ -1,6 +1,7 @@
 #ifndef ENGINE_VIDEO_PROFILER_H
 #define ENGINE_VIDEO_PROFILER_H
 
+#include "String8.h"
 #include "../videodecoder/ClientProfiler.h"
 
 namespace engine {
@@ -12,6 +13,12 @@ public:
     VideoProfiler();
 
     void Reset();
+    void Init();
+    void OnClose();
+    void OnBind();
+    void SetName(const String8& name);
+    void SetPictures(bbool isComplete, u32 count);
+    void Update();
     videodecoder::ClientProfiler* GetClient();
 };
 

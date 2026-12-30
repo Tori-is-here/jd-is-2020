@@ -49,15 +49,8 @@ struct __pointer_cast
 
 private:
     template <class I>
-    To cast(I i, __true) const;
+    To cast(const I& i, __true) const { return (To)*i; }
 };
-
-template <class To>
-template <class I>
-To __pointer_cast<To>::cast(I i, __true) const
-{
-    return (To)*i;
-}
 
 template <class I, class F>
 class __transform_iterator

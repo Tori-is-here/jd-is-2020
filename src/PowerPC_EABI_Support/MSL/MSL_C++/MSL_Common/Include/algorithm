@@ -115,7 +115,7 @@ inline F for_each(I first, I last, F f)
 
 // Copies one by one, for iterators that aren't pointers
 template <class I, class T>
-T* __copy_each(I first, I last, T* out)
+inline T* __copy_each(I first, I last, T* out)
 {
     for (; first != last; ++first, ++out)
         *out = *first;
@@ -150,7 +150,7 @@ struct __copier<T, true>
 };
 
 template <class T>
-T* copy(const T* first, const T* last, T* out)
+inline T* copy(const T* first, const T* last, T* out)
 {
     return __copier<T, __copy_memory<T>::value>::copy(first, last, out);
 }

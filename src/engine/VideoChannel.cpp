@@ -41,7 +41,7 @@ void VideoChannel::Show(VideoConsumer* x, VideoTextures* textures)
             textures->Unbind(m_id);
         m_shown = x;
         if (m_shown)
-            textures->Bind(m_id, x->GetMaterial());
+            textures->Bind(m_id, x->GetTexture());
     }
 }
 
