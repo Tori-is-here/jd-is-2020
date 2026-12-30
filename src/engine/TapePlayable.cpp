@@ -35,14 +35,14 @@ void TapePlayable::CreatePlayers(ObjectReference scene, const StringId& label, u
         TapePlayer* source = players[i];
         f32 end = c_ticksPerBeat * (range.m_start + range.m_length);
         f32 start = c_ticksPerBeat * range.m_start;
-        TapePlayer* player = source->GetTape()->CreatePlayer(source->GetUnk50(), kind,
+        TapePlayer* player = source->GetTape()->CreatePlayer(source->GetProviders(), kind,
                                                              start, end);
         player->SetActor(ObjectReference(players[i]->GetActor()));
         player->SetUnk30(static_cast<Scene*>(players[i]->GetScene().Get()));
         player->SetUnk34(players[i]->GetUnk34());
-        player->Unk396458();
-        player->Unk3964C4();
-        player->Unk39C2EC();
+        player->Load();
+        player->Prepare();
+        player->SetTape();
         m_players.Add(player);
     }
 }
@@ -233,7 +233,7 @@ void TapePlayable::PreparePlayers()
     for (u32 i = 0; i < players.size(); ++i)
     {
         TapePlayer* player = players[i];
-        player->Unk39C2EC();
+        player->SetTape();
         player->SetStart(tapeStart, start);
     }
 }

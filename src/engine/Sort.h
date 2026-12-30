@@ -33,7 +33,7 @@ template <class I, class T, class C>
 void PushHeap(I first, s32 hole, s32 top, T value, C isLess)
 {
     s32 parent = (hole - 1) / 2;
-    while (hole > top && isLess(*(first + parent), value))
+    while (top < hole && isLess(*(first + parent), value))
     {
         *(first + hole) = *(first + parent);
         hole = parent;
@@ -78,11 +78,12 @@ void MakeHeap(I first, I last, C isLess)
 template <class I, class C>
 void SortHeap(I first, I last, C isLess)
 {
-    while (last - first > 1)
+    while (GetDistance(first, last) > 1)
     {
-        typename I::Value value = *(last - 1);
-        *(last - 1) = *first;
-        AdjustHeap(first, 0, (last - first) - 1, value, isLess);
+        typename I::Value& back = *(last - 1);
+        typename I::Value value = back;
+        back = *first;
+        AdjustHeap(first, 0, GetDistance(first, last) - 1, value, isLess);
         --last;
     }
 }
@@ -103,6 +104,14 @@ inline const T& GetMedian(const T& a, const T& b, const T& c, C isLess)
         return isLess(a, c) ? a : (isLess(b, c) ? c : b);
 }
 
+template <class T>
+inline void Swap(T& a, T& b)
+{
+    T x = a;
+    a = b;
+    b = x;
+}
+
 template <class I, class T, class C>
 I Partition(I first, I last, const T& pivot, C isLess)
 {
@@ -113,11 +122,9 @@ I Partition(I first, I last, const T& pivot, C isLess)
         --last;
         while (isLess(pivot, *last))
             --last;
-        if (!(first < last))
+        if (first >= last)
             return first;
-        T x = *first;
-        *first = *last;
-        *last = x;
+        Swap(*first, *last);
         ++first;
     }
 }
@@ -155,6 +162,14 @@ void InsertUnguarded(I last, const T& value, C isLess)
     *last = value;
 }
 
+template <class I>
+inline I CopyBackward(I first, I last, I to)
+{
+    for (s32 count = last - first; count > 0; --count)
+        *--to = *--last;
+    return to;
+}
+
 template <class I, class C>
 void InsertionSort(I first, I last, C isLess)
 {
@@ -165,23 +180,12 @@ void InsertionSort(I first, I last, C isLess)
         typename I::Value value = *i;
         if (isLess(value, *first))
         {
-            I from = i;
-            I to = i + 1;
-            for (s32 count = i - first; count > 0; --count)
-                *--to = *--from;
+            CopyBackward(first, i, i + 1);
             *first = value;
         }
         else
         {
-            I to = i;
-            I previous = i - 1;
-            while (isLess(value, *previous))
-            {
-                *to = *previous;
-                to = previous;
-                --previous;
-            }
-            *to = value;
+            InsertUnguarded(i, value, isLess);
         }
     }
 }

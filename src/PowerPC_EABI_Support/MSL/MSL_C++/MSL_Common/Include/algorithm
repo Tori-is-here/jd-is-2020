@@ -6,6 +6,9 @@
 #include <stddef.h>
 #include <string.h>
 
+#include <new>
+#include <utility>
+
 namespace std
 {
 
@@ -408,6 +411,452 @@ inline void sort(T* first, T* last)
 {
     less<T> comp;
     sort<T*, less<T>&>(first, last, comp);
+}
+
+// Memory for sorting, or none if there isn't enough
+template <class T>
+pair<T*, ptrdiff_t> get_temporary_buffer(ptrdiff_t n)
+{
+    pair<T*, ptrdiff_t> result(static_cast<T*>(0), 0);
+    while (n > 0)
+    {
+        result.first = static_cast<T*>(::operator new(n * sizeof(T), nothrow));
+        if (result.first)
+        {
+            result.second = n;
+            break;
+        }
+        n /= 2;
+    }
+    return result;
+}
+
+template <class T>
+class __temporary_buffer
+{
+public:
+    explicit __temporary_buffer(ptrdiff_t n)
+    {
+        pair<T*, ptrdiff_t> memory = get_temporary_buffer<T>(n);
+        data_ = memory.first;
+        size_ = memory.second;
+        constructed_ = 0;
+    }
+    ~__temporary_buffer() { ::operator delete(data_); }
+
+    // Constructs the elements when they are set for the first time
+    class reference
+    {
+    public:
+        reference(T* p, __temporary_buffer* buffer) : p_(p), buffer_(buffer) {}
+
+        operator T&() const { return *p_; }
+        const reference& operator=(const T& x) const
+        {
+            if (p_ - buffer_->data_ < buffer_->constructed_)
+                *p_ = x;
+            else
+            {
+                new (p_) T(x);
+                ++buffer_->constructed_;
+            }
+            return *this;
+        }
+        const reference& operator=(const reference& x) const { return *this = static_cast<T&>(x); }
+
+    private:
+        T* p_;
+        __temporary_buffer* buffer_;
+    };
+
+    class iterator
+    {
+    public:
+        typedef T value_type;
+
+        iterator(T* p, __temporary_buffer* buffer) : p_(p), buffer_(buffer) {}
+
+        reference operator*() const { return reference(p_, buffer_); }
+        iterator& operator++()
+        {
+            ++p_;
+            return *this;
+        }
+        iterator& operator--()
+        {
+            --p_;
+            return *this;
+        }
+        iterator& operator+=(ptrdiff_t n)
+        {
+            p_ += n;
+            return *this;
+        }
+        iterator operator+(ptrdiff_t n) const
+        {
+            iterator result = *this;
+            return result += n;
+        }
+        ptrdiff_t operator-(const iterator& x) const { return p_ - x.p_; }
+        bool operator==(const iterator& x) const { return p_ == x.p_; }
+        bool operator!=(const iterator& x) const { return p_ != x.p_; }
+
+    private:
+        T* p_;
+        __temporary_buffer* buffer_;
+    };
+
+    iterator begin() { return iterator(data_, this); }
+    iterator end() { return iterator(data_ + size_, this); }
+
+private:
+    ptrdiff_t size_;
+    ptrdiff_t constructed_;
+    T* data_;
+};
+
+// Stable sorting works like in libc++ of LLVM
+template <class I, class O>
+inline O __copy_range(I first, I last, O out)
+{
+    for (; first != last; ++first, ++out)
+        *out = *first;
+    return out;
+}
+
+template <class I, class O>
+inline O __copy_range_backward(I first, I last, O out)
+{
+    while (last != first)
+        *--out = *--last;
+    return out;
+}
+
+template <class I, class O>
+inline O __reverse_copy_range(I first, I last, O out)
+{
+    for (; last != first; ++out)
+        *out = *--last;
+    return out;
+}
+
+template <class I, class C>
+void __insertion_sort(I first, I last, C& comp)
+{
+    if (first != last)
+    {
+        I i = first;
+        for (++i; i != last; ++i)
+        {
+            I j = i;
+            --j;
+            if (comp(*i, *j))
+            {
+                typename I::Value t = *i;
+                I k = j;
+                *i = *j;
+                goto check;
+                do
+                {
+                    *k = *j;
+                    --k;
+                check:
+                    if (j == first)
+                        break;
+                    --j;
+                } while (comp(t, *j));
+                *k = t;
+            }
+        }
+    }
+}
+
+template <class I, class O, class C>
+O __insertion_sort_copy(I first, I last, O out, C& comp)
+{
+    if (first != last)
+    {
+        O start = out;
+        *out = *first;
+        ++first;
+        ++out;
+        for (; first != last; ++first, ++out)
+        {
+            O j = out;
+            O i = j;
+            while (i != start && comp(*first, *--i))
+            {
+                *j = *i;
+                --j;
+            }
+            *j = *first;
+        }
+    }
+    return out;
+}
+
+template <class I1, class I2, class O, class C>
+O __merge(I1 first1, I1 last1, I2 first2, I2 last2, O out, C& comp)
+{
+    goto check;
+    do
+    {
+        if (comp(*first2, *first1))
+        {
+            *out = *first2;
+            ++first2;
+        }
+        else
+        {
+            *out = *first1;
+            ++first1;
+        }
+        ++out;
+    check:
+        if (first1 == last1)
+            break;
+    } while (first2 != last2);
+    if (first1 == last1)
+        return __copy_range(first2, last2, out);
+    return __copy_range(first1, last1, out);
+}
+
+template <class I1, class I2, class O, class C>
+O __merge_backward(I1 first1, I1 last1, I2 first2, I2 last2, O out, C& comp)
+{
+    if (first1 == last1)
+        return __copy_range_backward(first2, last2, out);
+    if (first2 == last2)
+        return __copy_range_backward(first1, last1, out);
+    --last1;
+    --last2;
+    while (true)
+    {
+        if (comp(*last2, *last1))
+        {
+            *--out = *last1;
+            if (first1 == last1)
+                return __copy_range_backward(first2, ++last2, out);
+            --last1;
+        }
+        else
+        {
+            *--out = *last2;
+            if (first2 == last2)
+                return __copy_range_backward(first1, ++last1, out);
+            --last2;
+        }
+    }
+}
+
+template <class I>
+inline ptrdiff_t __distance(I first, I last)
+{
+    return last - first;
+}
+
+template <class I, class T, class C>
+I __upper_bound(I first, I last, const T& value, C& comp)
+{
+    ptrdiff_t len = __distance(first, last);
+    while (len > 0)
+    {
+        I i = first;
+        ptrdiff_t len2 = len / 2;
+        i += len2;
+        if (!comp(value, *i))
+        {
+            first = ++i;
+            len -= len2 + 1;
+        }
+        else
+            len = len2;
+    }
+    return first;
+}
+
+template <class I, class T, class C>
+I __lower_bound(I first, I last, const T& value, C& comp)
+{
+    ptrdiff_t len = __distance(first, last);
+    while (len > 0)
+    {
+        I i = first;
+        ptrdiff_t len2 = len / 2;
+        i += len2;
+        if (comp(*i, value))
+        {
+            first = ++i;
+            len -= len2 + 1;
+        }
+        else
+            len = len2;
+    }
+    return first;
+}
+
+template <class I>
+I rotate(I first, I middle, I last)
+{
+    if (first == middle)
+        return last;
+    if (middle == last)
+        return first;
+    I i = middle;
+    while (true)
+    {
+        swap(*first, *i);
+        ++first;
+        if (++i == last)
+            break;
+        if (first == middle)
+            middle = i;
+    }
+    I result = first;
+    if (first != middle)
+    {
+        i = middle;
+        while (true)
+        {
+            swap(*first, *i);
+            ++first;
+            if (++i == last)
+            {
+                if (first == middle)
+                    break;
+                i = middle;
+            }
+            else if (first == middle)
+                middle = i;
+        }
+    }
+    return result;
+}
+
+template <class I, class B, class C>
+void __inplace_merge(I first, I middle, I last, C& comp, ptrdiff_t len1, ptrdiff_t len2, B buffer, B buffer_end)
+{
+    if (len1 == 0 || len2 == 0)
+        return;
+    if (len1 + len2 == 2)
+    {
+        if (comp(*middle, *first))
+            swap(*first, *middle);
+        return;
+    }
+    ptrdiff_t size = buffer_end - buffer;
+    if (len1 <= len2 && len1 <= size)
+    {
+        __merge(buffer, __copy_range(first, middle, buffer), middle, last, first, comp);
+        return;
+    }
+    if (len2 <= size)
+    {
+        __merge_backward(first, middle, buffer, __copy_range(middle, last, buffer), last, comp);
+        return;
+    }
+    I i;
+    I j;
+    ptrdiff_t len11;
+    ptrdiff_t len22;
+    if (len1 <= len2)
+    {
+        len22 = len2 / 2;
+        j = middle + len22;
+        i = __upper_bound(first, middle, *j, comp);
+        len11 = i - first;
+    }
+    else
+    {
+        len11 = len1 / 2;
+        i = first + len11;
+        j = __lower_bound(middle, last, *i, comp);
+        len22 = j - middle;
+    }
+    middle = rotate(i, middle, j);
+    __inplace_merge(first, i, middle, comp, len11, len22, buffer, buffer_end);
+    __inplace_merge(middle, j, last, comp, len1 - len11, len2 - len22, buffer, buffer_end);
+}
+
+enum { __stable_sort_threshold = 20 };
+
+template <class I, class B, class C>
+void __stable_sort_copy(I first, I last, B out, C& comp);
+
+template <class I, class B, class C>
+void __stable_sort(I first, I last, B buffer, B buffer_end, C& comp)
+{
+    ptrdiff_t n = last - first;
+    if (n <= 1)
+        return;
+    if (n == 2)
+    {
+        --last;
+        if (comp(*last, *first))
+            swap(*first, *last);
+        return;
+    }
+    if (n <= __stable_sort_threshold)
+    {
+        __insertion_sort(first, last, comp);
+        return;
+    }
+    ptrdiff_t half = n - n / 2;
+    I middle = first + half;
+    if (n <= buffer_end - buffer)
+    {
+        __stable_sort_copy(first, middle, buffer, comp);
+        __stable_sort_copy(middle, last, buffer + half, comp);
+        __merge(buffer, buffer + half, buffer + half, buffer + n, first, comp);
+    }
+    else
+    {
+        __stable_sort(first, middle, buffer, buffer_end, comp);
+        __stable_sort(middle, last, buffer, buffer_end, comp);
+        __inplace_merge(first, middle, last, comp, middle - first, last - middle, buffer, buffer_end);
+    }
+}
+
+// The result is put into the buffer
+template <class I, class B, class C>
+void __stable_sort_copy(I first, I last, B out, C& comp)
+{
+    ptrdiff_t n = last - first;
+    if (n <= 0)
+        return;
+    if (n == 1)
+    {
+        *out = *first;
+        return;
+    }
+    if (n == 2)
+    {
+        if (comp(*(last - 1), *first))
+        {
+            __reverse_copy_range(first, last, out);
+        }
+        else
+            __copy_range(first, last, out);
+        return;
+    }
+    if (n <= __stable_sort_threshold)
+    {
+        __insertion_sort_copy(first, last, out, comp);
+        return;
+    }
+    ptrdiff_t half = n - n / 2;
+    I middle = first + half;
+    __stable_sort(first, middle, out, out + half, comp);
+    __stable_sort(middle, last, out + half, out + n, comp);
+    __merge(first, first + half, first + half, first + n, out, comp);
+}
+
+template <class I, class C>
+void stable_sort(I first, I last, C comp)
+{
+    ptrdiff_t n = last - first;
+    __temporary_buffer<typename I::Value> buffer(n <= __stable_sort_threshold ? 0 : n);
+    __stable_sort(first, last, buffer.begin(), buffer.end(), comp);
 }
 
 } // namespace std

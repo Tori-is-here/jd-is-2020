@@ -59,8 +59,9 @@ template <class Op>
 class binder2nd : public unary_function<typename Op::first_argument_type, typename Op::result_type>
 {
 public:
-    binder2nd(Op op, typename Op::second_argument_type y) : op_(op), y_(y) {}
+    binder2nd(const Op& op, const typename Op::second_argument_type& y) : op_(op), y_(y) {}
     typename Op::result_type operator()(const typename Op::first_argument_type& x) const { return op_(x, y_); }
+    typename Op::result_type operator()(typename Op::first_argument_type& x) const { return op_(x, y_); }
 
 private:
     Op op_;
@@ -89,6 +90,40 @@ template <class Op, class T>
 inline binder1st<Op> bind1st(const Op& op, const T& x)
 {
     return binder1st<Op>(op, x);
+}
+
+template <class R, class C>
+class mem_fun_t : public unary_function<C*, R>
+{
+public:
+    explicit mem_fun_t(R (C::*f)()) : f_(f) {}
+    R operator()(C* p) const { return (p->*f_)(); }
+
+private:
+    R (C::*f_)();
+};
+
+template <class R, class C>
+inline mem_fun_t<R, C> mem_fun(R (C::*f)())
+{
+    return mem_fun_t<R, C>(f);
+}
+
+template <class R, class C, class A>
+class mem_fun1_ref_t : public binary_function<C, A, R>
+{
+public:
+    explicit mem_fun1_ref_t(R (C::*f)(A)) : f_(f) {}
+    R operator()(C& c, A x) const { return (c.*f_)(x); }
+
+private:
+    R (C::*f_)(A);
+};
+
+template <class R, class C, class A>
+inline mem_fun1_ref_t<R, C, A> mem_fun_ref(R (C::*f)(A))
+{
+    return mem_fun1_ref_t<R, C, A>(f);
 }
 
 template <class R, class C>

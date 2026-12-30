@@ -1146,6 +1146,7 @@ config.libs = [
             Object(Matching, "engine/BrickProviderLibrary.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/MusicPlayable.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/PleoPlayable.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/TapePlayer.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/TapeTime.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/TapeRegistry.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/TapePlayerList.cpp", cflags=cflags_engine_core),

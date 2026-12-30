@@ -3,7 +3,17 @@
 
 #include <cstddef>
 
+namespace std
+{
+struct nothrow_t {};
+extern const nothrow_t nothrow;
+} // namespace std
+
+void* operator new(size_t, const std::nothrow_t&);
+#ifndef STD_PLACEMENT_NEW_
+#define STD_PLACEMENT_NEW_
 inline void* operator new(size_t, void *ptr) { return ptr; }
+#endif
 inline void* operator new[](size_t, void* ptr) { return ptr; }
 
 #endif

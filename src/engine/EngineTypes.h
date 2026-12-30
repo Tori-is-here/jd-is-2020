@@ -75,9 +75,9 @@ void FreeAligned(void* p);
 
 }  // namespace engine
 
-// The same as in <new>, which is not included after this
-#ifndef STD_NEW_H_
-#define STD_NEW_H_
+// The same as in <new>
+#ifndef STD_PLACEMENT_NEW_
+#define STD_PLACEMENT_NEW_
 inline void* operator new(size_t, void* p) ALWAYS_INLINE;
 inline void* operator new(size_t, void* p) { return p; }
 #endif

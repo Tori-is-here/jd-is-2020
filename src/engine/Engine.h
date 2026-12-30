@@ -61,6 +61,9 @@ class InputEvents;
 class SoundComponent;
 struct SoundDescriptor_Template;
 class SoundManager;
+class Clip;
+class ClipPlayer;
+class TapePlayer;
 class MusicTrackData;
 class MusicTrackPlayers;
 class SoundPlayers;
@@ -1146,6 +1149,12 @@ public:
     ReferenceTable();
 
     void Init();
+
+    // Whether there are players for clips with the id, that are used again
+    bbool HasClips(u32 id) const;
+    ClipPlayer* TakeClip(Clip* clip, TapePlayer* player, ClipPlayer* parent);
+    // Returns whether it was taken from here
+    bbool ReturnClip(ClipPlayer* clip);
 
     static ReferenceTable& Get()
     {

@@ -2398,6 +2398,14 @@ engine/SoundDescriptor.cpp:
 	.text       start:0x80365CF4 end:0x80368694
 	.sdata2     start:0x8072F550 end:0x8072F558
 
+engine/TapePlayer.cpp:
+	.text       start:0x80394D84 end:0x8039C938
+	.data       start:0x80703A50 end:0x80703A78
+	.sdata      start:0x8072B718 end:0x8072B728
+	.sbss       start:0x8072CFB8 end:0x8072CFC8
+	.sdata2     start:0x8072F758 end:0x8072F790
+	.bss        start:0x807AACCC end:0x807AACD8
+
 engine/TapeTime.cpp:
 	.text       start:0x8039CAD8 end:0x8039CB10
 	.sdata2     start:0x8072F790 end:0x8072F7A8

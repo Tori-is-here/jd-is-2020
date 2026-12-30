@@ -3,6 +3,7 @@
 
 #include "BaseObject.h"
 #include "Beat.h"
+#include "Clip.h"
 #include "Map.h"
 #include "ObjectReference.h"
 #include "Path.h"
@@ -32,18 +33,23 @@ class Tape {
 public:
     enum Type {
         Type_Unk0 = 0,
-        Type_Unk1 = 1
+        Type_Unk1 = 1,
+        Type_Unk2 = 2
     };
 
     // Creates a player for the clips of one kind, or all if it is invalid, that
     // are between two times
-    TapePlayer* CreatePlayer(const ObjectReference& unk, u32 kind, s32 start, s32 end);
+    TapePlayer* CreatePlayer(const ActorProviders& providers, u32 kind, s32 start, s32 end);
     void DestroyPlayer(TapePlayer* player);
+    // One before the start of the last clip
+    s32 GetLastStart() const;
 
     const Path& GetPath() const { return m_path; }
     const String8& GetName() const { return m_name; }
     s32 GetLength() const;
     Type GetType() const { return m_type; }
+    Vector<Clip*>& GetClips();
+    bbool IsFreedAfterPlay() const { return m_isFreedAfterPlay; }
 
 private:
     u8 m_unk0[0x10];
@@ -52,22 +58,78 @@ private:
     String8 m_name;
     u8 m_unk40[0x3C];
     Type m_type;
+    u32 m_barCount;
+    bbool m_isFreedAfterPlay;
+};
+
+// Hears of changes of a tape player
+class TapePlayerListener {
+public:
+    virtual ~TapePlayerListener() {}
+
+    virtual void OnStop(TapePlayer* player) = 0;
+    virtual void OnState(TapePlayer* player) = 0;
+    virtual void OnUnk14(TapePlayer* player, u32 a, u32 b) = 0;
+    virtual void OnUnk18(TapePlayer* player, u32 a, u32 b) = 0;
+};
+
+// A clip that is found between two times
+struct TimedClip {
+    TimedClip()
+    {
+        m_player = NULL;
+        m_offset = 0;
+        m_start = 0;
+        m_end = 0;
+        m_length = 0;
+        m_isReversed = 0;
+    }
+
+    void Update(f64 ticks);
+    s32 GetTime(Clip* clip) const
+    {
+        return m_offset + (m_isReversed ? m_length - clip->GetStart() : m_end);
+    }
+
+    ClipPlayer* m_player;
+    s32 m_offset;
+    s32 m_length;  // of the tape that has the clip
+    s32 m_start;
+    s32 m_end;
+    bbool m_isReversed;
 };
 
 class TapePlayer {
 public:
+    enum State {
+        State_Stopped,
+        State_Starting,
+        State_Playing,
+        State_Paused,
+        State_Pausing,
+        State_Resuming
+    };
+
+    TapePlayer(Tape* tape);
+    ~TapePlayer();
+
     void Start(bbool unk);
     void Stop();
     void Update(f64 ticks);
     void SetTime(f64 ticks);
+    // Starts at the time
+    void StartAt(f64 ticks);
+    void Resume();
+    void Pause(f64 ticks);
+    f64 GetTime() const;
     // These take times in ticks
-    bbool IsReady(f32 start, f32 length);
-    bbool IsClosed(f32 start, f32 length);
-    bbool IsReset(f32 start, f32 length);
+    bbool IsReady(f64 start, f64 length);
+    bbool IsClosed(f64 start, f64 length);
+    bbool IsReset(f64 start, f64 length);
     void Prepare(TapeBeat tapeStart, TapeBeat start);
-    void Open(f32 start, f32 length, u32 set);
-    void Close(f32 start, f32 length);
-    void Reset(f32 start, f32 length);
+    void Open(f64 start, f64 length, u32 set);
+    void Close(f64 start, f64 length);
+    void Reset(f64 start, f64 length);
     void SetUnk30(Scene* scene);
     void SetUnk34(void* x);
     void SetActor(const ObjectReference& actor);
@@ -75,27 +137,71 @@ public:
     bbool IsPlaying() const;
     bbool IsStopped() const { return m_state == 0; }
     u32 GetClipCount() const;
-    void Unk396458();
-    void Unk3964C4();
-    void Unk39C2EC();
+    ClipPlayer* GetClip(u32 i) const;
+    void AddClip(ClipPlayer* clip);
+    // Adds the clips of a class
+    void FindClips(u32 id, Vector<ClipPlayer*>& clips) const;
+    void SetName(const String8& name);
+    void SetParent(ClipPlayer* parent);
+    TapePlayer* GetParent() const;
+    ActorProvider* GetProvider(const u32& id);
+    void SetProviders(const ActorProviders& providers);
+    void SetProvider(u32 id, ActorProvider* provider);
+    void Load();
+    void Prepare();
+    void Release();
+    void Unload();
+    // Makes the clips again after the tape has changed
+    void Reload(const ActorProviders& providers);
+    void Refresh();
+    void ClearActors();
+    void OnSeek();
+    void Notify(bbool unk, u32 a, u32 b);
+    // Adds the clips between two times
+    void GetClips(Vector<TimedClip>& clips, s32 from, s32 to, s32 offset, s32 length, bbool isReversed);
+    bbool IsWaiting() const;
+    void SetTape();
     void SetStart(const TapeBeat& tapeStart, const TapeBeat& start);
 
     Tape* GetTape() const { return m_tape; }
     void* GetUnk34() const { return m_unk34; }
     const ObjectReference& GetActor() const { return m_actor; }
-    const ObjectReference& GetUnk50() const { return m_unk50; }
+    const ActorProviders& GetProviders() const { return m_providers; }
 
 private:
-    u32 m_unk0;
-    s32 m_state;
-    u8 m_unk8[0x18];
+    void ChangeState(State state);
+    void SetState(State state);
+    s32 CreateClips();
+    s32 DestroyClips();
+    bbool PlayClip(ClipPlayer* clip, f64 ticks);
+    bbool PlaySkippedClip(ClipPlayer* clip, f64 previous, f64 ticks);
+    bbool StopClip(ClipPlayer* clip, f64 ticks, bbool isUpdated);
+    bbool IsInClip(f64 ticks, Clip* clip) const;
+    void Seek(f64 ticks, s32 from, u32 flags);
+    void SortClips();
+    // Adds the players of the tapes in the tape
+    void GetPlayers(Vector<TapePlayer*>& players) const;
+    bbool IsStoppedAtEnd() const;
+
+    bbool m_hasClips;
+    State m_state;
+    u32 m_isReversed : 1;
+    u32 m_unk8 : 31;
+    f64 m_startTime;
+    f64 m_time;
     Tape* m_tape;
-    u8 m_unk24[0xC];
+    Vector<ClipPlayer*> m_clips;
     Scene* m_scene;
     void* m_unk34;
     ObjectReference m_actor;
-    u8 m_unk3C[0x14];
-    ObjectReference m_unk50;
+    String8 m_name;
+    u32 m_unk48;
+    ClipPlayer* m_parent;
+    ActorProviders m_providers;
+    TapeBeat m_tapeStart;
+    TapeBeat m_start;
+    Vector<TapePlayerListener*> m_listeners;
+    u32 m_set;
 };
 
 // Does the same with all players
