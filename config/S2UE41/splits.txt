@@ -2398,6 +2398,25 @@ engine/SoundDescriptor.cpp:
 	.text       start:0x80365CF4 end:0x80368694
 	.sdata2     start:0x8072F550 end:0x8072F558
 
+engine/ClipPlayer.cpp:
+	.text       start:0x8037A17C end:0x8037A348
+	.data       start:0x80702268 end:0x807022F0
+
+engine/ClipPlayerWithActor.cpp:
+	.text       start:0x8037A348 end:0x8037ABCC
+	.ctors      start:0x806A3C80 end:0x806A3C84
+	.rodata     start:0x806AB120 end:0x806AB128
+	.data       start:0x807022F0 end:0x80702378
+	.bss        start:0x807AAC88 end:0x807AACA0
+
+engine/TapeReferenceClip.cpp:
+	.text       start:0x80381384 end:0x80382AA0
+	.rodata     start:0x806AB138 end:0x806AB140
+	.data       start:0x80702EE0 end:0x80702F68
+	.sdata      start:0x8072B6D0 end:0x8072B6D8
+	.sbss       start:0x8072CFA8 end:0x8072CFB0
+	.sdata2     start:0x8072F6B0 end:0x8072F6C0
+
 engine/Tape.cpp:
 	.text       start:0x803925F8 end:0x80394C84
 	.data       start:0x80703A00 end:0x80703A30

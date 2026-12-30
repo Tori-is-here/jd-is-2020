@@ -126,6 +126,7 @@ public:
 
     const String8& GetName() const { return m_name; }
     __declspec(weak) s32 GetLength() const;
+    const ObjectPath& GetActorPath(u32 i) const { return m_actorPaths[i]; }
     Type GetType() const { return m_type; }
     bbool IsFreedAfterPlay() const { return m_isFreedAfterPlay; }
 
@@ -253,6 +254,8 @@ public:
     void SetStart(const TapeBeat& tapeStart, const TapeBeat& start);
 
     Tape* GetTape() const { return m_tape; }
+    const String8& GetName() const { return m_name; }
+    void SetReversed(bbool isReversed) { m_isReversed = isReversed; }
     void* GetUnk34() const { return m_unk34; }
     const ObjectReference& GetActor() const { return m_actor; }
     const ActorProviders& GetProviders() const { return m_providers; }

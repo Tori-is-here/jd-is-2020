@@ -4,8 +4,11 @@
 #include "Tape.h"
 
 #include "Engine.h"
+#include "PivotClip.h"
 #include "Scene.h"
 #include "Sort.h"
+#include "SpawnActorClip.h"
+#include "TapeReferenceClip.h"
 
 namespace engine {
 
@@ -21,12 +24,12 @@ static inline T Clamp(T x, const T& low, const T& high)
 }
 
 // The game casts the clip itself to the class of a player, which it never is
-static inline FirstClipPlayer* GetFirstClip(Clip* clip)
+static inline PivotClipPlayer* GetPivotClip(Clip* clip)
 {
     if (clip)
     {
-        if (clip->IsClass(FirstClipPlayer::c_id))
-            return reinterpret_cast<FirstClipPlayer*>(clip);
+        if (clip->IsClass(PivotClipPlayer::c_id))
+            return reinterpret_cast<PivotClipPlayer*>(clip);
     }
     return NULL;
 }
@@ -39,7 +42,7 @@ static bbool IsBefore(ClipPlayer* a, ClipPlayer* b)
         return 1;
     if (clipA->GetEnd() > clipB->GetEnd())
         return 0;
-    if (GetFirstClip(clipA))
+    if (GetPivotClip(clipA))
         return 1;
     return 0;
 }
@@ -54,7 +57,7 @@ static bbool IsClipBefore(const TimedClip& a, const TimedClip& b)
         return 1;
     if (timeA > timeB)
         return 0;
-    if (GetFirstClip(clipA))
+    if (GetPivotClip(clipA))
         return 1;
     return 0;
 }
@@ -164,7 +167,7 @@ void TapePlayer::Update(f64 ticks)
             f64 time = m_time - clip->GetClip()->GetStart();
             PlaySkippedClip(clip, previous - clip->GetClip()->GetStart(), time);
             StopClip(clip, time, 1);
-            if (DynamicCast<FirstClipPlayer>(clip))
+            if (DynamicCast<PivotClipPlayer>(clip))
                 PlayClip(clip, time);
             if (m_state == State_Stopped)
                 break;
@@ -173,7 +176,7 @@ void TapePlayer::Update(f64 ticks)
         {
             ClipPlayer* clip = *i;
             f64 time = m_time - clip->GetClip()->GetStart();
-            if (!DynamicCast<FirstClipPlayer>(clip))
+            if (!DynamicCast<PivotClipPlayer>(clip))
             {
                 PlayClip(clip, time);
                 if (m_state == State_Stopped)
@@ -315,7 +318,7 @@ class EmptyActorProvider : public ActorProvider {
 public:
     EmptyActorProvider() : m_unk4(0) {}
 
-    virtual void GetActors(void* unk, Vector<ObjectReference>& actors);
+    virtual ObjectReference FindActor(const ObjectPath& path);
 
 private:
     u32 m_unk4;
@@ -439,7 +442,7 @@ void TapePlayer::Refresh()
     for (u32 i = 0; i < m_clips.size(); ++i)
     {
         ClipPlayer* clip = m_clips[i];
-        ActorClipPlayer* actor = DynamicCast<ActorClipPlayer>(clip);
+        ClipPlayerWithActor* actor = DynamicCast<ClipPlayerWithActor>(clip);
         if (actor)
             actor->ClearActors();
         SpawnActorClipPlayer* spawn = DynamicCast<SpawnActorClipPlayer>(clip);
@@ -516,7 +519,7 @@ void TapePlayer::Reload(const ActorProviders& providers)
                 player->SetTape(m_tape);
                 player->Open(c_first, c_last, m_set);
                 player->SetStart(m_tapeStart, m_start);
-                player->Prepare(m_tapeStart, m_start);
+                player->Prepare(TapeBeat(m_tapeStart), TapeBeat(m_start));
             }
             ++i;
         }
@@ -587,7 +590,7 @@ void TapePlayer::Open(f64 start, f64 length, u32 set)
 void TapePlayer::Prepare(TapeBeat tapeStart, TapeBeat start)
 {
     for (u32 i = 0; i < m_clips.size(); ++i)
-        m_clips[i]->Prepare(tapeStart, start);
+        m_clips[i]->Prepare(TapeBeat(tapeStart), TapeBeat(start));
 }
 
 void TapePlayer::Close(f64 start, f64 length)
@@ -730,7 +733,7 @@ void TapePlayer::ClearActors()
 {
     for (u32 i = 0; i < m_clips.size(); ++i)
     {
-        ActorClipPlayer* actor = DynamicCast<ActorClipPlayer>(m_clips[i]);
+        ClipPlayerWithActor* actor = DynamicCast<ClipPlayerWithActor>(m_clips[i]);
         if (actor)
             actor->ClearActors();
     }
@@ -807,7 +810,7 @@ s32 TapePlayer::CreateClips()
             player->SetTape(m_tape);
             player->Open(c_first, c_last, m_set);
             player->SetStart(m_tapeStart, m_start);
-            player->Prepare(m_tapeStart, m_start);
+            player->Prepare(TapeBeat(m_tapeStart), TapeBeat(m_start));
             ++count;
         }
     }

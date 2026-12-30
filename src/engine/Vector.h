@@ -139,6 +139,17 @@ public:
     };
 
     VectorBase(const Allocator<T>& a) : m_data(a) { Init(); }
+    // With a number of elements
+    VectorBase(u32 count, const Allocator<T>& a) : m_data(a)
+    {
+        m_data.Get() = this->Allocate(count, this, 1);
+        T* p = m_data.Get();
+        for (u32 i = 0; i < count; ++p, ++i)
+            Construct(p, T());
+        m_capacity = count;
+        m_size = count;
+        m_static = 0;
+    }
     VectorBase(const VectorBase& x) : Allocator<T>(x)
     {
         m_data.GetAllocator() = x.m_data.GetAllocator();
@@ -483,6 +494,7 @@ template <class T>
 class Vector : public VectorBase<T> {
 public:
     Vector() : VectorBase<T>(Allocator<T>()) {}
+    explicit Vector(u32 count) : VectorBase<T>(count, Allocator<T>()) {}
     ~Vector() { this->clear(); }
 };
 

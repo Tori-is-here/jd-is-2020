@@ -64,6 +64,8 @@ SECTIONS
 	"Grow__Q26engine32VectorBase<PQ26engine9TapeTrack>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
 	"RemoveAt__Q26engine39VectorBase<PQ26engine15TapeUnk6671DFCF>FUl" = "RemoveAt__Q26engine38VectorBase<PQ26engine14ActorComponent>FUl";
 	"Grow__Q26engine39VectorBase<PQ26engine15TapeUnk6671DFCF>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "Grow__Q26engine28VectorBase<PQ26engine5Actor>FUlUll" = "Grow__Q26engine14VectorBase<Ul>FUlUll";
+    "__dt__Q26engine24Vector<PQ26engine5Actor>Fv" = "__dt__Q26engine27Vector<PQ26engine8Resource>Fv";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }
