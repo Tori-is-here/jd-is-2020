@@ -17,6 +17,8 @@ String8 ActorComponent::GetListenerName()
     return result;
 }
 
+ActorComponent::~ActorComponent() {}
+
 void ActorComponent::SerializeMembers(Serializer& serializer, u32 flags) {}
 
 }  // namespace engine

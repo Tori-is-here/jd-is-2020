@@ -91,6 +91,7 @@ public:
 
     bbool IsEnabled() const { return m_enabled; }
     const Vec3& GetPosition() const { return m_position; }
+    f32 GetDepth() const { return m_position.m_z; }
     f32 GetAngle() const { return m_angle; }
     const Vec2& GetScale() const { return m_scale; }
     bbool IsFlipped() const { return m_flip; }
@@ -101,11 +102,12 @@ public:
     Cell* GetCell() const { return m_cell; }
 
     static Pickable* Find(const ActorBinding* binding);
-    Pickable* FindParent(const ActorBinding* binding);
+    Pickable* FindObject(const ObjectPath* path);
     static void MakePath(Pickable* from, Pickable* to, ObjectPath* path);
     static void FindName(Pickable* parent, ObjectPath* path);
 
     void Unk18();
+    void AddToBounds(const Aabb& bounds);
     void AddToBounds(const Box& bounds);
     void SetBounds(const Box& bounds);
     void SetBounds(const Aabb& bounds);

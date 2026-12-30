@@ -75,6 +75,16 @@ inline f32 Select(register f32 x, register f32 a, register f32 b)
     return result;
 }
 
+// The larger, or smaller, of two numbers
+inline f32 Max(f32 a, f32 b) { return Select(a - b, a, b); }
+inline f32 Min(f32 a, f32 b) { return Select(a - b, b, a); }
+
+// The value from low to high that is nearest to x
+inline f32 Clamp(f32 x, const f32& low, const f32& high) { return Min(Max(x, low), high); }
+
+// a at 0, b at 1
+inline f32 Mix(f32 a, f32 b, f32 position) { return position * (b - a) + a; }
+
 inline f32 Abs(register f32 x)
 {
     register f64 result;

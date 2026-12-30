@@ -267,7 +267,7 @@ void Actor::BindToParent(u32 mode)
     ActorBinding* binding = m_binding;
     if (binding)
     {
-        Actor* parent = static_cast<Actor*>(FindParent(binding));
+        Actor* parent = static_cast<Actor*>(FindObject(&binding->GetPath()));
         if (parent)
             parent->m_children.Add(this, 1);
         else
@@ -732,7 +732,7 @@ void Actor::SetBinding(ActorBinding* binding, u32 unk)
         if (binding->GetPath().IsAbsolute())
             object = Find(binding);
         else
-            object = FindParent(binding);
+            object = FindObject(&binding->GetPath());
         if (object)
         {
             Actor* parent = DynamicCast<Actor>(object);

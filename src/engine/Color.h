@@ -7,6 +7,7 @@ namespace engine {
 
 class Color {
 public:
+    Color() : m_r(0.0f), m_g(0.0f), m_b(0.0f), m_a(0.0f) {}
     Color(f32 a, f32 r, f32 g, f32 b)
     {
         m_a = a;
@@ -58,9 +59,21 @@ public:
 
     void Serialize(Archive& archive);
 
-private:
     f32 m_r, m_g, m_b, m_a;
 };
+
+inline Color operator+(const Color& a, const Color& b) { return Color(a.m_a + b.m_a, a.m_r + b.m_r, a.m_g + b.m_g, a.m_b + b.m_b); }
+inline Color operator*(const Color& a, f32 b) { return Color(a.m_a * b, a.m_r * b, a.m_g * b, a.m_b * b); }
+
+// a at 0, b at 1
+inline Color Mix(const Color& a, const Color& b, f32 position)
+{
+    if (position >= 0.98f)
+        return b;
+    if (position <= 0.02f)
+        return a;
+    return a * (1.0f - position) + b * position;
+}
 
 // A color in one number. The alpha value is in the lowest byte
 class ColorInteger {

@@ -110,6 +110,26 @@ inline Vec2 operator/(const Vec2& a, const Vec2& b)
     return Divide(a.Load(), y);
 }
 
+// a where x isn't negative, or b
+inline FloatPair Select(register FloatPair x, register FloatPair a, register FloatPair b)
+{
+    register FloatPair result;
+    asm { ps_sel result, x, a, b }
+    return result;
+}
+
+// The smaller, or larger, of each element
+inline Vec2 GetMin(const Vec2& a, const Vec2& b)
+{
+    FloatPair x = a.Load(), y = b.Load();
+    return Select(Subtract(y, x), x, y);
+}
+inline Vec2 GetMax(const Vec2& a, const Vec2& b)
+{
+    FloatPair x = a.Load(), y = b.Load();
+    return Select(Subtract(y, x), y, x);
+}
+
 // The direction is that of the x axis after the rotation
 inline Vec2 Rotate(const Vec2& x, const Vec2& direction)
 {

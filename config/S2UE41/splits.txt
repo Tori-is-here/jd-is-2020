@@ -1975,6 +1975,12 @@ engine/ActorComponent.cpp:
 	.rodata     start:0x806AA048 end:0x806AA058
 	.data       start:0x806FC370 end:0x806FC458
 
+engine/AfterFxComponent.cpp:
+	.text       start:0x8015404C end:0x801565B8
+	.data       start:0x806FC458 end:0x806FC4F0
+	.sdata      start:0x8072AFF0 end:0x8072B010
+	.sdata2     start:0x8072E0C8 end:0x8072E0E0
+
 PowerPC_EABI_Support/Runtime/Src/__va_arg.c:
 	.text       start:0x803AF6C8 end:0x803AF790
 

@@ -3,6 +3,7 @@
 
 #include "Color.h"
 #include "ObjectFactory.h"
+#include "StringId.h"
 #include "Vec.h"
 
 namespace engine {
@@ -14,7 +15,11 @@ class Mutex;
 // data, but that is also the name of the class that threads wait for
 class GameEvent : public FactoryObject {
 public:
+    static const u32 c_id = 0x2E0A36E9;
+
     GameEvent() : m_unk4(0), m_sender(NULL), m_unkC(0) {}
+
+    virtual bbool IsClass(u32 id) const { return id == c_id; }
 
     u32 m_unk4;
     EventSender* m_sender;
@@ -53,6 +58,7 @@ public:
     virtual void Unk28() {}
 
     void Send(GameEvent* event);
+    void AddListener(u32 event, EventListener* listener);
     void RemoveListener(EventListener* listener);
 
 protected:
@@ -82,6 +88,48 @@ private:
     Vec3 m_position;
     f32 m_angle;
     bbool m_reset;
+};
+
+// Starts or stops something
+class EventTrigger : public GameEvent {
+public:
+    static const u32 c_id = 0x500D33CE;
+
+    bbool IsStart() const { return m_start; }
+
+private:
+    u32 m_unk10;
+    bbool m_start;
+};
+
+class EventUnk72A2AA9D : public GameEvent {
+public:
+    static const u32 c_id = 0x72A2AA9D;
+};
+
+// Gives a new value to an input of an object
+class EventSetFloatInput : public GameEvent {
+public:
+    static const u32 c_id = 0x302A1685;
+
+    const StringId& GetName() const { return m_name; }
+    f32 GetValue() const { return m_value; }
+
+private:
+    StringId m_name;
+    f32 m_value;
+};
+
+class EventSetUintInput : public GameEvent {
+public:
+    static const u32 c_id = 0x603D2117;
+
+    const StringId& GetName() const { return m_name; }
+    u32 GetValue() const { return m_value; }
+
+private:
+    StringId m_name;
+    u32 m_value;
 };
 
 class EventPause : public GameEvent {

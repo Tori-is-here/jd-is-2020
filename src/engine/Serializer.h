@@ -276,6 +276,45 @@ inline void SerializeVector(Serializer& serializer, Vector<T>& x, u32 flags)
     }
 }
 
+inline void SerializeNumber(Serializer& serializer, f32& x) { serializer.SerializeF32("VAL", x); }
+inline void SerializeNumber(Serializer& serializer, s32& x) { serializer.SerializeS32("VAL", x); }
+
+// Elements without members
+template <class T>
+inline void SerializeNumbers(Serializer& serializer, Vector<T>& x)
+{
+    if (serializer.m_reading)
+    {
+        u32 count;
+        if (serializer.ReadCount(NULL, count))
+        {
+            serializer.m_memory.SetVector(x, count);
+            for (u32 i = 0; i < count; ++i)
+            {
+                if (serializer.BeginItem(NULL, i))
+                {
+                    SerializeNumber(serializer, x[i]);
+                    serializer.EndObject();
+                }
+            }
+        }
+    }
+    else
+    {
+        u32 count = x.size();
+        serializer.WriteCount(NULL, count);
+        serializer.m_size.Add(count * sizeof(T), 4);
+        for (u32 i = 0; i < count; ++i)
+        {
+            if (serializer.BeginItem(NULL, i))
+            {
+                SerializeNumber(serializer, x[i]);
+                serializer.EndObject();
+            }
+        }
+    }
+}
+
 // A member with members of its own
 template <class T>
 inline void SerializeMember(Serializer& serializer, T& x, u32 flags)

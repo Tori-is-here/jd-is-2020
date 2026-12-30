@@ -3,6 +3,7 @@
 
 #include "Color.h"
 #include "GameEvent.h"
+#include "ObjectPath.h"
 #include "StringId.h"
 #include "Template.h"
 
@@ -22,7 +23,7 @@ public:
     static const char* GetName();
 
     ActorComponent();
-    virtual ~ActorComponent() {}
+    virtual ~ActorComponent();
 
     virtual bbool IsClass(u32 id) const { return id == c_id; }
     virtual u32 GetClassId() const { return c_id; }
@@ -107,6 +108,17 @@ public:
 
     const LinkComponentTemplate* GetTemplate() const { return static_cast<const LinkComponentTemplate*>(m_template); }
     void Send(GameEvent* event, bbool unk);
+
+    // An actor that gets the events
+    struct Child {
+        ObjectPath m_path;
+        u32 m_unk20[4];
+    };
+
+    Vector<Child>& GetChildren() { return m_children; }
+
+private:
+    Vector<Child> m_children;
 };
 
 // A bone of an animation, at the current time
