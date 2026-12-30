@@ -75,6 +75,12 @@ public:
         m_max.Store(Select(Subtract(b, high), b, high));
     }
 
+    void Add(const Vec2& x)
+    {
+        m_min = engine::GetMin(m_min, x);
+        m_max = engine::GetMax(m_max, x);
+    }
+
     void Grow(const Aabb& x)
     {
         if (IsValid())

@@ -1997,6 +1997,11 @@ engine/AnimLightComponent.cpp:
 	.data       start:0x806FC7B8 end:0x806FC908
 	.sdata2     start:0x8072E100 end:0x8072E138
 
+engine/AtlasAnimationComponent.cpp:
+	.text       start:0x80175708 end:0x801765D0
+	.data       start:0x806FC9F0 end:0x806FCAC8
+	.sdata2     start:0x8072E150 end:0x8072E178
+
 engine/GraphicComponent.cpp:
 	.text       start:0x8018C51C end:0x8018EB40
 	.data       start:0x806FD3A8 end:0x806FD480
