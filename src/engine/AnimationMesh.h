@@ -113,6 +113,7 @@ class AnimationMeshLayer : public Primitive {
 public:
     AnimationMeshLayer(AnimationMesh* mesh, u32 index);
     virtual ~AnimationMeshLayer();
+    virtual void Draw(const RenderContext& context, GfxAdapter& gfx);
 
 private:
     AnimationMesh* m_mesh;

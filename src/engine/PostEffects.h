@@ -266,6 +266,11 @@ public:
         m_factor = 0.0f;
     }
 
+    // Uses the effects that aren't used yet
+    void Add(const PostProcessParameters& x);
+    bbool HasEffect60() const { return m_effect60.m_enabled; }
+    void DisableEffect60() { m_effect60.m_enabled = 0; }
+
     void SetFactor(f32 x);
     void SetBlur(PostEffects::Blur x);
     void SetGlow(PostEffects::Glow x);

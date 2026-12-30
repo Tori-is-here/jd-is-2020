@@ -2,6 +2,7 @@
 
 #include "Actor.h"
 #include "Engine.h"
+#include "GfxAdapter.h"
 #include "PathVector.h"
 #include "Quaternion.h"
 #include "Scene.h"
@@ -13,20 +14,6 @@ namespace engine {
 // Is added before a division
 static const f32 c_epsilon = 0.00001f;
 static const s32 c_noTrack = -1;
-
-inline Vec4 operator+(const Vec4& a, const Vec4& b)
-{
-    Vec4 result;
-    result.m_x = a.m_x + b.m_x;
-    result.m_y = a.m_y + b.m_y;
-    result.m_z = a.m_z + b.m_z;
-    result.m_w = a.m_w + b.m_w;
-    return result;
-}
-inline Vec4 operator-(const Vec4& a, const Vec4& b)
-{
-    return NewVec4(a.m_x - b.m_x, a.m_y - b.m_y, a.m_z - b.m_z, a.m_w - b.m_w);
-}
 
 inline bbool Contains(const Vector<TextureReference>& references, const Texture* x)
 {

@@ -28,7 +28,7 @@ class SkinnedMesh : public Primitive {
 public:
     SkinnedMesh() : Primitive(0) {}
     virtual ~SkinnedMesh() {}
-    virtual void Unk0C();
+    virtual void Draw(const RenderContext& context, GfxAdapter& gfx);
 
     Mesh m_mesh;
     Vec3 m_min;

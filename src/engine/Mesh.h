@@ -9,6 +9,8 @@
 
 namespace engine {
 
+class GfxAdapter;
+struct RenderContext;
 class Serializer;
 class View;
 class VertexBuffer;
@@ -38,9 +40,11 @@ public:
     Primitive(u32 unk);
 
     virtual ~Primitive() {}
+    virtual void Draw(const RenderContext& context, GfxAdapter& gfx) = 0;
 
     void AddMaterial(const Material& material, u32 unk);
 
+    s32 GetUnk4() const { return m_unk4; }
     u32 GetFlags() const { return m_flags; }
     void SetFlags(u32 x) { m_flags = x; }
     const PrimitiveParameters& GetParameters() const { return m_parameters; }
@@ -144,6 +148,7 @@ public:
     Mesh();
     Mesh(const Mesh& x);
     virtual ~Mesh();
+    virtual void Draw(const RenderContext& context, GfxAdapter& gfx);
 
     u32 CreateBuffers(const MeshKey& key, const VertexFormat& vertices, const IndexFormat& indices);
     void DestroyBuffers(bbool unk);
@@ -184,7 +189,7 @@ class BoundedMesh : public Mesh {
 public:
     BoundedMesh() : m_depth(0.0f) { m_bounds.SetEmpty(); }
     virtual ~BoundedMesh() {}
-    virtual void Unk0C();
+    virtual void Draw(const RenderContext& context, GfxAdapter& gfx);
 
     bbool IsVisible(const View* view) const;
     void SetBounds(const Aabb& bounds, f32 depth);

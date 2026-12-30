@@ -32,6 +32,8 @@ SECTIONS
     "__mm__Q36engine25Map<Ul,Q26engine7String8>8IteratorFv" = "__mm__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorFv";
     "__ml__Q36engine25Map<Ul,Q26engine7String8>8IteratorCFv" = "__ml__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorCFv";
     "IsLess__Q26engine25Map<Ul,Q26engine7String8>CFRCUlRCUl" = "IsLess__Q26engine32Map<Ul,Q36engine4Path9Directory>CFRCUlRCUl";
+    /* Merged with a function of the HOME menu that does the same. Its own file is not written yet */
+    "GetTypeName__Q26engine14SerializedVec4Fv" = "update__Q310homebutton3gui9ComponentFiPC10KPADStatusffPv";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

@@ -4,6 +4,7 @@
 #include "FeedbackFXManager.h"
 #include "FileCache.h"
 #include "GameLog.h"
+#include "GfxAdapter.h"
 #include "Memory.h"
 #include "UITextManager.h"
 
@@ -418,7 +419,7 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
             view->SetViewport(0.0f, 1.0f, 0, 0, GetGfx()->GetWidth(), GetGfx()->GetHeight());
         }
     }
-    void* world = GetGfx()->m_worlds.GetActive();
+    u32 world = GetGfx()->m_worlds.GetActive();
     GetMainView()->SetViewport(0.0f, 1.0f, 0, 0, GetGfx()->GetWidth(), GetGfx()->GetHeight());
     GetMainView()->SetWorld(world);
     GetSystem()->AddView(View::s_main);

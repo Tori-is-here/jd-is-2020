@@ -1,6 +1,7 @@
 #ifndef ENGINE_ENGINE_H
 #define ENGINE_ENGINE_H
 
+#include "Aabb.h"
 #include "CameraFeed.h"
 #include "Color.h"
 #include "CommandArgs.h"
@@ -193,6 +194,13 @@ struct Config {
 
 class Writer;
 
+// The planes around the space that a camera sees
+struct Frustum {
+    static const s32 c_planeCount = 5;
+
+    Plane m_planes[c_planeCount];  // left, right, top, bottom and near
+};
+
 class Camera {
 public:
     void SetPosition(const Vec3& x);
@@ -205,8 +213,8 @@ public:
     // Whether a part of the box may be in the picture
     bbool IsVisible(const Box& box) const
     {
-        const Plane* plane = m_planes;
-        for (s32 i = 0; i < c_planeCount; ++i, ++plane)
+        const Plane* plane = m_frustum.m_planes;
+        for (s32 i = 0; i < Frustum::c_planeCount; ++i, ++plane)
         {
             if (Dot(plane->GetNearest(box), plane->GetNormal()) > plane->GetDistance())
                 return 0;
@@ -214,7 +222,6 @@ public:
         return 1;
     }
 
-    static const s32 c_planeCount = 5;
 
     void SetUnk8(f32 x)
     {
@@ -234,7 +241,11 @@ public:
     u8 m_unkC4[0x1C];
     f32 m_unkE0;
     u32 m_unkE4;
-    Plane m_planes[c_planeCount];  // the sides of what can be seen
+    Frustum m_frustum;  // the sides of what can be seen
+    Frustum m_wideFrustum;  // the same, with some space around it
+    Frustum m_unk188;
+    f32 m_wideMargin;
+    f32 m_unk1DC;
 };
 
 // Where the surface is that everything is reflected on. The names are guesses
@@ -253,9 +264,18 @@ struct Reflection {
 class View {
 public:
     void SetViewport(f32 near, f32 far, u32 x, u32 y, u32 width, u32 height);
-    void SetWorld(void* x) { m_unkBC = x; }
+    void SetWorld(u32 x) { m_world = x; }
     void SetReflection(const Reflection& x) { m_reflection = x; }
     Camera* GetCamera() { return m_camera; }
+    const Aabb& GetArea() const;
+    bbool IsType(s32 x) const { return m_type == x; }
+    void UpdatePixelSize()
+    {
+        f32 width = m_width, targetWidth = m_reflection.m_unk10;
+        m_pixelWidth = 1.0f / (width == targetWidth ? width : targetWidth);
+        f32 height = m_height, targetHeight = m_reflection.m_unk14;
+        m_pixelHeight = 1.0f / (height == targetHeight ? height : targetHeight);
+    }
     bbool Unk2E3038();
     void Update();
     void MakeCurrent();
@@ -268,15 +288,23 @@ public:
     s32 m_type;
     u8 m_unk78[0xC];
     u32 m_mask;  // one bit
-    u8 m_unk88[0x34];
-    void* m_unkBC;
+    u32 m_unk88;
+    Aabb m_area;
+    u32 m_width;
+    u32 m_height;
+    f32 m_pixelWidth;
+    f32 m_pixelHeight;
+    u8 m_unkAC[0x10];
+    u32 m_world;  // -1 if there is nothing to draw
     Reflection m_reflection;
-    u8 m_unkDC[4];
+    s32 m_capture;
     bbool m_visible;
 
     static View* s_main;
     static View* s_remote;
     static View* s_current;
+    static Vector<View*>& GetViews(s32 i) { return s_views[i]; }
+
     static Vector<View*> s_views[2];
 };
 
@@ -284,239 +312,6 @@ public:
 u32 GetViewMask(const Vector<View*>& views);
 
 class ObjectReference;
-class PostProcessParameters;
-class Primitive;
-class RenderWorld;
-
-class WorldList {
-public:
-    void* GetActive();
-    // Changes the picture in the views after what is at the depth
-    void AddPostProcess(void* views, PostProcessParameters* parameters, f32 depth, const ObjectReference& object, RenderWorld* world);
-    void AddMesh(void* views, Primitive* primitive, f32 depth, const ObjectReference& object, RenderWorld* world);
-    void Unk2AFC4C(void* views, Primitive* primitive, f32 depth, const ObjectReference& object, RenderWorld* world);
-    void Shutdown();
-
-    u32 m_unk0;
-};
-
-class VertexBuffer;
-
-// Gives access to the memory of the buffers
-class VertexBufferManager {
-public:
-    void Lock(VertexBuffer* buffer, void*& data);
-    void Unlock(VertexBuffer* buffer);
-
-private:
-    u32 m_unk0;
-};
-
-class GfxAdapter {
-public:
-    virtual void Unk08() = 0;
-    virtual void Unk0C() = 0;
-    virtual void Unk10() = 0;
-    virtual void Unk14() = 0;
-    virtual void Unk18() = 0;
-    virtual void ClearView(View* view) = 0;
-    virtual void Unk20() = 0;
-    virtual void Unk24() = 0;
-    virtual void Unk28() = 0;
-    virtual void Unk2C() = 0;
-    virtual void Unk30() = 0;
-    virtual void Unk34() = 0;
-    virtual void Unk38() = 0;
-    virtual void Unk3C() = 0;
-    virtual void Unk40() = 0;
-    virtual void Unk44() = 0;
-    virtual void Unk48() = 0;
-    virtual void Shutdown() = 0;
-    virtual void Unk50() = 0;
-    virtual void Unk54() = 0;
-    virtual void Unk58() = 0;
-    virtual void Unk5C() = 0;
-    virtual void Unk60() = 0;
-    virtual void Unk64() = 0;
-    virtual void Unk68() = 0;
-    virtual void Unk6C() = 0;
-    virtual void Unk70() = 0;
-    virtual void Unk74() = 0;
-    virtual void Unk78() = 0;
-    virtual void Unk7C() = 0;
-    virtual void Unk80() = 0;
-    virtual void Unk84() = 0;
-    virtual void Unk88() = 0;
-    virtual void Unk8C() = 0;
-    virtual void Unk90() = 0;
-    virtual void Unk94() = 0;
-    virtual void Unk98() = 0;
-    virtual void Unk9C() = 0;
-    virtual void UnkA0() = 0;
-    virtual void UnkA4() = 0;
-    virtual void UnkA8() = 0;
-    virtual void UnkAC() = 0;
-    virtual void UnkB0() = 0;
-    virtual void UnkB4() = 0;
-    virtual void UnkB8() = 0;
-    virtual void UnkBC() = 0;
-    virtual void UnkC0() = 0;
-    virtual void UnkC4() = 0;
-    virtual void UnkC8() = 0;
-    virtual void UnkCC() = 0;
-    virtual void UnkD0() = 0;
-    virtual void UnkD4() = 0;
-    virtual void UnkD8() = 0;
-    virtual void UnkDC() = 0;
-    virtual void UnkE0() = 0;
-    virtual void UnkE4() = 0;
-    virtual void UnkE8() = 0;
-    virtual void UnkEC() = 0;
-    virtual void UnkF0() = 0;
-    virtual void UnkF4() = 0;
-    virtual void UnkF8() = 0;
-    virtual void UnkFC() = 0;
-    virtual void Unk100() = 0;
-    virtual void Unk104() = 0;
-    virtual void Unk108() = 0;
-    virtual void Unk10C() = 0;
-    virtual void Unk110() = 0;
-    virtual void Unk114() = 0;
-    virtual void Unk118() = 0;
-    virtual void Unk11C() = 0;
-    virtual void Unk120() = 0;
-    virtual void BeginFrame() = 0;
-    virtual void EndFrame() = 0;
-    virtual void BeginView() = 0;
-    virtual void EndView() = 0;
-    virtual void Unk134(View* view) = 0;
-    virtual void Unk138(View* view) = 0;
-    virtual void Unk13C() = 0;
-    virtual void Unk140() = 0;
-    virtual void Unk144() = 0;
-    virtual void Unk148() = 0;
-    virtual void Unk14C() = 0;
-    virtual void Unk150() = 0;
-    virtual bbool IsDeviceLost() = 0;
-    virtual void Unk158() = 0;
-    virtual void Unk15C() = 0;
-    virtual void Unk160() = 0;
-    virtual void Unk164() = 0;
-    virtual void Unk168() = 0;
-    virtual void Unk16C() = 0;
-    virtual void Unk170() = 0;
-    virtual void Unk174() = 0;
-    virtual void Unk178() = 0;
-    virtual void Unk17C() = 0;
-    virtual void Unk180() = 0;
-    virtual void Unk184() = 0;
-    virtual void Unk188() = 0;
-    virtual void Unk18C() = 0;
-    virtual String8 GetName() const = 0;
-    virtual void Unk194() = 0;
-    virtual void Unk198() = 0;
-    virtual void Unk19C() = 0;
-    virtual void Unk1A0() = 0;
-    virtual void Unk1A4() = 0;
-    virtual void Unk1A8() = 0;
-    virtual void Unk1AC() = 0;
-    virtual void Unk1B0() = 0;
-    virtual void Unk1B4() = 0;
-    virtual void Unk1B8() = 0;
-    virtual void Unk1BC() = 0;
-    virtual void Unk1C0() = 0;
-    virtual void Unk1C4() = 0;
-    virtual void Unk1C8() = 0;
-    virtual void Unk1CC() = 0;
-    virtual void Unk1D0() = 0;
-    virtual void Unk1D4() = 0;
-    virtual void Unk1D8() = 0;
-    virtual void Unk1DC() = 0;
-    virtual void Unk1E0() = 0;
-    virtual void Unk1E4() = 0;
-    virtual void Unk1E8() = 0;
-    virtual void Unk1EC() = 0;
-    virtual void Unk1F0() = 0;
-    virtual void Unk1F4() = 0;
-    virtual void Unk1F8() = 0;
-    virtual void Unk1FC() = 0;
-    virtual void Unk200() = 0;
-    virtual void Unk204() = 0;
-    virtual void Unk208() = 0;
-    virtual void Unk20C() = 0;
-    virtual void Unk210() = 0;
-    virtual void Unk214() = 0;
-    virtual void Unk218() = 0;
-    virtual void Unk21C() = 0;
-    virtual void Unk220() = 0;
-    virtual void Unk224() = 0;
-    virtual void Unk228() = 0;
-    virtual void Unk22C() = 0;
-    virtual void Unk230() = 0;
-    virtual void Unk234() = 0;
-    virtual void Unk238() = 0;
-    virtual void Unk23C() = 0;
-    virtual void Unk240() = 0;
-    virtual void Unk244() = 0;
-    virtual void Unk248() = 0;
-    virtual void Unk24C() = 0;
-    virtual void Unk250() = 0;
-    virtual void Unk254() = 0;
-    virtual void Unk258() = 0;
-    virtual void Unk25C() = 0;
-    virtual void Unk260() = 0;
-    virtual void Unk264() = 0;
-    virtual void Unk268() = 0;
-    virtual void Unk26C() = 0;
-    virtual void Unk270() = 0;
-    virtual void Unk274() = 0;
-    virtual void Unk278() = 0;
-    virtual void Unk27C() = 0;
-    virtual void Unk280() = 0;
-    virtual void Unk284() = 0;
-    virtual void Unk288() = 0;
-    virtual void Unk28C() = 0;
-    virtual void Unk290() = 0;
-    virtual void Unk294() = 0;
-
-    void SetStats(bbool x) { m_stats = x; }
-    f32 GetFramesPerSecond() const { return m_framesPerSecond; }
-    u32 GetWidth() const { return m_width; }
-    u32 GetHeight() const { return m_height; }
-    void SetBackground(const Color& x) { m_background = x; }
-    bbool GetUnk464() const { return m_unk464; }
-    void Unk1DDF94();
-    bbool Unk1DC2C8(View* view);
-    void Unk1DC36C(View* view);
-    void Unk1DC3BC(View* view);
-    void Unk1DC8EC(View* view);
-    void Unk1DD080(View* view);
-    // The one with the highest depth is used
-    void SetClearColor(const Color& color, f32 depth);
-    void SetFrontLightColor(const Color& color, f32 depth);
-    void SetBackLightColor(const Color& color, f32 depth);
-    void Unk1DBD3C(View* view);
-
-    u8 m_unk4[0x318];
-    struct Unk31C {
-        void Unk25071C();
-        void AddFogBox(const FogBox& x);
-        u8 m_unk0[0x148];
-    } m_unk31C;
-    bbool m_unk464;
-    u8 m_unk468[0x38];
-    VertexBufferManager m_buffers;
-    u8 m_unk4A4[0xE4];
-    u32 m_width;
-    u32 m_height;
-    u8 m_unk590[8];
-    WorldList m_worlds;
-    u8 m_unk59C[0xD4];
-    f32 m_framesPerSecond;
-    bbool m_stats;
-    u8 m_unk678[0x98];
-    Color m_background;
-};
 
 class InputAdapter {
 public:

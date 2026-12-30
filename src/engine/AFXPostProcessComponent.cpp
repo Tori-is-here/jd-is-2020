@@ -1,6 +1,7 @@
 #include "AFXPostProcessComponent.h"
 
 #include "Actor.h"
+#include "GfxAdapter.h"
 #include "Scene.h"
 #include "Serializer.h"
 

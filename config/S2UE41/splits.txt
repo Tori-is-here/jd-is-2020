@@ -2197,6 +2197,18 @@ engine/SubSceneActor.cpp:
 	.sdata      start:0x8072B198 end:0x8072B1B0
 	.sdata2     start:0x8072E3D0 end:0x8072E3D8
 
+engine/CameraFeed.cpp:
+	.text       start:0x801DA014 end:0x801DA064
+
+engine/Vertex.cpp:
+	.text       start:0x801DA064 end:0x801DA5C0
+
+engine/GfxAdapter.cpp:
+	.text       start:0x801DA5C0 end:0x801DFDC8
+	.rodata     start:0x806AA198 end:0x806AA238
+	.data       start:0x806FE3E8 end:0x806FE7B8
+	.sdata2     start:0x8072E3D8 end:0x8072E418
+
 engine/SoundSequence.cpp:
 	.text       start:0x8036562C end:0x80365CF4
 	.sdata2     start:0x8072F530 end:0x8072F550

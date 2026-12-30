@@ -3,6 +3,7 @@
 #include "Aabb.h"
 #include "Actor.h"
 #include "Engine.h"
+#include "GfxAdapter.h"
 #include "Serializer.h"
 
 namespace engine {

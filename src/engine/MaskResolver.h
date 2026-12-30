@@ -16,7 +16,7 @@ public:
     {
     }
 
-    virtual void Draw(void* context, void* unk);
+    virtual void Draw(const RenderContext& context, GfxAdapter& gfx);
 
     void SetHasFrontLight(bbool x) { m_hasFrontLight = x; }
     void SetHasBackLight(bbool x) { m_hasBackLight = x; }
@@ -35,7 +35,11 @@ public:
     void SetBlurSize(u32 x) { m_blurSize = x; }
     void SetBlurQuality(u32 x) { m_blurQuality = x; }
 
+    bbool HasFrontLight() const { return m_hasFrontLight; }
+
 private:
+    friend class GfxAdapter;
+
     u32 m_unk30;
     bbool m_hasFrontLight;
     bbool m_hasBackLight;

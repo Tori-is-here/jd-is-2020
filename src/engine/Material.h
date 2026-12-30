@@ -7,9 +7,33 @@
 
 namespace engine {
 
-class MaterialShader;
 class Serializer;
 class Texture;
+
+// Fog that depends on the distance from the camera
+struct DistanceFog {
+    enum Mode {
+        Mode_Linear,
+        Mode_Exponential,
+        Mode_ExponentialSquared,
+        Mode_Constant
+    };
+
+    f32 m_near;
+    f32 m_far;
+    f32 m_density;
+    u32 m_unkC;
+    u32 m_mode;
+};
+
+class MaterialShader {
+public:
+    const DistanceFog& GetFog() const { return m_fog; }
+
+private:
+    u8 m_unk0[0x44];
+    DistanceFog m_fog;
+};
 
 // How the graphics code draws the surface of something
 class Material {
@@ -31,6 +55,7 @@ public:
     void AddTextures(void* unk) const;
     void RemoveTextures(void* unk) const;
 
+    const DistanceFog& GetFog() const { return m_fog ? *m_fog : m_shader->GetFog(); }
     u32 GetUnkA4() const { return m_unkA4; }
     bbool HasWave() const { return m_hasWave; }
     const Vec3& GetWaveSize() const { return m_waveSize; }
@@ -48,7 +73,8 @@ private:
     TextureReference m_textures[c_textureCount];
     u32 m_unk20;
     MaterialShader* m_shader;
-    u8 m_unk28[0x7C];
+    const DistanceFog* m_fog;  // if it isn't the shader's
+    u8 m_unk2C[0x78];
     u32 m_unkA4;
     u8 m_unkA8[0x14];
     bbool m_hasWave;  // of the points, see ShapeDetail

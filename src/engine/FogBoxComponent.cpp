@@ -2,6 +2,7 @@
 
 #include "Actor.h"
 #include "Engine.h"
+#include "GfxAdapter.h"
 #include "Serializer.h"
 
 namespace engine {
@@ -64,7 +65,7 @@ void FogBoxComponent::Update(f32 time)
 void FogBoxComponent::Draw(void* views)
 {
     FogBox box(Aabb(reinterpret_cast<const Vec2&>(m_actor->GetBounds().GetMin()), reinterpret_cast<const Vec2&>(m_actor->GetBounds().GetMax())), m_nearColor, m_farColor, m_border, m_near, m_far, m_unk40, m_unk44);
-    Singleton<GfxAdapter>::s_instance->m_unk31C.AddFogBox(box);
+    Singleton<GfxAdapter>::s_instance->m_fogBoxes.AddFogBox(box);
 }
 
 void FogBoxComponent_Template::Serialize(Serializer& serializer, u32 flags)

@@ -1,4 +1,5 @@
 #include "ApplicationFramework.h"
+#include "GfxAdapter.h"
 
 namespace engine {
 
@@ -37,7 +38,7 @@ bbool ApplicationFramework::DrawViews(s32 type, bbool visible)
 
 void ApplicationFramework::Draw(f32 time)
 {
-    GetGfx()->m_unk31C.Unk25071C();
+    GetGfx()->m_fogBoxes.Unk25071C();
     GetGfx()->BeginFrame();
     GetUnk30C()->Unk1F9478(1);
     if (!GetConfig()->m_unkCC)

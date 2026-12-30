@@ -39,7 +39,7 @@ struct QuadParameters {
 class Quad : public QuadParameters, public Primitive {
 public:
     Quad() : Primitive(0), m_material(NULL) {}
-    virtual void Unk0C();
+    virtual void Draw(const RenderContext& context, GfxAdapter& gfx);
 
     void SetMaterial(const Material* x)
     {
@@ -59,7 +59,7 @@ private:
 class ScreenPicture : public Primitive {
 public:
     ScreenPicture() : Primitive(0) {}
-    virtual void Unk0C();
+    virtual void Draw(const RenderContext& context, GfxAdapter& gfx);
 
     Texture* m_texture;
     f32 m_unk34;

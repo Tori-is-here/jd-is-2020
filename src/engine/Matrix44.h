@@ -49,6 +49,15 @@ inline Vec4 operator-(const Vec4& x)
     return result;
 }
 
+inline Vec4 operator+(const Vec4& a, const Vec4& b)
+{
+    return NewVec4(a.m_x + b.m_x, a.m_y + b.m_y, a.m_z + b.m_z, a.m_w + b.m_w);
+}
+inline Vec4 operator-(const Vec4& a, const Vec4& b)
+{
+    return NewVec4(a.m_x - b.m_x, a.m_y - b.m_y, a.m_z - b.m_z, a.m_w - b.m_w);
+}
+
 inline Vec4 Splat(f32 x)
 {
     return NewVec4(x, x, x, x);
