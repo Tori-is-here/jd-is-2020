@@ -1126,6 +1126,7 @@ class SoundManager {
 public:
     void Init();
     void SetVolume(f32 decibels);
+    void SetMusicVolume(u32 music, f32 volume);
 };
 
 struct AnimationMeshData;

@@ -2098,6 +2098,16 @@ engine/MaterialGraphicComponent.cpp:
 	.sbss       start:0x8072CE00 end:0x8072CE08
 	.sdata2     start:0x8072E2F0 end:0x8072E320
 
+engine/MusicControllerComponent.cpp:
+	.text       start:0x801B57CC end:0x801B5E04
+	.data       start:0x806FDA18 end:0x806FDAB0
+	.sdata2     start:0x8072E358 end:0x8072E360
+
+engine/MusicTrackComponent.cpp:
+	.text       start:0x801B5E04 end:0x801B6C08
+	.data       start:0x806FDAB0 end:0x806FDB98
+	.sdata      start:0x8072B0F0 end:0x8072B0F8
+
 engine/CurveParams.cpp:
 	.text       start:0x803A088C end:0x803A130C
 	.data       start:0x80703B40 end:0x80703B88

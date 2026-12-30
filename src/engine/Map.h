@@ -33,6 +33,12 @@ public:
             m_node = static_cast<Node*>(TreeRoot::GetNext(m_node));
             return *this;
         }
+        Iterator operator++(int)
+        {
+            Iterator old = *this;
+            ++*this;
+            return old;
+        }
         Iterator& operator--()
         {
             m_node = static_cast<Node*>(TreeRoot::GetPrevious(m_node));
@@ -59,6 +65,7 @@ public:
     };
 
     typedef Pair<Iterator, bool> InsertResult;
+    typedef Pair<Iterator, Iterator> Range;
 
     Iterator GetBegin() { return Iterator(static_cast<Node*>(this->m_header.m_left)); }
     Iterator GetEnd() { return Iterator(static_cast<Node*>(&this->m_header)); }
@@ -102,7 +109,7 @@ public:
     {
         Iterator i = Find(key);
         if (i == GetEnd())
-            return *Insert(Value(key, V())).m_first;
+            return *InsertNew(Value(key, V())).m_first;
         return *i;
     }
 
@@ -121,7 +128,82 @@ public:
         return next;
     }
 
-    InsertResult Insert(const Value& x)
+    // All from first until last
+    Iterator erase(Iterator first, Iterator last)
+    {
+        if (first == GetBegin() && last == GetEnd())
+            this->clear();
+        else
+        {
+            while (Iterator(first) != last)
+                erase(first++);
+        }
+        return last;
+    }
+    void erase(const K& key)
+    {
+        Range range = FindRange(key);
+        erase(range.m_first, range.m_second);
+    }
+
+    // The nodes with the key
+    Range FindRange(const K& key)
+    {
+        Node* first = static_cast<Node*>(&this->m_header);
+        Node* last = static_cast<Node*>(&this->m_header);
+        Node* top = GetTop();
+        Node* node2 = top;
+        while (node2)
+        {
+            if (key < node2->m_value.m_first)
+            {
+                last = node2;
+                node2 = static_cast<Node*>(node2->m_left);
+            }
+            else
+                node2 = static_cast<Node*>(node2->m_right);
+        }
+        Node* node = top;
+        while (node)
+        {
+            if (!(node->m_value.m_first < key))
+            {
+                first = node;
+                node = static_cast<Node*>(node->m_left);
+            }
+            else
+                node = static_cast<Node*>(node->m_right);
+        }
+        return Range(Iterator(first), Iterator(last));
+    }
+
+    // Does nothing if the key is there already
+    InsertResult Insert(const Value& x) NEVER_INLINE
+    {
+        Node* parent = static_cast<Node*>(&this->m_header);
+        bbool less;
+        Node* node = GetTop();
+        less = 1;
+        while (node)
+        {
+            parent = node;
+            less = IsLess(GetKey()(x), node);
+            node = static_cast<Node*>(less ? node->m_left : node->m_right);
+        }
+        Iterator i(parent);
+        if (less)
+        {
+            if (i == GetBegin())
+                return InsertResult(Iterator(InsertNode(parent, parent, x)), true);
+            --i;
+        }
+        if (IsLess(GetKey()(*i), GetKey()(x)))
+            return InsertResult(Iterator(InsertNode(node, parent, x)), true);
+        return InsertResult(i, false);
+    }
+
+    // The same as Insert, but compiled in another way
+    InsertResult InsertNew(const Value& x)
     {
         Node* parent = static_cast<Node*>(&this->m_header);
         bbool less;
@@ -166,6 +248,20 @@ private:
             left = 1;
         else
             left = 0;
+        TreeRoot::Insert(made, parent, left);
+        return static_cast<Node*>(made);
+    }
+
+    Node* InsertNode(Node* node, Node* parent, const Value& x)
+    {
+        Node* made = CreateNode(x);
+        bbool left = 1;
+        bool atEdge = parent == &this->m_header || node;
+        if (!atEdge)
+        {
+            if (!IsLess(GetKey()(x), parent))
+                left = 0;
+        }
         TreeRoot::Insert(made, parent, left);
         return static_cast<Node*>(made);
     }

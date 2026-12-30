@@ -35,7 +35,15 @@ public:
         u32 m_unk2C_1 : 5;
         u32 m_flip : 1;
         u32 m_unk2C_7 : 25;
-        u8 m_unk30[0x14];
+        struct Part {
+            u32 m_unk0;
+            u32 m_id;
+        };
+        const Part* GetFirstPart() const;
+
+        Part** m_parts;
+        u32 m_partCount;
+        u8 m_unk38[0xC];
         Vec3 m_position;
         f32 m_angle;
         Vec2 m_scale;

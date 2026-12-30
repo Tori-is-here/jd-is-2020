@@ -583,7 +583,7 @@ void MaterialGraphicComponent::UpdateTransform()
         {
             Actor* child = static_cast<Actor*>((*i).Get());
             Vec3 position = child->GetPosition();
-            positions.Insert(Pair<Actor*, Vec3>(child, position));
+            positions.InsertNew(Pair<Actor*, Vec3>(child, position));
         }
         m_actor->Pickable::MoveTo(m_actor->GetPosition() + move);
         m_actor->SetInitialPosition(m_actor->GetInitialPosition() + move);
