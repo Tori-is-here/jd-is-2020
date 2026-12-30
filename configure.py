@@ -1115,6 +1115,7 @@ config.libs = [
             Object(NonMatching, "engine/FogBoxComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FxBankComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/GraphicComponent.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/AnimationTask.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/LinkComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/MaskResolverComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/MaterialGraphicComponent.cpp", cflags=cflags_engine_core),

@@ -47,6 +47,7 @@ struct AnimationMeshData {
     // The picture changes from the old bones to the new ones
     void StartBlend(f32 x);
     void StopBlend();
+    void UpdateBones();
     const Vec2* GetPolyline(StringId name, bbool unk);
     void Unk10750();
     void SetColor(Color x) { m_unkA4 = x; }

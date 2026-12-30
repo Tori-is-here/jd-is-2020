@@ -19,7 +19,7 @@ public:
     Task() : m_unk4(0), m_unk10(0) { memset(m_unk8, 0, sizeof(m_unk8)); }
 
     virtual ~Task() {}
-    virtual const char* GetName() { return NULL; }
+    virtual s32 Unk0C() { return 0; }
     virtual void Run() {}
     virtual void Unk14() {}
 
@@ -54,7 +54,7 @@ struct AnimationWork {
 
 class AnimationTask : public Task {
 public:
-    virtual const char* GetName();
+    virtual s32 Unk0C();
     virtual void Run();
 
     void SetWork(const AnimationWork& x) { m_work = x; }
@@ -180,6 +180,7 @@ public:
     Bone* GetBone(u32 i);
     Polyline* FindPolyline(const StringId& name, bbool unk);
     void SendEvents();
+    AnimationMesh* GetMesh() const { return m_mesh; }
 
     bbool IsPlaying() const { return m_playing.size() != 0; }
     f32 GetAlpha() const { return m_alpha; }

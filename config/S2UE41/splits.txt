@@ -2075,6 +2075,11 @@ engine/GraphicComponent.cpp:
 	.data       start:0x806FD3A8 end:0x806FD480
 	.sdata2     start:0x8072E2B0 end:0x8072E2E0
 
+engine/AnimationTask.cpp:
+	.text       start:0x8018EB40 end:0x8018EC54
+	.data       start:0x806FD480 end:0x806FD498
+	.sdata      start:0x8072B0B8 end:0x8072B0C0
+
 engine/LinkComponent.cpp:
 	.text       start:0x8018EC54 end:0x80191DB0
 	.data       start:0x806FD498 end:0x806FD568
