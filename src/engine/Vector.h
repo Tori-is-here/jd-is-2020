@@ -276,6 +276,22 @@ public:
     }
 
     void RemoveAt(u32 i) { erase(Iterator(m_data.m_data + i)); }
+    // Where x is, or -1
+    s32 FindIndex(const T& x) const
+    {
+        for (u32 i = 0; i < size(); ++i)
+        {
+            if (m_data.m_data[i] == x)
+                return i;
+        }
+        return -1;
+    }
+    void Remove(const T& x)
+    {
+        s32 i = FindIndex(x);
+        if (i >= 0)
+            RemoveAt(i);
+    }
     // x is put before the element
     void insert(Iterator i, const T& x)
     {

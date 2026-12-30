@@ -50,6 +50,14 @@ SECTIONS
 	"Serialize__Q26engine18EventBrickProviderFRQ26engine10SerializerUl" = "Serialize__Q26engine32CameraSettingsComponent_TemplateFRQ26engine10SerializerUl";
     "Grow__Q26engine28VectorBase<PQ26engine5Brick>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
 	"GetLength__Q26engine4TapeCFv" = "GetUnk30__Q26engine8ServicesFv";
+    "__dt__Q26engine81Pair<Q26engine15ObjectReference,Q26engine37Vector<Q36engine12TapeRegistry5Entry>>Fv" = "__dt__Q26engine21BezierCurveFloatMultiFv";
+    "__cl__Q36engine80Map<Q26engine15ObjectReference,Q26engine37Vector<Q36engine12TapeRegistry5Entry>>6GetKeyCFRCQ26engine81Pair<Q26engine15ObjectReference,Q26engine37Vector<Q36engine12TapeRegistry5Entry>>" = "__cl__Q36engine32Map<Ul,Q36engine4Path9Directory>6GetKeyCFRCQ26engine33Pair<Ul,Q36engine4Path9Directory>";
+    "IsLess__Q26engine80Map<Q26engine15ObjectReference,Q26engine37Vector<Q36engine12TapeRegistry5Entry>>CFRCQ26engine15ObjectReferencePCQ26engine107TreeValueNode<Q26engine81Pair<Q26engine15ObjectReference,Q26engine37Vector<Q36engine12TapeRegistry5Entry>>>" = "IsLess__Q26engine32Map<Ul,Q36engine4Path9Directory>CFRCUlPCQ26engine59TreeValueNode<Q26engine33Pair<Ul,Q36engine4Path9Directory>>";
+    "__mm__Q36engine80Map<Q26engine15ObjectReference,Q26engine37Vector<Q36engine12TapeRegistry5Entry>>8IteratorFv" = "__mm__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorFv";
+    "__ml__Q36engine80Map<Q26engine15ObjectReference,Q26engine37Vector<Q36engine12TapeRegistry5Entry>>8IteratorCFv" = "__ml__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorCFv";
+    "IsLess__Q26engine80Map<Q26engine15ObjectReference,Q26engine37Vector<Q36engine12TapeRegistry5Entry>>CFRCQ26engine15ObjectReferenceRCQ26engine15ObjectReference" = "IsLess__Q26engine32Map<Ul,Q36engine4Path9Directory>CFRCUlRCUl";
+    "Allocate__Q26engine130Allocator<Q26engine107TreeValueNode<Q26engine81Pair<Q26engine15ObjectReference,Q26engine37Vector<Q36engine12TapeRegistry5Entry>>>>FUlPCvl" = "Allocate__Q26engine94Allocator<Q26engine72TreeValueNode<Q26engine46Pair<Q26engine7String8,PQ26engine10CachedFile>>>FUlPCvl";
+    "Grow__Q26engine34VectorBase<PQ26engine10TapePlayer>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

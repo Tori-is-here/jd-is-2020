@@ -12,12 +12,12 @@ TapePlayable::TapePlayable() : m_scene(Handle()), m_isPreparing(false)
     m_isSeeking = false;
     m_set = 1;
     m_kind = StringId::s_invalid;
-    TapePlayables::Get().Add(this);
+    TapeObjects::Get().Add(this);
 }
 
 TapePlayable::~TapePlayable()
 {
-    TapePlayables::Get().Remove(this);
+    TapeObjects::Get().Remove(this);
     if (m_scene.Get() && m_mode != Mode_Own)
         TapeRegistry::Get().RemoveListener(m_scene, this);
 }
@@ -134,7 +134,7 @@ void TapePlayable::Update(Beat beat)
 {
     if (m_isPreparing)
     {
-        m_players.Prepare(m_range.m_tapeStart, m_range.m_start);
+        m_players.Prepare(TapeBeat(m_range.m_tapeStart), TapeBeat(m_range.m_start));
         if (m_players.IsReady(m_range.m_start, m_range.m_length))
             m_isPreparing = false;
     }

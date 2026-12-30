@@ -73,6 +73,7 @@ public:
     ConstIterator GetEnd() const { return ConstIterator(static_cast<const Node*>(&this->m_header)); }
 
     Iterator Find(const K& key) { return Iterator(FindNode(key)); }
+    bbool Contains(const K& key) { return Find(key) != GetEnd(); }
 
     void Add(const K& key, const V& value) { InsertLarge(Value(key, value)); }
 
