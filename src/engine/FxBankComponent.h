@@ -42,7 +42,7 @@ public:
         bbool m_usesAngle;
         bbool m_usesAlpha;
         f32 m_startTime;                      // 1 if it is negative
-        u32 m_owner;                          // whose effects to use instead of this one's, or 0
+        FxDescriptor* m_descriptor;           // one of another object, or NULL
         bbool m_hasOwnMaterial;
     };
 

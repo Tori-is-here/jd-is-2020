@@ -3,6 +3,7 @@
 #include "Actor.h"
 #include "AnimLightComponent.h"
 #include "Engine.h"
+#include "FeedbackFXManager.h"
 #include "FxControllerComponent.h"
 #include "Random.h"
 #include "Serializer.h"
@@ -52,7 +53,7 @@ bbool FxBankComponent_Template::Load(bbool unk)
     if (controller)
     {
         Vector<FxDescriptor*> descriptors;
-        g_engine.m_unkA8->FindDescriptors(controller->GetEffects(), descriptors);
+        g_engine.m_feedbackFX->FindDescriptors(controller->GetFeedbackNames(), descriptors);
         u32 i = 0;
         if (descriptors.size())
         {
@@ -77,7 +78,7 @@ void FxBankComponent_Template::Unload(bbool unk)
         m_descriptors[i].m_material.Unload(m_actorTemplate->GetUnk2C());
     FXControllerComponent_Template* controller = m_actorTemplate->GetComponentTemplate<FXControllerComponent_Template>();
     if (controller)
-        g_engine.m_unkA8->ReleaseDescriptors(controller->GetEffects());
+        g_engine.m_feedbackFX->ReleaseDescriptors(controller->GetFeedbackNames());
     m_materials.clear();
     GraphicComponent_Template::Unload(unk);
 }
@@ -154,7 +155,7 @@ void FxBankComponent::Unk74()
         }
     }
     m_playing.clear();
-    g_engine.m_unkA8->ReleaseDescriptor(m_actor, NULL);
+    g_engine.m_feedbackFX->ReleaseDescriptor(m_actor, NULL);
     m_otherDescriptors.clear();
 }
 
@@ -237,7 +238,7 @@ void FxBankComponent::Clear()
     for (u32 i = 0; i < count; ++i)
         Remove(&m_playing[i]);
     m_playing.clear();
-    g_engine.m_unkA8->ReleaseDescriptor(m_actor, NULL);
+    g_engine.m_feedbackFX->ReleaseDescriptor(m_actor, NULL);
 }
 
 u32 FxBankComponent::AddHandle(u32 index)
@@ -296,14 +297,14 @@ void FxBankComponent::SetHandle(u32 handle, u32 index)
 u32 FxBankComponent::Play(const StringId& name, const Settings& settings)
 {
     FxDescriptorReference* descriptor;
-    if (settings.m_owner)
+    if (settings.m_descriptor)
     {
         Map<StringId, FxDescriptorReference*>::Iterator i = m_otherDescriptors.Find(name);
         if (i != m_otherDescriptors.GetEnd())
             descriptor = i->m_second;
         else
         {
-            descriptor = g_engine.m_unkA8->GetDescriptor(m_actor, settings.m_owner);
+            descriptor = g_engine.m_feedbackFX->GetDescriptor(m_actor, settings.m_descriptor);
             if (descriptor)
                 m_otherDescriptors[name] = descriptor;
         }

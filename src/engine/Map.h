@@ -74,6 +74,13 @@ public:
 
     Iterator Find(const K& key) { return Iterator(FindNode(key)); }
 
+    // The value of the key, or NULL
+    V* FindValue(const K& key)
+    {
+        Iterator i = Find(key);
+        return i == GetEnd() ? NULL : &i->m_second;
+    }
+
     // The node with the key, or the header
     Node* FindNode(const K& key)
     {
@@ -105,11 +112,26 @@ public:
         return x.m_second;
     }
 
+    // The same as operator[], but for larger values
+    V& Get(const K& key)
+    {
+        Value& x = FindOrInsertLarge(key);
+        return x.m_second;
+    }
+
     Value& FindOrInsert(const K& key)
     {
         Iterator i = Find(key);
         if (i == GetEnd())
             return *InsertNew(Value(key, V())).m_first;
+        return *i;
+    }
+
+    Value& FindOrInsertLarge(const K& key)
+    {
+        Iterator i = Find(key);
+        if (i == GetEnd())
+            return *InsertLarge(Value(key, V())).m_first;
         return *i;
     }
 
@@ -227,6 +249,31 @@ public:
         return InsertResult(i, false);
     }
 
+    // The same as Insert, but for larger values
+    InsertResult InsertLarge(const Value& x)
+    {
+        Node* parent = static_cast<Node*>(&this->m_header);
+        bbool less;
+        Node* node = GetTop();
+        less = 1;
+        while (node)
+        {
+            parent = node;
+            less = IsLess(GetKey()(x), node);
+            node = static_cast<Node*>(less ? node->m_left : node->m_right);
+        }
+        Iterator i(parent);
+        if (less)
+        {
+            if (i == GetBegin())
+                return InsertResult(Iterator(InsertLargeAt(parent, parent, x)), true);
+            --i;
+        }
+        if (IsLess(GetKey()(*i), GetKey()(x)))
+            return InsertResult(Iterator(InsertLargeAt(node, parent, x)), true);
+        return InsertResult(i, false);
+    }
+
 private:
     struct Function {};
     struct GetKey : Function {
@@ -252,6 +299,23 @@ private:
         return static_cast<Node*>(made);
     }
 
+    Node* InsertLargeAt(Node* node, Node* parent, const Value& x)
+    {
+        Node* made;
+        if (this->IsStatic())
+            made = this->m_allocator.GetNodes() + this->GetCount();
+        else
+            made = this->m_allocator.Allocate(1, this, this->m_allocator.Get().GetMemoryId(108));
+        InitNode(made, x);
+        bbool left;
+        if (parent == &this->m_header || node || IsLess(GetKey()(x), parent))
+            left = 1;
+        else
+            left = 0;
+        TreeRoot::Insert(made, parent, left);
+        return made;
+    }
+
     Node* InsertNode(Node* node, Node* parent, const Value& x)
     {
         Node* made = CreateNode(x);
@@ -266,11 +330,11 @@ private:
         return static_cast<Node*>(made);
     }
 
-    void* Allocate()
+    Node* Allocate()
     {
-        if (this->m_allocator.m_nodes)
-            return this->m_allocator.m_nodes + this->GetCount();
-        return engine::Allocate(sizeof(Node), 1);
+        if (this->IsStatic())
+            return this->m_allocator.GetNodes() + this->GetCount();
+        return this->m_allocator.Allocate(1, this, this->m_allocator.Get().GetMemoryId(108));
     }
 };
 

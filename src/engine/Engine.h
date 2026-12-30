@@ -29,9 +29,6 @@ class FileManager;
 class FileServer;
 class FogBox;
 class Actor;
-class FxDescriptor;
-class FxDescriptorReference;
-struct FxEffect;
 class GfxAdapter;
 class InputAdapter;
 class InputManager;
@@ -638,18 +635,7 @@ public:
     u8 m_unk0[0xF0];
 };
 
-class ObjectA8 {
-public:
-    ObjectA8();
-    void Init();
-    // The effects that a list needs from others
-    void FindDescriptors(const Vector<FxEffect>& effects, Vector<FxDescriptor*>& descriptors);
-    void ReleaseDescriptors(const Vector<FxEffect>& effects);
-    FxDescriptorReference* GetDescriptor(Actor* actor, u32 owner);
-    void ReleaseDescriptor(Actor* actor, FxDescriptorReference* descriptor);
-
-    u8 m_unk0[0xC0];
-};
+class FeedbackFXManager;
 
 class ObjectAC {
 public:
@@ -1289,7 +1275,7 @@ private:
 struct Engine {
     void SetWorld54(World23* x) { m_unk54 = x; }
     void SetScheduler(Scheduler* x) { m_scheduler = x; }
-    void SetUnkA8(ObjectA8* x) { m_unkA8 = x; }
+    void SetFeedbackFX(FeedbackFXManager* x) { m_feedbackFX = x; }
     void SetBig(ObjectBig* x);
     void Update();
     void Init();
@@ -1320,7 +1306,7 @@ struct Engine {
     GameManager* m_game;
     Scheduler* m_scheduler;
     u8 m_unkA0[8];
-    ObjectA8* m_unkA8;
+    FeedbackFXManager* m_feedbackFX;
     ObjectAC* m_unkAC;
     ContextIconsManager* m_contextIcons;
     ObjectB4* m_unkB4;

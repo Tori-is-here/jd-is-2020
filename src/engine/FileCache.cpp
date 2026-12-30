@@ -261,7 +261,7 @@ void FileCache::Scan(s32 id)
                 file->m_size = i->m_size;
                 file->m_time = i->m_time;
                 cache.m_size += file->m_size;
-                cache.m_files[i->m_path.ToString()] = file;
+                cache.m_files.Get(i->m_path.ToString()) = file;
             }
         }
     }
@@ -312,7 +312,7 @@ CacheFile* FileCache::OpenToWrite(s32 id, const Path& path, u32 mode, u64 size, 
             Update(cache, file, path, size, made->GetTime(), 0);
             result = made;
         }
-        cache.m_files[path.ToString()] = file;
+        cache.m_files.Get(path.ToString()) = file;
     }
     else
     {

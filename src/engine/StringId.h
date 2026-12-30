@@ -15,6 +15,8 @@ public:
     StringId(const char* text);
     StringId(const String8& text);
 
+    static const char* GetTypeName() { return "StringID"; }
+
     void Set(const char* text, u32 length);
 
     bbool operator==(const StringId& x) const { return m_id == x.m_id; }

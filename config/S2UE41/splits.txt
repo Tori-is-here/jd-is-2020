@@ -2172,6 +2172,13 @@ engine/ContextIconsManager.cpp:
 	.sdata      start:0x8072B138 end:0x8072B140
 	.bss        start:0x807A35B8 end:0x807A36B8
 
+engine/FeedbackFXManager.cpp:
+	.text       start:0x801C61E8 end:0x801D1130
+	.rodata     start:0x806AA140 end:0x806AA170
+	.data       start:0x806FE260 end:0x806FE290
+	.sdata      start:0x8072B140 end:0x8072B188
+	.bss        start:0x807A36B8 end:0x807A37B8
+
 engine/SoundSequence.cpp:
 	.text       start:0x8036562C end:0x80365CF4
 	.sdata2     start:0x8072F530 end:0x8072F550

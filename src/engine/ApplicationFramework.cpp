@@ -1,6 +1,7 @@
 #include "ApplicationFramework.h"
 #include "CameraController.h"
 #include "ContextIconsManager.h"
+#include "FeedbackFXManager.h"
 #include "FileCache.h"
 #include "GameLog.h"
 #include "Memory.h"
@@ -378,7 +379,7 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
         GetConfig()->m_editor = 0;
 
     GetUnk300()->Init();
-    g_engine.SetUnkA8(new (MemoryId_Default) ObjectA8);
+    g_engine.SetFeedbackFX(new (MemoryId_Default) FeedbackFXManager);
     GetFiles()->SetApplication(reinterpret_cast<ApplicationFramework*>(m_unkC));
 
     String8 language;
@@ -444,7 +445,7 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
         GetSound()->SetVolume(-100.0f);
     if (g_engine.m_camera)
         g_engine.m_camera->Init();
-    g_engine.m_unkA8->Init();
+    g_engine.m_feedbackFX->Init();
     CameraControllerManager::Start(CameraControllerManager::Camera_Both);
     GetGfx()->SetBackground(Color::Black());
     if (!GetConfig()->m_capture.m_enabled)

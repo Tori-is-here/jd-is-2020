@@ -5,17 +5,16 @@
 
 namespace engine {
 
-struct FxEffect;
-
 // Starts the effects of an actor together with its sounds
 class FXControllerComponent_Template : public ActorComponentTemplate {
 public:
     static const u32 c_id = 0x0E355C68;
 
-    const Vector<FxEffect>& GetEffects() const { return m_effects; }
+    // From its own to the default
+    const Vector<StringId>& GetFeedbackNames() const { return m_feedbackNames; }
 
 private:
-    Vector<FxEffect> m_effects;
+    Vector<StringId> m_feedbackNames;
 };
 
 }  // namespace engine

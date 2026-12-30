@@ -56,6 +56,8 @@ template <class T>
 struct TreeNodes {
     TreeNodes() : m_nodes(NULL) {}
 
+    T*& GetNodes() { return m_nodes; }
+
     T* m_nodes;
 };
 
@@ -114,6 +116,13 @@ public:
     }
 
     bbool IsStatic() const { return m_allocator.m_nodes != NULL; }
+    // Uses memory that isn't the tree's own
+    void SetStatic(void* nodes)
+    {
+        if (!m_allocator.GetNodes())
+            clear();
+        m_allocator.GetNodes() = static_cast<Node*>(nodes);
+    }
     void clear()
     {
         DeleteNodes(GetTop());

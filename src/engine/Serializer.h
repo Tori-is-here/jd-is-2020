@@ -8,6 +8,8 @@
 namespace engine {
 
 class Archive;
+template <class K, class V>
+class Map;
 class Color;
 class ColorInteger;
 class ObjectPath;
@@ -56,6 +58,8 @@ public:
     // Its elements are in the memory
     template <class T>
     void SetVector(Vector<T>& x, u32 count);
+    template <class K, class V>
+    void SetMap(Map<K, V>& x, u32 count);
     template <class T>
     T* New();
     // Makes the object in the memory
@@ -177,7 +181,8 @@ public:
     virtual void UnkE0(bbool x) {}
     virtual void UnkE4() {}
     virtual void DescribeFactory(const char* name, ObjectFactory* factory, u32 unk) {}
-    virtual void DescribeArray(const char* name, u32 unk1, const char* type, u32 unk2, u32 unk3) {}
+    // For 1 it has values of the first type, for 2 the first type is of their names
+    virtual void DescribeArray(const char* name, u32 dimensions, const char* type1, const char* type2, u32 unk) {}
     virtual void DescribeObject(const char* name, const char* type, u32 unk1, u32 unk2) {}
     virtual bbool ReadCount(const char* name, u32& count) = 0;
     virtual bbool WriteCount(const char* name, u32 count) = 0;
@@ -322,7 +327,7 @@ inline void SerializeNumbers(Serializer& serializer, Vector<T>& x)
 // The names of something
 inline void SerializeIds(Serializer& serializer, Vector<StringId>& x)
 {
-    serializer.DescribeArray(NULL, 1, "StringID", 0, 0);
+    serializer.DescribeArray(NULL, 1, StringId::GetTypeName(), 0, 0);
     if (serializer.m_reading)
     {
         u32 count;
