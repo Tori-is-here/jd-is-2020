@@ -441,8 +441,8 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
     GetSound()->Init();
     if (GetConfig()->m_noSound)
         GetSound()->SetVolume(-100.0f);
-    if (g_engine.m_unk28)
-        g_engine.m_unk28->Init();
+    if (g_engine.m_camera)
+        g_engine.m_camera->Init();
     g_engine.m_unkA8->Init();
     Unk17AB68(3);
     GetGfx()->SetBackground(Color::Black());
@@ -643,8 +643,8 @@ void ApplicationFramework::MainLoop()
             g_engine.Update();
             if (GetUnk2F0())
                 GetUnk2F0()->Update(time);
-            if (g_engine.m_unk28)
-                g_engine.m_unk28->Update();
+            if (g_engine.m_camera)
+                g_engine.m_camera->Update();
             if (g_engine.m_save && GetConfig()->m_save)
                 g_engine.m_save->Update();
             if (g_engine.m_unkE4)
@@ -698,8 +698,8 @@ void ApplicationFramework::Shutdown()
         GetUnk2F0()->Unk1E4F6C();
         GetUnk2F0()->Unk1E4E80();
     }
-    if (g_engine.m_unk28)
-        g_engine.m_unk28->Shutdown();
+    if (g_engine.m_camera)
+        g_engine.m_camera->Shutdown();
     if (g_engine.m_online)
         g_engine.m_online->Unk34();
     if (GetInput())
@@ -775,8 +775,8 @@ void ApplicationFramework::Exit()
         g_engine.m_unk44->Shutdown();
     if (g_engine.m_unk48)
         g_engine.m_unk48->Shutdown();
-    if (g_engine.m_unk28)
-        g_engine.m_unk28->Shutdown();
+    if (g_engine.m_camera)
+        g_engine.m_camera->Shutdown();
     if (g_engine.m_online)
         g_engine.m_online->Unk30();
     if (GetFileServer())

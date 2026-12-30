@@ -1,6 +1,7 @@
 #ifndef ENGINE_ENGINE_H
 #define ENGINE_ENGINE_H
 
+#include "CameraFeed.h"
 #include "Color.h"
 #include "CommandArgs.h"
 #include "List.h"
@@ -668,15 +669,6 @@ public:
     virtual void Unk34() = 0;
 };
 
-class Object28 {
-public:
-    virtual void Unk08() = 0;
-    virtual void Init() = 0;
-    virtual void Shutdown() = 0;
-    virtual void Update() = 0;
-    virtual void Unk18() = 0;
-};
-
 class SaveManager {
 public:
     virtual ~SaveManager();
@@ -1210,7 +1202,7 @@ struct Engine {
 
     u8 m_unk0[0x24];
     OnlineManager* m_online;
-    Object28* m_unk28;
+    CameraFeed* m_camera;
     u8 m_unk2C[0xC];
     SaveManager* m_save;
     Object3C* m_unk3C;

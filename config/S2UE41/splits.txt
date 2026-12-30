@@ -2017,6 +2017,10 @@ engine/FixedCameraComponent.cpp:
 	.data       start:0x806FCE48 end:0x806FCF48
 	.sdata2     start:0x8072E228 end:0x8072E230
 
+engine/CameraGraphicComponent.cpp:
+	.text       start:0x80183038 end:0x80183700
+	.data       start:0x806FCF48 end:0x806FD060
+
 engine/CameraSettingsComponent.cpp:
 	.text       start:0x80183700 end:0x80183F60
 	.data       start:0x806FD060 end:0x806FD130

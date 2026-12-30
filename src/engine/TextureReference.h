@@ -10,6 +10,9 @@ class Texture;
 // Refers to a picture
 class TextureReference {
 public:
+    // Refers to nothing
+    static const TextureReference c_none;
+
     TextureReference() : m_texture(NULL) {}
     TextureReference(Texture* texture) : m_texture(texture) {}
     TextureReference(const TextureReference& x) : m_texture(x.m_texture) {}

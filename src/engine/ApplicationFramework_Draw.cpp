@@ -43,8 +43,8 @@ void ApplicationFramework::Draw(f32 time)
     if (!GetConfig()->m_unkCC)
     {
         GetUnk2F0()->Draw();
-        if (g_engine.m_unk28)
-            g_engine.m_unk28->Unk18();
+        if (g_engine.m_camera)
+            g_engine.m_camera->Unk18();
         GetUnkD870()->Draw();
         GetUnk328()->Draw();
     }
