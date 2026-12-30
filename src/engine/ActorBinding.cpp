@@ -493,7 +493,8 @@ bbool ActorChildren::GetLocalPlace(const ActorBinding* binding, const Vec3& posi
 {
     if (binding->GetType() == ActorBinding::Type_Point)
     {
-        const Point* point = FindPoint(m_owner, binding->GetTypeValue());
+        Actor* owner = m_owner;
+        const Point* point = FindPoint(owner, binding->GetTypeValue());
         if (point)
         {
             toPosition = point->m_transform.InverseTransform(position);
@@ -508,11 +509,11 @@ bbool ActorChildren::GetLocalPlace(const ActorBinding* binding, const Vec3& posi
     {
         toAngle = angle - originAngle;
         toPosition = position - origin;
-        f32 cos, sin;
+        f32 sin, cos;
         SinCos(cos, sin, -originAngle);
-        f32 x = toPosition.m_x, y = toPosition.m_y;
-        toPosition.m_x = cos * x - sin * y;
-        toPosition.m_y = sin * x + cos * y;
+        f32 x = toPosition.m_x;
+        toPosition.m_x = cos * x - sin * toPosition.m_y;
+        toPosition.m_y = x * sin + cos * toPosition.m_y;
         toPosition.m_x /= m_owner->GetScale().m_x;
         toPosition.m_y /= m_owner->GetScale().m_y;
         if (binding->UsesParentFlip() && m_owner->IsFlipped())

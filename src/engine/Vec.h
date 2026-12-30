@@ -113,8 +113,8 @@ inline Vec2 operator/(const Vec2& a, const Vec2& b)
 // The direction is that of the x axis after the rotation
 inline Vec2 Rotate(const Vec2& x, const Vec2& direction)
 {
-    register const Vec2* from = &x;
-    register const Vec2* by = &direction;
+    register const f32* from = &x.m_x;
+    register const f32* by = &direction.m_x;
     register FloatPair d, normal, a, result;
     asm
     {

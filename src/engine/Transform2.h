@@ -48,7 +48,8 @@ struct Transform2 {
     f32 TransformAngle(f32 angle) const;
     f32 InverseTransformAngle(f32 angle) const
     {
-        return GetDirectionAngle(InverseTransformDirection(GetRotated(Vec2::c_right, angle)));
+        Vec2 direction = GetRotated(Vec2::c_right, angle);
+        return GetDirectionAngle(InverseTransformDirection(direction));
     }
 
     Vec2 m_xAxis;
@@ -61,10 +62,10 @@ inline void Transform2::Set(const Vec3& position, f32 angle, const Vec2& scale)
 {
     m_xAxis = Rotate(Vec2::c_right, GetDirection(angle));
     m_position = reinterpret_cast<const Vec2&>(position);
-    m_depth = position.m_z;
-    Vec2 yAxis(-m_xAxis.m_y, m_xAxis.m_x);
+    m_yAxis = GetNormal(m_xAxis);
     m_xAxis = m_xAxis * scale.m_x;
-    m_yAxis = yAxis * scale.m_y;
+    m_yAxis = m_yAxis * scale.m_y;
+    m_depth = position.m_z;
 }
 
 inline void Transform2::SetScale(const Vec2& scale)
@@ -88,9 +89,11 @@ inline Vec3 Transform2::Transform(const Vec3& x) const
 inline Vec3 Transform2::InverseTransform(const Vec3& x) const
 {
     Vec2 v = reinterpret_cast<const Vec2&>(x) - m_position;
-    f32 ySquared = GetSquaredLength(m_yAxis);
     f32 xSquared = GetSquaredLength(m_xAxis);
-    Vec2 result(Dot(v, m_xAxis) / xSquared, Dot(v, m_yAxis) / ySquared);
+    f32 ySquared = GetSquaredLength(m_yAxis);
+    f32 b = Dot(v, m_yAxis) / ySquared;
+    f32 a = Dot(v, m_xAxis) / xSquared;
+    Vec2 result(a, b);
     return Vec3(result.m_x, result.m_y, x.m_z - m_depth);
 }
 
