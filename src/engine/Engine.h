@@ -869,26 +869,38 @@ public:
 };
 
 class Beat;
-class PlayableClip;
+class Brick;
 class TapeBeat;
+
+// What is heard of a set of music
+struct MusicPosition;
 
 // Plays the music of songs. The names are guesses
 class MusicTrackPlayers {
 public:
     // Returns the number of the sound
     u32 Open(u32 set, const MusicTrackData* data, TapeBeat tapeStart, Beat start, Beat end, u32 unk,
-             PlayableClip* clip, const String8& category, f32 unk2);
+             Brick* brick, const String8& category, f32 unk2);
     u32 IsReady(u32 sound);
     void Stop(u32 sound);
     bbool IsDone(u32 sound);
+    // The others are for all sounds of a set
+    void Reset(u32 set);
+    void Seek(u32 set, Beat beat);
+    void StartSet(u32 set);
+    void PauseSet(u32 set);
+    bbool IsSetPlaying(u32 set);
+    const MusicPosition& GetPosition(u32 set) const;
+    f32 GetTime(u32 set, Beat beat) const;
     void Remove(u32 sound);
     // Stops the sounds of a clip
-    void RemoveClip(PlayableClip* clip);
+    void RemoveClip(Brick* brick);
 };
 
 class SoundManager {
 public:
     void Init();
+    void Update();
     void SetVolume(f32 decibels);
     void SetMusicVolume(u32 music, f32 volume);
     // The sounds are ready, but silent until they are started

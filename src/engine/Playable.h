@@ -9,23 +9,12 @@ namespace engine {
 
 // The names in this file are guesses
 
-class PlayableClip;
-
-// A beat of a tape, which has the clips that are played one after another
-class TapeBeat {
-public:
-    TapeBeat(s32 x) : m_value(x) {}
-    TapeBeat(const TapeBeat& x) : m_value(x.m_value) {}
-
-    TapeBeat operator-(const TapeBeat& x) const { return TapeBeat(m_value - x.m_value); }
-    s32 GetValue() const { return m_value; }
-
-private:
-    s32 m_value;
-};
+class Brick;
 
 // Where a tape is in the music
 struct TapeTime {
+    TapeTime() : m_musicStart(0), m_beat(0.0f) {}
+
     TapeBeat m_musicStart;  // the beat of the tape where the music starts
     Beat m_beat;  // of the music
 };
@@ -38,6 +27,7 @@ struct PlayRange {
     s32 m_preload;  // how long before the start it is opened
     bool m_once;
 
+    s32 GetLast() const { return m_start + m_length - 1; }
     Beat GetStart() const { return Beat(m_start); }
     Beat GetEnd() const { return GetStart() + GetLength(); }
     Beat GetLength() const { return Beat(m_length); }
@@ -48,7 +38,7 @@ struct PlayRange {
 class Playable {
 public:
     virtual ~Playable() {}
-    virtual void Open(const PlayRange& range, u32 set, PlayableClip* clip) {}
+    virtual void Open(const PlayRange& range, u32 set, Brick* brick) {}
     virtual void Seek(Beat beat) {}
     virtual bbool IsSeekDone() { return 1; }
     virtual bbool IsReady() { return 1; }

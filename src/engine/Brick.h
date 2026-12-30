@@ -1,16 +1,16 @@
-#ifndef ENGINE_PLAYABLE_CLIP_H
-#define ENGINE_PLAYABLE_CLIP_H
+#ifndef ENGINE_BRICK_H
+#define ENGINE_BRICK_H
 
 #include "Playable.h"
 
 namespace engine {
 
 // A part of a tape that plays something. The names are guesses
-class PlayableClip {
+class Brick {
 public:
     // Deletes the playable when it is deleted
-    PlayableClip(const PlayRange& range, u32 set, Playable* playable);
-    ~PlayableClip();
+    Brick(const PlayRange& range, u32 set, Playable* playable);
+    ~Brick();
 
     void Update(const TapeTime& time);
     void Seek(const TapeTime& time);
@@ -22,7 +22,6 @@ public:
     String8 GetName() const;
     bbool IsDone() const;
 
-private:
     enum State {
         State_Closed,
         State_Opening,
@@ -33,6 +32,14 @@ private:
         State_Seeking
     };
 
+    const PlayRange& GetRange() const { return m_range; }
+    Playable* GetPlayable() const { return m_playable; }
+    State GetState() const { return m_state; }
+    bool IsEnabled() const { return m_isEnabled; }
+    // Whether it was open, and is closed now
+    bbool WasPlayed() const { return m_openCount && m_state == State_Closed; }
+
+private:
     Beat GetBeat(const TapeTime& time) const;
     // Whether it has to be open
     bbool IsNeeded(Beat beat) const;
@@ -48,4 +55,4 @@ private:
 
 }  // namespace engine
 
-#endif  // ENGINE_PLAYABLE_CLIP_H
+#endif  // ENGINE_BRICK_H

@@ -66,14 +66,14 @@ u32 PleoTextureGraphicComponent::GetChannel() const
     return GetTemplate()->GetChannel();
 }
 
-void PleoTextureGraphicComponent::AddUser()
+void PleoTextureGraphicComponent::StartBrick(u32 id)
 {
     if (m_userCount == 0)
         Singleton<VideoManager>::s_instance->Show(this);
     ++m_userCount;
 }
 
-void PleoTextureGraphicComponent::RemoveUser()
+void PleoTextureGraphicComponent::StopBrick(u32 id)
 {
     --m_userCount;
     if (m_userCount == 0)

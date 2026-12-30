@@ -14,7 +14,7 @@ public:
     PleoPlayable();
     virtual ~PleoPlayable();
 
-    virtual void Open(const PlayRange& range, u32 set, PlayableClip* clip);
+    virtual void Open(const PlayRange& range, u32 set, Brick* brick);
     virtual void Seek(Beat beat);
     virtual bbool IsSeekDone();
     virtual bbool IsReady();

@@ -1,24 +1,29 @@
 #ifndef ENGINE_SCENE_CHANNEL_H
 #define ENGINE_SCENE_CHANNEL_H
 
-#include "EngineTypes.h"
+#include "Beat.h"
+#include "SceneData.h"
 
 namespace engine {
 
-// Something that shows a scene in one of its channels. A scene has one user for
-// each channel. The names in this file are guesses
-class SceneChannelUser {
+class Brick;
+
+// Shows a scene in one of its channels, and can play bricks there. A scene has
+// one provider for each channel. The name of the class was found with its
+// event, EventBrickProvider, the others are guesses
+class BrickProvider {
 public:
-    virtual ~SceneChannelUser() {}
-    virtual bbool Unk0C() = 0;
-    virtual bbool Unk10() { return 0; }
-    virtual void Unk14() {}
-    virtual bbool Unk18() { return 0; }
-    virtual void Unk1C() {}
-    virtual bbool Unk20() { return 0; }
-    virtual void AddUser() {}
-    virtual void RemoveUser() {}
-    virtual void Unk2C() {}
+    virtual ~BrickProvider() {}
+    // Returns a number for the other functions
+    virtual u32 OpenBrick(u32 set, SceneId scene, u32 channel, TapeBeat start, TapeBeat length, Brick* brick) = 0;
+    virtual bbool IsBrickReady(u32 id) { return 0; }
+    virtual void SeekBrick(u32 id, Beat beat) {}
+    virtual bbool IsBrickSeekDone(u32 id) { return 0; }
+    virtual void CloseBrick(u32 id) {}
+    virtual bbool IsBrickClosed(u32 id) { return 0; }
+    virtual void StartBrick(u32 id) {}
+    virtual void StopBrick(u32 id) {}
+    virtual void UpdateBrick(u32 id, Beat beat) {}
 };
 
 enum SceneChannel {

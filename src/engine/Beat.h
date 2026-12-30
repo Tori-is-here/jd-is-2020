@@ -11,14 +11,45 @@ public:
     Beat(f32 x) : m_value(x) {}
     Beat(const Beat& x) : m_value(x.m_value) {}
 
+    Beat& operator=(const Beat& x)
+    {
+        m_value = x.m_value;
+        return *this;
+    }
+
     Beat operator+(const Beat& x) const { return Beat(m_value + x.m_value); }
     Beat operator-(const Beat& x) const { return Beat(m_value - x.m_value); }
+    bool operator>(const Beat& x) const { return m_value > x.m_value; }
+    bool operator<(const Beat& x) const { return m_value < x.m_value; }
     bool operator>=(const Beat& x) const { return m_value >= x.m_value; }
     bool operator<=(const Beat& x) const { return m_value <= x.m_value; }
     f32 GetValue() const { return m_value; }
 
 private:
     f32 m_value;
+};
+
+class Brick;
+
+// A beat of a tape, which has the clips that are played one after another
+class TapeBeat {
+public:
+    TapeBeat(s32 x) : m_value(x) {}
+    TapeBeat(const TapeBeat& x) : m_value(x.m_value) {}
+
+    TapeBeat& operator=(const TapeBeat& x)
+    {
+        m_value = x.m_value;
+        return *this;
+    }
+
+    TapeBeat operator-(const TapeBeat& x) const { return TapeBeat(m_value - x.m_value); }
+    TapeBeat operator+(const TapeBeat& x) const { return TapeBeat(m_value + x.m_value); }
+    bbool operator>(const TapeBeat& x) const { return m_value > x.m_value; }
+    s32 GetValue() const { return m_value; }
+
+private:
+    s32 m_value;
 };
 
 }  // namespace engine

@@ -1,22 +1,22 @@
-#include "PlayableClip.h"
+#include "Brick.h"
 
 #include "Engine.h"
 
 namespace engine {
 
-PlayableClip::PlayableClip(const PlayRange& range, u32 set, Playable* playable)
+Brick::Brick(const PlayRange& range, u32 set, Playable* playable)
     : m_range(range), m_playable(playable), m_state(State_Closed), m_set(set), m_isEnabled(true), m_openCount(0)
 {
 }
 
-PlayableClip::~PlayableClip()
+Brick::~Brick()
 {
     GetSound()->m_trackPlayers->RemoveClip(this);
     delete m_playable;
     m_playable = NULL;
 }
 
-void PlayableClip::Update(const TapeTime& time)
+void Brick::Update(const TapeTime& time)
 {
     Beat beat = GetBeat(time);
     bbool isNeeded = IsNeeded(beat);
@@ -76,7 +76,7 @@ void PlayableClip::Update(const TapeTime& time)
         m_playable->Update(beat);
 }
 
-void PlayableClip::Seek(const TapeTime& time)
+void Brick::Seek(const TapeTime& time)
 {
     Beat beat = GetBeat(time);
     if (IsInside(beat) && m_state == State_Playing)
@@ -97,7 +97,7 @@ void PlayableClip::Seek(const TapeTime& time)
     Update(time);
 }
 
-bbool PlayableClip::IsReady(const TapeTime& time)
+bbool Brick::IsReady(const TapeTime& time)
 {
     Beat beat = GetBeat(time);
     if (!IsNeeded(beat))
@@ -107,16 +107,16 @@ bbool PlayableClip::IsReady(const TapeTime& time)
     return m_state == State_Ready;
 }
 
-bbool PlayableClip::IsPlaying(SceneId scene) { return m_playable->IsPlaying(scene); }
+bbool Brick::IsPlaying(SceneId scene) { return m_playable->IsPlaying(scene); }
 
-void PlayableClip::Disable() { m_isEnabled = false; }
+void Brick::Disable() { m_isEnabled = false; }
 
-Beat PlayableClip::GetBeat(const TapeTime& time) const
+Beat Brick::GetBeat(const TapeTime& time) const
 {
     return m_range.GetStart() + (time.m_beat - Beat((m_range.m_tapeStart - time.m_musicStart).GetValue()));
 }
 
-bbool PlayableClip::IsNeeded(Beat beat) const
+bbool Brick::IsNeeded(Beat beat) const
 {
     if (!m_isEnabled)
         return 0;
@@ -125,7 +125,7 @@ bbool PlayableClip::IsNeeded(Beat beat) const
     return 0;
 }
 
-bbool PlayableClip::IsInside(Beat beat) const
+bbool Brick::IsInside(Beat beat) const
 {
     if (!IsNeeded(beat))
         return 0;
@@ -135,12 +135,12 @@ bbool PlayableClip::IsInside(Beat beat) const
 }
 
 // The game never calls this
-String8 PlayableClip::GetDescription() const { return m_playable->GetDescription(m_range); }
+String8 Brick::GetDescription() const { return m_playable->GetDescription(m_range); }
 
 // The game never calls this
-String8 PlayableClip::GetName() const { return m_playable->GetName(); }
+String8 Brick::GetName() const { return m_playable->GetName(); }
 
-bbool PlayableClip::IsDone() const
+bbool Brick::IsDone() const
 {
     if (m_isEnabled)
         return 0;

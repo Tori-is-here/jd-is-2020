@@ -2237,12 +2237,12 @@ engine/FileResource.cpp:
 	.text       start:0x8030B9AC end:0x8030BC18
 	.data       start:0x80700AB0 end:0x80700AE8
 
-engine/PlayableClip.cpp:
+engine/Brick.cpp:
 	.text       start:0x8030BC18 end:0x8030C4A4
 	.sdata      start:0x8072B560 end:0x8072B570
 	.sdata2     start:0x8072F1F8 end:0x8072F200
 
-engine/SceneChannels.cpp:
+engine/BrickProviderLibrary.cpp:
 	.text       start:0x8030C4A4 end:0x8030CB0C
 	.sdata      start:0x8072B570 end:0x8072B578
 
@@ -2257,6 +2257,24 @@ engine/PleoPlayable.cpp:
 	.data       start:0x80700B88 end:0x80700C50
 	.sdata      start:0x8072B578 end:0x8072B580
 	.sdata2     start:0x8072F210 end:0x8072F228
+
+engine/SceneDataManager.cpp:
+	.text       start:0x80310608 end:0x80311390
+	.data       start:0x80700CD0 end:0x80700D20
+	.sdata2     start:0x8072F248 end:0x8072F258
+
+engine/EventBrickProvider.cpp:
+	.text       start:0x80311390 end:0x803114F8
+	.data       start:0x80700D20 end:0x80700D50
+
+engine/ProviderPlayable.cpp:
+	.text       start:0x803114F8 end:0x803119DC
+	.data       start:0x80700D50 end:0x80700DC8
+	.sdata      start:0x8072B580 end:0x8072B588
+
+engine/BrickPlayer.cpp:
+	.text       start:0x803119DC end:0x80312EF8
+	.sdata2     start:0x8072F258 end:0x8072F278
 
 engine/MusicVideoClock.cpp:
 	.text       start:0x8031B984 end:0x8031BADC

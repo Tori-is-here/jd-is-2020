@@ -9,7 +9,7 @@ namespace engine {
 class PleoTextureGraphicComponent_Template;
 
 // Shows the video of a PleoComponent
-class PleoTextureGraphicComponent : public MaterialGraphicComponent, public SceneChannelUser {
+class PleoTextureGraphicComponent : public MaterialGraphicComponent, public BrickProvider {
 public:
     static const u32 c_id = 0x0579E81B;
 
@@ -36,12 +36,12 @@ public:
     virtual void ReceiveEvent(GameEvent* event);
     virtual void SetMaterial(const Material& x);
 
-    virtual bbool Unk0C() { return 0; }
-    virtual bbool Unk10() { return 1; }
-    virtual bbool Unk18() { return 1; }
-    virtual bbool Unk20() { return 1; }
-    virtual void AddUser();
-    virtual void RemoveUser();
+    virtual u32 OpenBrick(u32 set, SceneId scene, u32 channel, TapeBeat start, TapeBeat length, Brick* brick) { return 0; }
+    virtual bbool IsBrickReady(u32 id) { return 1; }
+    virtual bbool IsBrickSeekDone(u32 id) { return 1; }
+    virtual bbool IsBrickClosed(u32 id) { return 1; }
+    virtual void StartBrick(u32 id);
+    virtual void StopBrick(u32 id);
 
     u32 GetChannel() const;
 

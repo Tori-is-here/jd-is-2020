@@ -43,9 +43,11 @@ SECTIONS
     "Unk18__Q26engine11SoundStreamFv" = "Unk14__Q26engine11SoundStreamFv";
     "Unk1C__Q26engine11SoundStreamFv" = "Unk14__Q26engine11SoundStreamFv";
     "Serialize__Q26engine9GameEventFRQ26engine10SerializerUl" = "Serialize__Q26engine28ClearColorComponent_TemplateFRQ26engine10SerializerUl";
-    "__cl__Q36engine62Map<Q36engine13SceneChannels3Key,PQ26engine16SceneChannelUser>6GetKeyCFRCQ26engine63Pair<Q36engine13SceneChannels3Key,PQ26engine16SceneChannelUser>" = "__cl__Q36engine32Map<Ul,Q36engine4Path9Directory>6GetKeyCFRCQ26engine33Pair<Ul,Q36engine4Path9Directory>";
-    "__mm__Q36engine62Map<Q36engine13SceneChannels3Key,PQ26engine16SceneChannelUser>8IteratorFv" = "__mm__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorFv";
-    "__ml__Q36engine62Map<Q36engine13SceneChannels3Key,PQ26engine16SceneChannelUser>8IteratorCFv" = "__ml__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorCFv";
+    "__cl__Q36engine66Map<Q36engine20BrickProviderLibrary3Key,PQ26engine13BrickProvider>6GetKeyCFRCQ26engine67Pair<Q36engine20BrickProviderLibrary3Key,PQ26engine13BrickProvider>" = "__cl__Q36engine32Map<Ul,Q36engine4Path9Directory>6GetKeyCFRCQ26engine33Pair<Ul,Q36engine4Path9Directory>";
+    "__mm__Q36engine66Map<Q36engine20BrickProviderLibrary3Key,PQ26engine13BrickProvider>8IteratorFv" = "__mm__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorFv";
+    "__ml__Q36engine66Map<Q36engine20BrickProviderLibrary3Key,PQ26engine13BrickProvider>8IteratorCFv" = "__ml__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorCFv";
+	"Grow__Q26engine31VectorBase<PQ26engine8Playable>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+	"Serialize__Q26engine18EventBrickProviderFRQ26engine10SerializerUl" = "Serialize__Q26engine32CameraSettingsComponent_TemplateFRQ26engine10SerializerUl";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

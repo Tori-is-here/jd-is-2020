@@ -13,7 +13,7 @@ public:
 
     void SetScene(SceneId scene);
 
-    virtual void Open(const PlayRange& range, u32 set, PlayableClip* clip);
+    virtual void Open(const PlayRange& range, u32 set, Brick* brick);
     virtual bbool IsSeekDone();
     virtual bbool IsReady();
     virtual void Close();

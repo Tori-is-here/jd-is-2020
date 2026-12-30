@@ -82,54 +82,60 @@ struct VectorData : VectorPointer<T> {
 };
 
 template <class T>
+struct IteratorBase {
+    IteratorBase() {}
+    IteratorBase(T* p) : m_p(p) {}
+
+    T* m_p;
+};
+
+template <class T>
 class VectorBase : public Allocator<T> {
 public:
-    class Iterator {
+    class Iterator : public IteratorBase<T> {
     public:
-        Iterator() {}
-        Iterator(T* p) : m_p(p) {}
+        typedef T Value;
 
-        T& operator*() const { return *m_p; }
-        T* operator->() const { return m_p; }
-        bool operator==(const Iterator& x) const { return m_p == x.m_p; }
-        bool operator!=(const Iterator& x) const { return m_p != x.m_p; }
-        bool operator<(const Iterator& x) const { return m_p < x.m_p; }
-        bool operator>=(const Iterator& x) const { return m_p >= x.m_p; }
-        s32 operator-(const Iterator& x) const { return m_p - x.m_p; }
+        Iterator() {}
+        Iterator(T* p) : IteratorBase<T>(p) {}
+
+        T& operator*() const { return *this->m_p; }
+        T* operator->() const { return this->m_p; }
+        bool operator==(const Iterator& x) const { return this->m_p == x.m_p; }
+        bool operator!=(const Iterator& x) const { return this->m_p != x.m_p; }
+        bool operator<(const Iterator& x) const { return this->m_p < x.m_p; }
+        bool operator>=(const Iterator& x) const { return this->m_p >= x.m_p; }
+        s32 operator-(const Iterator& x) const { return this->m_p - x.m_p; }
         Iterator& operator+=(s32 x)
         {
-            m_p += x;
+            this->m_p += x;
             return *this;
         }
         Iterator& operator-=(s32 x)
         {
-            m_p -= x;
+            this->m_p -= x;
             return *this;
         }
         Iterator operator+(s32 x) const
         {
             Iterator result = *this;
-            result += x;
-            return result;
+            return result += x;
         }
         Iterator operator-(s32 x) const
         {
             Iterator result = *this;
-            result -= x;
-            return result;
+            return result -= x;
         }
         Iterator& operator--()
         {
-            --m_p;
+            --this->m_p;
             return *this;
         }
         Iterator& operator++()
         {
-            ++m_p;
+            ++this->m_p;
             return *this;
         }
-
-        T* m_p;
     };
 
     VectorBase(const Allocator<T>& a) : m_data(a) { Init(); }
