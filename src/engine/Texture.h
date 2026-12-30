@@ -1,0 +1,64 @@
+#ifndef ENGINE_TEXTURE_H
+#define ENGINE_TEXTURE_H
+
+#include "Map.h"
+#include "Vec.h"
+
+namespace engine {
+
+// Moves the points of a shape
+struct ShapeDetail {
+    struct Point {
+        f32 m_waveFactor;
+        f32 m_depth;
+        Vec2 m_offset;
+        f32 m_wavePhase;  // in half turns
+        u32 m_color;
+    };
+
+    struct Triangle {
+        u32 m_a, m_b, m_c;
+    };
+
+    bbool HasPoints() const { return m_points.size() != 0; }
+
+    Vector<Point> m_points;
+    Vector<Triangle> m_triangles;
+    u8 m_unk18[0x10];
+    bbool m_hasWave;
+};
+
+// The parts of a texture that can be drawn alone. Each one is a polygon
+class TextureAtlas {
+public:
+    typedef Vector<Vec2> Shape;
+
+    u32 GetCount() const { return m_shapes.GetCount(); }
+    const Shape* GetShape(s32 index) const;
+    const ShapeDetail* GetDetail(s32 index) const;
+    const Vec2& GetSize() const { return m_size; }
+
+private:
+    u8 m_unk0[0xC];
+    Map<s32, Shape> m_shapes;
+    Map<s32, ShapeDetail> m_details;
+    Vec2 m_size;
+};
+
+class Texture {
+public:
+    void Unk2D877C();
+
+    bbool NeedsUnk2D877C() const { return m_unkCE; }
+    TextureAtlas* GetAtlas() const { return m_atlas; }
+
+private:
+    u8 m_unk0[0xC0];
+    TextureAtlas* m_atlas;
+    u8 m_unkC4[0xA];
+    u8 m_unkCE;
+};
+
+}  // namespace engine
+
+#endif  // ENGINE_TEXTURE_H

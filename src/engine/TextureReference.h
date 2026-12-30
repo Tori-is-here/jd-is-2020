@@ -11,8 +11,10 @@ class Texture;
 class TextureReference {
 public:
     TextureReference() : m_texture(NULL) {}
+    TextureReference(Texture* texture) : m_texture(texture) {}
     TextureReference(const TextureReference& x) : m_texture(x.m_texture) {}
 
+    Texture* Get() const { return m_texture; }
     void Clear() { m_texture = NULL; }
     bbool IsValid() const { return m_texture != NULL; }
 

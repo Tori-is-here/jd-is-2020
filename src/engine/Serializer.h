@@ -199,6 +199,7 @@ public:
         Condition_Unk100 = 0x100,
         Condition_Unk200 = 0x200,
         Condition_Unk400 = 0x400,
+        Condition_UnkC0 = 0xC0,
         Condition_Data = 0xC3
     };
 

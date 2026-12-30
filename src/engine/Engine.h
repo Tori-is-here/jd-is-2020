@@ -1070,9 +1070,13 @@ public:
     void Shutdown(bbool unk);
 };
 
+class Path;
+class TextureAtlas;
+
 class Object2EC {
 public:
     void Init();
+    TextureAtlas* GetAtlas(const Path& path);
 };
 
 class Object2F0 {

@@ -1,6 +1,7 @@
 #ifndef ENGINE_MESH_H
 #define ENGINE_MESH_H
 
+#include "Aabb.h"
 #include "Color.h"
 #include "Material.h"
 #include "Matrix44.h"
@@ -9,7 +10,7 @@
 namespace engine {
 
 class Serializer;
-class Texture;
+class View;
 class VertexBuffer;
 
 // What everything that is drawn has in common
@@ -37,10 +38,23 @@ public:
 
     virtual ~Primitive() {}
 
-    void AddTexture(Texture* texture, u32 unk);
+    void AddMaterial(const Material& material, u32 unk);
 
     u32 GetFlags() const { return m_flags; }
     void SetFlags(u32 x) { m_flags = x; }
+    const PrimitiveParameters& GetParameters() const { return m_parameters; }
+    void SetParameters(const PrimitiveParameters& x)
+    {
+        m_parameters = x;
+        SetBlendMode(x.m_unk10);
+    }
+    void SetColor(const Color& x) { m_parameters.m_color = x; }
+    void SetArea(const Aabb& x)
+    {
+        m_parameters.m_unk14 = x.GetMin();
+        m_parameters.m_unk1C = x.GetMax();
+    }
+    void SetBlendMode(u32 x);
     void ClearFlag(u32 x) { m_flags &= ~x; }
 
 protected:
@@ -56,7 +70,19 @@ public:
     ShortVector() : m_data(NULL), m_size(0), m_capacity(0) {}
 
     u32 GetSize() const { return m_size; }
+    void Clear()
+    {
+        u32 count = m_size;
+        if (count)
+        {
+            T* data = m_data;
+            for (u32 i = 0; i < count; ++i)
+                data[i].~T();
+            m_size = 0;
+        }
+    }
     T& operator[](u32 i) { return m_data[i]; }
+    const T& operator[](u32 i) const { return m_data[i]; }
 
 private:
     T* m_data;
@@ -75,6 +101,27 @@ struct MeshPart {
     u16 m_unk0;
     u16 m_first;
     u16 m_count;
+};
+
+// Meshes with the same one can use the same buffers
+struct MeshKey {
+    enum Type {
+        Type_None,
+        Type_Rectangle,
+        Type_Shape
+    };
+
+    MeshKey() : m_owner(NULL), m_index(0), m_type(Type_None) {}
+    MeshKey(const void* owner, u32 index, u32 type)
+    {
+        m_type = type;
+        m_index = index;
+        m_owner = owner;
+    }
+
+    const void* m_owner;
+    u16 m_index;
+    u16 m_type;
 };
 
 class Mesh : public Primitive {
@@ -97,17 +144,26 @@ public:
     Mesh();
     virtual ~Mesh();
 
-    u32 CreateBuffers(const ShortVector<u32>& unk, const VertexFormat& vertices, const IndexFormat& indices);
+    u32 CreateBuffers(const MeshKey& key, const VertexFormat& vertices, const IndexFormat& indices);
     void DestroyBuffers(bbool unk);
     // The next one is used while the graphics code reads the last one
     void UseNextVertexBuffer();
     VertexBuffer* GetVertexBuffer() const;
     void LockIndices(u16*& data);
     void UnlockIndices();
-    void AddPart(const Material& material);
+    u16 AddPart(const Material& material);
+    void LockVertices(void*& data);
+    void UnlockVertices();
 
     u32 GetPartCount() const { return m_parts.GetSize(); }
     MeshPart& GetPart(u32 i) { return m_parts[i]; }
+    Material& GetMaterial(u32 i) { return m_materials[i]; }
+    const Material& GetMaterial(u32 i) const { return m_materials[i]; }
+    void ClearParts()
+    {
+        m_parts.Clear();
+        m_materials.Clear();
+    }
     void SetTransform(Matrix44 x) { m_transform = x; }
 
 private:
@@ -119,6 +175,21 @@ private:
     Matrix44 m_transform;
     Vec4 m_unk8C;
     Vec3 m_unk9C;
+};
+
+// One that isn't drawn outside of the picture
+class BoundedMesh : public Mesh {
+public:
+    BoundedMesh() : m_depth(0.0f) { m_bounds.SetEmpty(); }
+    virtual ~BoundedMesh() {}
+    virtual void Unk0C();
+
+    bbool IsVisible(const View* view) const;
+    void SetBounds(const Aabb& bounds, f32 depth);
+
+private:
+    Aabb m_bounds;
+    f32 m_depth;
 };
 
 }  // namespace engine

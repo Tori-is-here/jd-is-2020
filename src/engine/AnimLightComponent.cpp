@@ -241,9 +241,9 @@ void AnimLightComponent::CreateMesh()
     u32 count = textures.size();
     for (; i < count; ++i)
     {
-        Texture* texture = textures[i].m_texture;
-        if (texture)
-            m_mesh->AddTexture(texture, m_parameters.m_unk10);
+        const Material* material = textures[i].m_material;
+        if (material)
+            m_mesh->AddMaterial(*material, m_parameters.m_unk10);
     }
     Refresh();
 }

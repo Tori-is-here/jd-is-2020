@@ -120,15 +120,6 @@ void Camera3DComponent::SetActive(bbool x)
     }
 }
 
-static inline Vec3 GetXyz(Vec4 x)
-{
-    Vec3 result;
-    result.m_x = x.m_x;
-    result.m_y = x.m_y;
-    result.m_z = x.m_z;
-    return result;
-}
-
 void Camera3DComponent::Update(f32 time)
 {
     Matrix44 matrix;

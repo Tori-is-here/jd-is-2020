@@ -2037,6 +2037,15 @@ engine/GraphicComponent.cpp:
 	.data       start:0x806FD3A8 end:0x806FD480
 	.sdata2     start:0x8072E2B0 end:0x8072E2E0
 
+engine/MaterialGraphicComponent.cpp:
+	.text       start:0x80192738 end:0x8019786C
+	.ctors      start:0x806A3BF0 end:0x806A3BF4
+	.rodata     start:0x806AA060 end:0x806AA080
+	.data       start:0x806FD638 end:0x806FD738
+	.sdata      start:0x8072B0C0 end:0x8072B0C8
+	.sbss       start:0x8072CE00 end:0x8072CE08
+	.sdata2     start:0x8072E2F0 end:0x8072E320
+
 PowerPC_EABI_Support/Runtime/Src/__va_arg.c:
 	.text       start:0x803AF6C8 end:0x803AF790
 

@@ -67,6 +67,13 @@ public:
         m_min.Store(Subtract(center, half));
         m_max.Store(engine::Add(center, half));
     }
+    // From two corners that are opposite to each other
+    void SetCorners(FloatPair a, FloatPair b)
+    {
+        m_min.Store(Select(Subtract(a, b), b, a));
+        m_max.Store(Select(Subtract(a, b), a, b));
+    }
+    Vec2 GetCenter() const { return Multiply(engine::Add(m_min.Load(), m_max.Load()), 0.5f); }
     // Swaps the sides that are in the wrong order
     void Sort()
     {
@@ -126,6 +133,7 @@ public:
     // The rectangle around this one after a rotation
     void Rotate(const Vec2& center, f32 angle);
     void Rotate(f32 angle);
+    void RotateAroundCenter(f32 angle) { Rotate(GetCenter(), angle); }
 
 private:
     Vec2 m_min;

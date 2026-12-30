@@ -206,8 +206,8 @@ void GraphicComponent::CreateShadow()
     indices.m_unk8 = 0;
     indices.m_unkC = 0;
     indices.m_count = Shadow::c_segmentCount * 6;
-    ShortVector<u32> unk;
-    mesh.CreateBuffers(unk, vertices, indices);
+    MeshKey key;
+    mesh.CreateBuffers(key, vertices, indices);
     if (mesh.GetPartCount() == 0)
     {
         mesh.AddPart(GetTemplate()->m_material);

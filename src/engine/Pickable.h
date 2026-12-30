@@ -119,6 +119,10 @@ public:
     void SetBounds(const Aabb& bounds);
     void SetUpdateMode(u32 mode);
     void Unk315C4C(bbool unk);
+    Vec3 GetInitialPosition() const { return Vec3(m_initialPosition.m_x, m_initialPosition.m_y, m_initialDepth); }
+    void SetInitialPosition(const Vec3& x);
+    // From a position that is relative to this object
+    void ToWorld(Vec3& x) const;
     void SetPosition(const Vec3& x, bbool unk1, bbool unk2, bbool unk3);
     void SetAngle(f32 x, bbool unk1, bbool unk2);
     void MoveTo(const Vec3& x);

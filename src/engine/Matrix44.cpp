@@ -111,16 +111,6 @@ void Normalize(Matrix44& result, const Matrix44& x)
     result.m_rows[3].m_w = x.m_rows[3].m_w;
 }
 
-static inline Vec4 Splat(f32 x)
-{
-    Vec4 result;
-    result.m_x = x;
-    result.m_y = x;
-    result.m_z = x;
-    result.m_w = x;
-    return result;
-}
-
 void InvertRotation(Matrix44& result, const Matrix44& x)
 {
     f32 r00 = x.m_rows[2].m_z * x.m_rows[1].m_y - x.m_rows[1].m_z * x.m_rows[2].m_y;

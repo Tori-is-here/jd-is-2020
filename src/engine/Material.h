@@ -2,6 +2,8 @@
 #define ENGINE_MATERIAL_H
 
 #include "Path.h"
+#include "TextureReference.h"
+#include "Vec.h"
 
 namespace engine {
 
@@ -17,10 +19,36 @@ public:
     Material();
     ~Material();
 
+    Material& operator=(const Material& x);
+
+    const TextureReference& GetTexture(u32 i) const { return m_textures[i]; }
+    void SetTexture(u32 i, const TextureReference& x);
+    u32 GetAtlasTexture() const { return m_atlasTexture; }
+    const Path& GetAtlasPath() const { return m_atlasPath; }
+
+    bbool HasWave() const { return m_hasWave; }
+    const Vec3& GetWaveSize() const { return m_waveSize; }
+    f32 GetWaveSpeed() const { return m_waveSpeed; }
+    void EnableWave(bbool x) { m_hasWave = x; }
+    void SetWaveSize(Vec3 x) { m_waveSize = x; }
+    void SetWaveSpeed(f32 x) { m_waveSpeed = x; }
+    void SetWave(Vec3 size, f32 speed)
+    {
+        m_waveSize = size;
+        m_waveSpeed = speed;
+    }
+
 private:
-    u8 m_unk0[0x24];
+    TextureReference m_textures[c_textureCount];
+    u32 m_unk20;
     MaterialShader* m_shader;
-    u8 m_unk28[0xC8];
+    u8 m_unk28[0x94];
+    bbool m_hasWave;  // of the points, see ShapeDetail
+    Vec3 m_waveSize;
+    f32 m_waveSpeed;
+    u8 m_unkD0[4];
+    u32 m_atlasTexture;  // the kind of the one that gives the shapes
+    Path m_atlasPath;
 };
 
 // One whose parts are named by files

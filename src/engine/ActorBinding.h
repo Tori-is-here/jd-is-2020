@@ -167,6 +167,7 @@ public:
         return static_cast<Actor*>(object);
     }
     const Vector<ObjectReference>& GetAll() const { return m_children; }
+    Vector<ObjectReference>& GetAll() { return m_children; }
 
 private:
     u32 FindIndex(Handle handle) const;

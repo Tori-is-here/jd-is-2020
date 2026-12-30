@@ -60,6 +60,9 @@ struct Vec2 {
         archive.Serialize(m_y);
     }
 
+    inline Vec2& operator+=(const Vec2& x);
+    inline Vec2& operator*=(f32 x);
+
     // Makes the length 1, unless it is about 0
     inline void Normalize();
 
@@ -108,6 +111,16 @@ inline FloatPair Swap(register FloatPair x)
     return result;
 }
 
+inline Vec2& Vec2::operator+=(const Vec2& x)
+{
+    Store(Add(Load(), x.Load()));
+    return *this;
+}
+inline Vec2& Vec2::operator*=(f32 x)
+{
+    Store(Multiply(Load(), x));
+    return *this;
+}
 inline Vec2 operator+(const Vec2& a, const Vec2& b)
 {
     FloatPair y = b.Load();
@@ -340,6 +353,15 @@ struct Vec3 {
     Vec3 operator+(const Vec3& x) const { return Vec3(m_x + x.m_x, m_y + x.m_y, m_z + x.m_z); }
     Vec3 operator-(const Vec3& x) const { return Vec3(m_x - x.m_x, m_y - x.m_y, m_z - x.m_z); }
     Vec3 operator-() const { return Vec3(-m_x, -m_y, -m_z); }
+    bbool operator!=(const Vec3& x) const
+    {
+        bbool changed = 1, result = 1;
+        if (m_x == x.m_x && m_y == x.m_y)
+            changed = 0;
+        if (!changed && m_z == x.m_z)
+            result = 0;
+        return result;
+    }
 
     f32 GetSquaredLength() const { return m_x * m_x + m_y * m_y + m_z * m_z; }
     f32 GetLength() const { return Sqrt(m_x * m_x + m_y * m_y + m_z * m_z); }

@@ -12,7 +12,7 @@ namespace engine {
 
 class Pickable;
 class Serializer;
-class Texture;
+class Material;
 
 // Says that the animation got to a marker
 class AnimMarkerEvent : public GameEvent {
@@ -240,7 +240,7 @@ class AnimationSet {
 public:
     struct TextureEntry {
         StringId m_name;
-        Texture* m_texture;
+        Material* m_material;
     };
 
     AnimationSet();
