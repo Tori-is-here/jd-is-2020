@@ -66,6 +66,8 @@ struct Vec2 {
 
     inline Vec2& operator+=(const Vec2& x);
     inline Vec2& operator*=(f32 x);
+    inline Vec2& operator*=(const Vec2& x);
+    inline Vec2& operator/=(const Vec2& x);
 
     // Makes the length 1, unless it is about 0
     inline void Normalize();
@@ -123,6 +125,34 @@ inline Vec2& Vec2::operator+=(const Vec2& x)
 inline Vec2& Vec2::operator*=(f32 x)
 {
     Store(Multiply(Load(), x));
+    return *this;
+}
+inline Vec2& Vec2::operator*=(const Vec2& x)
+{
+    register Vec2* to = this;
+    register const Vec2* with = &x;
+    register FloatPair a, b;
+    asm
+    {
+        psq_l a, 0(to), 0, 0
+        psq_l b, 0(with), 0, 0
+        ps_mul b, a, b
+        psq_st b, 0(to), 0, 0
+    }
+    return *this;
+}
+inline Vec2& Vec2::operator/=(const Vec2& x)
+{
+    register Vec2* to = this;
+    register const Vec2* with = &x;
+    register FloatPair a, b;
+    asm
+    {
+        psq_l a, 0(to), 0, 0
+        psq_l b, 0(with), 0, 0
+        ps_div b, a, b
+        psq_st b, 0(to), 0, 0
+    }
     return *this;
 }
 inline Vec2 operator+(const Vec2& a, const Vec2& b)

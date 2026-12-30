@@ -58,6 +58,21 @@ public:
     Texture* GetTexture() const;
     Material* GetMaterial() { return m_mesh.GetFirstMaterial(); }
     void SetExtraAngles(f32 x, f32 y);
+    f32 GetAngleX() const { return m_angleX; }
+    f32 GetAngleY() const { return m_angleY; }
+    u32 GetAnchor() const { return m_anchor; }
+    void SetAnchor(u32 x)
+    {
+        m_anchor = x;
+        UpdateTransform();
+    }
+    const Vec2& GetCustomAnchor() const { return m_customAnchor; }
+    void SetCustomAnchor(const Vec2& x)
+    {
+        m_customAnchor = x;
+        m_anchor = Anchor_Custom;
+        UpdateTransform();
+    }
 
 protected:
     // What is needed to move the points of the mesh in a wave

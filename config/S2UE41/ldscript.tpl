@@ -84,6 +84,15 @@ SECTIONS
     "DestroyPlayer__Q26engine32MaterialGraphicUVTranslationClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
     "__dt__Q26engine25MaterialGraphicClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
     "__dt__Q26engine15ColorClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
+    "DestroyPlayer__Q26engine9PivotClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
+    "DestroyPlayer__Q26engine14ProportionClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
+    "DestroyPlayer__Q26engine12RotationClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
+    "DestroyPlayer__Q26engine8SizeClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
+    "__dt__Q26engine20ProportionClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
+    "__dt__Q26engine18RotationClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
+    "__dt__Q26engine14SizeClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
+    "SerializeMembers__Q26engine8SizeClipFRQ26engine10SerializerUl" = "SerializeMembers__Q26engine14ProportionClipFRQ26engine10SerializerUl";
+    "DestroyPlayer__Q26engine9ScaleClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

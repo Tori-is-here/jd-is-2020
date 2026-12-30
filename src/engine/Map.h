@@ -77,6 +77,8 @@ public:
 
     void Add(const K& key, const V& value) { InsertLarge(Value(key, value)); }
 
+    void AddNew(const K& key, const V& value) { InsertNew(Value(key, value)); }
+
     // The value of the key, or NULL
     V* FindValue(const K& key)
     {

@@ -11,6 +11,8 @@ class SingleInstanceMesh3DComponent : public GraphicComponent {
 public:
     static const u32 c_id = 0x53E32AF7;
 
+    void SetRotation(f32 x, f32 y);
+
     SkinnedMesh& GetFirstMesh() { return m_meshes.size() ? m_meshes[0] : m_mesh; }
 
 private:

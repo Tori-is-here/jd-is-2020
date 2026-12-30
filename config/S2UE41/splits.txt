@@ -2482,6 +2482,25 @@ engine/MaterialGraphicUVTranslationClipPlayer.cpp:
 	.data       start:0x80702A18 end:0x80702AA8
 	.sdata2     start:0x8072F658 end:0x8072F660
 
+engine/PivotClipPlayer.cpp:
+	.text       start:0x8037CF70 end:0x8037E438
+	.data       start:0x80702AA8 end:0x80702B30
+	.sdata      start:0x8072B6B8 end:0x8072B6C8
+
+engine/ProportionClipPlayer.cpp:
+	.text       start:0x8037E438 end:0x8037E6CC
+	.data       start:0x80702B30 end:0x80702BB8
+	.sdata2     start:0x8072F660 end:0x8072F668
+
+engine/RotationClipPlayer.cpp:
+	.text       start:0x8037E6CC end:0x8037E988
+	.data       start:0x80702BB8 end:0x80702C40
+	.sdata2     start:0x8072F668 end:0x8072F670
+
+engine/ScaleClipPlayer.cpp:
+	.text       start:0x8037E988 end:0x8037EC2C
+	.data       start:0x80702C40 end:0x80702D48
+
 engine/TapeReferenceClip.cpp:
 	.text       start:0x80381384 end:0x80382AA0
 	.rodata     start:0x806AB138 end:0x806AB140
@@ -2565,6 +2584,22 @@ engine/MaterialGraphicUVScrollClip.cpp:
 engine/MaterialGraphicUVTranslationClip.cpp:
 	.text       start:0x80386D20 end:0x80386ED8
 	.data       start:0x80703540 end:0x80703588
+
+engine/PivotClip.cpp:
+	.text       start:0x80386ED8 end:0x80387564
+	.data       start:0x80703588 end:0x807035D0
+
+engine/ProportionClip.cpp:
+	.text       start:0x80387564 end:0x8038793C
+	.data       start:0x807035D0 end:0x80703618
+
+engine/RotationClip.cpp:
+	.text       start:0x8038793C end:0x80387F4C
+	.data       start:0x80703618 end:0x80703660
+
+engine/ScaleClip.cpp:
+	.text       start:0x80387F4C end:0x803883A0
+	.data       start:0x80703660 end:0x807036E8
 
 engine/CurveValues.cpp:
 	.text       start:0x80390DE8 end:0x803913A4
