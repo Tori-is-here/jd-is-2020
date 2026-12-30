@@ -59,6 +59,7 @@ public:
 
     void Send(GameEvent* event);
     void AddListener(u32 event, EventListener* listener);
+    void RemoveListener(u32 event, EventListener* listener);
     void RemoveListener(EventListener* listener);
 
 protected:
@@ -110,6 +111,26 @@ private:
 class EventUnk72A2AA9D : public GameEvent {
 public:
     static const u32 c_id = 0x72A2AA9D;
+};
+
+class EventCameraShake : public GameEvent {
+public:
+    static const u32 c_id = 0x1B58CF43;
+
+    const StringId& GetName() const { return m_name; }
+
+private:
+    StringId m_name;
+};
+
+class EventCameraIgnoreShake : public GameEvent {
+public:
+    static const u32 c_id = 0x6D2CA7CB;
+
+    bbool IsIgnored() const { return m_ignore; }
+
+private:
+    bbool m_ignore;
 };
 
 // Gives a new value to an input of an object

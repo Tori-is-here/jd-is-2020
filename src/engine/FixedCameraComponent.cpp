@@ -44,7 +44,7 @@ void FixedCameraComponent_Template::SerializeMembers(Serializer& serializer, u32
 
 void FixedCameraComponent::GetView(CameraView& view)
 {
-    view.m_unk28 = m_offset.m_z;
+    view.m_distance = m_offset.m_z;
     view.m_position = m_actor->GetPosition() + m_offset;
 }
 

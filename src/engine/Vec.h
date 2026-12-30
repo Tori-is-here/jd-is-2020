@@ -333,6 +333,12 @@ struct Vec3 {
     Vec3(const Vec2& xy, f32 z) : m_x(xy.m_x), m_y(xy.m_y), m_z(z) {}
     Vec3(const Vec3& x) { *this = x; }
 
+    void Set(f32 x, f32 y, f32 z)
+    {
+        m_x = x;
+        m_y = y;
+        m_z = z;
+    }
     void Copy(const Vec3& x) { Assign(x); }
     void Assign(const Vec3& x)
     {
@@ -362,6 +368,8 @@ struct Vec3 {
     Vec3 operator+(const Vec3& x) const { return Vec3(m_x + x.m_x, m_y + x.m_y, m_z + x.m_z); }
     Vec3 operator-(const Vec3& x) const { return Vec3(m_x - x.m_x, m_y - x.m_y, m_z - x.m_z); }
     Vec3 operator-() const { return Vec3(-m_x, -m_y, -m_z); }
+    // The same as !=, but compiled in another way
+    bbool Differs(const Vec3& x) const { return m_x != x.m_x || m_y != x.m_y || m_z != x.m_z; }
     bbool operator!=(const Vec3& x) const
     {
         bbool changed = 1, result = 1;
@@ -419,6 +427,10 @@ struct Vec3 {
 
 inline Vec3 operator*(const Vec3& a, f32 b) { return Vec3(a.m_x * b, a.m_y * b, a.m_z * b); }
 inline Vec3 operator*(f32 a, const Vec3& b) { return Vec3(a * b.m_x, a * b.m_y, a * b.m_z); }
+inline bool IsNearlyEqual(const Vec3& a, const Vec3& b, f32 tolerance = 0.00002f)
+{
+    return AbsSingle(a.m_x - b.m_x) <= tolerance && AbsSingle(a.m_y - b.m_y) <= tolerance && AbsSingle(a.m_z - b.m_z) <= tolerance;
+}
 inline f32 Dot(const Vec3& a, const Vec3& b) { return a.m_x * b.m_x + a.m_y * b.m_y + a.m_z * b.m_z; }
 
 }  // namespace engine

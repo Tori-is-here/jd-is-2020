@@ -76,6 +76,19 @@ public:
             m_size = 0;
     }
 
+    // The last element takes its place
+    void RemoveAt(u32 i)
+    {
+        u32 last = m_size - 1;
+        if (i == last)
+            m_size = last;
+        else
+        {
+            memmove(&m_data[i], &m_data[last], sizeof(T));
+            m_size = m_size - 1;
+        }
+    }
+
     // Without values for the new elements
     void SetSize(u32 size)
     {

@@ -119,6 +119,18 @@ public:
 
     Vector<Child>& GetChildren() { return m_children; }
 
+    // Finds the actors one by one
+    class Iterator {
+    public:
+        Iterator(LinkComponent* links, bbool unk);
+        Actor* GetNext();
+
+    private:
+        LinkComponent* m_links;
+        u32 m_count;
+        u32 m_index;
+    };
+
 private:
     Vector<Child> m_children;
 };

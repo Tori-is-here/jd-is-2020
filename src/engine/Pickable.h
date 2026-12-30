@@ -31,7 +31,8 @@ public:
     // The place of everything in a scene
     struct SceneTransform {
         u8 m_unk0[0x2C];
-        u32 m_unk2C_0 : 6;
+        u32 m_isActive : 1;
+        u32 m_unk2C_1 : 5;
         u32 m_flip : 1;
         u32 m_unk2C_7 : 25;
         u8 m_unk30[0x14];
@@ -104,6 +105,7 @@ public:
     const String8& GetName() const { return m_name; }
     const Box& GetBounds() const { return m_bounds; }
     ResourceSet* GetResources() { return &m_resources; }
+    SceneTransform* GetScenePlace() const;
     Scene* GetScene() const { return m_scene; }
     Cell* GetCell() const { return m_cell; }
 

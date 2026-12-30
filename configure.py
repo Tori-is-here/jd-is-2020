@@ -1103,6 +1103,7 @@ config.libs = [
             Object(NonMatching, "engine/AtlasAnimationComponent.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/BaseCameraComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/Camera3DComponent.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/CameraControllerManager.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FixedCameraComponent.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/CameraGraphicComponent.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/CameraSettingsComponent.cpp", cflags=cflags_engine_core),

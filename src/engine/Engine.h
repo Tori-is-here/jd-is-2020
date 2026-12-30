@@ -57,6 +57,7 @@ class Object2F0;
 class Object2F4;
 class Object2F8;
 class Object300;
+class EventSender;
 class Object30C;
 class Object314;
 class Object324;
@@ -202,6 +203,11 @@ class Writer;
 class Camera {
 public:
     void SetPosition(const Vec3& x);
+    void SetDirection(const Vec3& x);
+    void SetUp(const Vec3& x);
+    void SetUnkE0(f32 x);
+    void Apply();
+    Vec3 GetPosition() const { return Vec3(m_position.m_x, m_position.m_y, m_position.m_z); }
 
     // Whether a part of the box may be in the picture
     bbool IsVisible(const Box& box) const
@@ -227,9 +233,14 @@ public:
     f32 m_unk4;
     f32 m_unk8;
     f32 m_unkC;  // 1 / m_unk8
-    u8 m_unk10[0xAC];
+    u8 m_unk10[0x9C];
+    Vec3 m_position;
+    u8 m_unkB8[4];
     f32 m_fieldOfView;
-    u8 m_unkC0[0x28];
+    f32 m_aspectRatio;
+    u8 m_unkC4[0x1C];
+    f32 m_unkE0;
+    u32 m_unkE4;
     Plane m_planes[c_planeCount];  // the sides of what can be seen
 };
 
@@ -587,6 +598,7 @@ public:
     template <class T>
     void MakeEmpty(const Path& path, T*& x);
     void OnTemplateUsed(u32 id);
+    void ReleaseTemplate(const Path& path, const ObjectReference& user);
     void InitTemplate(SharedTemplate* x);
 
     u32 m_unk18_0 : 1;
@@ -1023,6 +1035,17 @@ public:
     virtual void Draw() = 0;
 
     void Unk651A2C();
+
+    // Has files that all games need. The name is a guess
+    struct Files {
+        u8 m_unk0[0x90];
+        Path m_cameraShake;
+    };
+
+    u8 m_unk4[8];
+    bbool m_unkC;
+    u8 m_unk10[0xD0];
+    Files* m_unkE0;
 };
 
 // 2C2DC
@@ -1229,7 +1252,9 @@ struct Engine {
     Object44* m_unk4C;
     u8 m_unk50[4];
     World23* m_unk54;
-    u8 m_unk58[0x24];
+    u8 m_unk58[0xC];
+    EventSender* m_events;
+    u8 m_unk68[0x14];
     Config* m_config;
     GameManager80* m_unk80;
     ObjectStates* m_states;

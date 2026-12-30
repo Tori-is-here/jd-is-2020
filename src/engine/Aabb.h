@@ -30,6 +30,19 @@ public:
 
     const Vec2& GetMin() const { return m_min; }
     const Vec2& GetMax() const { return m_max; }
+    void SetMin(const Vec2& x) { m_min = x; }
+    void SetMax(const Vec2& x) { m_max = x; }
+    void SetLeft(f32 x) { m_min.m_x = x; }
+    void SetRight(f32 x) { m_max.m_x = x; }
+    void SetBottom(f32 x) { m_min.m_y = x; }
+    void SetTop(f32 x) { m_max.m_y = x; }
+    // Whether they have a part in common
+    bbool Intersects(const Aabb& x) const
+    {
+        if (m_min.m_x > x.m_max.m_x || m_min.m_y > x.m_max.m_y || m_max.m_x < x.m_min.m_x || m_max.m_y < x.m_min.m_y)
+            return 0;
+        return 1;
+    }
     f32 GetWidth() const { return m_max.m_x - m_min.m_x; }
     f32 GetHeight() const { return m_max.m_y - m_min.m_y; }
     bbool IsValid() const { return m_min.m_x <= m_max.m_x && m_min.m_y <= m_max.m_y; }

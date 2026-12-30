@@ -18,6 +18,8 @@ public:
     bbool operator==(const ObjectReference& x) const { return m_handle == x.m_handle; }
     const Handle& GetHandle() const { return m_handle; }
     void* Get() const { return HandleTable::Get(m_handle); }
+    // For one that refers to something
+    void* GetValid() const { return GetHandles()->Get(m_handle.GetIndex(), m_handle.GetThread(), m_handle.GetGeneration()); }
 
 private:
     Handle m_handle;

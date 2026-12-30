@@ -1,4 +1,5 @@
 #include "ApplicationFramework.h"
+#include "CameraController.h"
 #include "FileCache.h"
 #include "GameLog.h"
 #include "Memory.h"
@@ -49,7 +50,6 @@ void Unk36BE64();
 void Unk23CD54();
 void Unk347404();
 void Unk663630();
-void Unk17AB68(u32 unk);
 u32 GetDataVersion();
 void SetSystemEventHandler(bbool (*handler)(u32 event));
 void RegisterFileType(const String8& extension, FileTypeHandler handler);
@@ -444,7 +444,7 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
     if (g_engine.m_camera)
         g_engine.m_camera->Init();
     g_engine.m_unkA8->Init();
-    Unk17AB68(3);
+    CameraControllerManager::Start(CameraControllerManager::Camera_Both);
     GetGfx()->SetBackground(Color::Black());
     if (!GetConfig()->m_capture.m_enabled)
         GetSystem()->Unk3C(GetConfig()->m_unkC, GetConfig()->m_unk10, GetConfig()->m_width, GetConfig()->m_height);
