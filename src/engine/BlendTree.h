@@ -157,11 +157,7 @@ public:
     static const char* MakeTypeName();
 
     BlendTreeTransitionTemplate() : m_node(NULL), m_blend(0), m_blendBack(4), m_index(-1) {}
-    virtual ~BlendTreeTransitionTemplate()
-    {
-        delete m_node;
-        m_node = NULL;
-    }
+    virtual ~BlendTreeTransitionTemplate();
 
     virtual bbool IsClass(u32 id) const { return IsClassId(id); }
     virtual u32 GetClassId() const { return c_id; }
@@ -390,8 +386,7 @@ BlendTreeTemplate<T>::~BlendTreeTemplate()
     u32 count = m_nodes.size();
     for (u32 i = 0; i < count; ++i)
         delete m_nodes[i];
-    u32 branchCount = m_branches.size();
-    for (u32 i = 0; i < branchCount; ++i)
+    for (u32 i = 0, branchCount = m_branches.size(); i < branchCount; ++i)
     {
         Branch& branch = m_branches[i];
         u32 count = branch.m_nodes.size();
@@ -530,8 +525,7 @@ BlendTree<T>::~BlendTree()
         u32 count = m_nodes.size();
         for (u32 i = 0; i < count; ++i)
             delete m_nodes[i];
-        u32 branchCount = m_branches.size();
-        for (u32 i = 0; i < branchCount; ++i)
+        for (u32 i = 0, branchCount = m_branches.size(); i < branchCount; ++i)
         {
             Branch& branch = m_branches[i];
             u32 count = branch.m_nodes.size();
@@ -562,14 +556,11 @@ void BlendTree<T>::Init(BlendTreeInitContext<T>& context, const BlendTreeTemplat
     m_inBlock = context.m_inBlock;
     InitNodes(context, m_nodes, m_transitions, m_map, m_default, x->m_nodes, x->m_transitions);
     u32 count = m_branches.size();
-    if (count)
+    for (u32 i = 0; i < count; ++i)
     {
-        for (u32 i = 0; i < count; ++i)
-        {
-            Branch& branch = m_branches[i];
-            const typename BlendTreeTemplate<T>::Branch& branchTemplate = x->m_branches[i];
-            InitNodes(context, branch.m_nodes, branch.m_transitions, branch.m_map, branch.m_default, branchTemplate.m_nodes, branchTemplate.m_transitions);
-        }
+        Branch& branch = m_branches[i];
+        const typename BlendTreeTemplate<T>::Branch& branchTemplate = x->m_branches[i];
+        InitNodes(context, branch.m_nodes, branch.m_transitions, branch.m_map, branch.m_default, branchTemplate.m_nodes, branchTemplate.m_transitions);
     }
 }
 
@@ -823,11 +814,12 @@ void BlendTree<T>::ChooseTransition(f32 time, const Vector<ActorInput>& inputs, 
 template <class T>
 BlendTreeNode<T>* BlendTree<T>::FindNode(const StringId& name)
 {
-    if (name.Get() == StringId::s_invalid)
-        return NULL;
-    typename Map<StringId, Node*>::Iterator node = m_map.Find(name);
+    if (name.Get() != StringId::s_invalid)
+    {
+        typename Map<StringId, Node*>::Iterator node = m_map.Find(name);
         if (node != m_map.GetEnd())
             return node->m_second;
+    }
     return NULL;
 }
 
@@ -1049,6 +1041,13 @@ bbool BlendTreeTransition<T>::IsValid()
             return 0;
     }
     return 1;
+}
+
+template <class T>
+BlendTreeTransitionTemplate<T>::~BlendTreeTransitionTemplate()
+{
+    delete m_node;
+    m_node = NULL;
 }
 
 template <class T>

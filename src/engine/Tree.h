@@ -53,10 +53,17 @@ private:
 
 // Where the nodes are, if they aren't allocated one by one
 template <class T>
-class TreeAllocator : public Allocator<T> {
+struct TreeNodes {
+    TreeNodes() : m_nodes(NULL) {}
+
+    T* m_nodes;
+};
+
+template <class T>
+class TreeAllocator : public Allocator<T>, public TreeNodes<T> {
 public:
-    TreeAllocator() : m_nodes(NULL) {}
-    TreeAllocator(const TreeAllocator& x) : Allocator<T>(x), m_nodes(NULL) {}
+    TreeAllocator() {}
+    TreeAllocator(const TreeAllocator& x) : Allocator<T>(x) {}
 
     Allocator<T>& Get() { return GetBase(); }
     const Allocator<T>& Get() const { return *this; }
@@ -67,8 +74,6 @@ public:
         T* p = node;
         Free(p);
     }
-
-    T* m_nodes;
 };
 
 template <class T>
@@ -80,6 +85,7 @@ public:
     TreeBase() { Reset(); }
     TreeBase(const TreeBase& x) : TreeRoot(x), m_allocator(x.m_allocator)
     {
+        m_allocator.Get() = x.m_allocator.Get();
         Reset();
         *this = x;
     }
@@ -91,19 +97,18 @@ public:
 
     TreeBase& operator=(const TreeBase& x)
     {
-        if (&x != this)
+        if (&x == this)
+            return *this;
+        m_allocator.Get() = x.m_allocator.Get();
+        clear();
+        if (x.GetCount() == 0)
+            Reset();
+        else
         {
-            m_allocator.Get() = x.m_allocator.Get();
-            clear();
-            if (x.GetCount() == 0)
-                Reset();
-            else
-            {
-                GetTop() = CopyNodes(static_cast<const Node*>(x.m_header.m_parent), &m_header);
-                GetFirstNode() = GetFirst(GetTop());
-                GetLastNode() = GetLast(GetTop());
-                m_count = x.m_count;
-            }
+            GetTop() = CopyNodes(static_cast<const Node*>(x.m_header.m_parent), &m_header);
+            GetFirstNode() = GetFirst(GetTop());
+            GetLastNode() = GetLast(GetTop());
+            m_count = x.m_count;
         }
         return *this;
     }

@@ -47,15 +47,23 @@ public:
 
 template <class T>
 struct VectorPointer {
+    VectorPointer() : m_data(NULL) {}
     VectorPointer(const Allocator<T>&, T* const& data) : m_data(data) {}
 
     T*& Get() { return m_data; }
+    T* const& Get() const { return m_data; }
+    // It has no members
+    Allocator<T>& GetAllocator() { return *reinterpret_cast<Allocator<T>*>(this); }
+    const Allocator<T>& GetAllocator() const { return *reinterpret_cast<const Allocator<T>*>(this); }
+    T*& GetData() ALWAYS_INLINE { return Get(); }
+    T* const& GetData() const ALWAYS_INLINE { return Get(); }
 
     T* m_data;
 };
 
 template <class T>
 struct VectorData : VectorPointer<T> {
+    VectorData() {}
     VectorData(const Allocator<T>&) : VectorPointer<T>(Allocator<T>(), NULL) {}
 };
 
@@ -81,8 +89,9 @@ public:
     };
 
     VectorBase(const Allocator<T>& a) : m_data(a) { Init(); }
-    VectorBase(const VectorBase& x) : Allocator<T>(x), m_data(x)
+    VectorBase(const VectorBase& x) : Allocator<T>(x)
     {
+        m_data.GetAllocator() = x.m_data.GetAllocator();
         Init();
         *this = x;
     }
@@ -100,24 +109,25 @@ public:
     {
         if (&x == this)
             return *this;
+        m_data.GetAllocator() = x.m_data.GetAllocator();
         if (x.size() > m_capacity)
         {
-            T* data = this->Allocate(x.m_capacity, this, 1);
+            T* data = this->Allocate(x.m_capacity, this, m_data.GetAllocator().GetMemoryId(115));
             T* to = data;
             for (u32 i = 0; i < x.size(); ++i)
-                Construct(to++, x.m_data.m_data[i]);
+                Construct(to++, x.m_data.Get()[i]);
             clear();
-            this->Deallocate(m_data.m_data);
+            this->Deallocate(m_data.GetData());
             m_capacity = x.m_capacity;
-            m_data.m_data = data;
+            m_data.GetData() = data;
         }
         else
         {
             for (u32 i = 0; i < size(); ++i)
-                Destroy(&m_data.m_data[i]);
-            T* to = m_data.m_data;
+                Destroy(&m_data.GetData()[i]);
+            T* to = m_data.GetData();
             for (u32 i = 0; i < x.size(); ++i)
-                Construct(to++, x.m_data.m_data[i]);
+                Construct(to++, x.m_data.Get()[i]);
         }
         m_size = x.size();
         return *this;

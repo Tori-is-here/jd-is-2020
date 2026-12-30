@@ -37,10 +37,7 @@ public:
         m_size = 0;
         m_capacity = 0;
         m_data = NULL;
-        u32 size = x.m_size;
-        if (size > m_capacity)
-            Reserve(size);
-        m_size = size;
+        SetSize(x.m_size);
         if (m_data)
             CopyMemory(m_data, x.m_data, m_size * sizeof(T));
     }
@@ -77,6 +74,14 @@ public:
     {
         if (m_size)
             m_size = 0;
+    }
+
+    // Without values for the new elements
+    void SetSize(u32 size)
+    {
+        if (size > m_capacity)
+            Reserve(size);
+        m_size = size;
     }
 
     void Reserve(u32 capacity)
