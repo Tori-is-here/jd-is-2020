@@ -317,7 +317,7 @@ void Mesh3DComponent::ReleaseModel()
 
 void Mesh3DComponent::LoadModel()
 {
-    if (m_actor && m_actor->IsRemoving())
+    if (GetActor() && GetActor()->IsRemoving())
         return;
     if (!m_modelPath.IsDefault())
         m_model = m_actor->LoadResource(7, m_modelPath);

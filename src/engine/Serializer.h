@@ -446,10 +446,9 @@ inline void SerializeObjects(Serializer& serializer, Vector<T*>& x, ObjectFactor
         serializer.DescribeArray(NULL, 1, T::GetTypeName(), 0, 0);
     else
     {
-        ObjectFactory* used = factory;
-        if (!used)
-            used = serializer.m_factory;
-        serializer.DescribeFactory(NULL, used, 1);
+        if (!factory)
+            factory = serializer.m_factory;
+        serializer.DescribeFactory(NULL, factory, 1);
         if (serializer.m_reading)
         {
             u32 count;
@@ -468,7 +467,7 @@ inline void SerializeObjects(Serializer& serializer, Vector<T*>& x, ObjectFactor
                     {
                         StringId id;
                         serializer.SerializeName(id);
-                        const ObjectFactory::Entry* entry = used->Find(id.Get());
+                        const ObjectFactory::Entry* entry = factory->Find(id.Get());
                         T* object = x[i];
                         if (object)
                         {
@@ -512,7 +511,7 @@ inline void SerializeObjects(Serializer& serializer, Vector<T*>& x, ObjectFactor
                         {
                             StringId id(object->GetClassId());
                             serializer.SerializeName(id);
-                            const ObjectFactory::Entry* entry = used->Find(object->GetClassId());
+                            const ObjectFactory::Entry* entry = factory->Find(object->GetClassId());
                             serializer.m_size.Add(entry->m_size, entry->m_alignment);
                             object->Serialize(serializer, flags);
                         }

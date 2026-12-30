@@ -158,7 +158,8 @@ void SoundParams::SerializeMembers(Serializer& serializer, u32 flags)
     serializer.SerializeU32(NULL, m_unk48);
     serializer.SerializeS32(NULL, m_unk4C);
     serializer.SerializeU32(NULL, m_unk50);
-    SerializeObjects(serializer, m_modifiers, &GetSound()->m_modifierFactory, flags);
+    ObjectFactory* factory = &GetSound()->m_modifierFactory;
+    SerializeObjects(serializer, m_modifiers, factory, flags);
 }
 
 SoundParams::SoundParams()

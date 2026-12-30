@@ -106,7 +106,10 @@ void Actor::SerializeMembers(Serializer& serializer, u32 flags)
     }
     serializer.EndCondition();
     if (serializer.BeginCondition(flags, 0x60CF))
-        SerializeObjects(serializer, m_components, &g_engine.m_unk80->m_componentFactory, flags);
+    {
+        ObjectFactory* factory = &g_engine.m_unk80->m_componentFactory;
+        SerializeObjects(serializer, m_components, factory, flags);
+    }
     serializer.EndCondition();
 }
 
@@ -1131,7 +1134,8 @@ void ActorTemplate::SerializeMembers(Serializer& serializer, u32 flags)
     serializer.SerializeS32(NULL, m_unk54);
     serializer.SerializeS32(NULL, m_isHidden);
     serializer.SerializeS32(NULL, m_unk5C);
-    SerializeObjects(serializer, m_components, &g_engine.m_unk80->m_componentTemplateFactory, flags);
+    ObjectFactory* factory = &g_engine.m_unk80->m_componentTemplateFactory;
+    SerializeObjects(serializer, m_components, factory, flags);
 }
 
 ActorTemplate::ActorTemplate() : m_unk54(0), m_isHidden(0), m_unk5C(0) {}

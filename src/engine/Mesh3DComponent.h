@@ -93,7 +93,7 @@ private:
         };
 
         u32 m_unk0;
-        u32 m_type;  // a Type
+        s32 m_type;  // a Type
         s32 m_node;  // the last one
         u32 m_nodeCount;
         Matrix44 m_target;

@@ -49,6 +49,7 @@ enum MemoryId {
     MemoryId_ReadBuffer = 57,
     MemoryId_File = 58,
     MemoryId_Stream = 59,
+    MemoryId_Sound = 61,
     MemoryId_Archive = 62,
     MemoryId_GameLog = 63,
     MemoryId_Video = 76,

@@ -59,6 +59,7 @@ class SoundComponent;
 struct SoundDescriptor_Template;
 class SoundManager;
 class Texture;
+class Music;
 
 inline SceneManager* GetScenes() ALWAYS_INLINE;
 inline SceneManager* GetScenes() { return Singleton<SceneManager>::s_instance; }
@@ -1183,6 +1184,10 @@ public:
     bbool GetUnkA4(SoundHandle sound);
     // One with this descriptor that is played already
     SoundHandle Find(const SoundDescriptor_Template* descriptor);
+    // The music with this id, or NULL
+    Music* GetMusic(u32 id);
+    void AddMusic(Music* x);
+    void RemoveMusic(Music* x);
 
     u8 m_unk0[0xC];
     ObjectFactory m_modifierFactory;

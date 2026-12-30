@@ -67,6 +67,8 @@ struct VectorPointer {
     // It has no members
     Allocator<T>& GetAllocator() { return *reinterpret_cast<Allocator<T>*>(this); }
     const Allocator<T>& GetAllocator() const { return *reinterpret_cast<const Allocator<T>*>(this); }
+    Allocator<T>& GetAllocatorData() ALWAYS_INLINE { return GetAllocator(); }
+    const Allocator<T>& GetAllocatorData() const ALWAYS_INLINE { return GetAllocator(); }
     T*& GetData() ALWAYS_INLINE { return Get(); }
     T* const& GetData() const ALWAYS_INLINE { return Get(); }
 
@@ -151,13 +153,13 @@ public:
     {
         if (&x == this)
             return *this;
-        m_data.GetAllocator() = x.m_data.GetAllocator();
-        if (x.size() > m_capacity)
+        m_data.GetAllocatorData() = x.m_data.GetAllocatorData();
+        if (x.m_size > m_capacity)
         {
             T* data = this->Allocate(x.m_capacity, this, m_data.GetAllocator().GetMemoryId(115));
             T* to = data;
-            for (u32 i = 0; i < x.size(); ++i)
-                Construct(to++, x.m_data.Get()[i]);
+            for (u32 i = 0; i < x.m_size; ++i)
+                Construct(to++, x.m_data.GetData()[i]);
             clear();
             this->Deallocate(m_data.GetData());
             m_capacity = x.m_capacity;
@@ -165,13 +167,13 @@ public:
         }
         else
         {
-            for (u32 i = 0; i < size(); ++i)
+            for (u32 i = 0; i < m_size; ++i)
                 Destroy(&m_data.GetData()[i]);
             T* to = m_data.GetData();
-            for (u32 i = 0; i < x.size(); ++i)
-                Construct(to++, x.m_data.Get()[i]);
+            for (u32 i = 0; i < x.m_size; ++i)
+                Construct(to++, x.m_data.GetData()[i]);
         }
-        m_size = x.size();
+        m_size = x.m_size;
         return *this;
     }
 

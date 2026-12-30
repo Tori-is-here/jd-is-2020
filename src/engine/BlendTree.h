@@ -428,10 +428,11 @@ BlendTreeTemplate<T>::~BlendTreeTemplate()
     u32 count = m_nodes.size();
     for (u32 i = 0; i < count; ++i)
         delete m_nodes[i];
-    for (u32 i = 0, branchCount = m_branches.size(); i < branchCount; ++i)
+    u32 branchCount = m_branches.size();
+    for (u32 i = 0; i < branchCount; ++i)
     {
         Branch& branch = m_branches[i];
-        u32 count = branch.m_nodes.size();
+        count = branch.m_nodes.size();
         for (u32 j = 0; j < count; ++j)
             delete branch.m_nodes[j];
     }
@@ -567,10 +568,11 @@ BlendTree<T>::~BlendTree()
         u32 count = m_nodes.size();
         for (u32 i = 0; i < count; ++i)
             delete m_nodes[i];
-        for (u32 i = 0, branchCount = m_branches.size(); i < branchCount; ++i)
+        u32 branchCount = m_branches.size();
+        for (u32 i = 0; i < branchCount; ++i)
         {
             Branch& branch = m_branches[i];
-            u32 count = branch.m_nodes.size();
+            count = branch.m_nodes.size();
             for (u32 j = 0; j < count; ++j)
                 delete branch.m_nodes[j];
         }
