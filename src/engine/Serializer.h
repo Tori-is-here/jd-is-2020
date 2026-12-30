@@ -122,7 +122,7 @@ public:
     virtual void Unk10(const char* name) {}
     virtual void Unk14(const char* name, u32 unk) {}
     virtual void Unk18(const char* name, u32 unk) {}
-    virtual void Unk1C() {}
+    virtual void Unk1C(const char* type) {}
     // Whether it wants to know what members there are, not their values
     virtual bbool IsDescribing() { return 0; }
     virtual bbool BeginType(const char* name, u32 unk) { return 0; }
@@ -313,6 +313,45 @@ inline void SerializeNumbers(Serializer& serializer, Vector<T>& x)
             {
                 SerializeNumber(serializer, x[i]);
                 serializer.EndObject();
+            }
+        }
+    }
+}
+
+// The names of something
+inline void SerializeIds(Serializer& serializer, Vector<StringId>& x)
+{
+    serializer.DescribeArray(NULL, 1, "StringID", 0, 0);
+    if (serializer.m_reading)
+    {
+        u32 count;
+        if (serializer.ReadCount(NULL, count))
+        {
+            serializer.m_memory.SetVector(x, count);
+            for (u32 i = 0; i < count; ++i)
+            {
+                if (serializer.BeginItem(NULL, i))
+                {
+                    serializer.SerializeId("VAL", x[i]);
+                    serializer.EndObject();
+                }
+            }
+        }
+    }
+    else
+    {
+        u32 count = x.size();
+        serializer.WriteCount(NULL, count);
+        if (count)
+        {
+            serializer.m_size.Add(count * sizeof(StringId), 4);
+            for (u32 i = 0; i < count; ++i)
+            {
+                if (serializer.BeginItem(NULL, i))
+                {
+                    serializer.SerializeId("VAL", x[i]);
+                    serializer.EndObject();
+                }
             }
         }
     }

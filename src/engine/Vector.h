@@ -90,7 +90,8 @@ public:
     {
         if (!m_static)
         {
-            FreeData();
+            clear();
+            this->Deallocate(m_data.Get());
             Init();
         }
     }
@@ -133,18 +134,12 @@ public:
 
     void clear()
     {
-        if (m_data.m_data)
+        if (m_data.Get())
         {
             for (u32 i = 0; i < size(); ++i)
-                Destroy(&m_data.m_data[i]);
+                Destroy(&m_data.Get()[i]);
         }
         m_size = 0;
-    }
-
-    void FreeData() ALWAYS_INLINE
-    {
-        clear();
-        this->Deallocate(m_data.m_data);
     }
 
     // Uses memory that isn't the vector's own
@@ -153,11 +148,11 @@ public:
         if (!m_static)
         {
             clear();
-            this->Deallocate(m_data.m_data);
+            this->Deallocate(m_data.Get());
         }
-        m_data.m_data = static_cast<T*>(data);
+        m_data.Get() = static_cast<T*>(data);
         for (u32 i = 0; i < count; ++i)
-            Construct(&m_data.m_data[i], T());
+            Construct(&m_data.Get()[i], T());
         m_size = count;
         m_capacity = count;
         m_static = 1;
@@ -178,6 +173,19 @@ public:
         u32 last = m_size - 1;
         if (m_size)
             m_size = last;
+    }
+
+    void swap(VectorBase& x)
+    {
+        T* data = m_data.m_data;
+        m_data.m_data = x.m_data.m_data;
+        x.m_data.m_data = data;
+        u32 capacity = m_capacity;
+        m_capacity = x.m_capacity;
+        x.m_capacity = capacity;
+        u32 size = m_size;
+        m_size = x.m_size;
+        x.m_size = size;
     }
 
     void pop_back()

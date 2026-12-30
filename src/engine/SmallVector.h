@@ -44,7 +44,8 @@ public:
         if (m_data)
             CopyMemory(m_data, x.m_data, m_size * sizeof(T));
     }
-    ~SmallVector() { SetCapacity(0); }
+    ~SmallVector() { FreeData(); }
+    void FreeData() ALWAYS_INLINE { SetCapacity(0); }
 
     SmallVector& operator=(const SmallVector& x)
     {

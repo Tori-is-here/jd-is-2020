@@ -132,7 +132,7 @@ public:
     virtual u32 GetClassId() const { return c_id; }
     virtual bbool IsClass(u32 id) const { return IsClassId(id); }
     virtual void Serialize(Serializer& serializer, u32 flags);
-    virtual void* Create() const { return new (MemoryId_Serializer) AnimatedComponent_Template; }
+    virtual void* Create() const { return NewObject<AnimatedComponent_Template>(); }
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
     virtual ActorComponent* CreateComponent() const { return new (MemoryId_Template) AnimatedComponent; }
     virtual u32 GetComponentId() const { return AnimatedComponent::c_id; }

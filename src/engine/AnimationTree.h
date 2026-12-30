@@ -7,7 +7,7 @@
 namespace engine {
 
 // The animations that the nodes of a tree play, and how much there is of each
-class AnimationTreeResult {
+class AnimationTreeResult : public BlendTreeResult<AnimationTreeResult> {
 public:
     // What the nodes need to find their animations
     struct Context {
@@ -27,15 +27,21 @@ public:
     AnimationTreeResult() : m_unk1C(0.0f), m_isFinished(0), m_unk24(0) {}
 
     virtual ~AnimationTreeResult() {}
-    virtual void Unk0C();
+    virtual void Append(const AnimationTreeResult& x);
     virtual void Add(const AnimationTreeResult& x);
-    virtual void Unk14();
-    virtual void Clear();
+    virtual void Free();
+    virtual void Clear()
+    {
+        BlendTreeResult<AnimationTreeResult>::Clear();
+        m_entries.clear();
+        m_isFinished = 0;
+        m_unk24 = 0;
+        m_unk1C = 0.0f;
+    }
 
     u32 GetCount() const { return m_entries.size(); }
     const Entry& operator[](u32 i) const { return m_entries[i]; }
 
-    Vector<u32> m_unk4;
     Vector<Entry> m_entries;
     f32 m_unk1C;
     bbool m_isFinished;
@@ -64,7 +70,7 @@ public:
 
     virtual void Serialize(Serializer& serializer, u32 flags);
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
-    virtual void UpdateTransition(const Vector<ActorInput>& inputs, void* transition, void* old, void* transitions, void* node, f32 time, u32& blend, AnimationTreeResult& result);
+    virtual void UpdateTransition(f32 time, const Vector<ActorInput>& inputs, Transition*& transition, Transition*& old, Vector<Transition>& transitions, Node* node, u32& blend, AnimationTreeResult& result);
 };
 
 }  // namespace engine

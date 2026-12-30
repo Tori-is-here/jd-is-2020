@@ -37,12 +37,7 @@ public:
         Init();
         Set(x);
     }
-    ~String8()
-    {
-        if (!m_static)
-            Release(m_data);
-        Init();
-    }
+    ~String8() { Free(); }
 
     String8& operator=(const String8& x)
     {
@@ -139,6 +134,13 @@ private:
     void ReturnText(u32 index, bbool clear);
     bbool AllocateFromPool();
     void Reserve(u32 length, bbool clear);
+    // Gives back the characters
+    void Free() ALWAYS_INLINE
+    {
+        if (!m_static)
+            Release(m_data);
+        Init();
+    }
     void Release(char* data);
 
     static u32 GetLength(const char* text, u32 max);

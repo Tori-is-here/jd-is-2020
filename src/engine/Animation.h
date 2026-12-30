@@ -143,7 +143,7 @@ struct AnimationResource {
 
 // The pictures for the textures of a material
 struct TexturePaths {
-    PathPointer m_textures[4];
+    PathPointer m_textures[8];
     PathPointer m_unk20;
 };
 
@@ -180,6 +180,8 @@ public:
 
 // An animation as it is described in the template
 struct AnimationDefinition {
+    ~AnimationDefinition();
+
     AnimationResource* GetResource() const;
 
     Path m_path;
@@ -199,6 +201,12 @@ struct AnimationTrack {
     AnimationDefinition* m_definition;
 };
 
+struct AnimationIndex {
+    ~AnimationIndex() {}
+
+    u32 m_value;
+};
+
 // The animations that a template has
 class AnimationSet_Template {
 public:
@@ -211,8 +219,8 @@ public:
 private:
     struct Unk0C {
         u32 m_unk0;
-        Vector<u32> m_unk4;
-        NamedValues<u32> m_unk10;
+        Vector<AnimationIndex> m_unk4;
+        NamedValues<AnimationIndex> m_unk10;
     };
 
     Vector<AnimationDefinition> m_definitions;

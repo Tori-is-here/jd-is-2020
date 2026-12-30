@@ -44,7 +44,7 @@ public:
         return TemplateObject::IsClassId(id);
     }
 
-    SharedTemplate() : m_unkC(1), m_users(0) {}
+    SharedTemplate() : m_unkC(1), m_users(0), m_unk2C(NULL) {}
     virtual ~SharedTemplate() {}
 
     virtual bbool IsClass(u32 id) const { return IsClassId(id); }
@@ -57,11 +57,13 @@ public:
     const Path& GetPath() const { return m_path; }
     void SetPath(const Path& x) { m_path = x; }
     void AddUser() { ++m_users; }
+    void* GetUnk2C() const { return m_unk2C; }
 
-private:
+protected:
     bool m_unkC;
     Path m_path;
     u32 m_users;
+    void* m_unk2C;
 };
 
 class TemplatePickable : public SharedTemplate {
@@ -86,12 +88,10 @@ public:
     virtual bbool Load(bbool unk);
     virtual void Unload(bbool unk);
 
-    void* GetUnk2C() const { return m_unk2C; }
     TextureReference LoadTexture(u32 unk, const Path& path);
     void UnloadTexture(const TextureReference& x);
 
 private:
-    void* m_unk2C;
     Vector<String8> m_tags;
     u32 m_unk3C;
     u32 m_unk40;
