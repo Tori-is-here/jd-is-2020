@@ -66,6 +66,14 @@ SECTIONS
 	"Grow__Q26engine39VectorBase<PQ26engine15TapeUnk6671DFCF>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     "Grow__Q26engine28VectorBase<PQ26engine5Actor>FUlUll" = "Grow__Q26engine14VectorBase<Ul>FUlUll";
     "__dt__Q26engine24Vector<PQ26engine5Actor>Fv" = "__dt__Q26engine27Vector<PQ26engine8Resource>Fv";
+    "__dt__Q26engine19AnimationClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
+    "__dt__Q26engine16FXBaseClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
+    "__dt__Q26engine23GameplayEventClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
+    "DestroyPlayer__Q26engine13AnimationClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
+    "DestroyPlayer__Q26engine9ColorClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
+    "DestroyPlayer__Q26engine6FXClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
+    "DestroyPlayer__Q26engine17GameplayEventClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
+    "DestroyPlayer__Q26engine10MarkerClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

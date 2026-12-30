@@ -153,8 +153,13 @@ class BezierCurveFloat {
 public:
     BezierCurveFloat();
 
+    static const char* GetTypeName() NEVER_INLINE;
+
     void Serialize(Serializer& serializer, u32 flags);
     void SerializeMembers(Serializer& serializer, u32 flags);
+
+    f32 GetValue(f64 time) const { return m_curve->GetValue(time); }
+    bbool IsEmpty() const { return m_curve->IsEmpty(); }
 
 private:
     static BezierCurveFloatEmpty s_empty;
@@ -166,6 +171,9 @@ private:
 
     BezierCurveFloatInterface* m_curve;
 };
+
+// The name is left out of this version
+inline const char* BezierCurveFloat::GetTypeName() { return NULL; }
 
 }  // namespace engine
 

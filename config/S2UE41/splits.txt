@@ -2398,6 +2398,17 @@ engine/SoundDescriptor.cpp:
 	.text       start:0x80365CF4 end:0x80368694
 	.sdata2     start:0x8072F550 end:0x8072F558
 
+engine/AlphaClipPlayer.cpp:
+	.text       start:0x80379888 end:0x80379C90
+	.data       start:0x80702158 end:0x807021E0
+	.sdata2     start:0x8072F5F8 end:0x8072F600
+
+engine/AnimationClipPlayer.cpp:
+	.text       start:0x80379C90 end:0x8037A17C
+	.data       start:0x807021E0 end:0x80702268
+	.sdata      start:0x8072B6B0 end:0x8072B6B8
+	.sdata2     start:0x8072F600 end:0x8072F620
+
 engine/ClipPlayer.cpp:
 	.text       start:0x8037A17C end:0x8037A348
 	.data       start:0x80702268 end:0x807022F0
@@ -2409,6 +2420,26 @@ engine/ClipPlayerWithActor.cpp:
 	.data       start:0x807022F0 end:0x80702378
 	.bss        start:0x807AAC88 end:0x807AACA0
 
+engine/ColorClipPlayer.cpp:
+	.text       start:0x8037ABCC end:0x8037B1F0
+	.data       start:0x80702378 end:0x80702400
+	.sdata2     start:0x8072F620 end:0x8072F628
+
+engine/FXBaseClipPlayer.cpp:
+	.text       start:0x8037B1F0 end:0x8037B3A8
+
+engine/FXClipPlayer.cpp:
+	.text       start:0x8037B3A8 end:0x8037B6B0
+	.data       start:0x80702400 end:0x80702518
+
+engine/GameplayEventClipPlayer.cpp:
+	.text       start:0x8037B6B0 end:0x8037B858
+	.data       start:0x80702518 end:0x807025A0
+
+engine/MarkerClipPlayer.cpp:
+	.text       start:0x8037B858 end:0x8037B8EC
+	.data       start:0x807025A0 end:0x80702628
+
 engine/TapeReferenceClip.cpp:
 	.text       start:0x80381384 end:0x80382AA0
 	.rodata     start:0x806AB138 end:0x806AB140
@@ -2416,6 +2447,49 @@ engine/TapeReferenceClip.cpp:
 	.sdata      start:0x8072B6D0 end:0x8072B6D8
 	.sbss       start:0x8072CFA8 end:0x8072CFB0
 	.sdata2     start:0x8072F6B0 end:0x8072F6C0
+
+engine/AlphaClip.cpp:
+	.text       start:0x80382DF8 end:0x803832AC
+	.data       start:0x80703078 end:0x807030C0
+
+engine/AnimationClip.cpp:
+	.text       start:0x803832AC end:0x8038362C
+	.rodata     start:0x806AB140 end:0x806AB148
+	.data       start:0x807030C0 end:0x80703108
+	.sdata2     start:0x8072F6C8 end:0x8072F6D0
+
+engine/Clip.cpp:
+	.text       start:0x8038362C end:0x803838B8
+	.data       start:0x80703108 end:0x80703150
+	.sdata2     start:0x8072F6D0 end:0x8072F6E0
+
+engine/ClipWithActor.cpp:
+	.text       start:0x803838B8 end:0x80383F14
+	.data       start:0x80703150 end:0x80703198
+
+engine/ColorClip.cpp:
+	.text       start:0x80383F14 end:0x8038439C
+	.data       start:0x80703198 end:0x807031E0
+
+engine/FXBaseClip.cpp:
+	.text       start:0x8038439C end:0x8038460C
+	.data       start:0x807031E0 end:0x80703228
+
+engine/FXClip.cpp:
+	.text       start:0x8038460C end:0x80384968
+	.data       start:0x80703228 end:0x80703270
+
+engine/GameplayEventClip.cpp:
+	.text       start:0x80384968 end:0x803850EC
+	.rodata     start:0x806AB148 end:0x806AB160
+	.data       start:0x80703270 end:0x807032B8
+
+engine/MarkerClip.cpp:
+	.text       start:0x803850EC end:0x803853EC
+	.data       start:0x807032B8 end:0x80703300
+
+engine/CurveValues.cpp:
+	.text       start:0x80390DE8 end:0x803913A4
 
 engine/Tape.cpp:
 	.text       start:0x803925F8 end:0x80394C84

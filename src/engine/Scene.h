@@ -12,6 +12,7 @@ namespace engine {
 class Actor;
 class Pickable;
 class RenderWorld;
+class Frise;
 class SubSceneActor;
 class World;
 
@@ -54,6 +55,7 @@ public:
     bbool IsStarted() const { return m_started; }
     const String8& GetName() const { return m_name; }
     const Path& GetPath() const { return m_path; }
+    const Vector<Frise*>& GetFrises() const { return m_frises; }
     const Vector<Actor*>& GetActors() const { return m_actors; }
     const Vector<Pickable*>& GetObjects() const { return m_objects; }
     World* GetWorld() const { return m_world; }
@@ -68,7 +70,7 @@ private:
         SmallVector<Handle, 2, 5> m_unk4;
     };
 
-    Vector<Pickable*> m_unk8;
+    Vector<Frise*> m_frises;
     Vector<Actor*> m_actors;
     Vector<Pickable*> m_unk20;
     Vector<Pickable*> m_objects;  // all of them

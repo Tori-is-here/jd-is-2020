@@ -96,7 +96,7 @@ void Tape::FindClips(f64 from, f64 to, u32 id, Vector<Clip*>& clips)
 
 TapePlayer* Tape::CreatePlayer(const ActorProviders& providers, u32 id, s32 start, s32 end)
 {
-    TapePlayer* player = new (MemoryId_KeyFrames) TapePlayer(this);
+    TapePlayer* player = new (MemoryId_Sequence) TapePlayer(this);
     player->SetProviders(providers);
     for (Vector<Clip*>::Iterator i = m_clips.begin(); i < m_clips.end(); ++i)
     {

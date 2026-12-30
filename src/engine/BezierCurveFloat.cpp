@@ -255,7 +255,7 @@ void BezierCurveFloat::Simplify()
     {
         BezierCurveFloatInterface* old = m_curve;
         BezierCurveFloatConstant* curve =
-            new (Allocate(sizeof(BezierCurveFloatConstant), MemoryId_KeyFrames)) BezierCurveFloatConstant;
+            new (Allocate(sizeof(BezierCurveFloatConstant), MemoryId_Sequence)) BezierCurveFloatConstant;
         curve->m_value = old->GetValue(s32(0));
         m_curve = curve;
         delete old;
@@ -264,7 +264,7 @@ void BezierCurveFloat::Simplify()
     {
         BezierCurveFloatMulti* old = DynamicCast<BezierCurveFloatMulti>(m_curve);
         BezierCurveFloatLinear* curve =
-            new (Allocate(sizeof(BezierCurveFloatLinear), MemoryId_KeyFrames)) BezierCurveFloatLinear;
+            new (Allocate(sizeof(BezierCurveFloatLinear), MemoryId_Sequence)) BezierCurveFloatLinear;
         const KeyFloat* keys = &old->GetKeys()[0];
         curve->m_start = keys[0].m_position;
         curve->m_end = keys[1].m_position;
@@ -278,7 +278,7 @@ void BezierCurveFloat::Simplify()
 void BezierCurveFloat::MakeMulti()
 {
     if (!m_curve || m_curve == &s_empty)
-        m_curve = new (Allocate(sizeof(BezierCurveFloatMulti), MemoryId_KeyFrames)) BezierCurveFloatMulti;
+        m_curve = new (Allocate(sizeof(BezierCurveFloatMulti), MemoryId_Sequence)) BezierCurveFloatMulti;
 }
 
 void BezierCurveFloat::ReplaceEmpty()

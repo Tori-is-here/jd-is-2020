@@ -831,7 +831,7 @@ void AnimLightComponent::DeleteMeshes()
     m_mesh = NULL;
 }
 
-void AnimLightComponent::SetFrame(AnimationEvents& events, f32 frame)
+void AnimLightComponent::SetFrame(AnimationEvents* events, f32 frame)
 {
     u32 count = m_playing.size();
     for (u32 i = 0; i < count; ++i)

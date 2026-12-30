@@ -6,6 +6,14 @@
 namespace engine {
 
 // Starts the effects of an actor together with its sounds
+class FXControllerComponent : public ActorComponent {
+public:
+    static const u32 c_id = 0x8D4FFFB6;
+
+    void Play(const StringId& name);
+    void Stop(const StringId& name, bbool isImmediate);
+};
+
 class FXControllerComponent_Template : public ActorComponentTemplate {
 public:
     static const u32 c_id = 0x0E355C68;

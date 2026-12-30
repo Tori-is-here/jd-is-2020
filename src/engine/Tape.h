@@ -23,9 +23,6 @@ class TapePlayable;
 class TapeUpdater;
 class TapePlayer;
 
-// The time of a tape has 24 steps for each beat
-const f32 c_ticksPerBeat = 24.0f;
-
 f64 GetTicks(f64 beats);
 // The same for a time that has half as many steps
 f64 GetTicksOfHalf(f64 x);
@@ -159,8 +156,8 @@ public:
 
     virtual void OnStop(TapePlayer* player) = 0;
     virtual void OnState(TapePlayer* player) = 0;
-    virtual void OnUnk14(TapePlayer* player, u32 a, u32 b) = 0;
-    virtual void OnUnk18(TapePlayer* player, u32 a, u32 b) = 0;
+    virtual void OnClipStart(TapePlayer* player, Clip* clip, Actor* actor) = 0;
+    virtual void OnClipStop(TapePlayer* player, Clip* clip, Actor* actor) = 0;
 };
 
 // A clip that is found between two times
@@ -246,7 +243,7 @@ public:
     void Refresh();
     void ClearActors();
     void OnSeek();
-    void Notify(bbool unk, u32 a, u32 b);
+    void Notify(bbool isStart, Clip* clip, Actor* actor);
     // Adds the clips between two times
     void GetClips(Vector<TimedClip>& clips, s32 from, s32 to, s32 offset, s32 length, bbool isReversed);
     bbool IsWaiting() const;

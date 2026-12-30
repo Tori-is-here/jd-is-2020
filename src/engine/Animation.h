@@ -180,6 +180,9 @@ public:
 
 // An animation as it is described in the template
 struct AnimationDefinition {
+    f32 GetStart() const { return m_start; }
+    f32 GetEnd() const { return m_end; }
+
     ~AnimationDefinition();
 
     AnimationResource* GetResource() const;
@@ -260,6 +263,7 @@ public:
     bbool CheckTextures(String8* missing);
     bbool Link();
     s32 FindTrack(const StringId& name);
+    AnimationTrack* GetNamedTrack(const StringId& name);
 
     Skeleton* GetSkeleton() const
     {
@@ -332,7 +336,7 @@ public:
     AnimationTrack* GetTrack() const;
     void SetTrack(s32 track, f32 position);
     void Update(f32 time, AnimationEvents& events);
-    void SetTime(f32 time, AnimationEvents& events);
+    void SetTime(f32 time, AnimationEvents* events);
     void Restart(f32 position);
     void GoToStart();
     bbool IsFinished() const;

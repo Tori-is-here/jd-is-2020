@@ -181,6 +181,14 @@ public:
     Polyline* FindPolyline(const StringId& name, bbool unk);
     void SendEvents();
     AnimationMesh* GetMesh() const { return m_mesh; }
+    AnimationSet* GetAnimationSet() { return &m_set; }
+    const StringId& GetDefaultAnimation() const;
+    void ClearAnimations();
+    s32 AddAnimation(const StringId& name, f32 weight, bbool unk);
+    void UpdateStates();
+    void SetSpeed(f32 x);
+    void SetFrame(AnimationEvents* events, f32 frame);
+    void SetLooped(bbool x);
 
     bbool IsPlaying() const { return m_playing.size() != 0; }
     f32 GetAlpha() const { return m_alpha; }
@@ -211,16 +219,10 @@ protected:
     void ResetColor();
     void OnShow(EventShow* event);
     void PlayNext();
-    void ClearAnimations();
-    s32 AddAnimation(const StringId& name, f32 weight, bbool unk);
     void ResetFlags();
     void UpdateFlags(const PlayedAnimation& animation);
     s32 AddAnimation(const PlayedAnimation& animation, f32 weight, bbool unk);
-    void UpdateStates();
-    void SetSpeed(f32 x);
-    void SetFrame(AnimationEvents& events, f32 frame);
     bbool IsAnyFinished() const;
-    void SetLooped(bbool x);
     void StartBlend(u32 frames);
     bbool IsBoneVisible(u32 i) const;
     Vec2 GetScale() const;
@@ -335,6 +337,8 @@ inline const AnimLightComponent_Template* AnimLightComponent::GetTemplate() cons
 {
     return static_cast<const AnimLightComponent_Template*>(m_template);
 }
+
+inline const StringId& AnimLightComponent::GetDefaultAnimation() const { return GetTemplate()->m_defaultAnimation; }
 
 inline bbool AnimLightComponent::NeedsBones() const { return m_forceBones || GetTemplate()->m_forceBones; }
 

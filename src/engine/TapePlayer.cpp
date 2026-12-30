@@ -739,14 +739,14 @@ void TapePlayer::ClearActors()
     }
 }
 
-void TapePlayer::Notify(bbool unk, u32 a, u32 b)
+void TapePlayer::Notify(bbool isStart, Clip* clip, Actor* actor)
 {
     for (u32 i = 0; i < m_listeners.size(); ++i)
     {
-        if (unk)
-            m_listeners[i]->OnUnk14(this, a, b);
+        if (isStart)
+            m_listeners[i]->OnClipStart(this, clip, actor);
         else
-            m_listeners[i]->OnUnk18(this, a, b);
+            m_listeners[i]->OnClipStop(this, clip, actor);
     }
 }
 

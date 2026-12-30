@@ -14,6 +14,8 @@ static inline Actor* GetActor(const ObjectReference& x)
 
 ClipPlayerWithActor::ClipPlayerWithActor(Clip* clip) : ClipPlayer(clip) {}
 
+ClipPlayerWithActor::~ClipPlayerWithActor() {}
+
 const Vector<Actor*>& ClipPlayerWithActor::GetActors()
 {
     s_actors.clear();
@@ -77,15 +79,6 @@ void ClipPlayerWithActor::Clear()
 {
     ClipPlayer::Clear();
     m_actors.clear();
-}
-
-u32 ClipPlayerWithActor::GetClassId() const { return c_id; }
-
-bbool ClipPlayerWithActor::IsClass(u32 id) const
-{
-    if (id == c_id)
-        return 1;
-    return ClipPlayer::IsClass(id);
 }
 
 }  // namespace engine

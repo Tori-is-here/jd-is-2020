@@ -32,6 +32,9 @@ public:
     virtual void Draw(void* views);
     virtual void Load(u32 mode);
 
+    const Color& GetClearColor() const { return m_clearColor; }
+    void SetClearColor(const Color& x) { m_clearColor = x; }
+
 private:
     void UpdateBounds();
 

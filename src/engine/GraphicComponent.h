@@ -42,6 +42,11 @@ public:
 
     f32 GetAlpha() const { return m_alpha * m_parameters.m_color.GetAlpha(); }
     const Color& GetColor() const { return m_parameters.m_color; }
+    void SetColor(const Color& x)
+    {
+        m_parameters.m_color = x;
+        m_alphaChanged = 1;
+    }
     bbool HasAlphaChanged() const { return m_alphaChanged; }
     void ClearAlphaChanged() { m_alphaChanged = 0; }
     void SetAlpha(f32 x)

@@ -31,6 +31,9 @@ private:
 
 class Brick;
 
+// The time of a tape has 24 steps for each beat
+const f32 c_ticksPerBeat = 24.0f;
+
 // A beat of a tape, which has the clips that are played one after another
 class TapeBeat {
 public:

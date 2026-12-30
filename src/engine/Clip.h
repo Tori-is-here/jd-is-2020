@@ -86,12 +86,18 @@ class ClipPlayerWithActor : public ClipPlayer {
 public:
     static const u32 c_id = 0x3C33C23F;
 
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return ClipPlayer::IsClass(id);
+    }
+
     ClipPlayerWithActor() {}
     ClipPlayerWithActor(Clip* clip);
-    virtual ~ClipPlayerWithActor() {}
+    virtual __declspec(weak) ~ClipPlayerWithActor();
 
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetClassId() const;
     virtual void Clear();
 
     void ClearActors() { m_actors.clear(); }
@@ -116,20 +122,31 @@ public:
     static const char* GetTypeName() { return GetName(); }
     static const char* GetName() NEVER_INLINE;
 
-    virtual bbool IsEnabled() const;
-    virtual void Unk20();
-    virtual ClipPlayer* CreatePlayer();
-    virtual void DestroyPlayer(ClipPlayer* player);
-    virtual u32 GetPlayerId() const;
-    virtual s32 GetLength() const;
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const { return id == c_id; }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const { return new (MemoryId_Serializer) Clip; }
+
+    Clip();
+    virtual __declspec(weak) ~Clip();
+
+    virtual bbool IsEnabled() const { return 1; }
+    virtual bbool Unk20() { return 0; }
+    virtual ClipPlayer* CreatePlayer() { return NULL; }
+    virtual void DestroyPlayer(ClipPlayer* player) {}
+    virtual u32 GetPlayerId() const { return 0; }
+    virtual s32 GetLength() const { return m_length; }
     // Whether the tape is at least as long as this
-    virtual bbool IsCounted() const;
+    virtual bbool IsCounted() const { return 1; }
     virtual u32 GetTrackClassId() const { return GetClassId(); }
     // How much earlier than the start, as a negative number, and how much later
     // than the end it has to be played
-    virtual s32 GetLead() const;
-    virtual s32 GetTail() const;
+    virtual s32 GetLead() const { return 0; }
+    virtual s32 GetTail() const { return 0; }
 
+    void SerializeMembers(Serializer& serializer, u32 flags);
+    Beat GetLengthInBeats() const;
+    Beat GetStartBeat() const;
     // Does nothing in this version
     void OnTape() NEVER_INLINE;
     s32 GetStart() const { return m_start; }
@@ -148,6 +165,21 @@ inline void Clip::OnTape() {}
 class ClipWithActor : public Clip {
 public:
     static const u32 c_id = 0x3C109478;
+
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return Clip::IsClass(id);
+    }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const { return NewObject<ClipWithActor>(); }
+
+    ClipWithActor() {}
+    virtual ~ClipWithActor() {}
+
+    void SerializeMembers(Serializer& serializer, u32 flags);
 
     // Indices of the actors' paths, which the tape has
     const Vector<u32>& GetActors() const { return m_actors; }
