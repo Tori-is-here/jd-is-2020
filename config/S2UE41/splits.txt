@@ -2099,6 +2099,13 @@ engine/MaterialGraphicComponent.cpp:
 	.sbss       start:0x8072CE00 end:0x8072CE08
 	.sdata2     start:0x8072E2F0 end:0x8072E320
 
+engine/Mesh3DComponent.cpp:
+	.text       start:0x8019786C end:0x801B0270
+	.rodata     start:0x806AA080 end:0x806AA0B8
+	.data       start:0x806FD738 end:0x806FD8F0
+	.sdata      start:0x8072B0C8 end:0x8072B0D0
+	.sdata2     start:0x8072E320 end:0x8072E358
+
 engine/MusicControllerComponent.cpp:
 	.text       start:0x801B57CC end:0x801B5E04
 	.data       start:0x806FDA18 end:0x806FDAB0

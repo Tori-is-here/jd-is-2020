@@ -2,6 +2,7 @@
 #define ENGINE_GAME_EVENT_H
 
 #include "Color.h"
+#include "Matrix44.h"
 #include "ObjectFactory.h"
 #include "StringId.h"
 #include "Vec.h"
@@ -228,6 +229,25 @@ private:
     f32 m_angle;
     Vec2 m_scale;
     StringId m_name;  // of a part of the object
+};
+
+// Asks how an object is turned, or turns it
+class EventUnk0A63C099 : public GameEvent {
+public:
+    static const u32 c_id = 0x0A63C099;
+
+    bbool IsQuestion() const { return m_isQuestion; }
+    const Matrix44& GetMatrix() const { return m_matrix; }
+    void SetMatrix(const Matrix44& x)
+    {
+        m_matrix = x;
+        m_answered = 1;
+    }
+
+private:
+    bbool m_isQuestion;
+    bbool m_answered;
+    Matrix44 m_matrix;
 };
 
 // Changes the color or the alpha value of an object

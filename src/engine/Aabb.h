@@ -53,6 +53,12 @@ public:
     f32 GetHeight() const { return m_max.m_y - m_min.m_y; }
     bbool IsValid() const { return m_min.m_x <= m_max.m_x && m_min.m_y <= m_max.m_y; }
     bbool IsEmpty() const { return m_min == Vec2::c_zero && m_max == Vec2::c_zero; }
+    // The same as IsEmpty, but compiled in another way
+    bbool IsZero() const
+    {
+        return m_min.m_x == Vec2::c_zero.m_x && m_min.m_y == Vec2::c_zero.m_y && m_max.m_x == Vec2::c_zero.m_x
+            && m_max.m_y == Vec2::c_zero.m_y;
+    }
     // Makes it smaller than anything that is added to it
     void SetEmpty()
     {
@@ -180,6 +186,7 @@ private:
 class Box {
 public:
     Box() : m_min(Vec3()), m_max(Vec3()) {}
+    Box(const Vec3& min, const Vec3& max) : m_min(min), m_max(max) {}
     Box(const Aabb& x, f32 depth) : m_min(x.GetMin().m_x, x.GetMin().m_y, depth), m_max(x.GetMax().m_x, x.GetMax().m_y, depth) {}
 
     const Vec3& GetMin() const { return m_min; }

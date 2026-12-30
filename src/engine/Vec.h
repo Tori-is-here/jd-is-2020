@@ -18,6 +18,10 @@ struct Vec2 {
     static const Vec2 c_infinity;
 
     Vec2() {}
+    f32& GetX() { return m_x; }
+    f32& GetY() { return m_y; }
+    const f32& GetX() const { return m_x; }
+    const f32& GetY() const { return m_y; }
     Vec2(f32 x, f32 y) : m_x(x), m_y(y) {}
     Vec2(const Vec2& x)
     {
@@ -359,6 +363,12 @@ struct Vec3 {
     Vec3(const Vec2& xy, f32 z) : m_x(xy.m_x), m_y(xy.m_y), m_z(z) {}
     Vec3(const Vec3& x) { *this = x; }
 
+    f32& GetX() { return m_x; }
+    f32& GetY() { return m_y; }
+    f32& GetZ() { return m_z; }
+    const f32& GetX() const { return m_x; }
+    const f32& GetY() const { return m_y; }
+    const f32& GetZ() const { return m_z; }
     void Set(f32 x, f32 y, f32 z)
     {
         m_x = x;

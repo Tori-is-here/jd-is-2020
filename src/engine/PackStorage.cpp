@@ -275,8 +275,8 @@ bbool PackStorage::CloseFile(PackedFile* file)
     bbool result = file != NULL;
     if (result && file->IsOpen())
     {
-        file->m_isOpen = 0;
         file->m_capacity = ((file->m_size + 31) & ~31) / 16;
+        file->m_isOpen = 0;
         result = WriteHeader();
     }
     return result;

@@ -18,16 +18,15 @@ class PrimitiveParameters {
 public:
     static const char* GetTypeName();
 
-    PrimitiveParameters() : m_color(Color::White()), m_unk10(0), m_unk14(Vec2::c_zero), m_unk1C(Vec2::c_zero) {}
+    PrimitiveParameters() : m_color(Color::White()), m_unk10(0), m_area() {}
 
-    PrimitiveParameters(const Color& color, u32 unk, const Aabb& area) : m_color(color), m_unk10(unk), m_unk14(area.GetMin()), m_unk1C(area.GetMax()) {}
+    PrimitiveParameters(const Color& color, u32 unk, const Aabb& area) : m_color(color), m_unk10(unk), m_area(area) {}
 
     void Serialize(Serializer& serializer, u32 flags);
 
     Color m_color;
     u32 m_unk10;
-    Vec2 m_unk14;
-    Vec2 m_unk1C;
+    Aabb m_area;
 };
 
 class Primitive {
@@ -53,8 +52,7 @@ public:
     void SetColor(const Color& x) { m_parameters.m_color = x; }
     void SetArea(const Aabb& x)
     {
-        m_parameters.m_unk14 = x.GetMin();
-        m_parameters.m_unk1C = x.GetMax();
+        m_parameters.m_area = x;
     }
     void SetBlendMode(u32 x);
     void ClearFlag(u32 x) { m_flags &= ~x; }
@@ -144,6 +142,7 @@ public:
     };
 
     Mesh();
+    Mesh(const Mesh& x);
     virtual ~Mesh();
 
     u32 CreateBuffers(const MeshKey& key, const VertexFormat& vertices, const IndexFormat& indices);
@@ -156,6 +155,7 @@ public:
     u16 AddPart(const Material& material);
     void LockVertices(void*& data);
     void UnlockVertices();
+    bbool IsReady() const;
 
     u32 GetPartCount() const { return m_parts.GetSize(); }
     MeshPart& GetPart(u32 i) { return m_parts[i]; }
@@ -166,7 +166,7 @@ public:
         m_parts.Clear();
         m_materials.Clear();
     }
-    void SetTransform(Matrix44 x) { m_transform = x; }
+    void SetTransform(const Matrix44& x) { m_transform = x; }
 
 private:
     ShortVector<MeshPart> m_parts;

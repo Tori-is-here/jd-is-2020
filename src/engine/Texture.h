@@ -2,6 +2,7 @@
 #define ENGINE_TEXTURE_H
 
 #include "Map.h"
+#include "Path.h"
 #include "Vec.h"
 
 namespace engine {
@@ -72,16 +73,20 @@ public:
     TextureAtlas* GetAtlas() const { return m_atlas; }
     // For the other types of resources
     void* GetData() const { return m_data; }
+    void* GetModelData() const { return m_modelData; }
+    const Path& GetPath() const { return m_path; }
     bbool IsLoaded() const { return m_isLoaded; }
 
     void SetUnk5C(bbool x) { m_unk5C = x; }
 
 private:
-    u8 m_unk0[0x48];
+    u32 m_unk0;
+    Path m_path;
+    u8 m_unk1C[0x2C];
     bbool m_isLoaded;
     u8 m_unk4C[8];
     void* m_data;
-    u8 m_unk58[4];
+    void* m_modelData;  // or of a skeleton, or of an animation
     bbool m_unk5C;  // of a sound
     u8 m_unk60[0x60];
     TextureAtlas* m_atlas;

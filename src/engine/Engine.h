@@ -822,7 +822,10 @@ public:
     ObjectFactory m_treeFactory;
     u8 m_unkC4[0x150 - 0x90 - sizeof(ObjectFactory)];
     ObjectFactory m_componentTemplateFactory;
-    u8 m_unk154[0x3F0 - sizeof(ObjectFactory)];
+    u8 m_unk154[0xF0 - sizeof(ObjectFactory)];
+    ObjectFactory m_tree3DTemplateFactory;
+    ObjectFactory m_tree3DFactory;
+    u8 m_unk2A4[0x2D0 - sizeof(ObjectFactory)];
     ObjectFactory m_factory;
 };
 

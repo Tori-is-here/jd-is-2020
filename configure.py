@@ -1130,6 +1130,7 @@ config.libs = [
             Object(NonMatching, "engine/LinkComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/MaskResolverComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/MaterialGraphicComponent.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/Mesh3DComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/AfterFxComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/Aabb.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/Color.cpp", cflags=cflags_engine_core),

@@ -12,6 +12,8 @@ struct Vec4 {
     static const Vec4 c_zAxis;
     static const Vec4 c_wAxis;
 
+    const f32& GetX() const { return m_x; }
+    const f32& GetY() const { return m_y; }
     f32& operator[](u32 i) { return *reinterpret_cast<f32*>(reinterpret_cast<u8*>(this) + i * sizeof(f32)); }
 
     union {
@@ -22,14 +24,19 @@ struct Vec4 {
     };
 };
 
+// Vec4 itself has no constructors, so that it is copied like plain data
+struct NewVec4 : public Vec4 {
+    NewVec4(f32 x, f32 y, f32 z, f32 w)
+    {
+        m_x = x;
+        m_y = y;
+        m_z = z;
+        m_w = w;
+    }
+};
 inline Vec4 MakeVec4(f32 x, f32 y, f32 z, f32 w)
 {
-    Vec4 result;
-    result.m_x = x;
-    result.m_y = y;
-    result.m_z = z;
-    result.m_w = w;
-    return result;
+    return NewVec4(x, y, z, w);
 }
 
 inline Vec4 operator-(const Vec4& x)
@@ -44,21 +51,11 @@ inline Vec4 operator-(const Vec4& x)
 
 inline Vec4 Splat(f32 x)
 {
-    Vec4 result;
-    result.m_x = x;
-    result.m_y = x;
-    result.m_z = x;
-    result.m_w = x;
-    return result;
+    return NewVec4(x, x, x, x);
 }
 inline Vec4 operator*(const Vec4& a, const Vec4& b)
 {
-    Vec4 result;
-    result.m_x = a.m_x * b.m_x;
-    result.m_y = a.m_y * b.m_y;
-    result.m_z = a.m_z * b.m_z;
-    result.m_w = a.m_w * b.m_w;
-    return result;
+    return NewVec4(a.GetX() * b.GetX(), a.GetY() * b.GetY(), a.m_z * b.m_z, a.m_w * b.m_w);
 }
 inline Vec4 operator*(const Vec4& a, f32 b) { return a * Splat(b); }
 
@@ -124,6 +121,39 @@ struct Matrix44 {
         m_rows[1] = MakeVec4(-sin, cos, 0.0f, 0.0f);
         m_rows[2] = Vec4::c_zAxis;
         m_rows[3] = Vec4::c_wAxis;
+    }
+    // These change the other rows only
+    void Scale(const Vec3& x)
+    {
+        m_rows[0] = m_rows[0] * Splat(x.m_x);
+        m_rows[1] = m_rows[1] * Splat(x.m_y);
+        m_rows[2] = m_rows[2] * Splat(x.m_z);
+    }
+    void SetPosition(const Vec3& x)
+    {
+        (*this)[3].m_x = x.m_x;
+        (*this)[3].m_y = x.m_y;
+        (*this)[3].m_z = x.m_z;
+        (*this)[3].m_w = 1.0f;
+    }
+    Matrix44& operator=(const Matrix44& x)
+    {
+        Vec4 x0 = x.m_rows[0];
+        Vec4 x1 = x.m_rows[1];
+        Vec4 x2 = x.m_rows[2];
+        Vec4 x3 = x.m_rows[3];
+        m_rows[0] = x0;
+        m_rows[1] = x1;
+        m_rows[2] = x2;
+        m_rows[3] = x3;
+        return *this;
+    }
+    void SetPosition(f32 x, f32 y, f32 z)
+    {
+        m_rows[3].m_x = x;
+        m_rows[3].m_y = y;
+        m_rows[3].m_z = z;
+        m_rows[3].m_w = 1.0f;
     }
     static Matrix44 MakeIdentity()
     {

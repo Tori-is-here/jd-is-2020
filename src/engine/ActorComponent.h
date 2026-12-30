@@ -55,6 +55,7 @@ public:
     virtual void Unk94(bbool& x) { x = 1; }
 
     void SetActor(Actor* x) { m_actor = x; }
+    Actor* GetActor() const { return m_actor; }
     void SetTemplate(const ActorComponentTemplate* x);
 
 protected:

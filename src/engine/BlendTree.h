@@ -336,6 +336,7 @@ public:
     u32 GetNodeCount() const { return m_nodes.size(); }
     bbool IsChanging() const { return m_transition != NULL; }
     bbool IsNodeFinished() const { return m_nodeResult.m_isFinished; }
+    u32 Unk68() const { return m_nodeResult.m_unk24; }
     // Over how many frames the picture should change, or -1
     u32 GetBlend() const { return m_blend; }
 
@@ -350,6 +351,47 @@ protected:
     void DestroyNodesInBlock(Vector<Node*>& nodes, Vector<Transition>& transitions);
     bbool AreValid(Vector<Node*>& nodes, Vector<Transition>& transitions);
     void SetTransition(const TransitionTemplate* x, Transition*& transition, Vector<Transition>& transitions, Node* node);
+    // Does nothing if the node is already the current one, except when it should start again
+    void ChangeNode(Node* node, const Vector<ActorInput>& inputs)
+    {
+        if (node != m_current)
+        {
+            if (node)
+            {
+                m_current = node;
+                if (m_current)
+                    m_current->Begin(inputs);
+                SetTransition(NULL, m_transition, m_transitions, m_current);
+                return;
+            }
+        }
+        RestartNode(inputs);
+    }
+    void RestartNode(const Vector<ActorInput>& inputs)
+    {
+        if (m_restart)
+        {
+            if (m_current)
+                m_current->Begin(inputs);
+        }
+    }
+    static void GetTransitionBlend(Transition*& transition, Transition*& old, u32& blend)
+    {
+        if (transition->GetBlend())
+        {
+            blend = transition->GetBlend();
+            return;
+        }
+        if (old)
+        {
+            if (transition->GetBlendBack())
+            {
+                blend = transition->GetBlendBack();
+                return;
+            }
+        }
+        blend = 0;
+    }
     // Finds the transition from the nodes that were used to the ones that are now
     void ChooseTransition(f32 time, const Vector<ActorInput>& inputs, const UsedNodes& old, const UsedNodes& now, Transition*& transition, u32& blend, Vector<Transition>& transitions, Transition* defaultTransition, Node* node);
     void UpdateBranch(f32 time, const Vector<ActorInput>& inputs, UsedNodes& used, Node* node, Vector<Transition>& transitions, Transition*& transition, Transition*& old, Transition* defaultTransition, u32& blend, T& result);
@@ -598,29 +640,15 @@ void BlendTree<T>::Update(f32 time, const Vector<ActorInput>& inputs)
     {
         Node* node = FindNode(m_name);
         m_name.Clear();
-        if (node != m_current && node)
-        {
-            m_current = node;
-            if (m_current)
-                m_current->Begin(inputs);
-            SetTransition(NULL, m_transition, m_transitions, m_current);
-        }
-        else if (m_restart)
-        {
-            if (m_current)
-                m_current->Begin(inputs);
-        }
+        ChangeNode(node, inputs);
     }
-    else if (m_restart)
-    {
-        if (m_current)
-            m_current->Begin(inputs);
-    }
+    else
+        RestartNode(inputs);
 
     if (m_current)
     {
-        m_blend = -1;
         m_restart = 0;
+        m_blend = -1;
         m_old = m_transition;
         m_oldUsed.clear();
         m_oldUsed.swap(m_used);
@@ -680,16 +708,11 @@ void BlendTree<T>::UpdateTransition(f32 time, const Vector<ActorInput>& inputs, 
     {
         if (old != transition)
         {
-            if (transition->GetBlend())
-                blend = transition->GetBlend();
-            else if (old ? transition->GetBlendBack() : 0)
-                blend = transition->GetBlendBack();
-            else
-                blend = 0;
+            GetTransitionBlend(transition, old, blend);
             if (transition->m_node)
                 transition->m_node->Begin(inputs);
             else
-                SetTransition(NULL, transition, transitions, NULL);
+                SetTransition(NULL, transition, transitions, node);
         }
         if (transition)
         {
