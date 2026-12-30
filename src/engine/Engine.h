@@ -14,6 +14,8 @@
 #include "Singleton.h"
 #include "SoundHandle.h"
 #include "SystemAdapter.h"
+// The order of these two is the order of their s_instance
+#include "InputEvents.h"
 #include "Tree.h"
 #include "Thread.h"
 #include "ThreadFactory.h"
@@ -52,15 +54,15 @@ class Object314;
 struct ResourceKey;
 class Object324;
 class Object328;
-class SceneManager;
+class InputEvents;
 class SoundComponent;
 struct SoundDescriptor_Template;
 class SoundManager;
 class Texture;
 class Music;
 
-inline SceneManager* GetScenes() ALWAYS_INLINE;
-inline SceneManager* GetScenes() { return Singleton<SceneManager>::s_instance; }
+inline InputEvents* GetInputEvents() ALWAYS_INLINE;
+inline InputEvents* GetInputEvents() { return Singleton<InputEvents>::s_instance; }
 inline Object328* GetUnk328() ALWAYS_INLINE;
 inline Object328* GetUnk328() { return Singleton<Object328>::s_instance; }
 inline Object324* GetUnk324() ALWAYS_INLINE;
@@ -591,13 +593,8 @@ public:
     ObjectFactory m_factory;
 };
 
-class GameManager {
+class GameManager : public InputListener {
 public:
-    virtual void Unk08() = 0;
-    virtual void Unk0C() = 0;
-    virtual void Unk10() = 0;
-    virtual void Unk14() = 0;
-    virtual void Unk18() = 0;
     virtual void Unk1C() = 0;
     virtual void Unk20() = 0;
     virtual void Unk24() = 0;
@@ -743,59 +740,6 @@ public:
     u8 m_unk4[0x3C];
     u32 m_unk40;
     bbool m_unk44;
-};
-
-class SceneManager {
-public:
-    virtual void Unk08() = 0;
-    virtual void Unk0C() = 0;
-    virtual void Unk10() = 0;
-    virtual void Unk14() = 0;
-    virtual void Unk18() = 0;
-    virtual void Unk1C() = 0;
-    virtual void Unk20() = 0;
-    virtual void Unk24() = 0;
-    virtual void Unk28() = 0;
-    virtual void Unk2C() = 0;
-    virtual void Unk30() = 0;
-    virtual void Unk34() = 0;
-    virtual void Unk38() = 0;
-    virtual void Unk3C() = 0;
-    virtual void Unk40() = 0;
-    virtual void Unk44() = 0;
-    virtual void Unk48() = 0;
-    virtual void Unk4C() = 0;
-    virtual void Unk50() = 0;
-    virtual void Unk54() = 0;
-    virtual void Unk58() = 0;
-    virtual void Unk5C() = 0;
-    virtual void Unk60() = 0;
-    virtual void Unk64() = 0;
-    virtual void Unk68() = 0;
-    virtual void Unk6C() = 0;
-    virtual void Unk70() = 0;
-    virtual void Unk74() = 0;
-    virtual void Unk78() = 0;
-    virtual void Unk7C() = 0;
-    virtual void Unk80() = 0;
-    virtual void Unk84() = 0;
-    virtual void Unk88() = 0;
-    virtual void Unk8C() = 0;
-    virtual void Unk90() = 0;
-    virtual void Unk94() = 0;
-    virtual void Unk98() = 0;
-    virtual void Unk9C() = 0;
-    virtual void UnkA0() = 0;
-    virtual void UnkA4() = 0;
-    virtual void UnkA8() = 0;
-    virtual void UnkAC() = 0;
-    virtual void UnkB0() = 0;
-    virtual void UnkB4() = 0;
-    virtual void UnkB8() = 0;
-    virtual void SetFrameTime(f32 time) = 0;
-
-    void SetGame(GameManager* game, bbool unk);
-    void Unk1E4808();
 };
 
 class Object870 {

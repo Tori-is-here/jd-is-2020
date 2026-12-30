@@ -1133,6 +1133,7 @@ config.libs = [
             Object(Matching, "engine/Vertex.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/GfxAdapter.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/RenderTarget.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/InputEvents.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/ShaderManager.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/VertexBuffer.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/ClearColorComponent.cpp", cflags=cflags_engine_core),

@@ -78,6 +78,32 @@ public:
             m_size = 0;
     }
 
+    void Insert(u32 i, const T& x)
+    {
+        u32 count = m_size - i;
+        if (m_size == m_capacity)
+        {
+            u32 capacity = 8;
+            if (m_capacity * 2 > 8)
+                capacity = m_capacity * 2;
+            Reserve(capacity);
+        }
+        ++m_size;
+        if (count)
+        {
+            T* p = &m_data[i];
+            memmove(p + 1, p, count * sizeof(T));
+        }
+        m_data[i] = x;
+    }
+
+    void RemoveFirst()
+    {
+        --m_size;
+        if (m_size)
+            memmove(&m_data[0], &m_data[1], m_size * sizeof(T));
+    }
+
     // The last element takes its place
     void RemoveAt(u32 i)
     {

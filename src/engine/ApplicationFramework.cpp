@@ -452,7 +452,7 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
     GetGfx()->SetBackground(Color::Black());
     if (!GetConfig()->m_capture.m_enabled)
         GetSystem()->Unk3C(GetConfig()->m_unkC, GetConfig()->m_unk10, GetConfig()->m_width, GetConfig()->m_height);
-    GetScenes()->SetGame(g_engine.m_game, 1);
+    GetInputEvents()->AddListener(g_engine.m_game, 1);
     if (GetConfig()->m_noDamage)
         g_engine.m_game->SetNoDamage(1);
     GetFileServer()->Unk64();
@@ -598,7 +598,7 @@ void ApplicationFramework::MainLoop()
             CaptureConfig& capture = GetConfig()->m_capture;
             if (capture.m_enabled)
                 time = capture.GetFrameTime();
-            GetScenes()->SetFrameTime(time);
+            GetInputEvents()->SetFrameTime(time);
             g_engine.m_frameTime = time;
             g_engine.m_time += time;
             if (g_engine.m_game->IsPaused())
@@ -656,8 +656,8 @@ void ApplicationFramework::MainLoop()
             if (g_engine.m_unkE8)
                 g_engine.m_unkE8->Update(time);
             GetGfx()->Unk294();
-            if (GetScenes())
-                GetScenes()->Unk1E4808();
+            if (GetInputEvents())
+                GetInputEvents()->SendEvents();
         }
         finished = IsFinished();
         if (!finished && !active)
