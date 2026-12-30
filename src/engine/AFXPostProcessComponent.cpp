@@ -139,7 +139,6 @@ void AFXPostProcessComponent_Template::Serialize(Serializer& serializer, u32 fla
 
 void AFXPostProcessComponent_Template::SerializeMembers(Serializer& serializer, u32 flags)
 {
-    ActorComponentTemplate::SerializeMembers(serializer, flags);
     SerializeMember(serializer, m_factor, flags);
     SerializeMember(serializer, m_alpha, flags);
     serializer.SerializePath(NULL, m_texturePath);

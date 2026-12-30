@@ -2,6 +2,7 @@
 #define ENGINE_COLOR_H
 
 #include "Archive.h"
+#include "FloatMath.h"
 
 namespace engine {
 
@@ -78,6 +79,21 @@ inline Color Mix(const Color& a, const Color& b, f32 position)
 // A color in one number. The alpha value is in the lowest byte
 class ColorInteger {
 public:
+    ColorInteger() {}
+    explicit ColorInteger(const Color& x)
+    {
+        f32 r = 256.0f * x.m_r, a = 256.0f * x.m_a, g = 256.0f * x.m_g, b = 256.0f * x.m_b;
+        b = Max(b, 0.0f);
+        g = Max(g, 0.0f);
+        r = Max(r, 0.0f);
+        a = Max(a, 0.0f);
+        b = Min(255.0f, b);
+        g = Min(255.0f, g);
+        r = Min(255.0f, r);
+        a = Min(255.0f, a);
+        m_value = (s32(a) & 0xFF) | (s32(r) & 0xFF) << 24 | (s32(g) & 0xFF) << 16 | (s32(b) & 0xFF) << 8;
+    }
+
     // The alpha value is in the highest byte of the archive's number
     void Serialize(Archive& archive);
 

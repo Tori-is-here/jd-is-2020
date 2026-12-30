@@ -82,6 +82,7 @@ public:
 
     virtual bbool IsClass(u32 id) const { return IsClassId(id); }
     virtual u32 GetClassId() const { return c_id; }
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
     virtual ActorComponent* CreateComponent() const = 0;
     virtual u32 GetComponentId() const = 0;
     virtual bbool Load(bbool unk);
@@ -131,7 +132,7 @@ struct Bone {
 };
 
 // Shows an animation
-class AnimComponent : public ActorComponent {
+class AnimLightComponent : public ActorComponent {
 public:
     static const u32 c_id = 0xA6E4EFBA;
 
@@ -161,27 +162,6 @@ private:
     u32 m_unk244_11 : 1;
     u32 m_unk244_12 : 1;
     u32 m_unk244_13 : 19;
-};
-
-// Shows a picture
-class GraphicComponent : public ActorComponent {
-public:
-    static const u32 c_id = 0x804757FE;
-
-    f32 GetAlpha() const { return m_alpha * m_color.GetAlpha(); }
-    const Color& GetColor() const { return m_color; }
-    bbool HasMoved() const { return m_moved; }
-    void ClearMoved() { m_moved = 0; }
-
-private:
-    u8 m_unk10[8];
-    f32 m_alpha;
-    u8 m_unk1C[0x10];
-    u32 m_unk2C_0 : 5;
-    u32 m_moved : 1;
-    u32 m_unk2C_6 : 26;
-    u8 m_unk30[0xC];
-    Color m_color;
 };
 
 class PhysComponent : public ActorComponent {

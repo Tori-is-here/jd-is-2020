@@ -21,4 +21,6 @@ ActorComponent::~ActorComponent() {}
 
 void ActorComponent::SerializeMembers(Serializer& serializer, u32 flags) {}
 
+void ActorComponentTemplate::SerializeMembers(Serializer& serializer, u32 flags) {}
+
 }  // namespace engine

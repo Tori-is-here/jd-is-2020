@@ -243,7 +243,6 @@ void AfterFxComponentTemplate::Serialize(Serializer& serializer, u32 flags)
 
 void AfterFxComponentTemplate::SerializeMembers(Serializer& serializer, u32 flags)
 {
-    ActorComponentTemplate::SerializeMembers(serializer, flags);
     SerializeNumbers(serializer, m_floats);
     SerializeNumbers(serializer, m_ints);
     SerializeVector(serializer, m_inputs, flags);

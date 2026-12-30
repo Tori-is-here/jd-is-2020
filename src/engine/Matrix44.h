@@ -58,6 +58,12 @@ struct Matrix44 {
         m_rows[3].m_z = 0.0f;
         m_rows[3].m_w = 1.0f;
     }
+    static Matrix44 MakeIdentity()
+    {
+        Matrix44 result;
+        result.SetIdentity();
+        return result;
+    }
     void Serialize(Archive& archive);
 
     Vec4& operator[](u32 i) { return *reinterpret_cast<Vec4*>(reinterpret_cast<u8*>(this) + i * sizeof(Vec4)); }

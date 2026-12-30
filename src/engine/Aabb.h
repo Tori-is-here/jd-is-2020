@@ -26,6 +26,8 @@ public:
         m_max = Vec2(engine::Add(Select(difference, y, x), move));
     }
 
+    const Vec2& GetMin() const { return m_min; }
+    const Vec2& GetMax() const { return m_max; }
     void Scale(const Vec2& x)
     {
         m_min = m_min * x;
@@ -47,10 +49,11 @@ public:
     }
     void Add(const Aabb& x)
     {
-        m_min = GetMin(m_min, x.m_min);
-        m_max = GetMax(m_max, x.m_max);
+        m_min = engine::GetMin(m_min, x.m_min);
+        m_max = engine::GetMax(m_max, x.m_max);
     }
 
+    static const char* GetTypeName();
     void Serialize(Serializer& serializer, u32 flags);
     void SerializeMembers(Serializer& serializer, u32 flags);
 
@@ -67,6 +70,9 @@ private:
 class Box {
 public:
     Box() : m_min(Vec3()), m_max(Vec3()) {}
+
+    const Vec3& GetMin() const { return m_min; }
+    const Vec3& GetMax() const { return m_max; }
 
     void Add(const Box& x)
     {

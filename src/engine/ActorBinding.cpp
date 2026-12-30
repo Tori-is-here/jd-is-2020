@@ -1,6 +1,7 @@
 #include "ActorBinding.h"
 
 #include "Actor.h"
+#include "GraphicComponent.h"
 #include "Engine.h"
 #include "Serializer.h"
 #include "Transform2.h"
@@ -132,7 +133,7 @@ void ActorChildren::Add(Actor* child, bbool unk)
         PlaceChild(child);
         if (binding->GetType() == ActorBinding::Type_Bone && binding->GetTypeValue() != 0xFFFFFFFF)
         {
-            AnimComponent* component = m_owner->GetComponent<AnimComponent>();
+            AnimLightComponent* component = m_owner->GetComponent<AnimLightComponent>();
             if (component)
                 component->SetHasBoundActors();
         }
@@ -245,7 +246,7 @@ f32 ActorBinding::GetParentAlpha() const
     Actor* parent = static_cast<Actor*>(object);
     if (parent)
     {
-        AnimComponent* anim = parent->GetComponent<AnimComponent>();
+        AnimLightComponent* anim = parent->GetComponent<AnimLightComponent>();
         switch (m_type)
         {
             case Type_Actor:
@@ -282,7 +283,7 @@ inline const Color& ActorBinding::GetParentColor() const
     Actor* parent = static_cast<Actor*>(HandleTable::Get(m_parent.GetHandle()));
     if (parent)
     {
-        AnimComponent* anim = parent->GetComponent<AnimComponent>();
+        AnimLightComponent* anim = parent->GetComponent<AnimLightComponent>();
         if (m_type == Type_Actor || m_type == Type_Point)
         {
             if (anim)
@@ -314,7 +315,7 @@ void ActorChildren::UpdateChild(Actor* child, ActorBinding* binding, bbool recur
         }
         if (binding->UsesParentColor() || binding->UsesParentAlpha())
         {
-            EventParentColor event;
+            EventShow event;
             if (binding->UsesParentColor())
                 event.SetColor(binding->GetParentColor());
             if (binding->UsesParentAlpha())
@@ -386,7 +387,7 @@ bbool ActorChildren::GetBasePlace(const ActorBinding* binding, Vec3& position, f
             return 1;
         case ActorBinding::Type_Bone:
         {
-            AnimComponent* component = m_owner->GetComponent<AnimComponent>();
+            AnimLightComponent* component = m_owner->GetComponent<AnimLightComponent>();
             if (component && component->IsReady() && component->IsPlaying())
             {
                 u32 i = component->FindBone(binding->GetTypeValue());
@@ -448,7 +449,7 @@ bbool ActorChildren::GetScenePlace(const ActorBinding* binding, const Vec3& posi
         }
         case ActorBinding::Type_Bone:
         {
-            AnimComponent* component = m_owner->GetComponent<AnimComponent>();
+            AnimLightComponent* component = m_owner->GetComponent<AnimLightComponent>();
             if (component && component->IsReady() && component->IsPlaying())
             {
                 u32 i = component->FindBone(binding->GetTypeValue());
@@ -543,7 +544,7 @@ static bbool GetInitialBase(Actor* owner, const ActorBinding* binding, Transform
         case ActorBinding::Type_Bone:
         {
             scale = owner->GetScale();
-            AnimComponent* component = owner->GetComponent<AnimComponent>();
+            AnimLightComponent* component = owner->GetComponent<AnimLightComponent>();
             if (component && component->IsReady() && component->IsPlaying())
             {
                 u32 i = component->FindBone(binding->GetTypeValue());
@@ -643,9 +644,9 @@ bbool ActorChildren::HasOwnerMoved()
     if (owner->HaveBoundsChanged())
         return 1;
     GraphicComponent* component = owner->GetComponent<GraphicComponent>();
-    if (component && component->HasMoved())
+    if (component && component->HasAlphaChanged())
     {
-        component->ClearMoved();
+        component->ClearAlphaChanged();
         return 1;
     }
     return 0;

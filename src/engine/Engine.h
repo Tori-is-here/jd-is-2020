@@ -229,6 +229,7 @@ public:
     static Vector<View*> s_views[2];
 };
 
+class Mesh;
 class ObjectReference;
 class PostProcessParameters;
 class World;
@@ -238,8 +239,21 @@ public:
     void* GetActive();
     // Changes the picture in the views after what is at the depth
     void AddPostProcess(void* views, PostProcessParameters* parameters, f32 depth, const ObjectReference& object, World* world);
+    void AddMesh(void* views, Mesh* mesh, f32 depth, const ObjectReference& object, World* world);
     void Shutdown();
 
+    u32 m_unk0;
+};
+
+class VertexBuffer;
+
+// Gives access to the memory of the buffers
+class VertexBufferManager {
+public:
+    void Lock(VertexBuffer* buffer, void*& data);
+    void Unlock(VertexBuffer* buffer);
+
+private:
     u32 m_unk0;
 };
 
@@ -430,7 +444,9 @@ public:
         u8 m_unk0[0x148];
     } m_unk31C;
     bbool m_unk464;
-    u8 m_unk468[0x120];
+    u8 m_unk468[0x38];
+    VertexBufferManager m_buffers;
+    u8 m_unk4A4[0xE4];
     u32 m_width;
     u32 m_height;
     u8 m_unk590[8];

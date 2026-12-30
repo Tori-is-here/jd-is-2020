@@ -97,6 +97,7 @@ public:
     f32 GetAngle() const { return m_angle; }
     const Vec2& GetScale() const { return m_scale; }
     bbool IsFlipped() const { return m_flip; }
+    void Disable() { m_enabled = 0; }
     bbool IsActive() const { return m_active; }
     bbool HaveBoundsChanged() const { return m_boundsChanged; }
     const String8& GetName() const { return m_name; }

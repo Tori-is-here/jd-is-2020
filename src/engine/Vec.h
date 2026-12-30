@@ -19,14 +19,27 @@ struct Vec2 {
 
     Vec2() {}
     Vec2(f32 x, f32 y) : m_x(x), m_y(y) {}
-    Vec2(const Vec2& x) { Store(x.Load()); }
+    Vec2(const Vec2& x)
+    {
+        register const Vec2* from = &x;
+        register Vec2* to = this;
+        register FloatPair value;
+        asm
+        {
+            psq_l value, 0(from), 0, 0
+            psq_st value, 0(to), 0, 0
+        }
+    }
     Vec2(FloatPair x) { Store(x); }
 
     Vec2& operator=(const Vec2& x)
     {
-        Store(x.Load());
+        FloatPair value = x.Load();
+        Store(value);
         return *this;
     }
+
+    bbool operator==(const Vec2& x) const { return m_x == x.m_x && m_y == x.m_y; }
 
     FloatPair Load() const
     {
@@ -95,7 +108,11 @@ inline FloatPair Swap(register FloatPair x)
     return result;
 }
 
-inline Vec2 operator+(const Vec2& a, const Vec2& b) { return Add(a.Load(), b.Load()); }
+inline Vec2 operator+(const Vec2& a, const Vec2& b)
+{
+    FloatPair y = b.Load();
+    return Add(a.Load(), y);
+}
 inline Vec2 operator-(const Vec2& a, const Vec2& b) { return Subtract(a.Load(), b.Load()); }
 inline Vec2 operator*(const Vec2& a, f32 b) { return Multiply(a.Load(), b); }
 inline Vec2 operator*(f32 a, const Vec2& b) { return Multiply(b.Load(), a); }
@@ -236,6 +253,7 @@ struct Vec3 {
 
     Vec3() {}
     Vec3(f32 x, f32 y, f32 z) : m_x(x), m_y(y), m_z(z) {}
+    Vec3(const Vec2& xy, f32 z) : m_x(xy.m_x), m_y(xy.m_y), m_z(z) {}
     Vec3(const Vec3& x) { *this = x; }
 
     void Copy(const Vec3& x) { Assign(x); }
@@ -255,6 +273,13 @@ struct Vec3 {
         m_x += x.m_x;
         m_y += x.m_y;
         m_z += x.m_z;
+        return *this;
+    }
+    Vec3& operator*=(f32 x)
+    {
+        m_x *= x;
+        m_y *= x;
+        m_z *= x;
         return *this;
     }
     Vec3 operator+(const Vec3& x) const { return Vec3(m_x + x.m_x, m_y + x.m_y, m_z + x.m_z); }
@@ -288,6 +313,13 @@ struct Vec3 {
         }
     }
 
+    Vec3 GetNormalized() const
+    {
+        Vec3 result(*this);
+        result.Normalize();
+        return result;
+    }
+
     void Serialize(Archive& archive)
     {
         archive.Serialize(m_x);
@@ -298,6 +330,7 @@ struct Vec3 {
     f32 m_x, m_y, m_z;
 };
 
+inline Vec3 operator*(const Vec3& a, f32 b) { return Vec3(a.m_x * b, a.m_y * b, a.m_z * b); }
 inline Vec3 operator*(f32 a, const Vec3& b) { return Vec3(a * b.m_x, a * b.m_y, a * b.m_z); }
 inline f32 Dot(const Vec3& a, const Vec3& b) { return a.m_x * b.m_x + a.m_y * b.m_y + a.m_z * b.m_z; }
 

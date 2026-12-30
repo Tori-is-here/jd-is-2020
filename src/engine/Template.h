@@ -85,6 +85,7 @@ public:
     virtual bbool Load(bbool unk);
     virtual void Unload(bbool unk);
 
+    void* GetUnk2C() const { return m_unk2C; }
     TextureReference LoadTexture(u32 unk, const Path& path);
     void UnloadTexture(const TextureReference& x);
 

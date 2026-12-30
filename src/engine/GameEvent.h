@@ -90,6 +90,11 @@ private:
     bbool m_reset;
 };
 
+class EventReset : public GameEvent {
+public:
+    static const u32 c_id = 0x980EC475;
+};
+
 // Starts or stops something
 class EventTrigger : public GameEvent {
 public:
@@ -173,13 +178,13 @@ private:
     Vec2 m_scale;
 };
 
-// Tells an actor the color or the alpha value of the one that it follows
-class EventParentColor : public GameEvent {
+// Changes the color or the alpha value of an object
+class EventShow : public GameEvent {
 public:
     static const u32 c_id = 0x06A5D850;
 
-    EventParentColor()
-        : m_alpha(1.0f), m_unk14(0.0f), m_hasColor(0), m_hasAlpha(0), m_color(Color::White()), m_unk30(0), m_unk34(0)
+    EventShow()
+        : m_alpha(1.0f), m_duration(0.0f), m_hasColor(0), m_hasAlpha(0), m_color(Color::White()), m_removeAfter(0), m_disableAfter(0)
     {
     }
 
@@ -189,6 +194,11 @@ public:
     virtual void* Create() const;
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
 
+    f32 GetAlpha() const { return m_alpha; }
+    f32 GetDuration() const { return m_duration; }
+    bbool HasAlpha() const { return m_hasAlpha; }
+    bbool IsRemovedAfter() const { return m_removeAfter; }
+    bbool IsDisabledAfter() const { return m_disableAfter; }
     void SetColor(const Color& x)
     {
         m_hasColor = 1;
@@ -202,12 +212,12 @@ public:
 
 private:
     f32 m_alpha;
-    f32 m_unk14;
+    f32 m_duration;
     bbool m_hasColor;
     bbool m_hasAlpha;
     Color m_color;
-    u32 m_unk30;
-    u32 m_unk34;
+    bbool m_removeAfter;
+    bbool m_disableAfter;
 };
 
 }  // namespace engine
