@@ -80,7 +80,7 @@ void VideoClipDirector::GetError(DecoderHandle handle, DecoderError& error) cons
     if (std::find_if(m_clips.begin(), m_clips.end(), IsVideoClip(handle)) != m_clips.end())
         GetVideoClip(handle)->GetError(error);
     else
-        error = DecoderError(1);
+        error = DecoderError(DecoderError::Code_NoClip);
 }
 
 

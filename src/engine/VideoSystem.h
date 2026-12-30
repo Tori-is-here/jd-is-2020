@@ -57,6 +57,8 @@ public:
 
 void SetDefaults(videodecoder::FacadeParams& params);
 void SetDefaults(videodecoder::DecoderConfig& config);
+u32 GetDefaultBufferSize();
+u32 GetDefaultReadSize();
 
 }  // namespace engine
 

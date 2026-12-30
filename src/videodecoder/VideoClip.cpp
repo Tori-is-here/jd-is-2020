@@ -70,7 +70,7 @@ void VideoClip::GetError(DecoderError& error)
     if (m_stream)
         m_stream->GetError(error);
     if (error.m_code == 0 && m_decoder->GetError() == 1)
-        error = DecoderError(2);
+        error = DecoderError(DecoderError::Code_NoStream);
 }
 
 inline bool StartsAtOnce(unsigned int flags) { return !(flags & VideoClipFlag_StartLater); }

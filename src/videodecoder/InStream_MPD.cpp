@@ -34,7 +34,7 @@ static void DeleteRepresentationRuntimeData(RepresentationRuntimeData& data) {
 
 
 
-InStream_MPD::InStream_MPD(MPD* mpd, InStreamCreator* factory)
+InStream_MPD::InStream_MPD(MPD* mpd, InStreamCreator_MPD* factory)
 {
     DECODER_ASSERT(mpd != NULL, "MPD is expected to exist!");
     Init(mpd, factory);
@@ -94,7 +94,7 @@ void InStream_MPD::GetError(DecoderError& error) const
 }
 
 // Opens a stream for each version of the video in WebM format
-void InStream_MPD::Init(MPD* mpd, InStreamCreator* factory)
+void InStream_MPD::Init(MPD* mpd, InStreamCreator_MPD* factory)
 {
     Period* period = mpd->GetPeriod();
     if (period)

@@ -70,6 +70,36 @@ FileCallback SetFileCallback(FileCallback callback);
 bbool ReadFile(BaseFile& file, const Path& path, void*& data, u32& size, u32 unk, u32 heaps);
 bbool WriteFile(BaseFile& file, const Path& path, const void* data, u32 size, u32 unk);
 
+// What went wrong with a file on the internet. The names are guesses
+struct FileError {
+    enum Code {
+        Code_None,
+        Code_Unk1,
+        Code_Unk2,
+        Code_Unk3,
+        Code_Unk4
+    };
+
+    s32 m_code;
+    s32 m_detail;
+};
+
+// Files on the internet. These classes are not decompiled yet
+class OnlineFile : public BaseFile {
+public:
+    u32 GetSpeed(f64 seconds);
+    u32 GetLastSpeed(f64 seconds);
+    const FileError& GetError();
+};
+
+class DownloadFile : public BaseFile {
+public:
+    u32 GetSpeed(f64 seconds);
+    u32 GetLastSpeed(f64 seconds);
+    const FileError& GetError();
+    void Stop();
+};
+
 // A file in a directory
 struct FileEntry {
     Path m_path;

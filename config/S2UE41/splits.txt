@@ -2233,6 +2233,49 @@ engine/VideoManager.cpp:
 	.text       start:0x801E4BE8 end:0x801E51C0
 	.data       start:0x806FE8E0 end:0x806FE940
 
+engine/VideoLogger.cpp:
+	.text       start:0x80321F18 end:0x80321F30
+	.data       start:0x807010B0 end:0x807010D0
+
+engine/FileVideoStream.cpp:
+	.text       start:0x80321F30 end:0x80322260
+	.data       start:0x807010D0 end:0x80701128
+
+engine/OnlineVideoStream.cpp:
+	.text       start:0x80322260 end:0x8032291C
+	.data       start:0x80701128 end:0x80701180
+	.sdata2     start:0x8072F310 end:0x8072F318
+
+engine/LoadedVideoStream.cpp:
+	.text       start:0x8032291C end:0x80322CA0
+	.data       start:0x80701180 end:0x807011D8
+
+engine/DownloadVideoStream.cpp:
+	.text       start:0x80322CA0 end:0x8032328C
+	.data       start:0x807011D8 end:0x80701230
+	.sdata      start:0x8072B590 end:0x8072B598
+	.sdata2     start:0x8072F318 end:0x8072F320
+
+engine/CacheVideoStream.cpp:
+	.text       start:0x8032328C end:0x80323474
+	.data       start:0x80701230 end:0x80701288
+
+engine/ResourceVideoStream.cpp:
+	.text       start:0x80323474 end:0x80323A48
+	.data       start:0x80701288 end:0x807012E0
+
+engine/VideoStreamCreator.cpp:
+	.text       start:0x80323A48 end:0x80324554
+	.data       start:0x807012E0 end:0x80701308
+
+engine/VideoMemory.cpp:
+	.text       start:0x80324554 end:0x803245CC
+	.data       start:0x80701308 end:0x80701328
+	.sbss       start:0x8072CF20 end:0x8072CF28
+
+engine/VideoParams.cpp:
+	.text       start:0x80327000 end:0x80327130
+
 engine/SoundSequence.cpp:
 	.text       start:0x8036562C end:0x80365CF4
 	.sdata2     start:0x8072F530 end:0x8072F550
@@ -2330,7 +2373,7 @@ PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/signal.c:
 	.bss        start:0x807AB4C0 end:0x807AB4E0
 
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/string.c:
-	.text       start:0x803B92C0 end:0x803B95C4
+	.text       start:0x803B92C0 end:0x803B9630
 
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/strtold.c:
 	.text       start:0x803B9630 end:0x803BA9B0

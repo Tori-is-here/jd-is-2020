@@ -3,6 +3,7 @@
 
 #include "ObjectFactory.h"
 #include "Path.h"
+#include "VideoName.h"
 #include "../videodecoder/DecoderHandle.h"
 
 namespace engine {
@@ -31,13 +32,6 @@ private:
     f64 m_pauseTime;
     f64 m_stopTime;
     f64 m_pausedDuration;
-};
-
-// A name that depends on something
-class VideoName : public String8 {
-public:
-    VideoName() {}
-    VideoName(const String8& x) : String8(x) {}
 };
 
 // Which video to play, and how

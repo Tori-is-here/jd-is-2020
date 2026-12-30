@@ -9,7 +9,9 @@ class MPD;
 
 class InStreamCreator_MPD : public InStreamCreator {
 public:
+    InStreamCreator_MPD(MPD* mpd) : m_mpd(mpd) {}
     virtual InStream* Create();
+    virtual InStream* CreateInStream(const char* url) = 0;
 
 private:
     MPD* m_mpd;

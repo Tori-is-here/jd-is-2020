@@ -10,6 +10,7 @@ namespace engine {
 struct ResourceKey {
     ResourceKey() : m_isFile(1) {}
     ResourceKey(const Path& path) : m_path(path) { m_isFile = IsFile(m_path); }
+    ResourceKey(const String8& url) : m_path(url, Path::Flag_KeepSlashes | Path::Flag_KeepCase) { m_isFile = IsFile(m_path); }
 
     static bbool IsFile(const Path& path)
     {
@@ -28,6 +29,7 @@ enum ResourceType {
     ResourceType_Sound = 1,
     ResourceType_AnimMeshVertex = 10,
     ResourceType_SoundStream = 11,
+    ResourceType_VideoData = 12,
     ResourceType_Video = 15
 };
 

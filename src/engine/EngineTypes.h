@@ -55,7 +55,11 @@ enum MemoryId {
     MemoryId_Archive = 62,
     MemoryId_GameLog = 63,
     MemoryId_Video = 76,
-    MemoryId_KeyFrames = 87
+    MemoryId_VideoCodec = 77,
+    MemoryId_VideoParser = 78,
+    MemoryId_VideoBuffer = 79,
+    MemoryId_KeyFrames = 87,
+    MemoryId_VideoOther = 89
 };
 
 void* Allocate(size_t size);

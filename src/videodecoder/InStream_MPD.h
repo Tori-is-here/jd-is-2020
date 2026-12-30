@@ -2,6 +2,7 @@
 #define VIDEODECODER_INSTREAM_MPD_H
 
 #include "InStream.h"
+#include "InStreamCreator_MPD.h"
 #include "MPD.h"
 #include "Memory.h"
 
@@ -25,7 +26,7 @@ class InStream_MPD : public InStream {
 public:
     typedef std::vector<RepresentationRuntimeData, Allocator<RepresentationRuntimeData, MemoryTag_Cache> > List;
 
-    InStream_MPD(MPD* mpd, InStreamCreator* factory);
+    InStream_MPD(MPD* mpd, InStreamCreator_MPD* factory);
 
     virtual void Release();
     virtual int Open() { return 0; }
@@ -50,7 +51,7 @@ public:
     List& GetRepresentations() { return m_representations; }
 
 private:
-    void Init(MPD* mpd, InStreamCreator* factory);
+    void Init(MPD* mpd, InStreamCreator_MPD* factory);
 
     List m_representations;
 };

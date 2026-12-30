@@ -6,10 +6,19 @@ namespace videodecoder {
 class FBuff;
 
 struct DecoderError {
-    DecoderError() : m_code(0), m_unk4(0) {}
-    DecoderError(int code) : m_code(code), m_unk4(0) {}
+    enum Code {
+        Code_None,
+        Code_NoClip,
+        Code_NoStream,
+        Code_Unk3,
+        Code_Unk4
+    };
 
-    int m_code;
+    DecoderError() : m_code(Code_None), m_unk4(0) {}
+    DecoderError(Code code) : m_code(code), m_unk4(0) {}
+    DecoderError(Code code, int unk4) : m_code(code), m_unk4(unk4) {}
+
+    Code m_code;
     int m_unk4;
 };
 
@@ -43,9 +52,8 @@ protected:
 // Opens the stream of a new video clip
 class InStreamCreator {
 public:
-    virtual void Unk08() = 0;
+    virtual ~InStreamCreator() {}
     virtual InStream* Create() = 0;
-    virtual InStream* CreateInStream(const char* url) = 0;
 };
 
 }  // namespace videodecoder

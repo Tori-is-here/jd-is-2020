@@ -28,6 +28,9 @@ namespace engine {
 class View;
 
 class BaseFile;
+class DownloadFile;
+class OnlineFile;
+struct FileError;
 class FileManager;
 class FileServer;
 class FogBox;
@@ -334,8 +337,9 @@ public:
     virtual bbool Exists(const Path& path) = 0;
     virtual void Unk2C() = 0;
     virtual BaseFile* Open(const Path& path, u32 mode) = 0;
-    virtual void Unk34() = 0;
-    virtual void Unk38() = 0;
+    // Files on the internet. They set the error if they return nothing
+    virtual OnlineFile* OpenOnline(const String8& url, u32 mode, bbool* stop, FileError* error) = 0;
+    virtual DownloadFile* Download(const String8& url, u32 mode, bbool* stop, FileError* error, u32 unk) = 0;
     virtual void Close(BaseFile* file) = 0;
     virtual void Unk40() = 0;
     virtual void Unk44() = 0;
@@ -932,6 +936,10 @@ public:
     // Loads it, or adds a user
     Texture* Acquire(u32 type, const ResourceKey& key);
     void Release(Texture* texture);
+    TextureReference GetReference(u32 type, const ResourceKey& key);
+    void ReleaseReference(TextureReference x);
+    void StartLoading(TextureReference x);
+    void StopLoading(TextureReference x);
     void Init();
     void InitUnk3BC() { m_unk3BC.Init(); }
     void Unk3BCShutdown(bbool unk) { m_unk3BC.Shutdown(unk); }

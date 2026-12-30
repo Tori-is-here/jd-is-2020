@@ -35,6 +35,9 @@ SECTIONS
     /* Merged with a function of the HOME menu that does the same. Its own file is not written yet */
     "GetTypeName__Q26engine14SerializedVec4Fv" = "update__Q310homebutton3gui9ComponentFiPC10KPADStatusffPv";
     "Grow__Q26engine37VectorBase<PQ26engine13PleoComponent>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "GetSize__Q26engine15FileVideoStreamFv" = "GetElementStart__Q29mkvparser7ClusterCFv";
+    "GetSize__Q26engine17LoadedVideoStreamFv" = "GetElementStart__Q29mkvparser7ClusterCFv";
+    "GetSize__Q26engine16CacheVideoStreamFv" = "GetElementStart__Q29mkvparser7ClusterCFv";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }
