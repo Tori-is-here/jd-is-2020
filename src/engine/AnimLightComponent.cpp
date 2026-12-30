@@ -652,7 +652,7 @@ inline bbool AnimLightComponent::GetBonePosition(u32 i, Vec3& position) const
     if (data.m_bones[i].m_depth >= 0.0f)
         depth = GetTemplate()->GetFrontDepth() + m_actor->GetDepth();
     else
-        depth = GetTemplate()->GetBackDepth() + m_actor->GetDepth();
+        depth = m_actor->GetPosition().m_z + GetTemplate()->GetBackDepth();
     position.m_x = place.m_x;
     position.m_y = place.m_y;
     position.m_z = depth;

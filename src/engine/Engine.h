@@ -777,7 +777,10 @@ public:
     virtual void Unk30() = 0;
 
     ObjectFactory m_componentFactory;
-    u8 m_unk4[0x150 - sizeof(ObjectFactory)];
+    u8 m_unk34[0x60 - sizeof(ObjectFactory)];
+    ObjectFactory m_treeTemplateFactory;
+    ObjectFactory m_treeFactory;
+    u8 m_unkC4[0x150 - 0x90 - sizeof(ObjectFactory)];
     ObjectFactory m_componentTemplateFactory;
     u8 m_unk154[0x3F0 - sizeof(ObjectFactory)];
     ObjectFactory m_factory;

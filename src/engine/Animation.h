@@ -121,6 +121,9 @@ public:
     u32 GetRootBone() const;
     bbool FindPolyline(StringId name, Polyline*& polyline);
 
+    // Moves the bones and what they move
+    void Move(void* bones, const Vec3& move, void* unk, bbool bonesOnly);
+
     bbool IsBoneVisible(u32 i) { return m_bones[i].m_flags & BoneFlag_Unk8; }
 
     u8 m_unk0[0x10];
@@ -138,6 +141,12 @@ struct AnimationResource {
     Aabb m_patchBounds;
 };
 
+// The pictures for the textures of a material
+struct TexturePaths {
+    PathPointer m_textures[4];
+    PathPointer m_unk20;
+};
+
 // The animations and pictures that something was made of
 class AnimationBank {
 public:
@@ -146,7 +155,26 @@ public:
     bbool HasUnk2142AC();
     bbool HasPatchBounds();
 
-    u8 m_unk0[0x60];
+private:
+    struct TextureEntry {
+        StringId m_name;
+        Path m_path;
+        TexturePaths m_texturePaths;
+        Path m_unk40;
+    };
+    struct Unk24 {
+        u32 m_unk0;
+        Path m_path;
+        u8 m_unk1C[0x10];
+    };
+
+    Path m_path;
+    Vector<TextureEntry> m_textures;
+    Vector<Unk24> m_unk24;
+    u8 m_unk30[0x10];
+    NamedValues<u32> m_unk40;
+
+public:
     Aabb m_bounds;
 };
 
@@ -154,7 +182,7 @@ public:
 struct AnimationDefinition {
     AnimationResource* GetResource() const;
 
-    u8 m_unk0[0x18];
+    Path m_path;
     StringId m_name;
     u8 m_unk1C[0x10];
     f32 m_shadowScale;
@@ -162,6 +190,9 @@ struct AnimationDefinition {
     bbool m_unk38;
     bbool m_reversed;
     bbool m_unk40;
+    u8 m_unk44[0x14];
+    f32 m_start;
+    f32 m_end;
 };
 
 struct AnimationTrack {
@@ -172,16 +203,28 @@ struct AnimationTrack {
 class AnimationSet_Template {
 public:
     AnimationSet_Template();
-    ~AnimationSet_Template() ALWAYS_INLINE {}
-
     static const char* GetTypeName();
     void Serialize(Serializer& serializer, u32 flags);
     void Load(void* unk);
     void Unload();
 
-    u8 m_unk0[0x18];
+private:
+    struct Unk0C {
+        u32 m_unk0;
+        Vector<u32> m_unk4;
+        NamedValues<u32> m_unk10;
+    };
+
+    Vector<AnimationDefinition> m_definitions;
+    Vector<Unk0C> m_unk0C;
+
+public:
     AnimationBank m_bank;
-    u8 m_unk88[0x44];
+
+private:
+    NamedValues<u32> m_unk88;
+    NamedValues<u32> m_unkA8;
+    u32 m_unkC8;
 };
 
 // The animations that one actor has
@@ -283,6 +326,7 @@ public:
     void Update(f32 time, AnimationEvents& events);
     void SetTime(f32 time, AnimationEvents& events);
     void Restart(f32 position);
+    void GoToStart();
     bbool IsFinished() const;
 
     void SetSet(AnimationSet* x) { m_set = x; }

@@ -54,6 +54,7 @@ public:
     virtual bbool Load(bbool unk) { return 1; }
     virtual void Unload(bbool unk) {}
 
+    const Path& GetPath() const { return m_path; }
     void SetPath(const Path& x) { m_path = x; }
     void AddUser() { ++m_users; }
 

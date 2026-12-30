@@ -199,8 +199,9 @@ inline FloatPair Merge10(register FloatPair a, register FloatPair b)
 // The rotation in the other direction
 inline Vec2 RotateBack(const Vec2& x, const Vec2& direction)
 {
-    FloatPair a = x.Load(), d = direction.Load();
+    FloatPair a = x.Load();
     FloatPair normal = Merge10(a, Negate(a));
+    FloatPair d = direction.Load();
     return Vec2(GetSum(Multiply2(a, d)), GetSum(Multiply2(normal, d)));
 }
 inline Vec2 RotateBack(const Vec2& x, f32 angle) { return RotateBack(x, GetDirection(angle)); }

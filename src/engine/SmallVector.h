@@ -62,6 +62,7 @@ public:
     u32 GetSize() const { return m_size; }
     T* GetData() { return m_data; }
     T& operator[](u32 i) { return m_data[i]; }
+    const T& operator[](u32 i) const { return m_data[i]; }
     T RemoveLast()
     {
         u32 last = m_size;
@@ -96,7 +97,7 @@ public:
             m_size = size;
     }
 
-    void Add(T x)
+    void Add(const T& x)
     {
         if (m_size == m_capacity)
         {
@@ -113,6 +114,8 @@ public:
     {
         return FindValue(reinterpret_cast<const u32&>(x), reinterpret_cast<const u32*>(m_data), m_size, m_lastFound);
     }
+
+    bbool Contains(const T& x) { return u32(Find(x)) != u32(-1); }
 
     void SetCapacity(u32 capacity);
     static void Fill(T* data, u32 first, u32 last)

@@ -86,7 +86,7 @@ struct AnimationMeshData {
 class AnimationMesh : public Primitive {
 public:
     struct Unk50 {
-        void Unk1F37B4();
+        void Unk1F37B4(AnimationMesh* mesh);
 
         u8 m_unk0[0x3C];
     };

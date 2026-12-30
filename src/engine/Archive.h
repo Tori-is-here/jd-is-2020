@@ -35,6 +35,14 @@ public:
     bbool IsReading() const { return m_reading; }
     s32 GetPosition() const { return m_position; }
     void SetPosition(s32 position) { m_position = position; }
+    void Clear()
+    {
+        delete m_data;
+        m_data = NULL;
+        m_position = 0;
+        m_size = 0;
+        m_capacity = 0;
+    }
     // To read what has been written
     void StartReading()
     {

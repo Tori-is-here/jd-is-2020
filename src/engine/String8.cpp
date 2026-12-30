@@ -942,7 +942,7 @@ void StringPool::Update()
 {
     ScopedLock lock(m_mutex);
     for (u32 i = 0; i < m_released.GetSize(); ++i)
-        m_free.Add(m_released[i]);
+        m_free.Add(u32(m_released[i]));
     m_released.Clear();
 }
 

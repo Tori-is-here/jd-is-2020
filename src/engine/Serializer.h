@@ -80,14 +80,17 @@ private:
 template <class T>
 T* ObjectMemory::New()
 {
+    T* x;
     if (m_data)
     {
         Align(4);
         void* p = m_data + m_position;
         m_position += sizeof(T);
-        return new (p) T;
+        x = new (p) T;
     }
-    return new (MemoryId_Serializer) T;
+    else
+        x = new (MemoryId_Serializer) T;
+    return x;
 }
 
 template <class T>

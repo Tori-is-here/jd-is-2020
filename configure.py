@@ -1097,6 +1097,7 @@ config.libs = [
             Object(NonMatching, "engine/ActorBinding.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/ActorComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/AFXPostProcessComponent.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/AnimatedComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/AnimLightComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/GraphicComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/AfterFxComponent.cpp", cflags=cflags_engine_core),

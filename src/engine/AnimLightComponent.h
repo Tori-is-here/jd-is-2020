@@ -154,7 +154,7 @@ public:
     virtual void UpdateMesh()
     {
         m_mesh->m_unk98.Unk20265C(m_mesh, 1);
-        m_mesh->m_unk50.Unk1F37B4();
+        m_mesh->m_unk50.Unk1F37B4(m_mesh);
     }
     // Whether there is something to show
     virtual bbool UpdateBlend();
@@ -194,6 +194,7 @@ protected:
     const AnimLightComponent_Template* GetTemplate() const;
     bbool IsVisible() const { return m_isInView && m_isShown; }
     bbool NeedsBones() const;
+    bbool NeedsBonesAtOnce() const;
 
     void CopyNames();
     void ApplySettings();
@@ -335,6 +336,11 @@ inline const AnimLightComponent_Template* AnimLightComponent::GetTemplate() cons
 }
 
 inline bbool AnimLightComponent::NeedsBones() const { return m_forceBones || GetTemplate()->m_forceBones; }
+
+inline bbool AnimLightComponent::NeedsBonesAtOnce() const
+{
+    return GetTemplate()->m_needsBonesNow || m_unk244_3 || m_events.GetSize() || m_hasBoundActors;
+}
 
 inline bbool AnimLightComponent::IsOnGround() const { return GetTemplate()->m_isOnGround; }
 

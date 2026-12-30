@@ -1986,6 +1986,12 @@ engine/AFXPostProcessComponent.cpp:
 	.data       start:0x806FC4F0 end:0x806FC5C0
 	.sdata2     start:0x8072E0E0 end:0x8072E0F8
 
+engine/AnimatedComponent.cpp:
+	.text       start:0x8015837C end:0x80168400
+	.data       start:0x806FC5C0 end:0x806FC7B8
+	.sdata      start:0x8072B038 end:0x8072B044
+	.sdata2     start:0x8072E0F8 end:0x8072E100
+
 engine/AnimLightComponent.cpp:
 	.text       start:0x80168400 end:0x8016F790
 	.data       start:0x806FC7B8 end:0x806FC908
