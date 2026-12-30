@@ -22,7 +22,8 @@ struct ResourceKey {
 };
 
 enum ResourceType {
-    ResourceType_AnimMeshVertex = 10
+    ResourceType_AnimMeshVertex = 10,
+    ResourceType_Video = 15
 };
 
 // All types of resources have the same kind of reference

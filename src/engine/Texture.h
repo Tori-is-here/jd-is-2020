@@ -53,9 +53,12 @@ public:
     TextureAtlas* GetAtlas() const { return m_atlas; }
     // For the other types of resources
     void* GetData() const { return m_data; }
+    bbool IsLoaded() const { return m_isLoaded; }
 
 private:
-    u8 m_unk0[0x54];
+    u8 m_unk0[0x48];
+    bbool m_isLoaded;
+    u8 m_unk4C[8];
     void* m_data;
     u8 m_unk58[0x68];
     TextureAtlas* m_atlas;

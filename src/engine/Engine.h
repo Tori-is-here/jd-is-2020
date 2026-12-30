@@ -42,6 +42,7 @@ class Object2E4;
 class Object2E8;
 class Object2EC;
 class Object2F0;
+class PleoComponent;
 class Object2F4;
 class Object2F8;
 class Object300;
@@ -1028,6 +1029,7 @@ public:
     virtual void Draw() = 0;
 
     void Unk651A2C();
+    s32 GetUnk654268() const;
 
     // Has files that all games need. The name is a guess
     struct Files {
@@ -1037,7 +1039,9 @@ public:
 
     u8 m_unk4[8];
     bbool m_unkC;
-    u8 m_unk10[0xD0];
+    u8 m_unk10[0xAC];
+    bbool m_unkBC;
+    u8 m_unkC0[0x20];
     Files* m_unkE0;
 };
 
@@ -1101,6 +1105,8 @@ public:
     void Draw();
     void Unk1E4F6C();
     void Unk1E4E80();
+    void Add(PleoComponent* x);
+    void Remove(PleoComponent* x);
 
     u8 m_unk4[8];
     u32 m_unkC;

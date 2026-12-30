@@ -119,6 +119,24 @@ public:
     static const u32 c_id = 0x42BB4EF3;
 };
 
+class EventPlayMovie : public GameEvent {
+public:
+    static const u32 c_id = 0x2F8DA1FF;
+};
+
+// A video has ended
+class EventMovieEnd : public GameEvent {
+public:
+    static const u32 c_id = 0xA9349E76;
+
+    EventMovieEnd() {}
+
+    virtual bbool IsClass(u32 id) const;
+    virtual u32 GetClassId() const;
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const;
+};
+
 class EventUnk72A2AA9D : public GameEvent {
 public:
     static const u32 c_id = 0x72A2AA9D;

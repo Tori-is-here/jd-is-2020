@@ -113,6 +113,9 @@ public:
     f32 GetRadius();
     Vec3 GetFoot();
     void Reload();
+    // Is loaded together with the actor
+    TextureReference LoadResource(u32 type, const Path& path);
+    void ReleaseResource(const TextureReference& x);
     void SaveState(SavedState& state, bbool unk1, bbool unk2);
     void Unk14D61C();
     void Bind(bbool isRuntime, Actor* parent, u32 type, u32 typeValue, bbool useParentFlip, u32 scaleMode,

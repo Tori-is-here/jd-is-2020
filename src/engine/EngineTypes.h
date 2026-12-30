@@ -51,6 +51,7 @@ enum MemoryId {
     MemoryId_Stream = 59,
     MemoryId_Archive = 62,
     MemoryId_GameLog = 63,
+    MemoryId_Video = 76,
     MemoryId_KeyFrames = 87
 };
 
