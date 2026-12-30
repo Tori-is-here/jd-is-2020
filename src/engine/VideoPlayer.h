@@ -9,6 +9,7 @@
 namespace engine {
 
 class Texture;
+class VideoConsumer;
 
 // The names in this file are guesses
 
@@ -58,13 +59,6 @@ public:
     u32 m_unk48;
     u32 m_unk4C;
     StringId m_type;
-};
-
-// The part that shows the pictures and plays the sound
-class VideoConsumer {
-public:
-    void PauseSound();
-    void ResumeSound();
 };
 
 class VideoPlayer {

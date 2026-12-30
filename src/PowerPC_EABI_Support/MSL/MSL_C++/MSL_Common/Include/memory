@@ -1,0 +1,44 @@
+#ifndef _MSL_MEMORY
+#define _MSL_MEMORY
+
+// Reconstructed from the game's code, like <vector>
+
+#include <new>
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+namespace std
+{
+
+// Where the containers get their memory from, unless they are told otherwise
+template <class T>
+class allocator
+{
+public:
+    typedef T value_type;
+    template <class U> struct rebind { typedef allocator<U> other; };
+
+    allocator() {}
+    template <class U>
+    allocator(const allocator<U>&) {}
+
+    size_t max_size() const { return size_t(-1) / sizeof(T); }
+    T* allocate(size_t n)
+    {
+        T* p = static_cast<T*>(::operator new(n * sizeof(T)));
+        if (!p)
+        {
+            fprintf(&__files._stderr, "Memory allocation failure");
+            abort();
+        }
+        return p;
+    }
+    void deallocate(T* p, size_t) { ::operator delete(p); }
+    void construct(T* p, const T& x) { new (p) T(x); }
+    void destroy(T* p) { p->~T(); }
+};
+
+} // namespace std
+
+#endif

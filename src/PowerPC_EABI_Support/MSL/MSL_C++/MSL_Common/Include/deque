@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <iterator>
 #include <limits>
+#include <memory>
 #include <vector>
 
 namespace std
@@ -833,6 +834,7 @@ public:
         size_t at = i + start_;
         return map()[at / block][at % block];
     }
+    T& front();
     T& back()
     {
         size_t at = start_ + size_ - 1;
@@ -847,6 +849,7 @@ public:
     void clear();
     void push_back(const T& x) { push_back(x, __fast_tag()); }
     void push_back(const T& x, __fast_tag);
+    void pop_front() { erase_at_begin(1, __fast_tag()); }
     iterator erase(iterator pos);
     iterator erase(iterator first, iterator last);
 
@@ -918,6 +921,12 @@ void __deque_imp<T, A>::clear()
     }
     if (m.size() != 0)
         start_ = block / 2;
+}
+
+template <class T, class A>
+T& __deque_imp<T, A>::front()
+{
+    return map()[start_ / block][start_ % block];
 }
 
 template <class T, class A>
@@ -1072,14 +1081,51 @@ public:
     using base::empty;
     using base::begin;
     using base::end;
+    using base::front;
     using base::back;
     using base::clear;
     using base::push_back;
+    using base::pop_front;
     using base::erase;
     using base::operator[];
 };
 
 template <class T, class A>
+class __deque : private __deque_root<T, A>
+{
+    typedef __deque_root<T, A> base;
+
+public:
+    __deque() {}
+    ~__deque() {}
+
+    using base::size;
+    using base::empty;
+    using base::front;
+    using base::clear;
+    using base::push_back;
+    using base::pop_front;
+};
+
+// A queue of pointers, which is a queue of void* inside
+template <class T, class A>
+class __deque_ptr : protected __deque<void*, typename A::template rebind<void*>::other>
+{
+    typedef __deque<void*, typename A::template rebind<void*>::other> base;
+
+public:
+    __deque_ptr() {}
+    ~__deque_ptr() {}
+
+    using base::size;
+    using base::empty;
+    using base::clear;
+    T& front() { return (T&)base::front(); }
+    void push_back(const T& x) { base::push_back((void* const&)x); }
+    void pop_front() { base::pop_front(); }
+};
+
+template <class T, class A = allocator<T> >
 class deque : private __deque_root<T, A>
 {
     typedef __deque_root<T, A> base;
@@ -1108,6 +1154,23 @@ public:
     const T& front() const { return (*this)[0]; }
     iterator erase(iterator pos) { return base::erase(pos); }
     iterator erase(iterator first, iterator last) { return base::erase(first, last); }
+};
+
+template <class T, class A>
+class deque<T*, A> : private __deque_ptr<T*, A>
+{
+    typedef __deque_ptr<T*, A> base;
+
+public:
+    deque() {}
+    ~deque() {}
+
+    using base::size;
+    using base::empty;
+    using base::clear;
+    using base::front;
+    using base::push_back;
+    using base::pop_front;
 };
 
 } // namespace std

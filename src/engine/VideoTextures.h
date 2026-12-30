@@ -3,6 +3,7 @@
 
 #include "EngineTypes.h"
 #include "StringId.h"
+#include "TextureReference.h"
 
 namespace engine {
 
@@ -19,6 +20,9 @@ public:
     void Remove(PleoTextureGraphicComponent* x);
     void Show(PleoTextureGraphicComponent* x);
     void Hide(PleoTextureGraphicComponent* x);
+    // Which texture has the channel's pictures
+    void Bind(StringId channel, const TextureReference& texture);
+    void Unbind(StringId channel);
     void Unk325784(StringId channel, void* x);
     void Unk32581C();
 

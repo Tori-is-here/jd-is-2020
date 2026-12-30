@@ -8,6 +8,7 @@
 #include "SceneData.h"
 #include "Serializer.h"
 #include "Texture.h"
+#include "VideoConsumer.h"
 #include "VideoManager.h"
 
 namespace engine {

@@ -38,6 +38,8 @@ SECTIONS
     "GetSize__Q26engine15FileVideoStreamFv" = "GetElementStart__Q29mkvparser7ClusterCFv";
     "GetSize__Q26engine17LoadedVideoStreamFv" = "GetElementStart__Q29mkvparser7ClusterCFv";
     "GetSize__Q26engine16CacheVideoStreamFv" = "GetElementStart__Q29mkvparser7ClusterCFv";
+    "Grow__Q26engine36VectorBase<PQ26engine12VideoChannel>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "Grow__Q26engine37VectorBase<PQ26engine13VideoConsumer>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }
