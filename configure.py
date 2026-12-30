@@ -1132,6 +1132,7 @@ config.libs = [
             Object(Matching, "engine/CameraFeed.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/Vertex.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/GfxAdapter.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/VertexBuffer.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/ClearColorComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FogBoxComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FxBankComponent.cpp", cflags=cflags_engine_core),

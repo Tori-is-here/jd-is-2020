@@ -8,6 +8,7 @@
 #include "SmallVector.h"
 #include "TextureReference.h"
 #include "Vector.h"
+#include "VertexBuffer.h"
 
 namespace engine {
 
@@ -229,51 +230,6 @@ class LightPass : public RenderPass {
 public:
     virtual void Begin(const RenderContext& context, bbool unk);
     virtual void End(const RenderContext& context, bbool unk);
-};
-
-class VertexBuffer {
-public:
-    void Lock(void*& data);
-    void Unlock();
-
-    u32 GetStride() const { return m_stride; }
-
-private:
-    u8 m_unk0[8];
-    u32 m_stride;
-};
-
-class IndexBuffer {
-public:
-    void Lock(u16*& data);
-    void Unlock();
-};
-
-// Gives access to the memory of the buffers
-class VertexBufferManager {
-public:
-    VertexBufferManager();
-    ~VertexBufferManager();
-
-    VertexBuffer* CreateVertexBuffer(u32 count, u32 format, u32 stride, u32 unk1, u32 unk2);
-    void DestroyVertexBuffer(VertexBuffer* buffer);
-    void Lock(VertexBuffer* buffer, void*& data);
-    void Unlock(VertexBuffer* buffer);
-    void Unk1E3474(VertexBuffer* buffer, u32 size);
-    IndexBuffer* CreateIndexBuffer(u32 count, u32 unk);
-    void DestroyIndexBuffer(IndexBuffer* buffer);
-    void Unk1E3900();
-    void Unk1E3910();
-    void Unk1E3BAC(void* x);
-    void Unk1E3C84(void* x);
-    void BeginFrame();
-
-private:
-    Mutex m_unk0;
-    Mutex m_unk18;
-    SmallVector<VertexBuffer*, 2, 5> m_unk30;
-    SmallVector<VertexBuffer*, 2, 5> m_unk48;
-    u32 m_unk60[5];
 };
 
 // Keeps the textures that the graphics code uses. The name is a guess
@@ -509,7 +465,7 @@ public:
     virtual void Unk13C(View* view) {}
     virtual void Unk140(View* view) {}
     virtual bbool Unk144() { return 0; }
-    virtual void Unk148() {}
+    virtual void WaitForGpu() {}
     virtual bbool Unk14C() { return 1; }
     virtual void Unk150() {}
     virtual bbool IsDeviceLost() { return 0; }
@@ -558,16 +514,16 @@ public:
     virtual void Unk200() {}
     virtual void Unk204() {}
     virtual void Unk208() {}
-    virtual void Unk20C() {}
-    virtual void Unk210() {}
-    virtual void Unk214() {}
-    virtual void Unk218() {}
-    virtual void Unk21C() {}
+    virtual void CreateVertexMemory(VertexBuffer* buffer) {}
+    virtual void DestroyVertexMemory(VertexBuffer* buffer) {}
+    virtual void LockVertexMemory(VertexBuffer* buffer, void*& data, u32 offset, u32 size, u32 mode) {}
+    virtual void UnlockVertexMemory(VertexBuffer* buffer) {}
+    virtual void FlushVertexMemory(VertexBuffer* buffer, u32 offset, u32 size) {}
     virtual void Unk220() {}
-    virtual void Unk224() {}
-    virtual void Unk228() {}
-    virtual void Unk22C() {}
-    virtual void Unk230() {}
+    virtual void CreateIndexMemory(IndexBuffer* buffer) {}
+    virtual void DestroyIndexMemory(IndexBuffer* buffer) {}
+    virtual void LockIndexMemory(IndexBuffer* buffer, u16*& data) {}
+    virtual void UnlockIndexMemory(IndexBuffer* buffer) {}
     virtual void Unk234() {}
     virtual void Unk238() {}
     virtual void Unk23C() {}
@@ -617,8 +573,8 @@ public:
     virtual void Unk2DC() {}
     virtual void Unk2E0() {}
     virtual void Unk2E4() {}
-    virtual void Unk2E8() {}
-    virtual void Unk2EC() {}
+    virtual void Lock() {}
+    virtual void Unlock() {}
 
     void SetStats(bbool x) { m_stats = x; }
     f32 GetFramesPerSecond() const { return m_framesPerSecond; }
@@ -657,11 +613,11 @@ public:
     void Project(Vec3& result, const Vec3& position, const Viewport& viewport, const Matrix44& matrix);
     void Unproject(Vec3& result, const Vec3& position, const Viewport& viewport, const Matrix44& matrix);
     void AddMesh(void* views, PlacedPrimitive* primitive, const ObjectReference& object, RenderWorld* world);
-    VertexBuffer* CreateVertexBuffer(u32 count, u32 format, u32 stride, u32 unk1, u32 unk2);
+    VertexBuffer* CreateVertexBuffer(u32 count, u32 format, u32 stride, bbool isDynamic, u32 unk);
     IndexBuffer* CreateIndexBuffer(u32 count, u32 unk);
     void DestroyVertexBuffer(VertexBuffer* buffer);
-    void Unk1DDF6C(void* x);
-    void Unk1DDF80(void* x);
+    void DestroyLater(VertexBuffer* buffer, s32 frames);
+    void DestroyLater(IndexBuffer* buffer, s32 frames);
     void Unk1DDF94();
     IndexBuffer* CreateGridIndices(u32 width, u32 height);
     VertexBuffer* CreateGridVertices(u32 width, u32 height);

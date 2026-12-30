@@ -411,7 +411,7 @@ void GfxAdapter::BeginFrame()
 
 void GfxAdapter::EndFrame()
 {
-    m_buffers.Unk1E3900();
+    m_buffers.EndFrame();
     for (u32 i = 0; i < 2; ++i)
     {
         Vector<View*>& views = View::GetViews(i);
@@ -847,9 +847,9 @@ void GfxAdapter::DisableAlphaTest()
     SetAlphaTest(0, 0);
 }
 
-VertexBuffer* GfxAdapter::CreateVertexBuffer(u32 count, u32 format, u32 stride, u32 unk1, u32 unk2)
+VertexBuffer* GfxAdapter::CreateVertexBuffer(u32 count, u32 format, u32 stride, bbool isDynamic, u32 unk)
 {
-    return m_buffers.CreateVertexBuffer(count, format, stride, unk1, unk2);
+    return m_buffers.CreateVertexBuffer(count, format, stride, isDynamic, unk);
 }
 
 IndexBuffer* GfxAdapter::CreateIndexBuffer(u32 count, u32 unk)
@@ -863,21 +863,21 @@ void GfxAdapter::DestroyVertexBuffer(VertexBuffer* buffer)
         m_buffers.DestroyVertexBuffer(buffer);
 }
 
-void GfxAdapter::Unk1DDF6C(void* x)
+void GfxAdapter::DestroyLater(VertexBuffer* buffer, s32 frames)
 {
-    if (x)
-        m_buffers.Unk1E3BAC(x);
+    if (buffer)
+        m_buffers.DestroyLater(buffer, frames);
 }
 
-void GfxAdapter::Unk1DDF80(void* x)
+void GfxAdapter::DestroyLater(IndexBuffer* buffer, s32 frames)
 {
-    if (x)
-        m_buffers.Unk1E3C84(x);
+    if (buffer)
+        m_buffers.DestroyLater(buffer, frames);
 }
 
 void GfxAdapter::Unk1DDF94()
 {
-    m_buffers.Unk1E3910();
+    m_buffers.DestroyOld();
 }
 
 VertexArray::VertexArray(s32 format, u32 count)
@@ -923,7 +923,7 @@ void MeshWriter::Unlock()
     VertexBufferManager& buffers = GetGfx()->m_buffers;
     u32 size = GetSize();
     VertexBuffer* buffer = m_mesh->GetVertexBuffer();
-    buffers.Unk1E3474(buffer, size);
+    buffers.Unlock(buffer, size);
 }
 
 void MeshWriter::Init(Mesh* mesh, u32 unk)
