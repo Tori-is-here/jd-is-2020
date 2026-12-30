@@ -1,0 +1,25 @@
+#ifndef ENGINE_TEXTURE_REFERENCE_H
+#define ENGINE_TEXTURE_REFERENCE_H
+
+#include "EngineTypes.h"
+
+namespace engine {
+
+class Texture;
+
+// Refers to a picture
+class TextureReference {
+public:
+    TextureReference() : m_texture(NULL) {}
+    TextureReference(const TextureReference& x) : m_texture(x.m_texture) {}
+
+    void Clear() { m_texture = NULL; }
+    bbool IsValid() const { return m_texture != NULL; }
+
+private:
+    Texture* m_texture;
+};
+
+}  // namespace engine
+
+#endif  // ENGINE_TEXTURE_REFERENCE_H

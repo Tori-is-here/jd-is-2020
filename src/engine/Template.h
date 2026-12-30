@@ -3,6 +3,7 @@
 
 #include "ObjectFactory.h"
 #include "Path.h"
+#include "TextureReference.h"
 #include "Vector.h"
 
 namespace engine {
@@ -83,6 +84,9 @@ public:
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
     virtual bbool Load(bbool unk);
     virtual void Unload(bbool unk);
+
+    TextureReference LoadTexture(u32 unk, const Path& path);
+    void UnloadTexture(const TextureReference& x);
 
 private:
     void* m_unk2C;

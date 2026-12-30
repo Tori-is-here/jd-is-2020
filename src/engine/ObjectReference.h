@@ -8,6 +8,9 @@ namespace engine {
 // Refers to an object that may be gone already
 class ObjectReference {
 public:
+    // Refers to nothing
+    static const ObjectReference c_none;
+
     ObjectReference() {}
     ObjectReference(const Handle& handle) : m_handle(handle) {}
     ObjectReference(const ObjectReference& x) : m_handle(x.m_handle) {}

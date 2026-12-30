@@ -30,7 +30,7 @@ public:
         StringId m_name;
     };
 
-    ActorInput() : m_type(Type_None) {}
+    ActorInput() { m_type = Type_None; }
 
     void SetType(u32 type)
     {
@@ -53,6 +53,14 @@ public:
             m_float = 0.0f;
         else
             m_uint = 0;
+    }
+
+    f32 GetFloat() const
+    {
+        f32 result = 0.0f;
+        if (m_type == Type_Float)
+            result = m_float;
+        return result;
     }
 
     u32 m_type;  // a Type

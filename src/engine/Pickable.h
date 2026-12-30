@@ -46,6 +46,8 @@ public:
         SceneTransform* m_transform;
         u8 m_unkB8[0x10];
         Pickable* m_holder;  // the object that the scene is part of
+        u8 m_unkCC[0x40];
+        World* m_world;
     };
 
     struct ResourceSet {
@@ -99,6 +101,7 @@ public:
     bbool HaveBoundsChanged() const { return m_boundsChanged; }
     const String8& GetName() const { return m_name; }
     const Box& GetBounds() const { return m_bounds; }
+    Scene* GetScene() const { return m_scene; }
     Cell* GetCell() const { return m_cell; }
 
     static Pickable* Find(const ActorBinding* binding);

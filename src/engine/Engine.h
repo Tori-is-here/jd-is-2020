@@ -229,9 +229,15 @@ public:
     static Vector<View*> s_views[2];
 };
 
+class ObjectReference;
+class PostProcessParameters;
+class World;
+
 class WorldList {
 public:
     void* GetActive();
+    // Changes the picture in the views after what is at the depth
+    void AddPostProcess(void* views, PostProcessParameters* parameters, f32 depth, const ObjectReference& object, World* world);
     void Shutdown();
 
     u32 m_unk0;

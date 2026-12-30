@@ -11,6 +11,7 @@ class Serializer;
 class Aabb {
 public:
     Aabb() {}
+    Aabb(const Vec2& a, const Vec2& b) : m_min(a), m_max(b) {}
     explicit Aabb(const Vec2& position) : m_min(position), m_max(position) {}
 
     // The rectangle with these corners after they were scaled and moved
@@ -25,6 +26,25 @@ public:
         m_max = Vec2(engine::Add(Select(difference, y, x), move));
     }
 
+    void Scale(const Vec2& x)
+    {
+        m_min = m_min * x;
+        Set(m_min, m_max * x);
+    }
+    void Set(const Vec2& p, const Vec2& q)
+    {
+        Vec2 difference = q - p;
+        FloatPair d = difference.Load();
+        FloatPair low = Select(d, p.Load(), q.Load());
+        FloatPair high = Select(d, q.Load(), p.Load());
+        m_min.Store(low);
+        m_max.Store(high);
+    }
+    void Move(const Vec2& x)
+    {
+        m_min = m_min + x;
+        m_max = m_max + x;
+    }
     void Add(const Aabb& x)
     {
         m_min = GetMin(m_min, x.m_min);

@@ -3,19 +3,9 @@
 
 #include "ActorComponent.h"
 #include "ActorInput.h"
+#include "TextureReference.h"
 
 namespace engine {
-
-class Texture;
-
-// Refers to a picture
-class TextureReference {
-public:
-    TextureReference() : m_texture(NULL) {}
-
-private:
-    Texture* m_texture;
-};
 
 // What the graphics code needs to draw the effect
 class AfterFxParameters {
