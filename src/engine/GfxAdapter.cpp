@@ -198,7 +198,7 @@ GfxAdapter::GfxAdapter()
     m_unk590 = 0;
     m_unk594 = 0;
     m_unk49C = 0;
-    m_shaders = NULL;
+    m_renderTargets = NULL;
     m_hasMasks = 1;
     m_unk468 = 0;
     SetAlphaState(0, 0, 0.0f);
@@ -341,9 +341,9 @@ void GfxAdapter::DestroyBuffers()
 
 void GfxAdapter::Shutdown()
 {
-    m_textures.Shutdown();
-    delete m_shaders;
-    m_shaders = NULL;
+    m_shaders.Shutdown();
+    delete m_renderTargets;
+    m_renderTargets = NULL;
 }
 
 GfxAdapter::~GfxAdapter()

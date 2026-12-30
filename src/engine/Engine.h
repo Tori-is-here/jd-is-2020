@@ -1006,6 +1006,9 @@ class Object314 {
 public:
     // Nothing if it isn't loaded
     TextureReference Find(const ResourceKey& key, u32 type);
+    // Loads it, or adds a user
+    Texture* Acquire(u32 type, const ResourceKey& key);
+    void Release(Texture* texture);
     void Init();
     void InitUnk3BC() { m_unk3BC.Init(); }
     void Unk3BCShutdown(bbool unk) { m_unk3BC.Shutdown(unk); }

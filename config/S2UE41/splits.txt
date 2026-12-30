@@ -2209,6 +2209,17 @@ engine/GfxAdapter.cpp:
 	.data       start:0x806FE3E8 end:0x806FE7B8
 	.sdata2     start:0x8072E3D8 end:0x8072E418
 
+engine/RenderTarget.cpp:
+	.text       start:0x801E196C end:0x801E1F70
+
+engine/ShaderManager.cpp:
+	.text       start:0x801E1F70 end:0x801E2CB0
+	.ctors      start:0x806A3BF4 end:0x806A3BF8
+	.rodata     start:0x806AA238 end:0x806AA2D0
+	.data       start:0x806FE7B8 end:0x806FE7D8
+	.sdata2     start:0x8072E448 end:0x8072E458
+	.bss        start:0x807A38B8 end:0x807A3928
+
 engine/VertexBuffer.cpp:
 	.text       start:0x801E2CB0 end:0x801E3D64
 

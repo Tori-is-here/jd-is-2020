@@ -8,6 +8,7 @@ namespace engine {
 
 // Where a resource is. The class's name is a guess
 struct ResourceKey {
+    ResourceKey() : m_isFile(1) {}
     ResourceKey(const Path& path) : m_path(path) { m_isFile = IsFile(m_path); }
 
     static bbool IsFile(const Path& path)

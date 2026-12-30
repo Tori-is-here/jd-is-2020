@@ -1,0 +1,344 @@
+#ifndef _MSL_HASH_MAP
+#define _MSL_HASH_MAP
+
+// Reconstructed from the game's code, like <vector>. The names inside of it are
+// guesses
+
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <utility>
+
+namespace std
+{
+
+template <class T>
+struct equal_to_key {
+    equal_to_key() {}
+
+    bool operator()(const T& a, const T& b) const { return a == b; }
+};
+
+inline void __hash_error(const char* text)
+{
+    fprintf(&__files._stderr, text);
+    abort();
+}
+
+// Only the hash tables use this one
+template <class T>
+struct __hash_allocator {
+    __hash_allocator() {}
+
+    static T* allocate(size_t count)
+    {
+        T* p = static_cast<T*>(::operator new(count * sizeof(T)));
+        if (!p)
+        {
+            fprintf(&__files._stderr, "Memory allocation failure");
+            abort();
+        }
+        return p;
+    }
+    static void deallocate(T* p) { ::operator delete(p); }
+};
+
+template <class T>
+struct __owned_array_ref {
+    __owned_array_ref(size_t size, T* data) : m_size(size), m_data(data) {}
+
+    size_t m_size;
+    T* m_data;
+};
+
+// A copy takes the elements away from the original
+template <class T>
+class __owned_array {
+public:
+    __owned_array() : m_size(0), m_data(0) {}
+    __owned_array(__owned_array& x) : m_size(x.m_size), m_data(x.m_data) { x.m_data = 0; }
+    __owned_array(__owned_array_ref<T> x) : m_size(x.m_size), m_data(x.m_data) {}
+    ~__owned_array()
+    {
+        if (m_data)
+            ::operator delete(m_data);
+    }
+
+    operator __owned_array_ref<T>()
+    {
+        return __owned_array_ref<T>(m_size, release());
+    }
+
+    void reset(size_t size, T* data)
+    {
+        if (m_data != data)
+        {
+            if (m_data)
+                ::operator delete(m_data);
+            m_data = data;
+            m_size = size;
+        }
+    }
+
+    T* release()
+    {
+        T* data = m_data;
+        m_data = 0;
+        return data;
+    }
+    size_t size() const { return m_size; }
+    T* get() const { return m_data; }
+    T* begin() const { return m_data; }
+    T* end() const { return m_data + m_size; }
+
+private:
+    size_t m_size;
+    T* m_data;
+};
+
+// The first one is empty
+template <class T, class U>
+class __hash_pair_base : private T {
+public:
+    __hash_pair_base(T first, U second) : T(first), m_second(second) {}
+
+    U m_second;
+};
+
+template <class T, class U>
+class __hash_pair : private __hash_pair_base<T, U> {
+public:
+    __hash_pair(T first, U second) : __hash_pair_base<T, U>(first, second) {}
+
+    U& second() { return this->m_second; }
+    const U& second() const { return this->m_second; }
+};
+
+template <class Value>
+struct __hash_node {
+    Value m_value;
+    __hash_node* m_next;
+};
+
+// The lists of the elements with the same hash
+template <class Value>
+class __hash_buckets {
+public:
+    typedef __hash_node<Value> node;
+    typedef __hash_allocator<node*> allocator;
+
+    struct iterator {
+        iterator() {}
+        iterator(node* x, node** bucket, node** end) : m_node(x), m_bucket(bucket), m_end(end) {}
+
+        static iterator end(node** first, size_t count)
+        {
+            node** last = first + count;
+            return iterator(0, last, last);
+        }
+
+        Value& operator*() const { return m_node->m_value; }
+        Value* operator->() const { return &m_node->m_value; }
+
+        node* m_node;
+        node** m_bucket;
+        node** m_end;
+    };
+
+    __hash_buckets(size_t count, const allocator&);
+    ~__hash_buckets() { clear(); }
+
+    void clear();
+
+    size_t size() const { return m_size; }
+    iterator end()
+    {
+        return iterator::end(m_buckets.second().begin(), m_buckets.second().size());
+    }
+
+protected:
+    static size_t next_prime(size_t n);
+
+    __hash_pair<allocator, __owned_array<node*> > m_buckets;
+    size_t m_size;
+};
+
+template <class Value>
+__hash_buckets<Value>::__hash_buckets(size_t count, const allocator&) : m_buckets(allocator(), __owned_array<node*>())
+{
+    m_size = 0;
+    if (count)
+    {
+        count = next_prime(count);
+        m_buckets.second().reset(count, allocator::allocate(count));
+        node** p = m_buckets.second().get();
+        if (count)
+        {
+            for (size_t i = count; i; --i, ++p)
+                new (p) node*(0);
+        }
+    }
+}
+
+template <class Value>
+void __hash_buckets<Value>::clear()
+{
+    if (m_size)
+    {
+        node** i = m_buckets.second().begin();
+        node** end = i + m_buckets.second().size();
+        for (; i < end; ++i)
+        {
+            node* x = *i;
+            *i = 0;
+            while (x)
+            {
+                node* next = x->m_next;
+                ::operator delete(x);
+                x = next;
+            }
+        }
+        m_size = 0;
+    }
+}
+
+template <class Key, class Value, class Hash, class Equal>
+class hash_table : private __hash_buckets<Value> {
+    typedef __hash_buckets<Value> base;
+
+public:
+    typedef typename base::node node;
+    typedef typename base::allocator allocator_type;
+    typedef typename base::iterator iterator;
+
+    hash_table(size_t count, const Hash& hash, const Equal& equal, const allocator_type& allocator, float load_factor_limit, float growth_factor);
+
+    void clear() { base::clear(); }
+    size_t size() const { return base::size(); }
+    iterator end() { return base::end(); }
+
+    iterator find(const Key& key);
+
+private:
+    void check_factors();
+
+    Hash m_hash;
+    float m_load_factor_limit;
+    float m_growth_factor;
+};
+
+template <class Key, class Value, class Hash, class Equal>
+hash_table<Key, Value, Hash, Equal>::hash_table(size_t count, const Hash& hash, const Equal& equal, const allocator_type& allocator, float load_factor_limit,
+                                                float growth_factor)
+    : base(count, allocator), m_hash(hash), m_load_factor_limit(load_factor_limit), m_growth_factor(growth_factor)
+{
+    check_factors();
+}
+
+// Looks for a key in the list that it belongs to
+template <class Node, class Hash, class Key>
+inline Node* __hash_find(Hash& hash, const Key key, size_t count, Node** first, Node**& bucket)
+{
+    bucket = first + hash(key) % count;
+    Node* x = *bucket;
+    goto check;
+next:
+    x = x->m_next;
+check:
+    if (x)
+    {
+        if (x->m_value.first != key)
+            goto next;
+    }
+    return x;
+}
+
+template <class Key, class Value, class Hash, class Equal>
+typename hash_table<Key, Value, Hash, Equal>::iterator hash_table<Key, Value, Hash, Equal>::find(const Key& key)
+{
+    if (this->m_size == 0)
+        return end();
+    size_t count = this->m_buckets.second().size();
+    node** first = this->m_buckets.second().begin();
+    node** last = first + int(count);
+    node** bucket;
+    node* x = __hash_find(m_hash, key, count, first, bucket);
+    return x ? iterator(x, bucket, last) : iterator::end(first, count);
+}
+
+template <class Key, class Value, class Hash, class Equal>
+void hash_table<Key, Value, Hash, Equal>::check_factors()
+{
+    if (m_load_factor_limit <= 0.0f)
+    {
+        __hash_error("hash_table::load_factor_limit must be positive");
+    }
+    if (m_growth_factor <= 1.0f)
+    {
+        __hash_error("hash_table::growth_factor must be greater than 1");
+    }
+}
+
+template <class Key, class T, class Hash, class Equal = equal_to_key<Key> >
+class hash_map {
+public:
+    typedef pair<const Key, T> value_type;
+
+private:
+    typedef hash_table<Key, value_type, Hash, Equal> table;
+
+public:
+    struct iterator : public table::iterator {
+        iterator(const typename table::iterator& x) : table::iterator(x) {}
+    };
+    typedef typename table::allocator_type allocator_type;
+
+    hash_map() : m_table(0, Hash(), Equal(), allocator_type(), 2.0f, 4.0f) {}
+
+    void clear() { m_table.clear(); }
+    size_t size() const { return m_table.size(); }
+    iterator end() { return m_table.end(); }
+    iterator find(const Key& key);
+
+private:
+    table m_table;
+};
+
+template <class Key, class T, class Hash, class Equal>
+typename hash_map<Key, T, Hash, Equal>::iterator hash_map<Key, T, Hash, Equal>::find(const Key& key)
+{
+    return m_table.find(key);
+}
+
+template <class Value>
+size_t __hash_buckets<Value>::next_prime(size_t n)
+{
+    switch (n)
+    {
+    case 0:
+        return 0;
+    case 1:
+    case 2:
+    case 3:
+        return 3;
+    }
+    if (!(n & 1))
+        ++n;
+    size_t quotient;
+    size_t i;
+    for (;; n += 2)
+    {
+        for (i = 3;; i += 2)
+        {
+            quotient = n / i;
+            if (n - quotient * i == 0)
+                break;
+            if (i > quotient)
+                return n;
+        }
+    }
+}
+
+}  // namespace std
+
+#endif

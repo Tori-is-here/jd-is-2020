@@ -5,6 +5,8 @@
 #include "FogBox.h"
 #include "Matrix44.h"
 #include "Mesh.h"
+#include "RenderTarget.h"
+#include "ShaderManager.h"
 #include "SmallVector.h"
 #include "TextureReference.h"
 #include "Vector.h"
@@ -17,12 +19,6 @@ class MaskResolver;
 class PostProcessParameters;
 class RenderWorld;
 
-// Compiles and keeps the shaders. The name is a guess
-class ShaderManager {
-public:
-    ~ShaderManager();
-};
-
 // Where the picture of a camera is. It has the range of the depth values too
 struct Viewport {
     f32 m_x;
@@ -31,14 +27,6 @@ struct Viewport {
     f32 m_height;
     f32 m_near;
     f32 m_far;
-};
-
-// A part of the screen, in pixels
-struct ScreenArea {
-    s32 m_left;
-    s32 m_top;
-    s32 m_right;
-    s32 m_bottom;
 };
 
 // Has a part of the screen from 0 to 1
@@ -230,18 +218,6 @@ class LightPass : public RenderPass {
 public:
     virtual void Begin(const RenderContext& context, bbool unk);
     virtual void End(const RenderContext& context, bbool unk);
-};
-
-// Keeps the textures that the graphics code uses. The name is a guess
-class TextureManager {
-public:
-    TextureManager();
-    ~TextureManager();
-
-    void Shutdown();
-
-private:
-    u8 m_unk0[0x2E0];
 };
 
 // The matrices of the camera, on a stack. The names are guesses
@@ -444,11 +420,11 @@ public:
     virtual void UnkE8() {}
     virtual void UnkEC() {}
     virtual void UnkF0() {}
-    virtual void UnkF4() {}
-    virtual void UnkF8() {}
-    virtual void UnkFC() {}
-    virtual void Unk100() {}
-    virtual void Unk104() {}
+    virtual void InitTarget(RenderTarget* target) {}
+    virtual void ResizeTarget(RenderTarget* target, const s32* size) {}
+    virtual void BeginTarget(RenderTarget* target) {}
+    virtual void EndTarget(RenderTarget* target) {}
+    virtual void ReleaseTarget(RenderTarget* target) {}
     virtual bbool Unk108() { return 0; }
     virtual void Unk10C() {}
     virtual bbool Unk110() { return 0; }
@@ -484,7 +460,7 @@ public:
     virtual void DrawCapturedView(View* view) {}
     virtual void Unk18C() {}
     virtual String8 GetName() const = 0;
-    virtual void Unk194() {}
+    virtual void ReleaseShader(Shader* shader) {}
     virtual bbool Unk198() { return 0; }
     virtual void Unk19C() {}
     virtual void Unk1A0() {}
@@ -594,6 +570,8 @@ public:
         m_alphaReference = reference;
     }
 
+    RenderTarget* CreateTarget();
+    void DestroyTarget(RenderTarget* target);
     static void MakeLookAt(Matrix44& result, const Vec3& position, const Vec3& target, const Vec3& up);
     static void MakePerspective(Matrix44& result, f32 fieldOfView, f32 aspectRatio, f32 near, f32 far);
     void SetSize(u32 width, u32 height);
@@ -642,7 +620,7 @@ public:
 
     static bbool s_noLight;
 
-    TextureManager m_textures;
+    ShaderManager m_shaders;
     u32 m_unk2E4;
     u32 m_unk2E8;
     u32 m_unk2EC;
@@ -668,7 +646,7 @@ public:
     bbool m_alphaTest;
     f32 m_alphaReference;
     bool m_unk478;
-    ShaderManager* m_shaders;
+    RenderTargetList* m_renderTargets;
     ScreenRectangle m_screen;
     f32 m_unk490;
     bbool m_isPaused;

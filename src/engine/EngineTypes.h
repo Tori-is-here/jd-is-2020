@@ -39,6 +39,7 @@ enum MemoryId {
     MemoryId_CommandArgs = 9,
     MemoryId_Default = 10,
     MemoryId_Graphic = 15,
+    MemoryId_Shader = 17,
     MemoryId_Game = 18,
     MemoryId_World = 23,
     MemoryId_Thread = 26,
