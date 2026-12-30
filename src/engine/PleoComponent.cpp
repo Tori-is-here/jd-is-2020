@@ -86,11 +86,11 @@ void PleoComponent::Start()
 {
     m_scene = m_actor->GetWorld()->GetFirstScene()->GetHandle().GetValue();
     m_isPlayWanted = GetTemplate()->m_playsAtStart;
-    m_clock = new (MemoryId_Video) VideoClock;
+    m_clock = new (MemoryId_Video) GameVideoClock;
     if (GetTemplate()->m_filePath.IsDefault())
     {
         UpdateInfo();
-        Singleton<SceneDataManager>::s_instance->Add<VideoInfo>(u32(m_scene), &m_info);
+        Singleton<SceneDataManager>::s_instance->Add<VideoInfo>(m_scene, &m_info);
     }
     g_engine.m_events->AddListener(EventPlayMovie::c_id, this);
     m_actor->AddListener(EventPlayMovie::c_id, this);
@@ -102,7 +102,7 @@ void PleoComponent::Stop()
     Singleton<VideoManager>::s_instance->Remove(this);
     g_engine.m_events->RemoveListener(EventPlayMovie::c_id, this);
     if (GetTemplate()->m_filePath.IsDefault())
-        Singleton<SceneDataManager>::s_instance->Remove<VideoInfo>(u32(m_scene));
+        Singleton<SceneDataManager>::s_instance->Remove<VideoInfo>(m_scene);
     StopPlaying();
     Close();
     while (!IsClosed())
@@ -120,14 +120,14 @@ void PleoComponent::Unk8C()
     if (!GetTemplate()->m_filePath.IsDefault())
     {
         UpdateInfo();
-        Singleton<SceneDataManager>::s_instance->Add<VideoInfo>(u32(m_scene), &m_info);
+        Singleton<SceneDataManager>::s_instance->Add<VideoInfo>(m_scene, &m_info);
     }
 }
 
 void PleoComponent::Unk88()
 {
     if (!GetTemplate()->m_filePath.IsDefault())
-        Singleton<SceneDataManager>::s_instance->Remove<VideoInfo>(u32(m_scene));
+        Singleton<SceneDataManager>::s_instance->Remove<VideoInfo>(m_scene);
 }
 
 void PleoComponent::Update(f32 time)

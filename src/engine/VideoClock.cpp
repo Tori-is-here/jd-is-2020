@@ -4,9 +4,9 @@
 
 namespace engine {
 
-VideoClock::VideoClock() : m_startTime(0.0), m_pauseTime(0.0), m_stopTime(0.0), m_pausedDuration(0.0) {}
+GameVideoClock::GameVideoClock() : m_startTime(0.0), m_pauseTime(0.0), m_stopTime(0.0), m_pausedDuration(0.0) {}
 
-void VideoClock::Start()
+void GameVideoClock::Start()
 {
     m_startTime = g_engine.m_time;
     m_pauseTime = 0.0;
@@ -14,19 +14,19 @@ void VideoClock::Start()
     m_stopTime = 0.0;
 }
 
-void VideoClock::Stop()
+void GameVideoClock::Stop()
 {
     m_stopTime = g_engine.m_time;
     m_pauseTime = 0.0;
 }
 
-void VideoClock::Pause()
+void GameVideoClock::Pause()
 {
     if (0.0 == m_pauseTime)
         m_pauseTime = g_engine.m_time;
 }
 
-void VideoClock::Resume()
+void GameVideoClock::Resume()
 {
     if (0.0 != m_pauseTime)
     {
@@ -36,7 +36,7 @@ void VideoClock::Resume()
     }
 }
 
-f64 VideoClock::GetTime() const
+f64 GameVideoClock::GetTime() const
 {
     f64 now;
     if (IsRunning())
@@ -50,7 +50,7 @@ f64 VideoClock::GetTime() const
     return now - m_startTime - m_pausedDuration;
 }
 
-void VideoClock::Reset(const f32& unk)
+void GameVideoClock::Reset(Beat beat)
 {
     m_startTime = 0.0;
     m_pauseTime = 0.0;

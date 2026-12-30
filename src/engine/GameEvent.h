@@ -5,7 +5,9 @@
 #include "Matrix44.h"
 #include "ObjectFactory.h"
 #include "StringId.h"
+#include "ObjectReference.h"
 #include "Vec.h"
+#include "../videodecoder/InStream.h"
 
 namespace engine {
 
@@ -21,6 +23,13 @@ public:
     GameEvent() : m_unk4(0), m_sender(NULL), m_unkC(0) {}
 
     virtual bbool IsClass(u32 id) const { return id == c_id; }
+    virtual u32 GetClassId() const { return c_id; }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
+    virtual ObjectReference Unk20() { return ObjectReference(); }
+    virtual void Unk24() {}
+    virtual bbool Unk28() { return 0; }
+    virtual void Unk2C() {}
 
     u32 m_unk4;
     EventSender* m_sender;
@@ -146,6 +155,52 @@ public:
     virtual u32 GetClassId() const;
     virtual void Serialize(Serializer& serializer, u32 flags);
     virtual void* Create() const;
+};
+
+// A video can't be played. The name is a guess
+class EventPleoError : public GameEvent {
+public:
+    static const u32 c_id = 0x10EC2A7E;
+
+    EventPleoError() : m_error(), m_isAdaptive(0) {}
+    EventPleoError(const videodecoder::DecoderError& error, bbool isAdaptive) : m_error(error), m_isAdaptive(isAdaptive)
+    {
+    }
+
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return id == GameEvent::c_id;
+    }
+    virtual void* Create() const { return new (MemoryId_Serializer) EventPleoError; }
+
+private:
+    videodecoder::DecoderError m_error;
+    bbool m_isAdaptive;
+};
+
+// A video has to wait until more of it is loaded, or doesn't have to wait
+// anymore. The name is a guess
+class EventPleoStarving : public GameEvent {
+public:
+    static const u32 c_id = 0x002C3407;
+
+    EventPleoStarving() : m_isStarving(1) {}
+    EventPleoStarving(bbool isStarving) : m_isStarving(isStarving) {}
+
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return id == GameEvent::c_id;
+    }
+    virtual void* Create() const { return new (MemoryId_Serializer) EventPleoStarving; }
+
+private:
+    bbool m_isStarving;
 };
 
 class EventUnk72A2AA9D : public GameEvent {

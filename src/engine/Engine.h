@@ -61,6 +61,8 @@ class InputEvents;
 class SoundComponent;
 struct SoundDescriptor_Template;
 class SoundManager;
+class MusicTrackData;
+class MusicTrackPlayers;
 class SoundPlayers;
 class Texture;
 class Music;
@@ -866,6 +868,20 @@ public:
     s32 Find(StringId name) const;
 };
 
+class Beat;
+
+// Plays the music of songs. The names are guesses
+class MusicTrackPlayers {
+public:
+    // Returns the number of the sound
+    u32 Open(u32 set, const MusicTrackData* data, StringId part, Beat start, Beat end, u32 unk, u32 unk2,
+             const String8& category, f32 unk3);
+    u32 IsReady(u32 sound);
+    void Stop(u32 sound);
+    bbool IsDone(u32 sound);
+    void Remove(u32 sound);
+};
+
 class SoundManager {
 public:
     void Init();
@@ -893,7 +909,7 @@ public:
     ObjectFactory m_modifierFactory;
     u8 m_unk0C[0x80 - sizeof(ObjectFactory)];
     SoundCategories* m_categories;
-    u8 m_unk90[4];
+    MusicTrackPlayers* m_trackPlayers;
     SoundPlayers* m_players;
     u8 m_unk98[0x34];
     bbool m_isReady;

@@ -10,27 +10,29 @@ namespace engine {
 
 class SceneChannelUser;
 
+class SceneId {
+public:
+    SceneId(u32 x) : m_id(x) {}
+    SceneId(const SceneId& x) : m_id(x.m_id) {}
+
+    bbool operator==(const SceneId& x) const { return m_id == x.m_id; }
+    bbool operator<(const SceneId& x) const { return m_id < x.m_id; }
+
+private:
+    u32 m_id;
+};
+
 // Data that belongs to a whole scene, one object of each class. The names are
 // guesses
 class SceneDataManager {
 public:
-    struct SceneId {
-        SceneId(u32 x) : m_id(x) {}
-        SceneId(const SceneId& x) : m_id(x.m_id) {}
-        bbool operator<(const SceneId& x) const { return m_id < x.m_id; }
-
-        u32 m_id;
-    };
     struct Key {
-        Key(u32 scene, u32 classId) : m_scene(scene), m_classId(classId) {}
+        Key(const SceneId& scene, u32 classId) : m_scene(scene), m_classId(classId) {}
         Key(const Key& x) : m_scene(x.m_scene), m_classId(x.m_classId) {}
 
         bbool operator<(const Key& x) const
         {
-            bbool less = 0;
-            if (m_scene < x.m_scene || (!(x.m_scene < m_scene) && m_classId < x.m_classId))
-                less = 1;
-            return less;
+            return m_scene < x.m_scene || (!(x.m_scene < m_scene) && m_classId < x.m_classId);
         }
 
         SceneId m_scene;
@@ -39,9 +41,12 @@ public:
     typedef Map<Key, const FactoryObject*> DataMap;
 
     template <class T>
-    void Add(const u32& scene, const T* data) NEVER_INLINE;
+    void Add(SceneId scene, const T* data) NEVER_INLINE;
     template <class T>
-    void Remove(const u32& scene) NEVER_INLINE;
+    void Remove(SceneId scene) NEVER_INLINE;
+    // NULL if the scene has no data of the class
+    template <class T>
+    const T* Get(SceneId scene);
 
     void SetChannelUser(const u32& scene, u32 channel, SceneChannelUser* user);
     void RemoveChannelUser(const u32& scene, u32 channel, SceneChannelUser* user);
@@ -54,7 +59,7 @@ private:
 
 // Does nothing if the scene already has data of the class
 template <class T>
-void SceneDataManager::Add(const u32& scene, const T* data)
+void SceneDataManager::Add(SceneId scene, const T* data)
 {
     Key key(scene, T::c_id);
     if (m_data.Find(key) == m_data.GetEnd())
@@ -62,9 +67,18 @@ void SceneDataManager::Add(const u32& scene, const T* data)
 }
 
 template <class T>
-void SceneDataManager::Remove(const u32& scene)
+void SceneDataManager::Remove(SceneId scene)
 {
     m_data.erase(Key(scene, T::c_id));
+}
+
+template <class T>
+const T* SceneDataManager::Get(SceneId scene)
+{
+    DataMap::Iterator i = m_data.Find(Key(scene, T::c_id));
+    if (i != m_data.GetEnd())
+        return static_cast<const T*>(i->m_second);
+    return NULL;
 }
 
 }  // namespace engine

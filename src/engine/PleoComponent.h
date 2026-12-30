@@ -65,7 +65,7 @@ private:
     bbool CanOpen() const;
     void UpdateInfo();
 
-    VideoClock* m_clock;
+    GameVideoClock* m_clock;
     bbool m_isPlayWanted;  // as soon as it is possible
     // Those that aren't empty are used instead of the ones of the template
     Path m_path;

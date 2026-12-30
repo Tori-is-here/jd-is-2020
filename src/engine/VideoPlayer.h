@@ -1,6 +1,7 @@
 #ifndef ENGINE_VIDEO_PLAYER_H
 #define ENGINE_VIDEO_PLAYER_H
 
+#include "Beat.h"
 #include "ObjectFactory.h"
 #include "Path.h"
 #include "VideoName.h"
@@ -19,19 +20,33 @@ class VideoConsumer;
 
 // The names in this file are guesses
 
-// What a video follows. It can be paused
+// What a video follows
 class VideoClock {
 public:
-    VideoClock();
-
     virtual ~VideoClock() {}
+    virtual f64 GetTime() const = 0;
+    virtual void Start() {}
+    virtual void Stop() {}
+    virtual void Pause() {}
+    virtual void Resume() {}
+    virtual void Reset(Beat beat) = 0;
+    virtual void Update(Beat beat) = 0;
+    virtual bbool IsPaused() const { return 0; }
+};
+
+// Follows the time of the game. It can be paused
+class GameVideoClock : public VideoClock {
+public:
+    GameVideoClock();
+
+    virtual ~GameVideoClock() {}
     virtual f64 GetTime() const;
     virtual void Start();
     virtual void Stop();
     virtual void Pause();
     virtual void Resume();
-    virtual void Reset(const f32& unk);
-    virtual void Update(const f32& unk) {}
+    virtual void Reset(Beat beat);
+    virtual void Update(Beat beat) {}
     virtual bbool IsPaused() const { return 0.0 != m_pauseTime; }
     bbool IsRunning() const { return 0.0 == m_stopTime && 0.0 == m_pauseTime; }
 
@@ -50,10 +65,9 @@ public:
     VideoInfo();
     virtual ~VideoInfo() {}
 
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetClassId() const;
-    virtual void Serialize(Serializer& serializer, u32 flags);
-    virtual void* Create() const;
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const { return id == c_id; }
+    virtual void* Create() const { return new (MemoryId_Serializer) VideoInfo; }
 
     Path m_path;
     VideoName m_url;  // instead of the path
@@ -80,6 +94,7 @@ public:
     void Stop();
     void Close();
     bbool IsClosed() const;
+    const VideoInfo& GetInfo() const { return m_info; }
     void Seek(f64 time);
     bbool IsSeekDone() const;
     void Update(f64 time);

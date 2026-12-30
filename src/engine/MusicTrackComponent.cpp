@@ -49,7 +49,7 @@ void MusicTrackComponent::SerializeMembers(Serializer& serializer, u32 flags)
 void MusicTrackComponent::Start()
 {
     m_scene = m_actor->GetWorld()->GetFirstScene()->GetHandle().GetValue();
-    Singleton<SceneDataManager>::s_instance->Add<MusicTrackData>(u32(m_scene), GetTemplate()->GetData());
+    Singleton<SceneDataManager>::s_instance->Add<MusicTrackData>(m_scene, GetTemplate()->GetData());
 }
 
 void MusicTrackComponent::Stop()

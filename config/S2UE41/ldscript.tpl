@@ -42,6 +42,7 @@ SECTIONS
     "Grow__Q26engine37VectorBase<PQ26engine13VideoConsumer>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     "Unk18__Q26engine11SoundStreamFv" = "Unk14__Q26engine11SoundStreamFv";
     "Unk1C__Q26engine11SoundStreamFv" = "Unk14__Q26engine11SoundStreamFv";
+    "Serialize__Q26engine9GameEventFRQ26engine10SerializerUl" = "Serialize__Q26engine28ClearColorComponent_TemplateFRQ26engine10SerializerUl";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

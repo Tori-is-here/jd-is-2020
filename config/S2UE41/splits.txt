@@ -2233,6 +2233,23 @@ engine/VideoManager.cpp:
 	.text       start:0x801E4BE8 end:0x801E51C0
 	.data       start:0x806FE8E0 end:0x806FE940
 
+engine/MusicPlayable.cpp:
+	.text       start:0x8030CB0C end:0x8030D140
+	.rodata     start:0x806AA8A8 end:0x806AA8B0
+	.data       start:0x80700AE8 end:0x80700B88
+	.sdata2     start:0x8072F200 end:0x8072F210
+
+engine/PleoPlayable.cpp:
+	.text       start:0x8030D140 end:0x8030E1C0
+	.data       start:0x80700B88 end:0x80700C50
+	.sdata      start:0x8072B578 end:0x8072B580
+	.sdata2     start:0x8072F210 end:0x8072F228
+
+engine/MusicVideoClock.cpp:
+	.text       start:0x8031B984 end:0x8031BADC
+	.data       start:0x80700FD0 end:0x80701000
+	.sdata2     start:0x8072F2D8 end:0x8072F2E0
+
 engine/VideoClock.cpp:
 	.text       start:0x8031BADC end:0x8031BC24
 	.data       start:0x80701000 end:0x80701030

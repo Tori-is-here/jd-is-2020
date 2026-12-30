@@ -316,7 +316,11 @@ private:
 
     Node*& GetTop() { return reinterpret_cast<Node*&>(this->m_header.m_parent); }
     bbool IsLess(const K& a, const K& b) const { return a < b; }
-    bbool IsLess(const K& a, const Node* b) const { return a < b->m_value.m_first; }
+    bbool IsLess(const K& a, const Node* b) const
+    {
+        const K& key = b->m_value.m_first;
+        return a < key;
+    }
 
     static Node* InitNode(void* p, const Value& x) { return new (p) Node(x); }
     static Node* ConstructNode(void* p, const Value& x) { return InitNode(p, x); }
