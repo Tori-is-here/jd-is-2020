@@ -2233,6 +2233,19 @@ engine/VideoManager.cpp:
 	.text       start:0x801E4BE8 end:0x801E51C0
 	.data       start:0x806FE8E0 end:0x806FE940
 
+engine/FileResource.cpp:
+	.text       start:0x8030B9AC end:0x8030BC18
+	.data       start:0x80700AB0 end:0x80700AE8
+
+engine/PlayableClip.cpp:
+	.text       start:0x8030BC18 end:0x8030C4A4
+	.sdata      start:0x8072B560 end:0x8072B570
+	.sdata2     start:0x8072F1F8 end:0x8072F200
+
+engine/SceneChannels.cpp:
+	.text       start:0x8030C4A4 end:0x8030CB0C
+	.sdata      start:0x8072B570 end:0x8072B578
+
 engine/MusicPlayable.cpp:
 	.text       start:0x8030CB0C end:0x8030D140
 	.rodata     start:0x806AA8A8 end:0x806AA8B0

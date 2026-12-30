@@ -12,6 +12,9 @@ public:
     Beat(const Beat& x) : m_value(x.m_value) {}
 
     Beat operator+(const Beat& x) const { return Beat(m_value + x.m_value); }
+    Beat operator-(const Beat& x) const { return Beat(m_value - x.m_value); }
+    bool operator>=(const Beat& x) const { return m_value >= x.m_value; }
+    bool operator<=(const Beat& x) const { return m_value <= x.m_value; }
     f32 GetValue() const { return m_value; }
 
 private:

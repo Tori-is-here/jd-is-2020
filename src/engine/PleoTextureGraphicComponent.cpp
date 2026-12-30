@@ -88,8 +88,8 @@ void PleoTextureGraphicComponent::Register()
         {
             m_scene = m_actor->GetWorld()->GetFirstScene()->GetHandle().GetValue();
             m_channelFlag = GetChannelFlag();
-            if (!Singleton<SceneDataManager>::s_instance->GetChannelUser(u32(m_scene), m_channelFlag))
-                Singleton<SceneDataManager>::s_instance->SetChannelUser(u32(m_scene), m_channelFlag, this);
+            if (!Singleton<SceneDataManager>::s_instance->GetChannelUser(m_scene, m_channelFlag))
+                Singleton<SceneDataManager>::s_instance->SetChannelUser(m_scene, m_channelFlag, this);
         }
         Singleton<VideoManager>::s_instance->Add(this);
     }
@@ -102,8 +102,8 @@ void PleoTextureGraphicComponent::Unregister()
         if (GetTemplate()->m_usesSceneChannel)
         {
             SceneDataManager* manager = Singleton<SceneDataManager>::s_instance;
-            if (manager->GetChannelUser(u32(m_scene), m_channelFlag) == this)
-                Singleton<SceneDataManager>::s_instance->RemoveChannelUser(u32(m_scene), m_channelFlag, this);
+            if (manager->GetChannelUser(m_scene, m_channelFlag) == this)
+                Singleton<SceneDataManager>::s_instance->RemoveChannelUser(m_scene, m_channelFlag, this);
         }
         Singleton<VideoManager>::s_instance->Remove(this);
     }

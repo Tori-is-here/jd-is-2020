@@ -48,9 +48,9 @@ public:
     template <class T>
     const T* Get(SceneId scene);
 
-    void SetChannelUser(const u32& scene, u32 channel, SceneChannelUser* user);
-    void RemoveChannelUser(const u32& scene, u32 channel, SceneChannelUser* user);
-    SceneChannelUser* GetChannelUser(const u32& scene, u32 channel);
+    void SetChannelUser(SceneId scene, u32 channel, SceneChannelUser* user);
+    void RemoveChannelUser(SceneId scene, u32 channel, SceneChannelUser* user);
+    SceneChannelUser* GetChannelUser(SceneId scene, u32 channel);
 
 private:
     u32 m_unk0;

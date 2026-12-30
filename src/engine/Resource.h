@@ -18,9 +18,9 @@ public:
     virtual u32 GetClassId() const { return 0x3205E118; }
     virtual void Unk14() {}
     virtual bbool Unk18() { return 0; }
-    virtual bbool Load() = 0;
+    virtual u32 GetType() = 0;
     virtual void Unk20() {}
-    virtual void Unk24() = 0;
+    virtual bbool Load() = 0;
     virtual void UnloadData() = 0;
     virtual void Unk2C() {}
     virtual bbool Unk30() { return 0; }

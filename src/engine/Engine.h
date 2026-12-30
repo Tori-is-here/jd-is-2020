@@ -869,17 +869,21 @@ public:
 };
 
 class Beat;
+class PlayableClip;
+class TapeBeat;
 
 // Plays the music of songs. The names are guesses
 class MusicTrackPlayers {
 public:
     // Returns the number of the sound
-    u32 Open(u32 set, const MusicTrackData* data, StringId part, Beat start, Beat end, u32 unk, u32 unk2,
-             const String8& category, f32 unk3);
+    u32 Open(u32 set, const MusicTrackData* data, TapeBeat tapeStart, Beat start, Beat end, u32 unk,
+             PlayableClip* clip, const String8& category, f32 unk2);
     u32 IsReady(u32 sound);
     void Stop(u32 sound);
     bbool IsDone(u32 sound);
     void Remove(u32 sound);
+    // Stops the sounds of a clip
+    void RemoveClip(PlayableClip* clip);
 };
 
 class SoundManager {

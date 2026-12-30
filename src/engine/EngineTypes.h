@@ -59,6 +59,7 @@ enum MemoryId {
     MemoryId_VideoCodec = 77,
     MemoryId_VideoParser = 78,
     MemoryId_VideoBuffer = 79,
+    MemoryId_FileResource = 85,
     MemoryId_KeyFrames = 87,
     MemoryId_VideoOther = 89
 };

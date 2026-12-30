@@ -46,7 +46,7 @@ void PleoPlayable::Prepare(const VideoInfo& source)
     m_player.Init(m_clock, info);
 }
 
-void PleoPlayable::Open(const PlayRange& range, u32 set, u32 unk)
+void PleoPlayable::Open(const PlayRange& range, u32 set, PlayableClip* clip)
 {
     m_clock = new (MemoryId_Video)
         MusicVideoClock(Singleton<SceneDataManager>::s_instance, m_scene, m_isRelative, m_start);

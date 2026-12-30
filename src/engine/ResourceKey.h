@@ -30,6 +30,7 @@ enum ResourceType {
     ResourceType_AnimMeshVertex = 10,
     ResourceType_SoundStream = 11,
     ResourceType_VideoData = 12,
+    ResourceType_File = 13,
     ResourceType_Video = 15
 };
 

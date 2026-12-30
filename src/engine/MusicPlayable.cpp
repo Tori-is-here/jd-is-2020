@@ -11,12 +11,12 @@ MusicPlayable::~MusicPlayable() {}
 
 void MusicPlayable::SetScene(SceneId scene) { m_scene = scene; }
 
-void MusicPlayable::Open(const PlayRange& range, u32 set, u32 unk)
+void MusicPlayable::Open(const PlayRange& range, u32 set, PlayableClip* clip)
 {
     MusicTrackPlayers* players = GetSound()->m_trackPlayers;
     const MusicTrackData* data = Singleton<SceneDataManager>::s_instance->Get<MusicTrackData>(m_scene);
-    m_sound = players->Open(set, data, range.m_part, Beat(range.m_start), Beat(range.m_start + range.m_length), 0,
-                            unk, m_category, 0.0f);
+    m_sound = players->Open(set, data, range.m_tapeStart, Beat(range.m_start), Beat(range.m_start + range.m_length), 0,
+                            clip, m_category, 0.0f);
     m_isOpen = true;
 }
 
