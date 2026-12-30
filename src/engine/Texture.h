@@ -28,12 +28,31 @@ struct ShapeDetail {
     bbool m_hasWave;
 };
 
+// A part of a texture: two corners of a rectangle, or the points of a polygon
+class TextureShape {
+public:
+    TextureShape() { SetCorners(Vec2(0.0f, 0.0f), Vec2(1.0f, 1.0f)); }
+
+    void SetCorners(const Vec2& a, const Vec2& b)
+    {
+        m_points.resize(2);
+        m_points[0] = a;
+        m_points[1] = b;
+    }
+    u32 size() const { return m_points.size(); }
+    const Vec2& operator[](u32 i) const { return m_points[i]; }
+
+private:
+    Vector<Vec2> m_points;
+};
+
 // The parts of a texture that can be drawn alone. Each one is a polygon
 class TextureAtlas {
 public:
-    typedef Vector<Vec2> Shape;
+    typedef TextureShape Shape;
 
     u32 GetCount() const { return m_shapes.GetCount(); }
+    bbool HasShape(s32 index) const;
     const Shape* GetShape(s32 index) const;
     const ShapeDetail* GetDetail(s32 index) const;
     const Vec2& GetSize() const { return m_size; }

@@ -54,6 +54,7 @@ public:
 
     void SetTexturePath(const Path& x);
     void SetTexture(Texture* x);
+    void SetTexture(u32 index, const TextureReference& x) { m_mesh.GetMaterial(0).SetTexture(index, x); }
     Texture* GetTexture() const;
     void SetExtraAngles(f32 x, f32 y);
 

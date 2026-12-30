@@ -12,9 +12,11 @@ struct ResourceKey {
 
     static bbool IsFile(const Path& path)
     {
+        static char s_https[] = "https://";
+        static char s_http[] = "http://";
         String8 text;
         path.ToString(text);
-        return !text.StartsWith("https://") && !text.StartsWith("http://");
+        return !text.StartsWith(s_https) && !text.StartsWith(s_http);
     }
 
     Path m_path;

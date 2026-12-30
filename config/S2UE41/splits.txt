@@ -2134,6 +2134,16 @@ engine/SoundComponent.cpp:
 	.data       start:0x806FDF70 end:0x806FE040
 	.sdata2     start:0x8072E390 end:0x8072E398
 
+engine/TextureGraphicComponent.cpp:
+	.text       start:0x801BF208 end:0x801C0E8C
+	.data       start:0x806FE040 end:0x806FE138
+	.sdata2     start:0x8072E3A0 end:0x8072E3C0
+
+engine/TexturePatcherComponent.cpp:
+	.text       start:0x801C0E8C end:0x801C2228
+	.rodata     start:0x806AA120 end:0x806AA128
+	.data       start:0x806FE138 end:0x806FE208
+
 engine/CurveParams.cpp:
 	.text       start:0x803A088C end:0x803A130C
 	.data       start:0x80703B40 end:0x80703B88

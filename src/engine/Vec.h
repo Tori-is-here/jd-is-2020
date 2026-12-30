@@ -133,6 +133,18 @@ inline Vec2 operator-(const Vec2& a, const Vec2& b)
 }
 inline Vec2 operator*(const Vec2& a, f32 b) { return Multiply(a.Load(), b); }
 inline Vec2 operator*(f32 a, const Vec2& b) { return Multiply(b.Load(), a); }
+// The same as the operator, but compiled in another way
+inline Vec2 MultiplyAll(const Vec2& a, register f32 b)
+{
+    register const Vec2* from = &a;
+    register FloatPair x;
+    asm
+    {
+        psq_l x, 0(from), 0, 0
+        ps_muls0 x, x, b
+    }
+    return x;
+}
 inline Vec2 operator*(const Vec2& a, const Vec2& b)
 {
     FloatPair y = b.Load();

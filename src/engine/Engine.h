@@ -51,6 +51,7 @@ class Object300;
 class EventSender;
 class Object30C;
 class Object314;
+struct ResourceKey;
 class Object324;
 class Object328;
 class SceneManager;
@@ -1214,6 +1215,8 @@ public:
 
 class Object314 {
 public:
+    // Nothing if it isn't loaded
+    TextureReference Find(const ResourceKey& key, u32 type);
     void Init();
     void InitUnk3BC() { m_unk3BC.Init(); }
     void Unk3BCShutdown(bbool unk) { m_unk3BC.Shutdown(unk); }

@@ -31,6 +31,7 @@ public:
     void AddTextures(void* unk) const;
     void RemoveTextures(void* unk) const;
 
+    u32 GetUnkA4() const { return m_unkA4; }
     bbool HasWave() const { return m_hasWave; }
     const Vec3& GetWaveSize() const { return m_waveSize; }
     f32 GetWaveSpeed() const { return m_waveSpeed; }
@@ -47,7 +48,9 @@ private:
     TextureReference m_textures[c_textureCount];
     u32 m_unk20;
     MaterialShader* m_shader;
-    u8 m_unk28[0x94];
+    u8 m_unk28[0x7C];
+    u32 m_unkA4;
+    u8 m_unkA8[0x14];
     bbool m_hasWave;  // of the points, see ShapeDetail
     Vec3 m_waveSize;
     f32 m_waveSpeed;
@@ -68,6 +71,7 @@ public:
     void Unload(void* unk);
 
     PathPointer& GetTexturePath(u32 i) { return m_paths.m_textures[i]; }
+    const PathPointer& GetTexturePath(u32 i) const { return m_paths.m_textures[i]; }
 
 private:
     struct Paths {

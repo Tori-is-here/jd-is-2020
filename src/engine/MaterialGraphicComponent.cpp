@@ -198,8 +198,8 @@ static void CopyVertices(const T& vertices, Mesh& mesh)
     mesh.UnlockVertices();
 }
 
-template <class P, class V>
-static void BuildVertices(const P& shape, const P& positions, const ShapeDetail* detail, V& vertices, Aabb& bounds)
+template <class S, class P, class V>
+static void BuildVertices(const S& shape, const P& positions, const ShapeDetail* detail, V& vertices, Aabb& bounds)
 {
     bounds.SetEmpty();
     bbool hasDetail = detail && detail->m_points.size();
@@ -480,7 +480,7 @@ void MaterialGraphicComponent::Update(f32 time)
 
 Vec2 MaterialGraphicComponent::GetAnchorOffset(const Vec2& size, u32 anchor) const
 {
-    Vec2 half = size * 0.5f;
+    Vec2 half = MultiplyAll(size, 0.5f);
     Vec2 result = Vec2::c_zero;
     switch (anchor)
     {

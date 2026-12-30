@@ -20,6 +20,8 @@ public:
 
     PrimitiveParameters() : m_color(Color::White()), m_unk10(0), m_unk14(Vec2::c_zero), m_unk1C(Vec2::c_zero) {}
 
+    PrimitiveParameters(const Color& color, u32 unk, const Aabb& area) : m_color(color), m_unk10(unk), m_unk14(area.GetMin()), m_unk1C(area.GetMax()) {}
+
     void Serialize(Serializer& serializer, u32 flags);
 
     Color m_color;
