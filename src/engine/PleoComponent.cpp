@@ -8,6 +8,7 @@
 #include "SceneData.h"
 #include "Serializer.h"
 #include "Texture.h"
+#include "VideoManager.h"
 
 namespace engine {
 
@@ -92,12 +93,12 @@ void PleoComponent::Start()
     }
     g_engine.m_events->AddListener(EventPlayMovie::c_id, this);
     m_actor->AddListener(EventPlayMovie::c_id, this);
-    Singleton<Object2F0>::s_instance->Add(this);
+    Singleton<VideoManager>::s_instance->Add(this);
 }
 
 void PleoComponent::Stop()
 {
-    Singleton<Object2F0>::s_instance->Remove(this);
+    Singleton<VideoManager>::s_instance->Remove(this);
     g_engine.m_events->RemoveListener(EventPlayMovie::c_id, this);
     if (GetTemplate()->m_filePath.IsDefault())
         Singleton<SceneDataManager>::s_instance->Remove<VideoInfo>(u32(m_scene));
@@ -106,7 +107,7 @@ void PleoComponent::Stop()
     while (!IsClosed())
     {
         Update(0.0f);
-        Singleton<Object2F0>::s_instance->Update(0.0f);
+        Singleton<VideoManager>::s_instance->Update(0.0f);
         Sleep(1);
     }
     delete m_clock;

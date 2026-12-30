@@ -2229,6 +2229,10 @@ engine/InputEvents.cpp:
 	.sdata      start:0x8072B1B0 end:0x8072B1B8
 	.sdata2     start:0x8072E458 end:0x8072E460
 
+engine/VideoManager.cpp:
+	.text       start:0x801E4BE8 end:0x801E51C0
+	.data       start:0x806FE8E0 end:0x806FE940
+
 engine/SoundSequence.cpp:
 	.text       start:0x8036562C end:0x80365CF4
 	.sdata2     start:0x8072F530 end:0x8072F550

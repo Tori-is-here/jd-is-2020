@@ -5,6 +5,7 @@
 #include "Scene.h"
 #include "SceneData.h"
 #include "Serializer.h"
+#include "VideoManager.h"
 
 namespace engine {
 
@@ -47,13 +48,13 @@ void PleoTextureGraphicComponent::Stop()
 void PleoTextureGraphicComponent::Unk64()
 {
     if (GetTemplate()->m_isShownWhenActive)
-        Singleton<Object2F0>::s_instance->Show(this);
+        Singleton<VideoManager>::s_instance->Show(this);
 }
 
 void PleoTextureGraphicComponent::Unk68()
 {
     if (GetTemplate()->m_isShownWhenActive)
-        Singleton<Object2F0>::s_instance->Hide(this);
+        Singleton<VideoManager>::s_instance->Hide(this);
 }
 
 void PleoTextureGraphicComponent::ReceiveEvent(GameEvent* event) { MaterialGraphicComponent::ReceiveEvent(event); }
@@ -68,7 +69,7 @@ u32 PleoTextureGraphicComponent::GetChannel() const
 void PleoTextureGraphicComponent::AddUser()
 {
     if (m_userCount == 0)
-        Singleton<Object2F0>::s_instance->Show(this);
+        Singleton<VideoManager>::s_instance->Show(this);
     ++m_userCount;
 }
 
@@ -76,7 +77,7 @@ void PleoTextureGraphicComponent::RemoveUser()
 {
     --m_userCount;
     if (m_userCount == 0)
-        Singleton<Object2F0>::s_instance->Hide(this);
+        Singleton<VideoManager>::s_instance->Hide(this);
 }
 
 void PleoTextureGraphicComponent::Register()
@@ -90,7 +91,7 @@ void PleoTextureGraphicComponent::Register()
             if (!Singleton<SceneDataManager>::s_instance->GetChannelUser(u32(m_scene), m_channelFlag))
                 Singleton<SceneDataManager>::s_instance->SetChannelUser(u32(m_scene), m_channelFlag, this);
         }
-        Singleton<Object2F0>::s_instance->Add(this);
+        Singleton<VideoManager>::s_instance->Add(this);
     }
 }
 
@@ -104,7 +105,7 @@ void PleoTextureGraphicComponent::Unregister()
             if (manager->GetChannelUser(u32(m_scene), m_channelFlag) == this)
                 Singleton<SceneDataManager>::s_instance->RemoveChannelUser(u32(m_scene), m_channelFlag, this);
         }
-        Singleton<Object2F0>::s_instance->Remove(this);
+        Singleton<VideoManager>::s_instance->Remove(this);
     }
 }
 

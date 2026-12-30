@@ -40,6 +40,7 @@ public:
     virtual void Unk8C();
     virtual bbool IsAtEnd() const;
 
+    bbool IsOpen() const { return m_state != State_Closed; }
     void Open(f64 start, f64 end);
     bbool IsReady() const;
     void Play();

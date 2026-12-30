@@ -7,6 +7,7 @@
 #include "GfxAdapter.h"
 #include "Memory.h"
 #include "UITextManager.h"
+#include "VideoManager.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -47,7 +48,6 @@ void Unk2456D0();
 void Unk245708();
 void Unk34A678();
 void Unk2C4854();
-void Unk1E4D50();
 void Unk24D434();
 void Unk24D46C();
 void Unk36BE64();
@@ -484,9 +484,9 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
     g_engine.m_textManager->Init();
     g_engine.m_contextIcons->Init();
     GetUnk2F4()->Init();
-    Unk1E4D50();
+    VideoManager::Create();
     if (!GetConfig()->m_editor)
-        GetUnk2F0()->SetUnkC(2);
+        GetVideos()->SetLogLevel(2);
     Unk10();
     if (!Unk28())
         return 0;
@@ -645,8 +645,8 @@ void ApplicationFramework::MainLoop()
             if (GetInput())
                 GetInput()->Update(time);
             g_engine.Update();
-            if (GetUnk2F0())
-                GetUnk2F0()->Update(time);
+            if (GetVideos())
+                GetVideos()->Update(time);
             if (g_engine.m_camera)
                 g_engine.m_camera->Update();
             if (g_engine.m_save && GetConfig()->m_save)
@@ -697,10 +697,10 @@ void ApplicationFramework::Shutdown()
     Unk54();
     if (Singleton<Object2DC>::Exists())
         GetUnk2DC()->Unk23E470(1);
-    if (GetUnk2F0())
+    if (GetVideos())
     {
-        GetUnk2F0()->Unk1E4F6C();
-        GetUnk2F0()->Unk1E4E80();
+        GetVideos()->WaitForClosedVideos();
+        GetVideos()->Shutdown();
     }
     if (g_engine.m_camera)
         g_engine.m_camera->Shutdown();
@@ -751,8 +751,8 @@ void ApplicationFramework::Exit()
     Unk44();
     if (g_engine.m_unk80)
         g_engine.m_unk80->Unk2C();
-    if (GetUnk2F0())
-        GetUnk2F0()->Unk1E4F6C();
+    if (GetVideos())
+        GetVideos()->WaitForClosedVideos();
     if (GetUnk328())
         GetUnk328()->Unk34351C();
     Unk347404();
@@ -760,10 +760,10 @@ void ApplicationFramework::Exit()
     if (Singleton<Object2DC>::Exists())
         GetUnk2DC()->Unk23E470(0);
     DestroySingleton<Object2DC>();
-    if (GetUnk2F0())
+    if (GetVideos())
     {
-        GetUnk2F0()->Unk1E4E80();
-        delete GetUnk2F0();
+        GetVideos()->Shutdown();
+        delete GetVideos();
     }
     if (GetInput())
         GetInput()->Shutdown();
@@ -896,11 +896,6 @@ void ApplicationFramework::Unk58()
 
 // The functions below belong to files that aren't decompiled yet. The game has one copy of all
 // functions with the same code
-void Object2F0::SetUnkC(u32 x)
-{
-    m_unkC = x;
-}
-
 void CaptureConfig::Init(const CommandArgs& args)
 {
 }

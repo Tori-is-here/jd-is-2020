@@ -73,6 +73,7 @@ public:
     virtual void LoadTemplate() = 0;
 
     bbool IsLoaded() const { return m_unk8_7; }
+    bbool GetUnk8_8() const { return m_unk8_8; }
     bbool IsSaved() const { return m_isSaved; }
     bbool IsEnabled() const { return m_enabled; }
     const Vec3& GetPosition() const { return m_position; }

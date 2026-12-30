@@ -68,8 +68,12 @@ void FreeAligned(void* p);
 
 }  // namespace engine
 
+// The same as in <new>, which is not included after this
+#ifndef STD_NEW_H_
+#define STD_NEW_H_
 inline void* operator new(size_t, void* p) ALWAYS_INLINE;
 inline void* operator new(size_t, void* p) { return p; }
+#endif
 void* operator new(size_t size, engine::MemoryId id);
 void* operator new[](size_t size, engine::MemoryId id);
 void* operator new(size_t size, engine::MemoryId id, u32 alignment);

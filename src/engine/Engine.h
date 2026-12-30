@@ -42,7 +42,7 @@ class Object2E0;
 class Object2E4;
 class Object2E8;
 class Object2EC;
-class Object2F0;
+class VideoManager;
 class PleoComponent;
 class PleoTextureGraphicComponent;
 class Object2F4;
@@ -91,8 +91,8 @@ inline Object2F8* GetUnk2F8() ALWAYS_INLINE;
 inline Object2F8* GetUnk2F8() { return Singleton<Object2F8>::s_instance; }
 inline Object2F4* GetUnk2F4() ALWAYS_INLINE;
 inline Object2F4* GetUnk2F4() { return Singleton<Object2F4>::s_instance; }
-inline Object2F0* GetUnk2F0() ALWAYS_INLINE;
-inline Object2F0* GetUnk2F0() { return Singleton<Object2F0>::s_instance; }
+inline VideoManager* GetVideos() ALWAYS_INLINE;
+inline VideoManager* GetVideos() { return Singleton<VideoManager>::s_instance; }
 inline Object2EC* GetUnk2EC() ALWAYS_INLINE;
 inline Object2EC* GetUnk2EC() { return Singleton<Object2EC>::s_instance; }
 inline Object2E8* GetUnk2E8() ALWAYS_INLINE;
@@ -824,27 +824,6 @@ class Object2EC {
 public:
     void Init();
     TextureAtlas* GetAtlas(const Path& path);
-};
-
-class Object2F0 {
-public:
-    virtual ~Object2F0() {}
-
-    void SetUnkC(u32 x);
-    void Update(f32 time);
-    void Draw();
-    void Unk1E4F6C();
-    void Unk1E4E80();
-    void Add(PleoComponent* x);
-    void Remove(PleoComponent* x);
-    void Add(PleoTextureGraphicComponent* x);
-    void Remove(PleoTextureGraphicComponent* x);
-    // The video of the component's channel
-    void Show(PleoTextureGraphicComponent* x);
-    void Hide(PleoTextureGraphicComponent* x);
-
-    u8 m_unk4[8];
-    u32 m_unkC;
 };
 
 class Object2F4 {

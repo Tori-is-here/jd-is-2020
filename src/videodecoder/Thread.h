@@ -24,11 +24,15 @@ struct ThreadParams {
 
 class ThreadManager {
 public:
-    virtual ~ThreadManager();
-    virtual Thread* Create(ThreadFunction function, void* arg, const ThreadParams& params);
-    virtual void Destroy(Thread* thread);
-    virtual void Join(Thread* thread);
-    virtual void Sleep(unsigned int milliseconds);
+    virtual ~ThreadManager() {}
+    virtual Thread* Create(ThreadFunction function, void* arg, const ThreadParams& params) = 0;
+    virtual void Destroy(Thread* thread) = 0;
+    virtual void Join(Thread* thread) = 0;
+    virtual void Sleep(unsigned int milliseconds) = 0;
+    virtual void Unk1C() = 0;
+    virtual void Unk20() = 0;
+    virtual void Unk24() = 0;
+    virtual void Unk28() = 0;
 };
 
 extern ThreadManager* g_threadManager;

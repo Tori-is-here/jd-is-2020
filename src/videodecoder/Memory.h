@@ -22,11 +22,11 @@ enum MemoryTag {
 
 class MemoryManager {
 public:
-    virtual ~MemoryManager();
-    virtual void* Alloc(size_t size, unsigned int alignment, const char* file, int line, int tag);
-    virtual void* Realloc(void* ptr, size_t size, unsigned int alignment, const char* file, int line);
-    virtual void Free(void* ptr, const char* file, int line);
-    virtual unsigned int GetDefaultAlignment();
+    virtual ~MemoryManager() {}
+    virtual void* Alloc(size_t size, unsigned int alignment, const char* file, int line, int tag) = 0;
+    virtual void* Realloc(void* ptr, size_t size, unsigned int alignment, const char* file, int line) = 0;
+    virtual void Free(void* ptr, const char* file, int line) = 0;
+    virtual unsigned int GetDefaultAlignment() = 0;
 };
 
 extern MemoryManager* g_memoryManager;

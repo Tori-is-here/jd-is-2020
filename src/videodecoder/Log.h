@@ -18,15 +18,15 @@ enum LogLevel {
 
 class Logger {
 public:
-    virtual ~Logger();
-    virtual bool ShouldBreak();
-    virtual unsigned int GetLevel();
+    virtual ~Logger() {}
+    virtual bool ShouldBreak() = 0;
+    virtual unsigned int GetLevel() = 0;
     virtual void PrintV(const char* file, const char* function, unsigned int line, const char* format,
-                        va_list args);
+                        va_list args) = 0;
     virtual void PrintWarningV(const char* file, const char* function, unsigned int line, const char* format,
-                               va_list args);
+                               va_list args) = 0;
     virtual void PrintInfoV(const char* file, const char* function, unsigned int line, const char* format,
-                            va_list args);
+                            va_list args) = 0;
 
     void Print(const char* file, const char* function, unsigned int line, const char* format, ...);
     void PrintWarning(const char* file, const char* function, unsigned int line, const char* format, ...);

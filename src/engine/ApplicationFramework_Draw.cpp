@@ -1,5 +1,6 @@
 #include "ApplicationFramework.h"
 #include "GfxAdapter.h"
+#include "VideoManager.h"
 
 namespace engine {
 
@@ -43,7 +44,7 @@ void ApplicationFramework::Draw(f32 time)
     GetUnk30C()->Unk1F9478(1);
     if (!GetConfig()->m_unkCC)
     {
-        GetUnk2F0()->Draw();
+        GetVideos()->Draw();
         if (g_engine.m_camera)
             g_engine.m_camera->Unk18();
         GetUnkD870()->Draw();

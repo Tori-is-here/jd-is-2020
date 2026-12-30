@@ -358,6 +358,7 @@ cflags_libwebm = [
 cflags_engine = [
     *cflags_thirdparty,
     "-i src/engine",
+    "-i src/videodecoder",
     "-lang=c++",
     # Only functions marked with ALWAYS_INLINE are inlined
     '-pragma "inline_max_size(0)"',
@@ -1133,6 +1134,7 @@ config.libs = [
             Object(Matching, "engine/Vertex.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/GfxAdapter.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/RenderTarget.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/VideoManager.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/InputEvents.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/ShaderManager.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/VertexBuffer.cpp", cflags=cflags_engine_core),
