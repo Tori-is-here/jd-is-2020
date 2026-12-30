@@ -1114,6 +1114,7 @@ config.libs = [
             Object(Matching, "engine/ClearColorComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FogBoxComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/GraphicComponent.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/MaskResolverComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/MaterialGraphicComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/AfterFxComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/Aabb.cpp", cflags=cflags_engine_core),
