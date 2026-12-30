@@ -15,7 +15,7 @@ public:
 
     Decoder_WebM_StreamAdaptiveFileAsyncInitializer();
 
-    bool Init(unsigned int priority);
+    bool Init(unsigned int processor);
     void Shutdown();
 
     template <class I>
@@ -37,7 +37,7 @@ private:
 
     Files m_files;
     Thread* m_thread;
-    unsigned int m_priority;
+    unsigned int m_processor;
     bool m_cancel;
     DecoderConfig m_config;
 };

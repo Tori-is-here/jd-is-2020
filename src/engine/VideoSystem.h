@@ -49,10 +49,10 @@ public:
     virtual void Destroy(videodecoder::Thread* thread);
     virtual void Join(videodecoder::Thread* thread);
     virtual void Sleep(unsigned int milliseconds);
-    virtual void Unk1C();
-    virtual void Unk20();
-    virtual void Unk24();
-    virtual void Unk28();
+    virtual unsigned int GetProcessor(videodecoder::Thread* thread);
+    virtual void SetProcessor(videodecoder::Thread* thread, unsigned int processor);
+    virtual int GetPriority(videodecoder::Thread* thread);
+    virtual void SetPriority(videodecoder::Thread* thread, int priority);
 };
 
 void SetDefaults(videodecoder::FacadeParams& params);

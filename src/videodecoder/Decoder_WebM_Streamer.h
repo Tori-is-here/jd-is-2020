@@ -38,7 +38,7 @@ public:
     Decoder_WebM_Streamer();
     ~Decoder_WebM_Streamer();
 
-    bool Init(bool useThread, unsigned int priority);
+    bool Init(bool useThread, unsigned int processor);
     void Shutdown();
     void Update();
 

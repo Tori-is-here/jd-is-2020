@@ -200,6 +200,22 @@ struct ThreadInfo {
     static const u32 c_count = 55;
     static const u32 c_nameSize = 64;
 
+    ThreadInfo()
+    {
+        strncpy(m_name, "", c_nameSize);
+        m_name[c_nameSize - 1] = '\0';
+        m_processor = 0;
+        m_priority = ThreadPriority_Normal;
+        m_handleCount = 0;
+        m_stringCount = 0;
+        m_stackSize = 0x10000;
+        m_id = c_noThread;
+        m_hasId = 0;
+        m_detached = 1;
+        m_unk64 = 1;
+        m_thread = c_noThread;
+        m_unk68 = 0;
+    }
     ThreadInfo(const char* name, u32 processor, s32 priority, u32 handleCount, u32 stringCount, u32 stackSize, u32 id,
                bbool hasId, bbool detached, u32 unk64, u32 unk68)
     {
@@ -254,6 +270,8 @@ public:
     void Resume();
     void Join(void* result);
     void Terminate();
+
+    const ThreadInfo* GetInfo() const { return m_info; }
 
 private:
     struct StartData {

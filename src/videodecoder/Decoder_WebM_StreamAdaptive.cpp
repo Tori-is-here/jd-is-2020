@@ -246,7 +246,7 @@ bool Decoder_WebM_StreamAdaptive::InitOtherRepresentations()
 {
     if (m_files.size() > 1)
     {
-        bool result = m_initializer.Init(m_config.m_threading.m_loadPriority);
+        bool result = m_initializer.Init(m_config.m_threading.m_loadProcessor);
         Files::iterator second = m_files.begin();
         ++second;
         return result && m_initializer.Start(second, m_files.end(), m_config);

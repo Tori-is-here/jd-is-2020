@@ -2273,6 +2273,11 @@ engine/VideoMemory.cpp:
 	.data       start:0x80701308 end:0x80701328
 	.sbss       start:0x8072CF20 end:0x8072CF28
 
+engine/VideoThreads.cpp:
+	.text       start:0x80326B70 end:0x80327000
+	.data       start:0x80701370 end:0x807013F8
+	.sdata      start:0x8072B598 end:0x8072B5A0
+
 engine/VideoParams.cpp:
 	.text       start:0x80327000 end:0x80327130
 

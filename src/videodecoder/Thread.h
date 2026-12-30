@@ -10,16 +10,16 @@ typedef int (*ThreadFunction)(void* arg);
 
 struct ThreadParams {
     ThreadParams()
-        : m_name(NULL), m_priority(0), m_unk8(0), m_unkC(3), m_stackSize(0x20000), m_unk14(false)
+        : m_name(NULL), m_processor(0), m_unk8(0), m_priority(3), m_stackSize(0x20000), m_isDetached(false)
     {
     }
 
     const char* m_name;
-    unsigned int m_priority;
+    unsigned int m_processor;
     int m_unk8;
-    int m_unkC;
+    int m_priority;
     unsigned int m_stackSize;
-    bool m_unk14;
+    bool m_isDetached;
 };
 
 class ThreadManager {
@@ -29,10 +29,10 @@ public:
     virtual void Destroy(Thread* thread) = 0;
     virtual void Join(Thread* thread) = 0;
     virtual void Sleep(unsigned int milliseconds) = 0;
-    virtual void Unk1C() = 0;
-    virtual void Unk20() = 0;
-    virtual void Unk24() = 0;
-    virtual void Unk28() = 0;
+    virtual unsigned int GetProcessor(Thread* thread) = 0;
+    virtual void SetProcessor(Thread* thread, unsigned int processor) = 0;
+    virtual int GetPriority(Thread* thread) = 0;
+    virtual void SetPriority(Thread* thread, int priority) = 0;
 };
 
 extern ThreadManager* g_threadManager;

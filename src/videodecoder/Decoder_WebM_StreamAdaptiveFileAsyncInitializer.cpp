@@ -4,17 +4,17 @@
 
 namespace videodecoder {
 
-static unsigned int s_maxPriority = 7;
+static unsigned int s_maxProcessor = 7;
 
 Decoder_WebM_StreamAdaptiveFileAsyncInitializer::Decoder_WebM_StreamAdaptiveFileAsyncInitializer()
-    : m_thread(NULL), m_priority(7), m_cancel(false)
+    : m_thread(NULL), m_processor(7), m_cancel(false)
 {
     m_config.SetDefaults();
 }
 
-bool Decoder_WebM_StreamAdaptiveFileAsyncInitializer::Init(unsigned int priority)
+bool Decoder_WebM_StreamAdaptiveFileAsyncInitializer::Init(unsigned int processor)
 {
-    m_priority = std::min(s_maxPriority, priority);
+    m_processor = std::min(s_maxProcessor, processor);
     return true;
 }
 
@@ -41,10 +41,10 @@ bool Decoder_WebM_StreamAdaptiveFileAsyncInitializer::Start(const DecoderConfig&
         m_config = config;
         ThreadParams params;
         params.m_name = "StreamAdaptiveFileAsyncInitializerThread";
-        params.m_priority = m_priority;
-        params.m_unkC = 3;
+        params.m_processor = m_processor;
+        params.m_priority = 3;
         params.m_stackSize = 0x20000;
-        params.m_unk14 = false;
+        params.m_isDetached = false;
         m_thread = CreateThread(ThreadMain, this, params);
         return m_thread != NULL;
     }

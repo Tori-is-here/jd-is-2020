@@ -13,7 +13,7 @@ namespace videodecoder {
 
 class DecoderCommandExecutor {
 public:
-    DecoderCommandExecutor(Decoder* decoder, unsigned int priority, int unk8, int unkC);
+    DecoderCommandExecutor(Decoder* decoder, unsigned int processor, int unk8, int priority);
     ~DecoderCommandExecutor();
 
     bool PushCommand(const DecoderCommand& command);

@@ -5,10 +5,10 @@
 namespace videodecoder {
 
 // The decoder thread may not ask for more than this
-static unsigned int s_maxPriority = 0x7;
+static unsigned int s_maxProcessor = 0x7;
 
 // Starts the thread that runs the decoder
-DecoderCommandExecutor::DecoderCommandExecutor(Decoder* decoder, unsigned int priority, int unk8, int unkC)
+DecoderCommandExecutor::DecoderCommandExecutor(Decoder* decoder, unsigned int processor, int unk8, int priority)
     : m_decoder(decoder),
       m_clock(decoder->GetClock())
 {
@@ -19,11 +19,11 @@ DecoderCommandExecutor::DecoderCommandExecutor(Decoder* decoder, unsigned int pr
 
     ThreadParams params;
     params.m_name = "VPDecoderThread";
-    params.m_priority = std::min(s_maxPriority, priority);
+    params.m_processor = std::min(s_maxProcessor, processor);
     params.m_unk8 = unk8;
-    params.m_unkC = unkC;
+    params.m_priority = priority;
     params.m_stackSize = 0x20000;
-    params.m_unk14 = false;
+    params.m_isDetached = false;
     m_thread = CreateThread(ThreadMain, this, params);
 }
 

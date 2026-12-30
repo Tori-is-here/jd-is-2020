@@ -24,12 +24,12 @@ struct LoadBufferingConfig {
 
 // The threads which decode and load a video
 struct ThreadingConfig {
-    int m_unk0;
-    unsigned int m_priority;
+    int m_priority;
+    unsigned int m_processor;
     int m_unk8;
     unsigned int m_threads;
     unsigned int m_cores[7];
-    unsigned int m_loadPriority;
+    unsigned int m_loadProcessor;
 };
 
 // How to run a video's decoder
@@ -37,7 +37,7 @@ struct DecoderConfig {
     void SetDefaults()
     {
         memset(this, 0, sizeof(*this));
-        m_threading.m_unk0 = 3;
+        m_threading.m_priority = 3;
     }
 
     ThreadingConfig m_threading;
@@ -48,7 +48,7 @@ struct FacadeParams {
     void SetDefaults()
     {
         memset(this, 0, sizeof(*this));
-        m_decoder.m_threading.m_unk0 = 3;
+        m_decoder.m_threading.m_priority = 3;
     }
 
     CodecConfig m_codec;

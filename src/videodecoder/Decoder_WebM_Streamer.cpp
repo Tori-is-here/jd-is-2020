@@ -25,9 +25,9 @@ Decoder_WebM_Streamer::~Decoder_WebM_Streamer()
     DECODER_ASSERT(!m_thread, "Decoder_WebM_Streamer::Shutdown() not called!");
 }
 
-static unsigned int s_maxPriority = 7;
+static unsigned int s_maxProcessor = 7;
 
-bool Decoder_WebM_Streamer::Init(bool useThread, unsigned int priority)
+bool Decoder_WebM_Streamer::Init(bool useThread, unsigned int processor)
 {
     bool result = false;
     if (!m_initialized)
@@ -36,10 +36,10 @@ bool Decoder_WebM_Streamer::Init(bool useThread, unsigned int priority)
         {
             ThreadParams params;
             params.m_name = "VPDecoderStreamerThread";
-            params.m_priority = std::min(s_maxPriority, priority);
-            params.m_unkC = 4;
+            params.m_processor = std::min(s_maxProcessor, processor);
+            params.m_priority = 4;
             params.m_stackSize = 0x20000;
-            params.m_unk14 = false;
+            params.m_isDetached = false;
             m_thread = CreateThread(ThreadMain, this, params);
         }
         m_initialized = true;
