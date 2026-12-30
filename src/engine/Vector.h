@@ -32,6 +32,18 @@ inline I Find(I first, I last, const T& x)
     return last;
 }
 
+// Where the function is true, or last
+template <class I, class F>
+inline I FindIf(I first, I last, const F& function)
+{
+    for (; IsDifferent(first, last); ++first)
+    {
+        if (function(*first))
+            return first;
+    }
+    return last;
+}
+
 template <class T>
 class Allocator {
 public:

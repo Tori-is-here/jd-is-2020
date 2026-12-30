@@ -116,7 +116,7 @@ public:
     Scene* GetScene() const { return m_scene; }
     Cell* GetCell() const { return m_cell; }
 
-    static Pickable* Find(const ActorBinding* binding);
+    static Pickable* Find(const ObjectPath* path);
     Pickable* FindObject(const ObjectPath* path);
     static void MakePath(Pickable* from, Pickable* to, ObjectPath* path);
     static void FindName(Pickable* parent, ObjectPath* path);

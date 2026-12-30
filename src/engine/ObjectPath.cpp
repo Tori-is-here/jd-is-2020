@@ -49,7 +49,7 @@ void ObjectPath::Level::SerializeMembers(Serializer& serializer, u32 flags)
     serializer.SerializeS32(NULL, m_isParent);
 }
 
-ObjectPath::ObjectPath() : m_unk18(0), m_isAbsolute(0) {}
+ObjectPath::ObjectPath() : m_isAbsolute(0) {}
 
 ObjectPath::~ObjectPath() {}
 

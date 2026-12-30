@@ -7,6 +7,8 @@
 
 namespace engine {
 
+class LinkComponent;
+
 // What the graphics code needs to draw the effect
 class AfterFxParameters {
 public:

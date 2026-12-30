@@ -1,6 +1,7 @@
 #include "Actor.h"
 
 #include "Engine.h"
+#include "LinkComponent.h"
 #include "ResourceManager.h"
 #include "Serializer.h"
 #include "Thread.h"
@@ -730,7 +731,7 @@ void Actor::SetBinding(ActorBinding* binding, u32 unk)
     {
         Pickable* object;
         if (binding->GetPath().IsAbsolute())
-            object = Find(binding);
+            object = Find(&binding->GetPath());
         else
             object = FindObject(&binding->GetPath());
         if (object)

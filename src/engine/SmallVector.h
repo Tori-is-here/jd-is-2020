@@ -3,6 +3,8 @@
 
 #include "EngineTypes.h"
 
+#include <cstring>
+
 namespace engine {
 
 // Where a value is, or -1. The place where the last one was found is tried first

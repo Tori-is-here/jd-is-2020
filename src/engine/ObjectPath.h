@@ -1,6 +1,7 @@
 #ifndef ENGINE_OBJECT_PATH_H
 #define ENGINE_OBJECT_PATH_H
 
+#include "ObjectReference.h"
 #include "String8.h"
 #include "Vector.h"
 
@@ -49,7 +50,7 @@ public:
 private:
     Vector<Level> m_levels;
     String8 m_name;
-    u32 m_unk18;
+    ObjectReference m_unk18;
     bbool m_isAbsolute;
 };
 

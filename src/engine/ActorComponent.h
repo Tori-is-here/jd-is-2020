@@ -95,45 +95,7 @@ protected:
     ActorTemplate* m_actorTemplate;
 };
 
-class LinkComponentTemplate : public ActorComponentTemplate {
-public:
-    bbool CapturesEvents() const { return m_capturesEvents; }
-
-private:
-    bbool m_capturesEvents;
-};
-
-// Passes events on to other actors
-class LinkComponent : public ActorComponent {
-public:
-    static const u32 c_id = 0x44376F1B;
-
-    const LinkComponentTemplate* GetTemplate() const { return static_cast<const LinkComponentTemplate*>(m_template); }
-    void Send(GameEvent* event, bbool unk);
-
-    // An actor that gets the events
-    struct Child {
-        ObjectPath m_path;
-        u32 m_unk20[4];
-    };
-
-    Vector<Child>& GetChildren() { return m_children; }
-
-    // Finds the actors one by one
-    class Iterator {
-    public:
-        Iterator(LinkComponent* links, bbool unk);
-        Actor* GetNext();
-
-    private:
-        LinkComponent* m_links;
-        u32 m_count;
-        u32 m_index;
-    };
-
-private:
-    Vector<Child> m_children;
-};
+class LinkComponent;
 
 class PhysComponent : public ActorComponent {
 public:

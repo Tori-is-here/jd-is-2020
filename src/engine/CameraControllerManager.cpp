@@ -2,6 +2,7 @@
 #include "CameraController.h"
 #include "CameraModifierComponent.h"
 #include "Engine.h"
+#include "LinkComponent.h"
 #include "ResourceManager.h"
 
 #include <float.h>
