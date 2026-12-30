@@ -19,6 +19,11 @@ public:
     Handle(const Handle& x) : m_value(x.m_value) {}
 
     bbool operator==(const Handle& x) const { return m_value == x.m_value; }
+    Handle& operator=(const Handle& x)
+    {
+        m_value = x.m_value;
+        return *this;
+    }
     bbool IsValid() const { return m_value != 0; }
     u32 GetThread() const { return m_value & 0xF; }
     u32 GetIndex() const { return m_value >> 4 & 0xFFFFF; }

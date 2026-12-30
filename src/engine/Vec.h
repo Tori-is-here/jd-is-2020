@@ -113,12 +113,15 @@ inline Vec2 operator/(const Vec2& a, const Vec2& b)
 // The direction is that of the x axis after the rotation
 inline Vec2 Rotate(const Vec2& x, const Vec2& direction)
 {
-    register FloatPair a = x.Load(), d = direction.Load();
-    register FloatPair result, normal;
+    register const Vec2* from = &x;
+    register const Vec2* by = &direction;
+    register FloatPair d, normal, a, result;
     asm
     {
-        ps_muls0 result, d, a
+        psq_l a, 0(from), 0, 0
+        psq_l d, 0(by), 0, 0
         ps_neg normal, d
+        ps_muls0 result, d, a
         ps_merge10 normal, normal, d
         ps_madds1 result, normal, a, result
     }
@@ -136,28 +139,60 @@ inline Vec2 Rotate(const Vec2& x, f32 angle) { return Rotate(x, GetDirection(ang
 
 inline f32 Dot(const Vec2& a, const Vec2& b)
 {
-    register FloatPair x = a.Load(), y = b.Load();
+    register const f32* from = &a.m_x;
+    register const f32* with = &b.m_x;
+    register FloatPair x, p, y;
     register f32 result;
     asm
     {
-        ps_mul x, x, y
+        psq_l x, 0(from), 0, 0
+        psq_l y, 0(with), 0, 0
+        ps_mul p, x, y
+        ps_sum0 result, p, p, p
+    }
+    return result;
+}
+
+// The length times itself
+inline f32 GetSquaredLength(const Vec2& a)
+{
+    register const Vec2* from = &a;
+    register FloatPair x;
+    register f32 result;
+    asm
+    {
+        psq_l x, 0(from), 0, 0
+        ps_mul x, x, x
         ps_sum0 result, x, x, x
     }
     return result;
 }
 
 // The angle of the x axis after a rotation
-inline f32 GetAngle(const Vec2& x) { return atan2(Dot(GetNormal(Vec2::c_xAxis), x), Dot(Vec2::c_xAxis, x)); }
-
-inline bool IsNearlyEqual(f32 a, f32 b) { return AbsSingle(a - b) <= 0.00002f; }
-inline bool IsNearlyEqual(const Vec2& a, const Vec2& b)
+// The angle from a to b
+inline f32 GetAngle(const Vec2& a, const Vec2& b)
 {
-    return IsNearlyEqual(a.m_x, b.m_x) && IsNearlyEqual(a.m_y, b.m_y);
+    const Vec2& normal = GetNormal(a);
+    f32 cos = Dot(a, b);
+    f32 sin = Dot(normal, b);
+    return atan2(sin, cos);
+}
+
+inline f32 GetAngle(const Vec2& x) { return GetAngle(Vec2::c_xAxis, x); }
+
+inline bool IsNearlyEqual(f32 a, f32 b, f32 tolerance = 0.00002f) {
+    register f32 difference = a - b;
+    asm { fabs difference, difference }
+    return difference <= tolerance;
+}
+inline bool IsNearlyEqual(const Vec2& a, const Vec2& b, f32 tolerance = 0.00002f)
+{
+    return IsNearlyEqual(a.m_x, b.m_x, tolerance) && IsNearlyEqual(a.m_y, b.m_y, tolerance);
 }
 
 inline void Vec2::Normalize()
 {
-    f32 squared = Dot(*this, *this);
+    f32 squared = GetSquaredLength(*this);
     if (squared > 1e-10f)
         *this = *this * ReciprocalSqrt(squared);
     else

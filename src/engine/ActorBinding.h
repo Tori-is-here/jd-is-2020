@@ -43,7 +43,7 @@ public:
     f32 GetParentAlpha() const;
     const Color& GetParentColor() const;
 
-    Type GetType() const { return m_type; }
+    s32 GetType() const { return m_type; }
     u32 GetTypeValue() const { return m_typeValue; }
     bbool UsesParentFlip() const { return m_useParentFlip; }
     bbool UsesParentAlpha() const { return m_useParentAlpha; }
@@ -59,7 +59,7 @@ public:
     void SetRuntime(bbool x) { m_isRuntime = x; }
     void SetType(u32 type, u32 value)
     {
-        m_type = static_cast<Type>(type);
+        m_type = type;
         m_typeValue = value;
     }
     void SetUseParentFlip(bbool x) { m_useParentFlip = x; }
@@ -119,7 +119,7 @@ private:
     u32 m_useParentAlpha : 1;
     u32 m_useParentColor : 1;
     u32 m_removeWithParent : 1;
-    Type m_type;
+    s32 m_type;  // a Type
     u32 m_typeValue;
     bbool m_isRuntime;  // the game made it, it isn't from the scene's file
     ObjectReference m_parent;
@@ -147,7 +147,6 @@ public:
     void Update(f32 time);
     // Puts the child to its place, and also those that follow it if recursive
     void UpdateChild(Actor* child, ActorBinding* binding, bbool recursive);
-    void UpdateAll(bbool recursive);
     void Unk1520F4();
     void UnbindAll();
     void OnParentRemoved();
@@ -162,11 +161,15 @@ public:
     bbool HasOwnerMoved();
 
     u32 GetCount() const { return m_children.size(); }
-    Actor* Get(u32 i) { return static_cast<Actor*>(m_children[i].Get()); }
+    Actor* Get(u32 i)
+    {
+        void* object = m_children[i].Get();
+        return static_cast<Actor*>(object);
+    }
     const Vector<ObjectReference>& GetAll() const { return m_children; }
 
 private:
-    u32 FindIndex(const ObjectReference& x) const;
+    u32 FindIndex(Handle handle) const;
     void RemoveAt(u32 i);
 
     Actor* m_owner;

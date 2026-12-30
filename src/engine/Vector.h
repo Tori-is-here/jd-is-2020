@@ -182,8 +182,9 @@ public:
 
     void pop_back()
     {
-        if (m_size)
-            m_size = m_size - 1;
+        u32 count = m_size;
+        if (count)
+            m_size = count - 1;
     }
 
     void erase(Iterator i)

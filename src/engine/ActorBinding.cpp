@@ -7,8 +7,14 @@
 
 namespace engine {
 
-// A named point of an actor, or NULL. It is relative to the scene
-const Transform2* FindPoint(Actor* actor, const StringId& name);
+// A named place of an actor
+struct Point {
+    StringId m_name;
+    Transform2 m_transform;  // relative to the scene
+};
+
+// The point with that name, or NULL
+const Point* FindPoint(Actor* actor, const StringId& name);
 
 // Members with less than 32 bits are serialised as whole numbers
 #define SERIALIZE_FLAG(serializer, name, member)                                                                                 \
@@ -133,11 +139,11 @@ void ActorChildren::Add(Actor* child, bbool unk)
     }
 }
 
-inline u32 ActorChildren::FindIndex(const ObjectReference& x) const
+inline u32 ActorChildren::FindIndex(Handle handle) const
 {
     for (u32 i = 0; i < m_children.size(); ++i)
     {
-        if (m_children[i] == x)
+        if (m_children[i].GetHandle() == handle)
             return i;
     }
     return 0xFFFFFFFF;
@@ -162,7 +168,7 @@ Actor* ActorChildren::Find(const char* name)
 {
     for (u32 i = 0; i < m_children.size(); ++i)
     {
-        Actor* child = Get(i);
+        Actor* child = static_cast<Actor*>(static_cast<BaseObject*>(m_children[i].Get()));
         if (child && child->GetName().Equals(name, 0))
             return child;
     }
@@ -173,7 +179,7 @@ void ActorChildren::Activate()
 {
     Cell* cell = m_owner->GetCell();
     u32 count = m_children.size();
-    for (u32 i = 0; count > i; ++i)
+    for (u32 i = 0; i < count; ++i)
     {
         Actor* child = Get(i);
         if (child == m_owner)
@@ -215,7 +221,7 @@ void ActorChildren::Update(f32 time)
         Vector<ObjectReference>::Iterator end = m_children.end();
         for (Vector<ObjectReference>::Iterator i = m_children.begin(); i != end; ++i)
         {
-            Actor* child = static_cast<Actor*>(i->Get());
+            Actor* child = static_cast<Actor*>(static_cast<BaseObject*>(i->Get()));
             ActorBinding* binding = child->GetBinding();
             if (!binding->GetUnk64() && (ownerMoved || binding->HasChanged()))
             {
@@ -235,7 +241,8 @@ void ActorChildren::Update(f32 time)
 f32 ActorBinding::GetParentAlpha() const
 {
     f32 alpha = 1.0f;
-    Actor* parent = static_cast<Actor*>(m_parent.Get());
+    void* object = m_parent.Get();
+    Actor* parent = static_cast<Actor*>(object);
     if (parent)
     {
         AnimComponent* anim = parent->GetComponent<AnimComponent>();
@@ -272,7 +279,7 @@ f32 ActorBinding::GetParentAlpha() const
 inline const Color& ActorBinding::GetParentColor() const
 {
     static const Color s_default(1.0f, 1.0f, 1.0f, 1.0f);
-    Actor* parent = static_cast<Actor*>(m_parent.Get());
+    Actor* parent = static_cast<Actor*>(HandleTable::Get(m_parent.GetHandle()));
     if (parent)
     {
         AnimComponent* anim = parent->GetComponent<AnimComponent>();
@@ -286,16 +293,6 @@ inline const Color& ActorBinding::GetParentColor() const
         }
     }
     return s_default;
-}
-
-inline void ActorChildren::UpdateAll(bbool recursive)
-{
-    u32 count = m_children.size();
-    for (u32 i = 0; i < count; ++i)
-    {
-        Actor* child = Get(i);
-        UpdateChild(child, child->GetBinding(), recursive);
-    }
 }
 
 void ActorChildren::UpdateChild(Actor* child, ActorBinding* binding, bbool recursive)
@@ -328,7 +325,15 @@ void ActorChildren::UpdateChild(Actor* child, ActorBinding* binding, bbool recur
         child->Pickable::MoveTo(position);
     }
     if (recursive)
-        child->GetChildren().UpdateAll(recursive);
+    {
+        ActorChildren& children = child->GetChildren();
+        u32 count = children.m_children.size();
+        for (u32 i = 0; i < count; ++i)
+        {
+            Actor* next = children.Get(i);
+            children.UpdateChild(next, next->GetBinding(), recursive);
+        }
+    }
 }
 
 void ActorChildren::Unk1520F4()
@@ -401,11 +406,11 @@ bbool ActorChildren::GetBasePlace(const ActorBinding* binding, Vec3& position, f
         }
         case ActorBinding::Type_Point:
         {
-            const Transform2* point = FindPoint(m_owner, binding->GetTypeValue());
+            const Point* point = FindPoint(m_owner, binding->GetTypeValue());
             if (point)
             {
-                position = point->GetPosition();
-                angle = point->GetAngle();
+                position = point->m_transform.GetPosition();
+                angle = point->m_transform.GetAngle();
                 return 1;
             }
             break;
@@ -471,11 +476,11 @@ bbool ActorChildren::GetScenePlace(const ActorBinding* binding, const Vec3& posi
         }
         case ActorBinding::Type_Point:
         {
-            const Transform2* point = FindPoint(m_owner, binding->GetTypeValue());
+            const Point* point = FindPoint(m_owner, binding->GetTypeValue());
             if (point)
             {
-                toAngle = point->TransformAngle(angle);
-                toPosition = point->Transform(position);
+                toAngle = point->m_transform.TransformAngle(angle);
+                toPosition = point->m_transform.Transform(position);
                 return 1;
             }
             return 0;
@@ -488,11 +493,11 @@ bbool ActorChildren::GetLocalPlace(const ActorBinding* binding, const Vec3& posi
 {
     if (binding->GetType() == ActorBinding::Type_Point)
     {
-        const Transform2* point = FindPoint(m_owner, binding->GetTypeValue());
+        const Point* point = FindPoint(m_owner, binding->GetTypeValue());
         if (point)
         {
-            toPosition = point->InverseTransform(position);
-            toAngle = point->InverseTransformAngle(angle);
+            toPosition = point->m_transform.InverseTransform(position);
+            toAngle = point->m_transform.InverseTransformAngle(angle);
             return 1;
         }
         return 0;
@@ -560,10 +565,10 @@ static bbool GetInitialBase(Actor* owner, const ActorBinding* binding, Transform
         }
         case ActorBinding::Type_Point:
         {
-            const Transform2* point = FindPoint(owner, binding->GetTypeValue());
+            const Point* point = FindPoint(owner, binding->GetTypeValue());
             if (point)
             {
-                transform = *point;
+                transform = point->m_transform;
                 return 1;
             }
             break;

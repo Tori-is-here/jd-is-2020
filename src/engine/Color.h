@@ -23,7 +23,7 @@ public:
         return *this;
     }
 
-    f32 GetAlpha() const { return m_a; }
+    const f32& GetAlpha() const { return m_a; }
 
     static const Color& Zero()
     {

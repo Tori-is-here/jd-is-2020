@@ -22,7 +22,12 @@ inline Vec2 Combine(const Vec2& xAxis, const Vec2& yAxis, const Vec2& x)
 Vec2 GetRotated(const Vec2& x, f32 angle) NEVER_INLINE;
 inline Vec2 GetRotated(const Vec2& x, f32 angle) { return Rotate(x, GetDirection(angle)); }
 f32 GetDirectionAngle(const Vec2& x) NEVER_INLINE;
-inline f32 GetDirectionAngle(const Vec2& x) { return GetAngle(x); }
+inline f32 GetDirectionAngle(const Vec2& x)
+{
+    f32 cos = Dot(Vec2::c_xAxis, x);
+    f32 sin = Dot(GetNormal(Vec2::c_xAxis), x);
+    return atan2(sin, cos);
+}
 
 // Scales, rotates and moves things in the plane of the picture
 struct Transform2 {
@@ -83,16 +88,16 @@ inline Vec3 Transform2::Transform(const Vec3& x) const
 inline Vec3 Transform2::InverseTransform(const Vec3& x) const
 {
     Vec2 v = reinterpret_cast<const Vec2&>(x) - m_position;
-    f32 xSquared = Dot(m_xAxis, m_xAxis);
-    f32 ySquared = Dot(m_yAxis, m_yAxis);
+    f32 ySquared = GetSquaredLength(m_yAxis);
+    f32 xSquared = GetSquaredLength(m_xAxis);
     Vec2 result(Dot(v, m_xAxis) / xSquared, Dot(v, m_yAxis) / ySquared);
     return Vec3(result.m_x, result.m_y, x.m_z - m_depth);
 }
 
 inline Vec2 Transform2::InverseTransformDirection(const Vec2& x) const
 {
-    f32 xLength = Sqrt(Dot(m_xAxis, m_xAxis));
-    f32 yLength = Sqrt(Dot(m_yAxis, m_yAxis));
+    f32 xLength = Sqrt(GetSquaredLength(m_xAxis));
+    f32 yLength = Sqrt(GetSquaredLength(m_yAxis));
     return Vec2(Dot(x, m_xAxis) / xLength, Dot(x, m_yAxis) / yLength);
 }
 
