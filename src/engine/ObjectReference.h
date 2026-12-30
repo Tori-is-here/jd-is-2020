@@ -16,6 +16,7 @@ public:
     ObjectReference(const ObjectReference& x) : m_handle(x.m_handle) {}
 
     bbool operator==(const ObjectReference& x) const { return m_handle == x.m_handle; }
+    bbool operator<(const ObjectReference& x) const { return m_handle < x.m_handle; }
     const Handle& GetHandle() const { return m_handle; }
     void* Get() const { return HandleTable::Get(m_handle); }
     // For one that refers to something

@@ -19,6 +19,7 @@ public:
     Handle(const Handle& x) : m_value(x.m_value) {}
 
     bbool operator==(const Handle& x) const { return m_value == x.m_value; }
+    bbool operator<(const Handle& x) const { return m_value < x.m_value; }
     Handle& operator=(const Handle& x)
     {
         m_value = x.m_value;

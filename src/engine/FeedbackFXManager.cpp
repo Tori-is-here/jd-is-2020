@@ -352,11 +352,11 @@ void FeedbackFXManager::AddFeedbacks()
     Feedbacks* feedbacks;
     for (ActorFeedbacks::Iterator i = m_feedbacks.GetBegin(); i != m_feedbacks.GetEnd(); ++i)
     {
-        Vector<StringId>& actorActions = m_actorActions[i->m_first];
+        Vector<StringId>& actorActions = m_actorActions.Get(i->m_first);
         materials = &i->m_second;
         for (MaterialFeedbacks::Iterator j = materials->GetBegin(); j != materials->GetEnd(); ++j)
         {
-            Vector<StringId>& materialActions = m_materialActions[j->m_first];
+            Vector<StringId>& materialActions = m_materialActions.Get(j->m_first);
             feedbacks = &j->m_second;
             for (Feedbacks::Iterator k = feedbacks->GetBegin(); k != feedbacks->GetEnd(); ++k)
             {
@@ -406,7 +406,7 @@ void FeedbackFXManager::Add(Feedback* feedback)
             }
         }
         if (!found)
-            m_actorFeedbacks[feedback->GetActorName()].push_back(feedback);
+            m_actorFeedbacks.Get(feedback->GetActorName()).push_back(feedback);
     }
 }
 

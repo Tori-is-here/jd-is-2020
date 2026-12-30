@@ -74,6 +74,8 @@ public:
 
     Iterator Find(const K& key) { return Iterator(FindNode(key)); }
 
+    void Add(const K& key, const V& value) { InsertLarge(Value(key, value)); }
+
     // The value of the key, or NULL
     V* FindValue(const K& key)
     {
@@ -168,6 +170,39 @@ public:
         erase(range.m_first, range.m_second);
     }
 
+    // The same as erase with a key, but with separate functions
+    void Remove(const K& key)
+    {
+        Range range = FindRange(key);
+        RemoveRange(range.m_first, range.m_second);
+    }
+    Iterator RemoveRange(Iterator first, Iterator last)
+    {
+        if (first == GetBegin() && last == GetEnd())
+            this->clear();
+        else
+        {
+            while (first != last)
+            {
+                Node* node = first.m_node;
+                ++first;
+                RemoveOne(node);
+            }
+        }
+        return last;
+    }
+    Node* RemoveOne(Node* node) NEVER_INLINE
+    {
+        if (node == &this->m_header)
+            return node;
+        Node* next = static_cast<Node*>(TreeRoot::GetNext(node));
+        TreeRoot::Remove(node, this->m_header.m_parent, this->m_header.m_left, this->m_header.m_right);
+        Destroy(node);
+        this->m_allocator.Deallocate(node);
+        --this->m_count;
+        return next;
+    }
+
     // The nodes with the key
     Range FindRange(const K& key)
     {
@@ -188,13 +223,13 @@ public:
         Node* node = top;
         while (node)
         {
-            if (!(node->m_value.m_first < key))
-            {
-                first = node;
-                node = static_cast<Node*>(node->m_left);
-            }
-            else
-                node = static_cast<Node*>(node->m_right);
+            if (node->m_value.m_first < key)
+                goto right;
+            first = node;
+            node = static_cast<Node*>(node->m_left);
+            continue;
+        right:
+            node = static_cast<Node*>(node->m_right);
         }
         return Range(Iterator(first), Iterator(last));
     }
@@ -253,9 +288,8 @@ public:
     InsertResult InsertLarge(const Value& x)
     {
         Node* parent = static_cast<Node*>(&this->m_header);
-        bbool less;
         Node* node = GetTop();
-        less = 1;
+        bbool less = 1;
         while (node)
         {
             parent = node;
