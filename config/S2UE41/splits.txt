@@ -2025,6 +2025,11 @@ engine/CameraControllerManager.cpp:
 	.sdata2     start:0x8072E190 end:0x8072E1B8
 	.bss        start:0x807A2C58 end:0x807A2C70
 
+engine/CameraShakeConfig.cpp:
+	.text       start:0x8017F3F0 end:0x80180E8C
+	.data       start:0x806FCDF8 end:0x806FCE48
+	.sdata2     start:0x8072E208 end:0x8072E228
+
 engine/FixedCameraComponent.cpp:
 	.text       start:0x80180E8C end:0x801814E8
 	.data       start:0x806FCE48 end:0x806FCF48
@@ -2062,6 +2067,12 @@ engine/MaterialGraphicComponent.cpp:
 	.sdata      start:0x8072B0C0 end:0x8072B0C8
 	.sbss       start:0x8072CE00 end:0x8072CE08
 	.sdata2     start:0x8072E2F0 end:0x8072E320
+
+engine/CurveParams.cpp:
+	.text       start:0x803A088C end:0x803A130C
+	.data       start:0x80703B40 end:0x80703B88
+	.sbss       start:0x8072CFD0 end:0x8072CFE8
+	.sdata2     start:0x8072F7B8 end:0x8072F7F0
 
 PowerPC_EABI_Support/Runtime/Src/__va_arg.c:
 	.text       start:0x803AF6C8 end:0x803AF790

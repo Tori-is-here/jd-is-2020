@@ -1,77 +1,76 @@
 #ifndef ENGINE_CAMERA_SHAKE_CONFIG_H
 #define ENGINE_CAMERA_SHAKE_CONFIG_H
 
-#include "ObjectFactory.h"
-#include "SmallVector.h"
+#include "CurveParams.h"
 #include "StringId.h"
 #include "Template.h"
 #include "Vector.h"
 
 namespace engine {
 
-// A value that goes up and down at random
-class BaseCurveParams : public FactoryObject {
-public:
-    static const u32 c_id = 0x9E41C323;
-
-    BaseCurveParams();
-    virtual ~BaseCurveParams() {}
-
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetClassId() const;
-    virtual void Serialize(Serializer& serializer, u32 flags);
-    virtual void* Create() const;
-    virtual void SerializeMembers(Serializer& serializer, u32 flags);
-
-    f32 GetValue(f32 time);
-
-private:
-    f32 m_unk4;
-    f32 m_unk8;
-    f32 m_unkC;
-    f32 m_unk10;
-    f32 m_unk14;
-    f32 m_unk18;
-    f32 m_unk1C;
-    f32 m_unk20;
-    u32 m_unk24;
-    u32 m_unk28;
-    SmallVector<u32, 1, 5> m_unk2C;
-};
-
+// A wave that goes up and down softly
 class CameraShakeCurveParams : public BaseCurveParams {
 public:
     static const u32 c_id = 0xC2243BF4;
 
-    CameraShakeCurveParams();
+    static bbool IsClassId(u32 id)
+    {
+        if (id == c_id)
+            return 1;
+        return BaseCurveParams::IsClassId(id);
+    }
+    static const char* GetTypeName() { return NULL; }
+
+    CameraShakeCurveParams()
+        : m_frequency(5.0f), m_height(1.0f), m_phase(0.0f), m_isValid(0), m_intensity(1.0f), m_easeIn(0.0f), m_easeOut(1.0f)
+    {
+    }
     virtual ~CameraShakeCurveParams() {}
 
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetClassId() const;
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const { return IsClassId(id); }
     virtual void Serialize(Serializer& serializer, u32 flags);
-    virtual void* Create() const;
-    virtual void SerializeMembers(Serializer& serializer, u32 flags);
-    virtual f32 GetLength();
+    virtual void* Create() const { return new (MemoryId_Serializer) CameraShakeCurveParams; }
+    virtual f32 Evaluate(f32 x);
+    virtual f32 GetPeriod() { return m_maxInput - m_minInput; }
+    void SerializeMembers(Serializer& serializer, u32 flags);
+
+    // The times are in seconds
+    void Set(f32 intensity, f32 duration, f32 easeIn, f32 easeOut)
+    {
+        m_minOutput = -1.0f;
+        m_maxOutput = 1.0f;
+        m_intensity = intensity;
+        m_maxInput = duration;
+        m_easeIn = easeIn;
+        m_easeOut = easeOut;
+        m_isValid = 1;
+    }
 
 private:
-    f32 m_unk40;
-    f32 m_unk44;
-    f32 m_unk48;
-    bbool m_unk4C;
-    f32 m_unk50;
-    f32 m_unk54;
-    f32 m_unk58;
+    f32 m_frequency;
+    f32 m_height;
+    f32 m_phase;
+    bbool m_isValid;
+    f32 m_intensity;
+    f32 m_easeIn;
+    f32 m_easeOut;
 };
 
 // How the camera shakes after something happened
 class CameraShake {
 public:
+    static const char* GetTypeName();
+
     CameraShake();
 
+    void Serialize(Serializer& serializer, u32 flags);
+    void SerializeMembers(Serializer& serializer, u32 flags);
+
     const StringId& GetName() const { return m_name; }
-    f32 GetDuration() const { return m_duration; }
     bbool IsValid() const { return m_isValid; }
-    Vec3 GetOffset(f32 time) { return Vec3(m_x.GetValue(time), m_y.GetValue(time), m_z.GetValue(time)); }
+    // Whether its numbers make sense
+    void Check();
 
     StringId m_name;
     f32 m_intensity;
@@ -99,10 +98,10 @@ public:
     CameraShakeConfig_Template() {}
     virtual ~CameraShakeConfig_Template() {}
 
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetClassId() const;
-    virtual void Serialize(Serializer& serializer, u32 flags);
-    virtual void* Create() const;
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const { return IsClassId(id); }
+    virtual void* Create() const { return New(); }
+    static CameraShakeConfig_Template* New();
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
 
     const Vector<CameraShake>& GetShakes() const { return m_shakes; }
