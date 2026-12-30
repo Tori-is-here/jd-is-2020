@@ -2282,6 +2282,10 @@ engine/VideoMemory.cpp:
 	.data       start:0x80701308 end:0x80701328
 	.sbss       start:0x8072CF20 end:0x8072CF28
 
+engine/VideoTextures.cpp:
+	.text       start:0x803245CC end:0x80325888
+	.ctors      start:0x806A3C58 end:0x806A3C5C
+
 engine/VideoThreads.cpp:
 	.text       start:0x80326B70 end:0x80327000
 	.data       start:0x80701370 end:0x807013F8

@@ -110,14 +110,14 @@ videodecoder::Facade* VideoManager::GetDecoder() const
     return videodecoder::Facade::GetInstance();
 }
 
-void VideoManager::Unk1E5078(StringId channel, void* x)
+void VideoManager::SetAlpha(StringId channel, f32 alpha)
 {
-    m_textures->Unk325784(channel, x);
+    m_textures->SetAlpha(channel, alpha);
 }
 
-void VideoManager::Unk1E50A8()
+void VideoManager::Zoom(const StringId& channel, const Vec2& position, f32 zoom, f32 aspect)
 {
-    m_textures->Unk32581C();
+    m_textures->Zoom(channel, position, zoom, aspect);
 }
 
 void VideoManager::Add(PleoComponent* x)

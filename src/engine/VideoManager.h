@@ -43,8 +43,9 @@ public:
     void Hide(PleoTextureGraphicComponent* x);
 
     videodecoder::Facade* GetDecoder() const;
-    void Unk1E5078(StringId channel, void* x);
-    void Unk1E50A8();
+    // Of all components that show the channel
+    void SetAlpha(StringId channel, f32 alpha);
+    void Zoom(const StringId& channel, const Vec2& position, f32 zoom, f32 aspect);
 
     void Add(PleoComponent* x);
     void Remove(PleoComponent* x);

@@ -56,6 +56,7 @@ public:
     void SetTexture(Texture* x);
     void SetTexture(u32 index, const TextureReference& x) { m_mesh.GetMaterial(0).SetTexture(index, x); }
     Texture* GetTexture() const;
+    Material* GetMaterial() { return m_mesh.GetFirstMaterial(); }
     void SetExtraAngles(f32 x, f32 y);
 
 protected:

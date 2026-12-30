@@ -44,6 +44,11 @@ public:
     const Color& GetColor() const { return m_parameters.m_color; }
     bbool HasAlphaChanged() const { return m_alphaChanged; }
     void ClearAlphaChanged() { m_alphaChanged = 0; }
+    void SetAlpha(f32 x)
+    {
+        m_alpha = x;
+        m_alphaChanged = 1;
+    }
 
 protected:
     // A dark strip on the ground below the actor
@@ -82,11 +87,6 @@ protected:
     };
 
     const GraphicComponent_Template* GetTemplate() const;
-    void SetAlpha(f32 x)
-    {
-        m_alpha = x;
-        m_alphaChanged = 1;
-    }
     void ResetAlpha();
     void UpdateFade(f32 time);
     void UpdateShadow(f32 unk, f32 angle);

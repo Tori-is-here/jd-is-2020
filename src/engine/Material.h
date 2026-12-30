@@ -1,9 +1,11 @@
 #ifndef ENGINE_MATERIAL_H
 #define ENGINE_MATERIAL_H
 
+#include "Color.h"
 #include "Path.h"
 #include "TextureReference.h"
 #include "Vec.h"
+#include "Vector.h"
 
 namespace engine {
 
@@ -35,6 +37,59 @@ private:
     DistanceFog m_fog;
 };
 
+// Where a part of a texture is on the surface
+struct TextureTransform {
+    TextureTransform() : m_position(0.0f, 0.0f), m_unk8(0), m_flags(0), m_angle(0.0f), m_unk14(0.5f, 0.5f), m_unk1C(0), m_scale(1.0f, 1.0f), m_center(0.5f, 0.5f) {}
+    TextureTransform(const TextureTransform& x)
+    {
+        m_position.m_x = x.m_position.m_x;
+        m_position.m_y = x.m_position.m_y;
+        m_unk8 = x.m_unk8;
+        m_flags = x.m_flags;
+        m_angle = x.m_angle;
+        m_unk14.m_x = x.m_unk14.m_x;
+        m_unk14.m_y = x.m_unk14.m_y;
+        m_unk1C = x.m_unk1C;
+        m_scale.m_x = x.m_scale.m_x;
+        m_scale.m_y = x.m_scale.m_y;
+        m_center.m_x = x.m_center.m_x;
+        m_center.m_y = x.m_center.m_y;
+    }
+
+    Vec2 m_position;
+    u32 m_unk8;
+    u32 m_flags;
+    f32 m_angle;
+    Vec2 m_unk14;
+    u32 m_unk1C;
+    Vec2 m_scale;
+    Vec2 m_center;
+};
+
+// One of the textures of a material
+struct TextureLayer {
+    bbool m_isUsed;
+    u32 m_unk4;
+    u32 m_unk8;
+    u32 m_unkC;
+    Vector<TextureTransform> m_transforms;
+    Color m_color;
+    u32 m_unk2C;
+    u32 m_unk30;
+};
+
+// What a material has instead of the values of its shader
+struct MaterialParameters {
+    static const u32 c_layerCount = 4;
+
+    DistanceFog m_fog;
+    u8 m_unk14[0x50];
+    TextureLayer m_layers[c_layerCount];
+    u32 m_unk134;
+    u32 m_unk138;
+    u32 m_unk13C;
+};
+
 // How the graphics code draws the surface of something
 class Material {
 public:
@@ -55,7 +110,18 @@ public:
     void AddTextures(void* unk) const;
     void RemoveTextures(void* unk) const;
 
-    const DistanceFog& GetFog() const { return m_fog ? *m_fog : m_shader->GetFog(); }
+    const DistanceFog& GetFog() const { return m_parameters ? m_parameters->m_fog : m_shader->GetFog(); }
+    // Its own, that can be changed
+    MaterialParameters& GetParameters()
+    {
+        CreateParameters();
+        return *m_parameters;
+    }
+    TextureLayer& GetLayer(s32 i)
+    {
+        CreateParameters();
+        return m_parameters->m_layers[i];
+    }
     u32 GetUnkA4() const { return m_unkA4; }
     bbool HasWave() const { return m_hasWave; }
     const Vec3& GetWaveSize() const { return m_waveSize; }
@@ -70,10 +136,13 @@ public:
     }
 
 private:
+    // If it doesn't have any
+    void CreateParameters();
+
     TextureReference m_textures[c_textureCount];
     u32 m_unk20;
     MaterialShader* m_shader;
-    const DistanceFog* m_fog;  // if it isn't the shader's
+    MaterialParameters* m_parameters;  // if they aren't the shader's
     u8 m_unk2C[0x78];
     u32 m_unkA4;
     u8 m_unkA8[0x14];

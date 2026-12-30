@@ -67,6 +67,11 @@ private:
 
 class Texture {
 public:
+    void AddUser();
+    void RemoveUser();
+    // That need it to be loaded soon
+    void AddLoadingUser();
+    void RemoveLoadingUser();
     void Unk2D877C();
 
     bbool NeedsUnk2D877C() const { return m_unkCE; }
@@ -82,7 +87,10 @@ public:
 private:
     u32 m_unk0;
     Path m_path;
-    u8 m_unk1C[0x2C];
+    u8 m_unk1C[0x20];
+    s32 m_userCount;
+    s32 m_loadingUserCount;
+    u8 m_unk44[4];
     bbool m_isLoaded;
     u8 m_unk4C[8];
     void* m_data;

@@ -1141,6 +1141,7 @@ config.libs = [
             Object(Matching, "engine/VideoProfiler.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/VideoLogger.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/VideoMemory.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/VideoTextures.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/VideoThreads.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/VideoParams.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/OnlineVideoStream.cpp", cflags=cflags_engine_core),
