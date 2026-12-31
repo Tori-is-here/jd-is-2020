@@ -39,6 +39,20 @@ inline u32 AtomicIncrement(volatile u32* x)
     return old;
 }
 
+inline void AtomicAdd(volatile s32* x)
+{
+    register volatile s32* p = x;
+    register s32 value;
+    asm
+    {
+    retry:
+        lwarx value, 0, p
+        addi value, value, 1
+        stwcx. value, 0, p
+        bne- retry
+    }
+}
+
 inline s32 AtomicGet(volatile s32* x)
 {
     register volatile s32* p = x;
@@ -67,9 +81,13 @@ public:
     s32 Get() const { return AtomicGet(const_cast<volatile s32*>(&m_value)); }
     void Set(s32 x) { AtomicSet(&m_value, x); }
     u32 Increment() { return AtomicIncrement(reinterpret_cast<volatile u32*>(&m_value)); }
+    void Add() { AtomicAdd(&m_value); }
 
     volatile s32 m_value;
 };
+
+AtomicNumber* CreateNumbers(u32 count);
+void DestroyNumbers(AtomicNumber* x, u32 count);
 
 // Shows the last value that a thread has set to the others
 template <class T>
@@ -101,6 +119,35 @@ private:
 template <class T>
 class AtomicQueue {
 public:
+    AtomicQueue(u32 capacity) : m_capacity(capacity), m_start(0), m_end(0), m_values(NULL)
+    {
+        m_isWritten = CreateNumbers(capacity);
+        for (u32 i = 0; i < capacity; ++i)
+            m_isWritten[i].Set(0);
+        m_values = static_cast<T*>(AllocateSound(capacity * sizeof(T), 0));
+    }
+    ~AtomicQueue()
+    {
+        DestroyNumbers(m_isWritten, m_capacity);
+        FreeSound(m_values);
+    }
+
+    // The next value, or NULL if there is none
+    T* Take()
+    {
+        u32 end = m_end.Get();
+        u32 start = m_start.Get();
+        if (end != start)
+        {
+            if (u32(m_isWritten[start % m_capacity].Get()) == 1)
+            {
+                m_isWritten[start % m_capacity].Set(0);
+                m_start.Add();
+                return &m_values[start % m_capacity];
+            }
+        }
+        return NULL;
+    }
     void Add(const T& x)
     {
         u32 i = m_end.Increment();

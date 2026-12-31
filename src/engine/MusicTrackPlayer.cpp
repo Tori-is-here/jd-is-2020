@@ -37,7 +37,7 @@ MusicTrackPlayer::MusicTrackPlayer(MusicSetPlayer* set, u32 channels, StringId b
     : m_stream(channels), m_position(16, Position(0, 0.0f)), m_data(NULL), m_brick(NULL), m_tapeStart(0), m_offset(0), m_start(0.0f), m_end(0.0f),
       m_startSample(0), m_endSample(0), m_length(0), m_fadeInLength(0), m_fadeOutLength(0), m_fadeOutEnd(0), m_pitch(1.0f), m_sampleRate(1),
       m_state(State_None), m_playState(PlayState_None), m_isStarted(0), m_isStopped(0), m_isOpen(0), m_busName(bus), m_voice(channels),
-      m_isVoiceOpen(0), m_hasMemory(0), m_users(0), m_waitingTime(-1), m_set(set), m_unk68C(0)
+      m_isVoiceOpen(0), m_hasMemory(0), m_isInSequencer(0), m_waitingTime(-1), m_set(set), m_unk68C(0)
 {
     ++s_count;
     m_bus.SetParent(GetSound()->GetBus(bus));
@@ -125,7 +125,7 @@ void MusicTrackPlayer::Stop()
     SetPlayState(PlayState_None);
 }
 
-bbool MusicTrackPlayer::IsDone() { return m_state == State_None && m_voice.IsFree() && !m_users.IsSet(); }
+bbool MusicTrackPlayer::IsDone() { return m_state == State_None && m_voice.IsFree() && !m_isInSequencer.IsSet(); }
 
 void MusicTrackPlayer::Update(f32 seconds)
 {

@@ -60,6 +60,10 @@ public:
     void PauseVoice();
     void ResumeVoice();
     void SetPosition(u64 frame);
+    // It doesn't play before the sequencer starts it
+    void Synchronize(s32 x) { m_voice.Synchronize(x); }
+    void StopSynchronizing() { m_voice.StopSynchronizing(); }
+    void SetInSequencer(bbool x) { m_isInSequencer.Set(x); }
 
     // The beat of the tape when the track started
     f32 GetTapeOffset() const { return f32(m_tapeStart) - m_start.GetValue(); }
@@ -122,7 +126,7 @@ private:
     StreamVoice m_voice;
     bool m_isVoiceOpen;
     bool m_hasMemory;
-    AtomicNumber m_users;
+    AtomicNumber m_isInSequencer;
     u64 m_waitingTime;  // when the set starts it, once it is ready
     MusicSetPlayer* m_set;
     bool m_unk68C;

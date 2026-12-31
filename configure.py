@@ -1270,6 +1270,7 @@ config.libs = [
             Object(Matching, "engine/MusicTrackStarts.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/SoundResource.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/MusicTrack.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/MusicSequencer.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/InputActionMap.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/InputActionMaps.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/InputAction.cpp", cflags=cflags_engine_core),
