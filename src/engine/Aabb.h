@@ -220,6 +220,31 @@ public:
         SetMin(x.m_min);
         SetMax(x.m_max);
     }
+    // Nothing is in it
+    void SetEmpty()
+    {
+        m_min.m_x = m_min.m_y = m_min.m_z = 3.4028235e38f;
+        m_max.m_x = m_max.m_y = m_max.m_z = -3.4028235e38f;
+    }
+    void Include(const Vec3& x)
+    {
+        IncludeInMin(x);
+        IncludeInMax(x);
+    }
+    void IncludeInMin(const Vec3& x)
+    {
+        Vec3 difference(x.m_x - m_min.m_x, x.m_y - m_min.m_y, x.m_z - m_min.m_z);
+        m_min.m_x = Select(difference.m_x, m_min.m_x, x.m_x);
+        m_min.m_y = Select(difference.m_y, m_min.m_y, x.m_y);
+        m_min.m_z = Select(difference.m_z, m_min.m_z, x.m_z);
+    }
+    void IncludeInMax(const Vec3& x)
+    {
+        Vec3 difference(x.m_x - m_max.m_x, x.m_y - m_max.m_y, x.m_z - m_max.m_z);
+        m_max.m_x = Select(difference.m_x, x.m_x, m_max.m_x);
+        m_max.m_y = Select(difference.m_y, x.m_y, m_max.m_y);
+        m_max.m_z = Select(difference.m_z, x.m_z, m_max.m_z);
+    }
     void SetMin(const Vec3& x)
     {
         Vec3 difference(m_min.m_x - x.m_x, m_min.m_y - x.m_y, m_min.m_z - x.m_z);

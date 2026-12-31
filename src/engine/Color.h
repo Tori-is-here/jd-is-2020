@@ -85,6 +85,7 @@ inline Color Mix(const Color& a, const Color& b, f32 position)
 class ColorInteger {
 public:
     ColorInteger() {}
+    explicit ColorInteger(u32 value) : m_value(value) {}
     explicit ColorInteger(const Color& x)
     {
         f32 r = 256.0f * x.m_r, a = 256.0f * x.m_a, g = 256.0f * x.m_g, b = 256.0f * x.m_b;

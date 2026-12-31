@@ -4,6 +4,7 @@
 #include "Aabb.h"
 #include "Matrix44.h"
 #include "Mesh.h"
+#include "ModelData.h"
 #include "Path.h"
 #include "StringId.h"
 #include "TextureReference.h"
@@ -69,17 +70,6 @@ private:
     Vector<Group> m_groups;
     u32 m_nativeSize;
     NativeData* m_native;
-};
-
-// The triangles of a model
-class ModelData {
-public:
-    static void Clear(Mesh& mesh);
-    void InitMesh(Mesh& mesh, bbool unk) const;
-    void UpdateMesh(Mesh& mesh, f32 unk, const Vector<Matrix44>* matrices) const;
-    void GetBounds(Box& bounds, const Matrix44& transform) const;
-    const Vec3& GetMin() const;
-    const Vec3& GetMax() const;
 };
 
 // How the nodes move
@@ -161,10 +151,6 @@ private:
     NativeData* m_native;
 };
 
-
-// The materials of a component are used before those of its template
-void LoadMeshMaterials(Texture* model, Mesh& mesh, const Vector<SerializedMaterial>& materials, const Vector<SerializedMaterial>& defaults);
-void UnloadMeshMaterials(Texture* model, Mesh& mesh);
 
 // An animation that can be found by its name
 class Animation3DDescription {

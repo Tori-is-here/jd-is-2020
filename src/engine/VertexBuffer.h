@@ -35,6 +35,8 @@ public:
         m_locked = NULL;
     }
 
+    u32 GetFormat() const { return m_format; }
+    u32 GetCount() const { return m_count; }
     u32 GetStride() const { return m_stride; }
 
 private:

@@ -166,6 +166,7 @@ public:
     void Serialize(Serializer& serializer, u32 flags);
     void Load(ResourceSet* resources);
     void Unload(ResourceSet* resources);
+    bbool IsLoaded() const;
 
     PathPointer& GetTexturePath(u32 i) { return m_paths.m_textures[i]; }
     const PathPointer& GetTexturePath(u32 i) const { return m_paths.m_textures[i]; }

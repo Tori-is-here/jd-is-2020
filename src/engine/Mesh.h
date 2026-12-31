@@ -76,19 +76,60 @@ public:
     u32 GetSize() const { return m_size; }
     void Clear()
     {
-        u32 count = m_size;
-        if (count)
+        if (m_size)
         {
             T* data = m_data;
-            for (u32 i = 0; i < count; ++i)
+            for (u32 i = 0, count = m_size; i < count; ++i)
                 data[i].~T();
             m_size = 0;
         }
+    }
+    void push_back(const T& x)
+    {
+        if (m_size == m_capacity)
+            SetCapacity(GetGrowth(m_capacity));
+        T* p = &m_data[m_size];
+        new (p) T;
+        *p = x;
+        ++m_size;
     }
     T& operator[](u32 i) { return m_data[i]; }
     const T& operator[](u32 i) const { return m_data[i]; }
 
 private:
+    static u16 GetGrowth(u16 old)
+    {
+        s32 max = old * 2;
+        u16 capacity = old * 3 / 2 + 4;
+        if (capacity > max)
+            capacity = max;
+        if (capacity < 4)
+            capacity = 4;
+        return capacity;
+    }
+    void SetCapacity(u16 capacity)
+    {
+        if (capacity == m_capacity)
+            return;
+        u32 count = m_size;
+        if (capacity < count)
+        {
+            T* p = m_data + capacity;
+            for (u32 i = capacity; i < count; ++p, ++i)
+                p->~T();
+            m_size = capacity;
+        }
+        T* data = capacity ? static_cast<T*>(Allocate(capacity * sizeof(T))) : NULL;
+        if (m_data)
+        {
+            if (m_size)
+                CopyMemory(data, m_data, m_size * sizeof(T));
+            Free(m_data);
+        }
+        m_data = data;
+        m_capacity = capacity;
+    }
+
     T* m_data;
     u16 m_size;
     u16 m_capacity;
@@ -158,6 +199,10 @@ public:
     void LockIndices(u16*& data);
     void UnlockIndices();
     u16 AddPart(const Material& material);
+    // With the number of its material
+    u16 AddPart(u16 material);
+    // Sends the new vertices to the memory of the graphics chip
+    void Upload();
     void LockVertices(void*& data);
     void UnlockVertices();
     bbool IsReady() const;
@@ -173,6 +218,17 @@ public:
     {
         m_parts.Clear();
         m_materials.Clear();
+    }
+    void ClearPartList() { m_parts.Clear(); }
+    void ClearMaterials() { m_materials.Clear(); }
+    using Primitive::AddMaterial;
+    // Returns its number
+    u16 AddMaterial(const Material& material)
+    {
+        u16 index = m_materials.GetSize();
+        m_materials.push_back(material);
+        Primitive::AddMaterial(material, m_parameters.m_unk10);
+        return index;
     }
     void SetTransform(const Matrix44& x) { m_transform = x; }
 

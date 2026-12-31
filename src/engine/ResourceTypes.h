@@ -9,6 +9,7 @@
 namespace engine {
 
 class Animation3D;
+class ModelData;
 class PleoDashMpd;
 class Skeleton3D;
 
@@ -74,16 +75,26 @@ class Mesh3DResource : public Resource {
 public:
     Mesh3DResource(const Path& path);
     virtual ~Mesh3DResource();
-    virtual u32 GetClassId() const;
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetType();
+    virtual u32 GetClassId() const { return 0xA6FEEABF; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == 0xA6FEEABF)
+            return 1;
+        return Resource::IsClass(id);
+    }
+    virtual u32 GetType() { return ResourceType_Mesh3D; }
     virtual bbool Load();
     virtual void UnloadData();
     virtual bbool Unk38() const { return 1; }
 
+    bbool Load(u32& platform);
+
 private:
-    void* m_data;
-    u32 m_unk58;
+    bbool Load(const Path& path, u32& platform, bbool unk1, bbool unk2);
+    void OnLoaded(const Path& path, u32& platform, bbool unk);
+
+    u32 m_unk54;
+    ModelData* m_data;
     bbool m_unk5C;
 };
 
