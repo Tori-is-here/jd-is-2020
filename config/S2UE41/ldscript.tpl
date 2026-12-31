@@ -200,9 +200,20 @@ SECTIONS
     "Grow__Q26engine35VectorBase<PQ26engine11PackRequest>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     "Grow__Q26engine38VectorBase<PQ26engine14ResourceLoader>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     "__ct__Q26engine27Map<Ul,PQ26engine8Resource>Fv" = "__ct__Q26engine32Map<Ul,Q36engine4Path9Directory>Fv";
-    "Grow__Q26engine46VectorBase<PQ26engine22PleoDashRepresentation>FUlUll" = "Grow__Q26engine14VectorBase<Ul>FUlUll";
-    "Grow__Q26engine45VectorBase<PQ26engine21PleoDashAdaptationSet>FUlUll" = "Grow__Q26engine14VectorBase<Ul>FUlUll";
+    "Grow__Q26engine46VectorBase<PQ26engine22PleoDashRepresentation>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "Grow__Q26engine45VectorBase<PQ26engine21PleoDashAdaptationSet>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     "IsStatic__Q26engine11PleoDashMpdFv" = "GXGetTexObjUserData";
+    "clear__Q26engine43VectorBase<Q36engine11Animation3D8NodeName>Fv" = "clear__Q26engine32VectorBase<Q36engine5Curve4Node>Fv";
+    "__ct__Q36engine43VectorBase<Q36engine11Animation3D8NodeName>8IteratorFRCQ36engine43VectorBase<Q36engine11Animation3D8NodeName>8Iterator" = "__ct__Q23std219__wrap_iterator<Q23std140vector<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,Q212videodecoder63Allocator<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,5>>,PCPQ212videodecoder31Decoder_WebM_StreamAdaptiveFile>FRCQ23std219__wrap_iterator<Q23std140vector<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,Q212videodecoder63Allocator<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,5>>,PCPQ212videodecoder31Decoder_WebM_StreamAdaptiveFile>";
+    "__ne__Q36engine43VectorBase<Q36engine11Animation3D8NodeName>8IteratorCFRCQ36engine43VectorBase<Q36engine11Animation3D8NodeName>8Iterator" = "__ne__Q36engine42Map<Q26engine8StringId,Q26engine8Feedback>8IteratorCFRCQ36engine42Map<Q26engine8StringId,Q26engine8Feedback>8Iterator";
+    "__ct__Q36engine40VectorBase<Q36engine11Animation3D5Track>8IteratorFRCQ36engine40VectorBase<Q36engine11Animation3D5Track>8Iterator" = "__ct__Q23std219__wrap_iterator<Q23std140vector<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,Q212videodecoder63Allocator<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,5>>,PCPQ212videodecoder31Decoder_WebM_StreamAdaptiveFile>FRCQ23std219__wrap_iterator<Q23std140vector<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,Q212videodecoder63Allocator<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,5>>,PCPQ212videodecoder31Decoder_WebM_StreamAdaptiveFile>";
+    "__ne__Q36engine40VectorBase<Q36engine11Animation3D5Track>8IteratorCFRCQ36engine40VectorBase<Q36engine11Animation3D5Track>8Iterator" = "__ne__Q36engine42Map<Q26engine8StringId,Q26engine8Feedback>8IteratorCFRCQ36engine42Map<Q26engine8StringId,Q26engine8Feedback>8Iterator";
+    "__vc__Q26engine38VectorBase<Q36engine11Animation3D3Key>FUl" = "__vc__Q26engine74VectorBase<Q26engine51BlendTreeTransition<Q26engine19AnimationTreeResult>>FUl";
+    "Grow__Q26engine43VectorBase<Q36engine11Animation3D8NodeName>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "Grow__Q26engine46VectorBase<Q36engine11Animation3D10TrackState>FUlUll" = "Grow__Q26engine52VectorBase<Q36engine23AnimMeshVertexComponent5Batch>FUlUll";
+    "clear__Q26engine48VectorBase<Q36engine11EventSender12ListenerList>Fv" = "clear__Q26engine39VectorBase<Q36engine10Skeleton3D5Group>Fv";
+    "__dt__Q26engine48VectorBase<Q36engine11EventSender12ListenerList>Fv" = "__dt__Q26engine39VectorBase<Q36engine10Skeleton3D5Group>Fv";
+    "Grow__Q26engine48VectorBase<Q36engine11EventSender12ListenerList>FUlUll" = "Grow__Q26engine39VectorBase<Q36engine10Skeleton3D5Group>FUlUll";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

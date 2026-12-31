@@ -2241,6 +2241,15 @@ engine/AnimationFile.cpp:
 	.text       start:0x80204C48 end:0x80204F84
 	.data       start:0x806FEDA8 end:0x806FEDC8
 
+engine/Animation3DResource.cpp:
+	.text       start:0x80219DE4 end:0x8021BFF8
+	.data       start:0x806FEF70 end:0x806FEFB0
+	.sdata2     start:0x8072E6A8 end:0x8072E6B8
+
+engine/Skeleton3DResource.cpp:
+	.text       start:0x8021F8B4 end:0x80221D08
+	.data       start:0x806FEFB0 end:0x806FEFF0
+
 engine/Texture.cpp:
 	.text       start:0x802D86DC end:0x802D8D90
 	.data       start:0x80700350 end:0x807003C0

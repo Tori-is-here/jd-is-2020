@@ -11,9 +11,10 @@
 
 namespace engine {
 
+class Actor;
 class ActorInput;
 class Animation3DTree;
-class Pickable;
+class Archive;
 class ResourceSet;
 class Serializer;
 
@@ -21,21 +22,53 @@ class Serializer;
 class Skeleton3D {
 public:
     struct Node {
+        void Serialize(Archive& archive);
+
         StringId m_name;
         s32 m_parent;  // -1 if there is none
-        u8 m_unk8[0x44];
+        Matrix44 m_matrix;
+        mutable bbool m_isDone;
     };
 
-    // -1 if there is none
-    u32 FindNode(StringId name) const;
+    // Nodes that belong together
+    struct Group {
+        void Serialize(Archive& archive);
+
+        StringId m_name;
+        Vector<u32> m_nodes;
+    };
+
+    Skeleton3D();
+    ~Skeleton3D();
+
+    bbool Load(const Path& path, bbool exists, bbool isNative);
+    void Serialize(Archive& archive, bbool isNative);
+    // From the space of their parents
+    void GetLocalMatrices(Vector<Matrix44>& matrices) const;
     // Where the nodes are without an animation
     void GetMatrices(Vector<Matrix44>& matrices) const;
+    void ToModel(const Vector<Matrix44>& local, Vector<Matrix44>& matrices) const;
+    s32 GetMatrixCount() const;
+    // -1 if there is none
+    u32 FindNode(StringId name) const;
 
     u32 GetNodeCount() const { return m_nodes.size(); }
-    const Node& GetNode(s32 i) const { return m_nodes[i]; }
+    const Node& GetNode(s32 i) const { return m_nodes.GetAt(i); }
 
 private:
+    // What the console draws
+    struct NativeData {
+        u8 m_unk0[0x10];
+        u16 m_nodeCount;
+    };
+
+    void GetMatrix(s32 i, Vector<Matrix44>& matrices) const;
+    void ToModel(s32 i, const Vector<Matrix44>& local, Vector<Matrix44>& matrices) const;
+
     Vector<Node> m_nodes;
+    Vector<Group> m_groups;
+    u32 m_nativeSize;
+    NativeData* m_native;
 };
 
 // The triangles of a model
@@ -52,9 +85,82 @@ public:
 // How the nodes move
 class Animation3D {
 public:
+    // A value that changes, but isn't the matrix of a node
+    struct Key {
+        s32 m_frame;
+        bbool m_isInterpolated;
+        union {
+            s32 m_value;
+            f32 m_floatValue;
+        };
+    };
+
+    enum ValueType {
+        ValueType_Integer,
+        ValueType_Bool,
+        ValueType_Float
+    };
+
+    struct Track {
+        void Serialize(Archive& archive);
+
+        s32 m_type;  // a ValueType
+        StringId m_name;
+        s32 m_event;  // which one is sent when a bool gets true
+        Vector<Key> m_keys;
+    };
+
+    struct NodeName {
+        void Serialize(Archive& archive) { m_name.Serialize(archive); }
+
+        StringId m_name;
+    };
+
+    // Where a track is
+    struct TrackState {
+        s32 m_key;
+        u32 m_unk4;
+        union {
+            s32 m_value;
+            f32 m_floatValue;
+        };
+    };
+
+    Animation3D();
+    ~Animation3D();
+
+    bbool Load(const Path& path, bbool exists, bbool isNative);
+    void Serialize(Archive& archive, bbool isNative);
+    s32 GetNodeCount() const;
     // Whether there is a track with this name
     bbool FindTrack(const StringId& name, s32& index) const;
+    void UpdateTracks(Vector<TrackState>& states, u32 frame) const;
+    // If a track got true
+    void SendEvents(Actor* actor, const Vector<TrackState>* states, const Vector<TrackState>* last);
+
+    s32 GetFrameRate() const { return m_frameRate; }
+    s32 GetFrameCount() const { return m_frameCount; }
+
+private:
+    // What the console draws
+    struct NativeData {
+        u8 m_unk0[0xE];
+        u16 m_nodeCount;
+    };
+
+    void SendEvent(Actor* actor, Track& track);
+
+    StringId m_name;
+    u32 m_unk4;
+    s32 m_frameRate;
+    u32 m_unkC;
+    s32 m_frameCount;
+    Vector<NodeName> m_nodes;
+    Vector<Track> m_tracks;
+    u32 m_nativeSize;
+    NativeData* m_native;
 };
+
 
 // The materials of a component are used before those of its template
 void LoadMeshMaterials(Texture* model, Mesh& mesh, const Vector<SerializedMaterial>& materials, const Vector<SerializedMaterial>& defaults);
@@ -136,12 +242,6 @@ public:
         Mode_ExpandedAffectPos   // the actor moves with it
     };
 
-    struct Visibility {
-        u32 m_unk0;
-        u32 m_unk4;
-        bbool m_isVisible;
-    };
-
     Animation3DPlayer();
 
     void SetSkeleton(Skeleton3D* x);
@@ -154,15 +254,15 @@ public:
     void ToModel(Vector<Matrix44>& matrices);
     void ToParent(Vector<Matrix44>& matrices);
     void UpdateAttachments(Vector<Matrix44>& matrices);
-    void SendEvents(Pickable* object);
+    void SendEvents(Actor* actor);
 
     s32& GetMode() { return m_mode; }
     Skeleton3D* GetSkeleton() const { return m_skeleton; }
     bbool IsVisible(s32 track) const
     {
-        if (track < 0 || track >= s32(m_visibilities.size()))
+        if (track < 0 || track >= s32(m_trackStates.size()))
             return 0;
-        return m_visibilities[track].m_isVisible;
+        return m_trackStates[track].m_value;
     }
     void SetSources(Animation3DList* list, Animation3DSet* set, Animation3DTree* tree, Vector<ActorInput>* inputs)
     {
@@ -187,7 +287,7 @@ private:
     Animation3D* m_animation;
     u8 m_unkA4[0x1C];
     Vector<Vec3> m_unkC0;
-    Vector<Visibility> m_visibilities;
+    Vector<Animation3D::TrackState> m_trackStates;
     Vector<u32> m_unkD8;
     Vector<u32> m_unkE4;
     Vector<u32> m_unkF0;

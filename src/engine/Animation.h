@@ -2,6 +2,7 @@
 #define ENGINE_ANIMATION_H
 
 #include "Aabb.h"
+#include "AnimEvents.h"
 #include "GameEvent.h"
 #include "Path.h"
 #include "SmallVector.h"
@@ -14,34 +15,6 @@ class Pickable;
 class Serializer;
 class Material;
 class ResourceSet;
-
-// Says that the animation got to a marker
-class AnimMarkerEvent : public GameEvent {
-public:
-    static const u32 c_id = 0x2CF531DD;
-
-    virtual u32 GetClassId() const { return c_id; }
-
-    u32 m_bone;  // or -1 for the first one
-    StringId m_name;
-    Vec2 m_localPosition;
-    Vec2 m_position;
-};
-
-// Says that a polyline of the animation got to a marker
-class AnimPolylineEvent : public AnimMarkerEvent {
-public:
-    static const u32 c_id = 0xF366A28D;
-
-    StringId GetPolyline() const { return m_polyline; }
-    void SetPoints(const Vec2* points, u32 count);
-
-private:
-    u32 m_unk28;
-    StringId m_polyline;
-    const Vec2* m_points;
-    u32 m_count;
-};
 
 // Says that an actor's animation was updated
 class EventAnimUpdated : public GameEvent {

@@ -8,7 +8,9 @@
 
 namespace engine {
 
+class Animation3D;
 class PleoDashMpd;
+class Skeleton3D;
 
 // Resources whose functions aren't written yet. The names are confirmed by the
 // ids of the classes, if there is no comment
@@ -18,15 +20,26 @@ class Skeleton3DResource : public Resource {
 public:
     Skeleton3DResource(const Path& path);
     virtual ~Skeleton3DResource();
-    virtual u32 GetClassId() const;
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetType();
+    virtual u32 GetClassId() const { return 0xE9CA3666; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == 0xE9CA3666)
+            return 1;
+        return Resource::IsClass(id);
+    }
+    virtual u32 GetType() { return ResourceType_Skeleton3D; }
     virtual bbool Load();
     virtual void UnloadData();
+    virtual bbool Unk38() const { return 1; }
+
+    bbool Load(u32& platform);
 
 private:
-    void* m_data;
-    u32 m_unk58;
+    bbool Load(const Path& path, u32& platform, bbool unk1, bbool unk2);
+    void OnLoaded(const Path& path, u32& platform, bbool unk);
+
+    u32 m_unk54;
+    Skeleton3D* m_data;
     bbool m_unk5C;
 };
 
@@ -34,15 +47,26 @@ class Animation3DResource : public Resource {
 public:
     Animation3DResource(const Path& path);
     virtual ~Animation3DResource();
-    virtual u32 GetClassId() const;
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetType();
+    virtual u32 GetClassId() const { return 0xFEDD68D6; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == 0xFEDD68D6)
+            return 1;
+        return Resource::IsClass(id);
+    }
+    virtual u32 GetType() { return ResourceType_Animation3D; }
     virtual bbool Load();
     virtual void UnloadData();
+    virtual bbool Unk38() const { return 1; }
+
+    bbool Load(u32& platform);
 
 private:
-    void* m_data;
-    u32 m_unk58;
+    bbool Load(const Path& path, u32& platform, bbool unk1, bbool unk2);
+    void OnLoaded(const Path& path, u32& platform, bbool unk);
+
+    u32 m_unk54;
+    Animation3D* m_data;
     bbool m_unk5C;
 };
 
@@ -55,6 +79,7 @@ public:
     virtual u32 GetType();
     virtual bbool Load();
     virtual void UnloadData();
+    virtual bbool Unk38() const { return 1; }
 
 private:
     void* m_data;
