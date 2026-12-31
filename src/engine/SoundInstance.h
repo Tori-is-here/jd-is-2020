@@ -206,7 +206,10 @@ public:
     u32 m_unk4C;
     Vec3 m_position;
     Vec3 m_unk5C;
-    u8 m_unk68[0x30];
+    u8 m_unk68[0xC];
+    Vec3 m_listenerPosition;
+    Vec3 m_velocity;
+    Vec3 m_listenerVelocity;
     f32 m_unk98;
     u32 m_unk9C;
     f32 m_unkA0;

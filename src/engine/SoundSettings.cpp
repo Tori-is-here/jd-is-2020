@@ -39,10 +39,6 @@ void SoundBus_Template::SerializeMembers(Serializer& serializer, u32 flags)
         UpdateId();
 }
 
-u32 SoundModifier_Template::GetClassId() const { return 0x73500C15; }
-
-const char* SoundModifier_Template::GetTypeName() { return GetName(); }
-
 void BusMix::Serialize(Serializer& serializer, u32 flags)
 {
     serializer.BeginClass(sizeof(*this), 4);

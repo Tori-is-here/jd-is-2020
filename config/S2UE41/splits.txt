@@ -2626,6 +2626,11 @@ engine/SoundSettings.cpp:
 	.text       start:0x8035EE7C end:0x80360C30
 	.sdata2     start:0x8072F510 end:0x8072F520
 
+engine/NamedSoundBus.cpp:
+	.text       start:0x80360C30 end:0x80360D84
+	.data       start:0x80701C40 end:0x80701C80
+	.sdata2     start:0x8072F520 end:0x8072F528
+
 engine/Sound.cpp:
 	.text       start:0x80360D84 end:0x80360FF4
 	.data       start:0x80701C80 end:0x80701CB8
@@ -2646,6 +2651,12 @@ engine/SoundSequence.cpp:
 engine/SoundDescriptor.cpp:
 	.text       start:0x80365CF4 end:0x80368694
 	.sdata2     start:0x8072F550 end:0x8072F558
+
+engine/SoundModifiers.cpp:
+	.text       start:0x803722F4 end:0x80372F28
+	.data       start:0x80701E68 end:0x80701FD0
+	.sdata      start:0x8072B660 end:0x8072B688
+	.sdata2     start:0x8072F5B0 end:0x8072F5D0
 
 engine/StreamResource.cpp:
 	.text       start:0x80372F28 end:0x80373324

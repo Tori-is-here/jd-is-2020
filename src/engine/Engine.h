@@ -377,6 +377,8 @@ public:
     void SetRemote();
     void Update();
     void MakeCurrent();
+    // Where a position is seen, in pixels
+    void Project(const Vec3& position, Vec3& result);
 
     u8 m_unk0[4];
     Camera* m_camera;

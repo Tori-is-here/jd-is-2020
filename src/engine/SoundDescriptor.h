@@ -12,7 +12,7 @@ namespace engine {
 
 class Serializer;
 class SoundComponent;
-class SoundModifier_Template;
+class SoundModifier;
 
 // How a sound is played. Most names in this file are guesses
 struct SoundParams {
@@ -50,7 +50,7 @@ struct SoundParams {
     u32 m_unk2C;  // an enumeration
     f32 m_unk30;
     f32 m_unk34;
-    Vector<SoundModifier_Template*> m_modifiers;
+    Vector<SoundModifier*> m_modifiers;
     u32 m_unk44;
     u32 m_unk48;
     bbool m_unk4C;
