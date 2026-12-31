@@ -103,7 +103,7 @@ void InStream_MPD::Init(MPD* mpd, InStreamCreator_MPD* factory)
         for (unsigned int i = 0; i < sets; ++i)
         {
             AdaptationSet* set = period->GetAdaptationSet(i);
-            if (strcmp(set->GetMimeType(), "video/webm") == 0 && set->Unk2C())
+            if (strcmp(set->GetMimeType(), "video/webm") == 0 && set->HasBitstreamSwitching())
             {
                 unsigned int count = set->GetRepresentationCount();
                 m_representations.reserve(count);

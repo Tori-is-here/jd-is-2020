@@ -2352,6 +2352,29 @@ engine/PolyLine.cpp:
 	.sdata2     start:0x8072F280 end:0x8072F298
 	.bss        start:0x807AA810 end:0x807AA910
 
+engine/PleoDashAdaptationSet.cpp:
+	.text       start:0x80319C14 end:0x8031A564
+	.data       start:0x80700F00 end:0x80700F38
+
+engine/PleoDashMpd.cpp:
+	.text       start:0x8031A564 end:0x8031AB64
+	.data       start:0x80700F38 end:0x80700F58
+	.sdata2     start:0x8072F2C8 end:0x8072F2D0
+
+engine/PleoDashMpdResource.cpp:
+	.text       start:0x8031AB64 end:0x8031AF10
+	.rodata     start:0x806AA980 end:0x806AA988
+	.data       start:0x80700F58 end:0x80700F90
+
+engine/PleoDashPeriod.cpp:
+	.text       start:0x8031AF10 end:0x8031B4F8
+	.data       start:0x80700F90 end:0x80700FB0
+	.sdata2     start:0x8072F2D0 end:0x8072F2D8
+
+engine/PleoDashRepresentation.cpp:
+	.text       start:0x8031B4F8 end:0x8031B984
+	.data       start:0x80700FB0 end:0x80700FD0
+
 engine/MusicVideoClock.cpp:
 	.text       start:0x8031B984 end:0x8031BADC
 	.data       start:0x80700FD0 end:0x80701000
@@ -3116,6 +3139,12 @@ engine/CurveParams.cpp:
 	.data       start:0x80703B40 end:0x80703B88
 	.sbss       start:0x8072CFD0 end:0x8072CFE8
 	.sdata2     start:0x8072F7B8 end:0x8072F7F0
+
+engine/VideoHttpResource.cpp:
+	.text       start:0x803A4E90 end:0x803A57A0
+	.rodata     start:0x806AB1A8 end:0x806AB1B0
+	.data       start:0x80703E68 end:0x80703EA0
+	.sdata      start:0x8072B738 end:0x8072B740
 
 PowerPC_EABI_Support/Runtime/Src/__va_arg.c:
 	.text       start:0x803AF6C8 end:0x803AF790

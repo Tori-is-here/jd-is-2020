@@ -200,6 +200,9 @@ SECTIONS
     "Grow__Q26engine35VectorBase<PQ26engine11PackRequest>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     "Grow__Q26engine38VectorBase<PQ26engine14ResourceLoader>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     "__ct__Q26engine27Map<Ul,PQ26engine8Resource>Fv" = "__ct__Q26engine32Map<Ul,Q36engine4Path9Directory>Fv";
+    "Grow__Q26engine46VectorBase<PQ26engine22PleoDashRepresentation>FUlUll" = "Grow__Q26engine14VectorBase<Ul>FUlUll";
+    "Grow__Q26engine45VectorBase<PQ26engine21PleoDashAdaptationSet>FUlUll" = "Grow__Q26engine14VectorBase<Ul>FUlUll";
+    "IsStatic__Q26engine11PleoDashMpdFv" = "GXGetTexObjUserData";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

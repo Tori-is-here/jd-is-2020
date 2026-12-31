@@ -14,12 +14,6 @@ enum ImageType {
     ImageType_Unknown
 };
 
-struct Url : public String8 {
-    Url(const String8& x) : String8(x) {}
-};
-
-Url GetUrl(const Path& path);
-
 TextureHttp::TextureHttp(const ResourceKey& key) : Resource(key), m_texture(NULL) {}
 
 TextureHttp::~TextureHttp() { UnloadData(); }

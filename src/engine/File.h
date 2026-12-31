@@ -102,6 +102,12 @@ public:
     void Stop();
 };
 
+struct Url : public String8 {
+    Url(const String8& x) : String8(x) {}
+};
+
+Url GetUrl(const Path& path);
+
 // A file in a directory
 struct FileEntry {
     Path m_path;

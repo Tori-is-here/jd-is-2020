@@ -13,8 +13,8 @@ struct ByteRange {
 
 class Representation {
 public:
-    virtual void Unk08() = 0;
-    virtual const char* GetId() = 0;
+    virtual ~Representation() {}
+    virtual unsigned int GetId() = 0;
     virtual unsigned int GetBandwidth() = 0;
     virtual const char* GetBaseURL() = 0;
     virtual const ByteRange& GetInitializationRange() = 0;
@@ -23,37 +23,37 @@ public:
 
 class AdaptationSet {
 public:
-    virtual void Unk08() = 0;
-    virtual void Unk0C() = 0;
+    virtual ~AdaptationSet() {}
+    virtual unsigned int GetId() = 0;
     virtual const char* GetMimeType() = 0;
-    virtual void Unk14() = 0;
-    virtual void Unk18() = 0;
-    virtual void Unk1C() = 0;
-    virtual void Unk20() = 0;
-    virtual void Unk24() = 0;
-    virtual void Unk28() = 0;
-    virtual int Unk2C() = 0;
+    virtual const char* GetCodecs() = 0;
+    virtual unsigned int GetWidth() = 0;
+    virtual unsigned int GetHeight() = 0;
+    virtual unsigned int GetFrameRate() = 0;
+    virtual bool HasSubsegmentAlignment() = 0;
+    virtual unsigned int GetSubsegmentStartsWithSap() = 0;
+    virtual bool HasBitstreamSwitching() = 0;
     virtual unsigned int GetRepresentationCount() = 0;
     virtual Representation* GetRepresentation(unsigned int index) = 0;
 };
 
 class Period {
 public:
-    virtual void Unk08() = 0;
-    virtual void Unk0C() = 0;
-    virtual void Unk10() = 0;
-    virtual void Unk14() = 0;
+    virtual ~Period() {}
+    virtual unsigned int GetId() = 0;
+    virtual float GetStart() = 0;
+    virtual float GetDuration() = 0;
     virtual unsigned int GetAdaptationSetCount() = 0;
     virtual AdaptationSet* GetAdaptationSet(unsigned int index) = 0;
 };
 
 class MPD {
 public:
-    virtual void Unk08() = 0;
-    virtual void Unk0C() = 0;
-    virtual void Unk10() = 0;
-    virtual void Unk14() = 0;
-    virtual void Unk18() = 0;
+    virtual ~MPD() {}
+    virtual const char* GetBaseURL() = 0;
+    virtual int IsStatic() = 0;
+    virtual float GetMinBufferTime() = 0;
+    virtual float GetDuration() = 0;
     virtual Period* GetPeriod() = 0;
 };
 

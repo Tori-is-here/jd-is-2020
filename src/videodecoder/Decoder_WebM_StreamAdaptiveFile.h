@@ -48,7 +48,7 @@ public:
     const mkvparser::BlockEntry* GetCurrentBlock() const { return m_state.GetCurrentBlock(); }
     bool IsEndOfFile() const { return m_state.m_endOfFile; }
     mkvparser::IMkvReader* GetReader() { return &m_reader; }
-    const char* GetId() const { return m_representation.m_id; }
+    unsigned int GetId() const { return m_representation.m_id; }
     unsigned int GetStreamUnk40() const { return m_representation.m_stream->Unk40(5); }
     unsigned int GetStreamUnk44() const { return m_representation.m_stream->Unk44(5); }
 

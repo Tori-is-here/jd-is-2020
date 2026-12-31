@@ -18,7 +18,7 @@ struct RepresentationRuntimeData {
     ByteRange m_initializationRange;
     ByteRange m_indexRange;
     InStream* m_stream;
-    const char* m_id;
+    unsigned int m_id;
 };
 
 // Reads a video that has several versions, sorted from low to high bandwidth

@@ -32,7 +32,7 @@ public:
     virtual u32 GetClassId() const { return 0x3205E118; }
     virtual bbool IsClass(u32 id) const { return id == 0x3205E118; }
     virtual void Unk14() {}
-    virtual bbool Unk18() { return 0; }
+    virtual void* Create() const { return NULL; }
     virtual u32 GetType() = 0;
     virtual void Unk20() {}
     virtual bbool Load() = 0;

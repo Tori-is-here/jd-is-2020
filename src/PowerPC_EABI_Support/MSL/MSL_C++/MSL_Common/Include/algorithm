@@ -116,6 +116,13 @@ inline F for_each(I first, I last, F f)
     return f;
 }
 
+template <class I, class F>
+inline void generate(I first, I last, F f)
+{
+    for (; first != last; ++first)
+        *first = f();
+}
+
 // Copies one by one, for iterators that aren't pointers
 template <class I, class T>
 inline T* __copy_each(I first, I last, T* out)

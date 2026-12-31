@@ -2,9 +2,13 @@
 #define ENGINE_RESOURCE_TYPES_H
 
 #include "AnimationFile.h"
+#include "ObjectFactory.h"
 #include "Resource.h"
+#include "Vector.h"
 
 namespace engine {
+
+class PleoDashMpd;
 
 // Resources whose functions aren't written yet. The names are confirmed by the
 // ids of the classes, if there is no comment
@@ -145,22 +149,27 @@ private:
 // The start of a video on the internet
 class VideoHttpResource : public Resource {
 public:
+    VideoHttpResource() : m_isCached(false) {}
     VideoHttpResource(const ResourceKey& key);
-    virtual ~VideoHttpResource();
-    virtual u32 GetClassId() const;
-    virtual bbool IsClass(u32 id) const;
-    virtual bbool Unk18();
-    virtual u32 GetType();
+    virtual ~VideoHttpResource() {}
+    virtual u32 GetClassId() const { return 0x5807D925; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == 0x5807D925)
+            return 1;
+        return Resource::IsClass(id);
+    }
+    virtual void* Create() const { return NewObject<VideoHttpResource>(); }
+    virtual u32 GetType() { return ResourceType_VideoHttp; }
     virtual bbool Load();
-    virtual void UnloadData();
-    virtual void Unk2C();
+    virtual void UnloadData() {}
 
 private:
-    void* m_data;
-    u32 m_unk58_0 : 1;
-    u32 m_size : 31;
-    u32 m_unk5C;
-    u8 m_unk60;
+    Path GetCachePath();
+    void Save(const Path& path);
+
+    Vector<u8> m_data;
+    bool m_isCached;
 };
 
 // The list of the parts of a video
@@ -168,14 +177,19 @@ class PleoDashMpdResource : public Resource {
 public:
     PleoDashMpdResource(const ResourceKey& key);
     virtual ~PleoDashMpdResource();
-    virtual u32 GetClassId() const;
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetType();
+    virtual u32 GetClassId() const { return 0xBBBD17C3; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == 0xBBBD17C3)
+            return 1;
+        return Resource::IsClass(id);
+    }
+    virtual u32 GetType() { return ResourceType_PleoDashMpd; }
     virtual bbool Load();
     virtual void UnloadData();
 
 private:
-    void* m_data;
+    PleoDashMpd* m_data;
 };
 
 // A picture on the internet
