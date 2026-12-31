@@ -55,8 +55,8 @@ class TapeReferenceClipPlayer : public ClipPlayer {
 public:
     static const u32 c_id = 0x7BE3F2D6;
 
-    TapeReferenceClipPlayer() : m_tape(NULL), m_tapePlayer(NULL), m_length(0), m_scene(NULL), m_unk20(NULL), m_unk28(0) {}
-    TapeReferenceClipPlayer(Clip* clip) : ClipPlayer(clip), m_tape(NULL), m_tapePlayer(NULL), m_length(0), m_scene(NULL), m_unk20(NULL), m_unk28(0) {}
+    TapeReferenceClipPlayer() : m_tape(NULL), m_tapePlayer(NULL), m_length(0), m_scene(NULL), m_resources(NULL), m_unk28(0) {}
+    TapeReferenceClipPlayer(Clip* clip) : ClipPlayer(clip), m_tape(NULL), m_tapePlayer(NULL), m_length(0), m_scene(NULL), m_resources(NULL), m_unk28(0) {}
     virtual ~TapeReferenceClipPlayer() {}
 
     virtual bbool IsClass(u32 id) const;
@@ -71,7 +71,7 @@ public:
     virtual void Start();
     virtual void Stop();
     virtual void SetScene(Scene* scene) { m_scene = scene; }
-    virtual void SetUnk34(void* x) { m_unk20 = x; }
+    virtual void SetResources(Pickable::ResourceSet* x) { m_resources = x; }
     virtual void SetActor(const ObjectReference& actor);
     virtual void Open(f64 start, f64 length, u32 set);
     virtual void Prepare(const TapeBeat& tapeStart, const TapeBeat& start);
@@ -97,7 +97,7 @@ private:
     TapePlayer* m_tapePlayer;
     s32 m_length;
     Scene* m_scene;
-    void* m_unk20;
+    Pickable::ResourceSet* m_resources;
     ObjectReference m_actor;
     u32 m_unk28;
 };

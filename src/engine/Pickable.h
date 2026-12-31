@@ -88,6 +88,8 @@ public:
     void SetInitialPosition2(const Vec2& x) { m_initialPosition = x; }
     void SetInitialFlip(bbool x) { m_initialFlip = x; }
     void SetInitialScale(const Vec2& x);
+    bbool IsRemoved() const { return m_isRemoved; }
+    void SetRemoved(bbool x) { m_isRemoved = x; }
     bbool IsSaved() const { return m_isSaved; }
     bbool IsEnabled() const { return m_enabled; }
     const Vec3& GetPosition() const { return m_position; }
@@ -107,6 +109,7 @@ public:
     bbool IsRemoving() const { return m_isRemoving; }
     bbool HaveBoundsChanged() const { return m_boundsChanged; }
     const String8& GetName() const { return m_name; }
+    u32 GetNameId() const;
     const Box& GetBounds() const { return m_bounds; }
     // Without the depth
     Aabb GetFlatBounds() const
@@ -140,6 +143,8 @@ public:
     Vec3 GetInitialPosition() const { return Vec3(m_initialPosition.m_x, m_initialPosition.m_y, m_initialDepth); }
     void SetInitialPosition(const Vec3& x);
     void SetInitialAngle(f32 x);
+    // From the ones in the world. The depth is only set if keepsDepth is 0
+    void SetInitialTransform(const Vec3& position, f32 angle, bbool flip, bbool keepsDepth);
     // From a position that is relative to this object
     void ToWorld(Vec3& x) const;
     void ToWorld(Vec2& x) const;

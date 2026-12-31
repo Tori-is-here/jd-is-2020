@@ -5,6 +5,7 @@
 #include "Scene.h"
 #include "SpawnInfo.h"
 #include "Tape.h"
+#include "WorldManager.h"
 
 namespace engine {
 
@@ -33,7 +34,7 @@ inline String8 MakeActorName(const String8& tape, const String8& name)
 
 u32 SpawnActorClipPlayer::GetClipId() const { return SpawnActorClip::c_id; }
 
-SpawnActorClipPlayer::SpawnActorClipPlayer(Clip* clip) : ClipPlayer(clip), m_scene(NULL), m_unk18(NULL) {}
+SpawnActorClipPlayer::SpawnActorClipPlayer(Clip* clip) : ClipPlayer(clip), m_scene(NULL), m_resources(NULL) {}
 
 void SpawnActorClipPlayer::Prepare() { CreateActor(); }
 
@@ -118,13 +119,13 @@ void SpawnActorClipPlayer::CreateActor()
     info.m_scene = m_scene ? ObjectReference(m_scene->GetHandle()) : ObjectReference();
     info.m_path = clip->GetPath();
     info.m_isLoaded = 1;
-    info.m_unk50 = m_unk18;
+    info.m_resources = m_resources;
     String8 name = GetActorName();
     info.m_name = name;
     info.m_parent = ObjectReference(parentHandle);
     info.m_keepsDepth = 0;
     info.m_isDisabled = 1;
-    Actor* actor = GetUnk328()->Spawn(reference);
+    Actor* actor = GetWorldManager()->Spawn(reference);
     if (actor)
     {
         actor->SetSaved(0);

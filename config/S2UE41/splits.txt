@@ -2429,8 +2429,16 @@ engine/SceneRequests.cpp:
 	.sdata2     start:0x8072F358 end:0x8072F360
 
 engine/SceneLoaderThread.cpp:
-	.text       start:0x8033FCAC end:0x80340400
+	.text       start:0x8033FCAC end:0x8034083C
+	.ctors      start:0x806A3C70 end:0x806A3C74
 	.rodata     start:0x806AAA88 end:0x806AAAD8
+	.bss        start:0x807AAAD8 end:0x807AAB00
+
+engine/WorldManager.cpp:
+	.text       start:0x8034083C end:0x80343B18
+	.rodata     start:0x806AAAD8 end:0x806AAAE8
+	.data       start:0x80701658 end:0x80701668
+	.sdata2     start:0x8072F360 end:0x8072F370
 
 engine/VideoSound.cpp:
 	.text       start:0x8035C520 end:0x8035CDFC

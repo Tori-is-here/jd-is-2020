@@ -9,6 +9,7 @@
 #include "SubSceneActor.h"
 #include "Thread.h"
 #include "World.h"
+#include "WorldManager.h"
 
 namespace engine {
 
@@ -188,7 +189,7 @@ void Actor::Remove()
     if (m_isRemoved || !m_scene || Unk48())
     {
         m_isRemoving = 1;
-        GetUnk328()->Remove(this, 0);
+        GetWorldManager()->Remove(this, 0);
     }
     else
     {

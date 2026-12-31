@@ -220,7 +220,7 @@ public:
     void Close(f64 start, f64 length);
     void Reset(f64 start, f64 length);
     void SetUnk30(Scene* scene);
-    void SetUnk34(void* x);
+    void SetResources(Pickable::ResourceSet* x);
     void SetActor(const ObjectReference& actor);
     ObjectReference GetScene() const;
     bbool IsPlaying() const;
@@ -256,7 +256,7 @@ public:
     Tape* GetTape() const { return m_tape; }
     const String8& GetName() const { return m_name; }
     void SetReversed(bbool isReversed) { m_isReversed = isReversed; }
-    void* GetUnk34() const { return m_unk34; }
+    Pickable::ResourceSet* GetResources() const { return m_resources; }
     const ObjectReference& GetActor() const { return m_actor; }
     const ActorProviders& GetProviders() const { return m_providers; }
     void AddListener(TapePlayerListener* listener)
@@ -297,7 +297,7 @@ private:
     Tape* m_tape;
     Vector<ClipPlayer*> m_clips;
     Scene* m_scene;
-    void* m_unk34;
+    Pickable::ResourceSet* m_resources;
     ObjectReference m_actor;
     String8 m_name;
     u32 m_unk48;

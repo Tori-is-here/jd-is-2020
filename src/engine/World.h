@@ -39,7 +39,7 @@ public:
     void Unload();
     // Removes the objects that wait for it
     void RemoveNow();
-    void Unk33AA44();
+    void Unk33AA44(f32 time);
     void Unk33AA68();
     // Starts all objects again. Reads their files again too if wanted
     void Reset(bbool reload);
@@ -54,11 +54,21 @@ public:
 
     const SmallVector<Scene*, 1, 5>& GetScenes() const { return m_scenes; }
     bbool IsActive() const { return m_active; }
+    bbool IsUnk2C_3() const { return m_unk2C_3; }
+    bbool IsLoading() const { return m_unk2C_4; }
+    void SetLoading(bbool x) { m_unk2C_4 = x; }
+    void SetStopping(bbool x) { m_isStopping = x; }
+    bbool IsStarted() const { return m_started; }
     bbool IsFlipped() const { return m_flip; }
+    void SetFlip(bbool x) { m_flip = x; }
+    void SetPath(const Path& x) { m_path = x; }
     bbool IsLoaded() const { return m_loaded; }
     const Vec3& GetPosition() const { return m_position; }
+    void SetPosition(const Vec3& x) { m_position = x; }
     f32 GetAngle() const { return m_angle; }
+    void SetAngle(f32 x) { m_angle = x; }
     const Vec2& GetScale() const { return m_scale; }
+    void SetScale(const Vec2& x) { m_scale = x; }
 
 private:
     String8 m_name;

@@ -26,7 +26,7 @@ void TapeReferenceClipPlayer::Load()
         m_tapePlayer->SetActor(m_actor);
         m_tapePlayer->SetParent(this);
         m_tapePlayer->SetUnk30(m_scene);
-        m_tapePlayer->SetUnk34(m_unk20);
+        m_tapePlayer->SetResources(m_resources);
         String8 name;
         name.SetFormat("%s_%d", m_tape->GetPath().GetNameWithoutExtension().CStr(), s_count++);
         m_tapePlayer->SetName(name);

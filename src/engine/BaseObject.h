@@ -35,7 +35,7 @@ public:
     virtual void SerializeMembers(Serializer& serializer, u32 flags) {}
     virtual Type GetType() const { return Type_Unknown; }
 
-    const Handle& GetHandle() const { return m_handle; }
+    Handle GetHandle() const { return m_handle; }
 
 protected:
     Handle m_handle;

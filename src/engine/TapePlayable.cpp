@@ -40,7 +40,7 @@ void TapePlayable::CreatePlayers(ObjectReference scene, const StringId& label, u
                                                              start, end);
         player->SetActor(ObjectReference(players[i]->GetActor()));
         player->SetUnk30(static_cast<Scene*>(players[i]->GetScene().Get()));
-        player->SetUnk34(players[i]->GetUnk34());
+        player->SetResources(players[i]->GetResources());
         player->Load();
         player->Prepare();
         player->SetTape();

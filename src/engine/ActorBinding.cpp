@@ -5,6 +5,7 @@
 #include "Engine.h"
 #include "Serializer.h"
 #include "Transform2.h"
+#include "WorldManager.h"
 
 namespace engine {
 
@@ -105,7 +106,7 @@ void ActorBinding::OnActivate(Actor* actor)
     Cell* cell = actor->GetCell();
     Actor* parent = static_cast<Actor*>(m_parent.Get());
     if (parent && parent->GetCell() && cell->GetParent() != parent->GetCell())
-        GetUnk328()->GetCells().Attach(parent->GetCell(), cell);
+        GetWorldManager()->GetCells().Attach(parent->GetCell(), cell);
 }
 
 void ActorBinding::OnDeactivate(Actor* actor)
@@ -114,7 +115,7 @@ void ActorBinding::OnDeactivate(Actor* actor)
     if (cell->GetParent())
     {
         if (m_parent.Get())
-            GetUnk328()->GetCells().Detach(cell->GetParent(), cell);
+            GetWorldManager()->GetCells().Detach(cell->GetParent(), cell);
     }
 }
 
@@ -128,7 +129,7 @@ void ActorChildren::Add(Actor* child, bbool unk)
         ActorBinding* binding = child->GetBinding();
         binding->SetParent(m_owner->GetHandle());
         if (m_owner->IsActive() && child->IsActive())
-            GetUnk328()->GetCells().Attach(m_owner->GetCell(), child->GetCell());
+            GetWorldManager()->GetCells().Attach(m_owner->GetCell(), child->GetCell());
         UpdateChild(child, binding, unk);
         PlaceChild(child);
         if (binding->GetType() == ActorBinding::Type_Bone && binding->GetTypeValue() != 0xFFFFFFFF)
@@ -162,7 +163,7 @@ void ActorChildren::Remove(Actor* child)
     RemoveAt(FindIndex(child->GetHandle()));
     child->GetBinding()->SetParent(ObjectReference());
     if (m_owner->IsActive() && child->IsActive())
-        GetUnk328()->GetCells().Detach(m_owner->GetCell(), child->GetCell());
+        GetWorldManager()->GetCells().Detach(m_owner->GetCell(), child->GetCell());
 }
 
 Actor* ActorChildren::Find(const char* name)
@@ -195,7 +196,7 @@ void ActorChildren::Activate()
             --count;
         }
         else if (child->GetCell() && child->GetCell()->GetParent() != cell)
-            GetUnk328()->GetCells().Attach(cell, child->GetCell());
+            GetWorldManager()->GetCells().Attach(cell, child->GetCell());
     }
 }
 
@@ -207,7 +208,7 @@ void ActorChildren::Deactivate()
     {
         Actor* child = Get(i);
         if (child->GetCell() && child->GetCell()->GetParent() == cell)
-            GetUnk328()->GetCells().Detach(cell, child->GetCell());
+            GetWorldManager()->GetCells().Detach(cell, child->GetCell());
     }
 }
 

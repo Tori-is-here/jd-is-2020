@@ -7,6 +7,7 @@
 #include "SoundComponent.h"
 #include "SpawnInfo.h"
 #include "Tape.h"
+#include "WorldManager.h"
 
 namespace engine {
 
@@ -17,7 +18,7 @@ static inline bbool IsWithoutMusic(Tape::Type type) { return type != Tape::Type_
 u32 SoundSetClipPlayer::GetClipId() const { return SoundSetClip::c_id; }
 
 SoundSetClipPlayer::SoundSetClipPlayer(Clip* clip)
-    : ClipPlayer(clip), m_sound(SoundHandle::c_none), m_scene(NULL), m_unk1C(NULL), m_channels(NULL), m_isAdded(0), m_set(0), m_tapeStart(0), m_start(0), m_state(State_None)
+    : ClipPlayer(clip), m_sound(SoundHandle::c_none), m_scene(NULL), m_resources(NULL), m_channels(NULL), m_isAdded(0), m_set(0), m_tapeStart(0), m_start(0), m_state(State_None)
 {
 }
 
@@ -104,8 +105,8 @@ void SoundSetClipPlayer::CreateActor()
     SpawnInfo* info = reference.Get();
     info->m_path = clip->GetPath();
     info->m_isLoaded = 1;
-    info->m_unk50 = m_unk1C;
-    Actor* actor = GetUnk328()->Spawn(reference);
+    info->m_resources = m_resources;
+    Actor* actor = GetWorldManager()->Spawn(reference);
     if (actor)
     {
         actor->SetSaved(0);

@@ -6,6 +6,7 @@
 #include "ObjectFactory.h"
 #include "ObjectPath.h"
 #include "ObjectReference.h"
+#include "Pickable.h"
 #include "Vector.h"
 
 namespace engine {
@@ -49,7 +50,7 @@ public:
     virtual void Start() {}
     virtual void Stop() {}
     virtual void SetScene(Scene* scene) {}
-    virtual void SetUnk34(void* x) {}
+    virtual void SetResources(Pickable::ResourceSet* x) {}
     virtual void SetActor(const ObjectReference& actor) {}
     virtual void Open(f64 start, f64 length, u32 set) {}
     virtual void Prepare(const TapeBeat& tapeStart, const TapeBeat& start) {}

@@ -56,7 +56,7 @@ class Object30C;
 class Object314;
 struct ResourceKey;
 class Object324;
-class Object328;
+class WorldManager;
 class SpawnInfoReference;
 class LoadTask;
 class SoundSetClipPlayer;
@@ -75,8 +75,8 @@ class Music;
 
 inline InputEvents* GetInputEvents() ALWAYS_INLINE;
 inline InputEvents* GetInputEvents() { return Singleton<InputEvents>::s_instance; }
-inline Object328* GetUnk328() ALWAYS_INLINE;
-inline Object328* GetUnk328() { return Singleton<Object328>::s_instance; }
+inline WorldManager* GetWorldManager() ALWAYS_INLINE;
+inline WorldManager* GetWorldManager() { return Singleton<WorldManager>::s_instance; }
 inline Object324* GetUnk324() ALWAYS_INLINE;
 inline Object324* GetUnk324() { return Singleton<Object324>::s_instance; }
 inline FileManager* GetFiles() ALWAYS_INLINE;
@@ -225,6 +225,7 @@ public:
     void SetUp(const Vec3& x);
     void SetUnkE0(f32 x);
     void Apply();
+    void Unk24F0E4();
     Vec3 GetPosition() const { return Vec3(m_position.m_x, m_position.m_y, m_position.m_z); }
 
     // Whether a part of the box may be in the picture
@@ -1050,74 +1051,6 @@ public:
 
     u8 m_unk0[4];
     bbool m_unk4;
-};
-
-// Objects are updated and drawn after the ones that their cells are in
-class Cell {
-public:
-    void SetUnk8(u32 x) { m_unk8 = x; }
-    static const u32 c_allViews = 0xFFFFFFFF;
-
-    // The views that show the object, one bit for each
-    u32 GetViews() const { return m_views; }
-    void SetViews(u32 x)
-    {
-        if (m_views != x)
-        {
-            m_views = x;
-            m_unk4 = 0;
-        }
-    }
-    Cell* GetParent() const { return m_parent; }
-
-private:
-    u32 m_views;
-    u32 m_unk4;
-    u32 m_unk8;
-    u8 m_unkC[0xC];
-    Cell* m_parent;
-};
-
-class Scene;
-
-class CellTree {
-public:
-    void Attach(Cell* parent, Cell* child);
-    void Detach(Cell* parent, Cell* child);
-    Vector<View*>& GetViews(u32 i);
-};
-
-class Object328 {
-public:
-    CellTree& GetCells() { return m_cells; }
-    const SmallVector<World*, 1, 5>& GetWorlds() const { return m_worlds; }
-
-    void Remove(Pickable* object, bbool unk);
-    // For the objects of the scenes. The names are guesses
-    void Register(Pickable* object);
-    void Unregister(Pickable* object);
-    void RemoveScene(Scene* scene);
-    // Returns NULL if it is not possible
-    Actor* Spawn(const SpawnInfoReference& info);
-    void Init();
-    void BeginFrame();
-    void Update(f32 time);
-    void EndFrame();
-    void Draw();
-    void Unk34121C();
-    void Unk34351C();
-    void Unk3437F4();
-    bbool HasRequests() const;
-    // For the thread that loads them
-    void OnWorldLoaded(World* world);
-    void OnActorLoaded(const SpawnInfoReference& info);
-    void OnTaskDone(LoadTask* task);
-
-private:
-    u8 m_unk0[4];
-    SmallVector<World*, 1, 5> m_worlds;
-    u8 m_unk18[0x120 - 0x18];
-    CellTree m_cells;
 };
 
 // Everything the engine's parts share

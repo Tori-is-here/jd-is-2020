@@ -85,7 +85,7 @@ void World::RemoveNow()
 }
 
 // Only the conditions are left of these two
-void World::Unk33AA44()
+void World::Unk33AA44(f32 time)
 {
     if (!m_unk2C_3)
         return;

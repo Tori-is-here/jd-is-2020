@@ -5,6 +5,7 @@
 #include "Scene.h"
 #include "SubSceneActor.h"
 #include "World.h"
+#include "WorldManager.h"
 
 namespace engine {
 
@@ -238,12 +239,12 @@ static Scene* FindScene(const ObjectPath* path)
         return NULL;
 
     Scene* scene = NULL;
-    u32 worldCount = GetUnk328()->GetWorlds().GetSize();
+    u32 worldCount = GetWorldManager()->GetWorlds().GetSize();
     const ObjectPath::Level& root = path->GetLevels()[0];
     String8 text;
     for (u32 i = 0; i < worldCount; ++i)
     {
-        Scene* first = GetUnk328()->GetWorlds()[i]->GetFirstScene();
+        Scene* first = GetWorldManager()->GetWorlds()[i]->GetFirstScene();
         if (first)
         {
             first->GetPath().ToString(text);

@@ -1,4 +1,5 @@
 #include "SubSceneActor.h"
+#include "CellTree.h"
 
 #include "Engine.h"
 #include "Serializer.h"

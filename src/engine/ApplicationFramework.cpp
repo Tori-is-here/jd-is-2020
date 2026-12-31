@@ -9,6 +9,7 @@
 #include "Memory.h"
 #include "UITextManager.h"
 #include "VideoManager.h"
+#include "WorldManager.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -441,7 +442,7 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
     SetSystemEventHandler(OnSystemEvent);
     if (g_engine.m_unkE8)
         g_engine.m_unkE8->Init();
-    GetUnk328()->Init();
+    GetWorldManager()->Init();
     Unk2C4854();
     GetSound()->Init();
     if (GetConfig()->m_noSound)
@@ -520,7 +521,7 @@ void ApplicationFramework::UpdateSystemTime()
     GetSystem()->GetTime(time);
     g_engine.m_systemTime = time;
     ++g_engine.m_frame;
-    GetUnk328()->BeginFrame();
+    GetWorldManager()->BeginFrame();
     GameLog::Get()->SetFrame(g_engine.m_frame);
 }
 
@@ -541,7 +542,7 @@ void ApplicationFramework::UpdateGame(f32 time, f32 gameTime)
     g_engine.m_contextIcons->Update();
     g_engine.m_game->Update(time);
     g_engine.m_unk80->Update(time);
-    GetUnk328()->Update(time);
+    GetWorldManager()->Update(time);
     g_engine.m_unk80->Unk1C(gameTime);
     g_engine.m_unk80->Unk24(time);
 }
@@ -640,7 +641,7 @@ void ApplicationFramework::MainLoop()
                 Present();
             }
             MakeCurrent(view);
-            GetUnk328()->EndFrame();
+            GetWorldManager()->EndFrame();
             GetUnk314()->Update();
             g_engine.m_resources->Update(0);
             if (GetInput())
@@ -691,8 +692,8 @@ void ApplicationFramework::Shutdown()
         GetSystem()->Unk34();
     if (GetUnk314())
         GetUnk314()->Unk3BCShutdown(1);
-    if (GetUnk328())
-        GetUnk328()->Unk3437F4();
+    if (GetWorldManager())
+        GetWorldManager()->StopLoading();
     if (g_engine.m_unk80)
         g_engine.m_unk80->Unk30();
     Unk54();
@@ -747,15 +748,15 @@ void ApplicationFramework::Exit()
     Unk18();
     if (GetUnk314())
         GetUnk314()->Unk3BCShutdown(0);
-    if (GetUnk328())
-        GetUnk328()->Unk34121C();
+    if (GetWorldManager())
+        GetWorldManager()->WaitForAll();
     Unk44();
     if (g_engine.m_unk80)
         g_engine.m_unk80->Unk2C();
     if (GetVideos())
         GetVideos()->WaitForClosedVideos();
-    if (GetUnk328())
-        GetUnk328()->Unk34351C();
+    if (GetWorldManager())
+        GetWorldManager()->Shutdown();
     Unk347404();
     Unk663630();
     if (Singleton<Object2DC>::Exists())

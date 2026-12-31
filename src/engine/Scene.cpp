@@ -9,6 +9,7 @@
 #include "Serializer.h"
 #include "SubSceneActor.h"
 #include "World.h"
+#include "WorldManager.h"
 
 #include <math.h>
 
@@ -106,9 +107,9 @@ void Scene::EndSave() { ShowUnsaved(); }
 void Scene::RegisterObjects()
 {
     for (u32 i = 0; i < m_actors.size(); ++i)
-        GetUnk328()->Register(m_actors[i]);
+        GetWorldManager()->Register(m_actors[i]);
     for (u32 i = 0; i < m_frises.size(); ++i)
-        GetUnk328()->Register(m_frises[i]);
+        GetWorldManager()->Register(m_frises[i]);
 }
 
 void Scene::Load()
@@ -206,7 +207,7 @@ void Scene::Unload()
     World* world = m_world;
     if (world)
     {
-        GetUnk328()->RemoveScene(this);
+        GetWorldManager()->RemoveScene(this);
         world->RemoveScene(this);
     }
     if (!m_path.IsDefault() && m_isMounted)
@@ -271,7 +272,7 @@ void Scene::Add(Pickable* object)
     }
     object->SetInRemovals(0);
     m_objects.push_back(object);
-    GetUnk328()->Register(object);
+    GetWorldManager()->Register(object);
     object->SetScene(this);
     if (m_loaded && !object->IsLoadStarted())
         object->Load(1);
@@ -398,7 +399,7 @@ void Scene::ProcessRemovals(bbool later)
             if (index >= 0)
             {
                 m_frises.SwapRemove(index);
-                GetUnk328()->Unregister(object);
+                GetWorldManager()->Unregister(object);
                 if (m_removedFrises[i].m_isDeleted)
                     deleted.push_back(object);
                 else
@@ -442,7 +443,7 @@ void Scene::ProcessRemovals(bbool later)
                         m_subScenes.SwapRemove(subSceneIndex);
                 }
                 m_actors.RemoveAt(index);
-                GetUnk328()->Unregister(object);
+                GetWorldManager()->Unregister(object);
                 if (m_removedActors[i].m_isDeleted)
                     deleted.push_back(object);
                 else
@@ -457,7 +458,7 @@ void Scene::ProcessRemovals(bbool later)
         {
             Pickable* object = deleted[i];
             if (later)
-                GetUnk328()->Remove(object, 1);
+                GetWorldManager()->Remove(object, 1);
             else
             {
                 object->SetScene(NULL);

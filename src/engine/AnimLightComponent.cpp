@@ -5,6 +5,7 @@
 #include "GfxAdapter.h"
 #include "Scene.h"
 #include "Serializer.h"
+#include "WorldManager.h"
 
 namespace engine {
 
@@ -516,7 +517,7 @@ void AnimLightComponent::UpdateVisibility()
     bbool isVisible = 0;
     for (s32 i = 0; i < 2; ++i)
     {
-        Vector<View*>& views = GetUnk328()->GetCells().GetViews(i);
+        Vector<View*>& views = GetWorldManager()->GetCells().GetViews(i);
         for (u32 j = 0; j < views.size(); ++j)
         {
             View* view = views[j];

@@ -141,7 +141,7 @@ bbool TapeCase_Component::AddTape(TapeCaseEntry& entry)
         actor = m_actor->GetHandle();
         player->SetActor(actor);
         player->SetUnk30(m_actor->GetScene());
-        player->SetUnk34(m_actor->GetResources());
+        player->SetResources(m_actor->GetResources());
         player->Load();
         m_players.insert(position.m_entry, Entry(entry.m_label, player));
         player->AddListener(this);

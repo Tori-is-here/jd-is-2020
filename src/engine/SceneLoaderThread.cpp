@@ -2,8 +2,12 @@
 
 #include "Engine.h"
 #include "ThreadFactory.h"
+#include "WorldManager.h"
 
 namespace engine {
+
+// It isn't known what this is for
+static Map<u32, void*> s_unk7AAAE8;
 
 SceneLoader::SceneLoader() : m_thread(NULL), m_isStopping(false), m_isBusy(0)
 {
@@ -99,7 +103,7 @@ void SceneLoader::Run()
             LoadWorlds();
             LoadActors();
             DoTasks();
-            if (!GetUnk328()->HasRequests() && !m_waiting.HasRequests())
+            if (!GetWorldManager()->HasRequests() && !m_waiting.HasRequests())
             {
                 GetFileServer()->Unk84();
                 m_isBusy = 0;
@@ -118,7 +122,7 @@ void SceneLoader::LoadWorlds()
     {
         WorldRequest& request = m_current.m_worlds[i];
         LoadWorld(&request);
-        GetUnk328()->OnWorldLoaded(request.m_world);
+        GetWorldManager()->OnWorldLoaded(request.m_world);
     }
 }
 
@@ -129,7 +133,7 @@ void SceneLoader::LoadActors()
     {
         const SpawnInfoReference& info = m_current.m_actors[i];
         if (LoadActor(info))
-            GetUnk328()->OnActorLoaded(info);
+            GetWorldManager()->OnActorLoaded(info);
     }
 }
 
@@ -140,7 +144,7 @@ void SceneLoader::DoTasks()
     {
         LoadTask* task = m_current.m_tasks[i];
         task->Load();
-        GetUnk328()->OnTaskDone(task);
+        GetWorldManager()->OnTaskDone(task);
     }
 }
 

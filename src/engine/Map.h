@@ -327,7 +327,7 @@ public:
         return InsertResult(i, false);
     }
 
-private:
+protected:
     struct Function {};
     struct GetKey : Function {
         const K& operator()(const Value& x) const { return x.m_first; }

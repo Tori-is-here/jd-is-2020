@@ -93,7 +93,7 @@ void TimedClip::Update(f64 ticks)
 
 TapePlayer::TapePlayer(Tape* tape)
     : m_hasClips(0), m_state(State_Stopped), m_isReversed(0), m_startTime(0.0), m_time(0.0), m_tape(tape), m_scene(NULL),
-      m_unk34(NULL), m_unk48(StringId::s_invalid), m_parent(NULL), m_tapeStart(0), m_start(0), m_set(0)
+      m_resources(NULL), m_unk48(StringId::s_invalid), m_parent(NULL), m_tapeStart(0), m_start(0), m_set(0)
 {
     if (!m_tape->GetName().IsEmpty())
         TapeObjects::Get().Add(this);
@@ -291,11 +291,11 @@ void TapePlayer::SetUnk30(Scene* scene)
     m_scene = scene;
 }
 
-void TapePlayer::SetUnk34(void* x)
+void TapePlayer::SetResources(Pickable::ResourceSet* x)
 {
     for (Vector<ClipPlayer*>::Iterator i = m_clips.begin(); i != m_clips.end(); ++i)
-        (*i)->SetUnk34(x);
-    m_unk34 = x;
+        (*i)->SetResources(x);
+    m_resources = x;
 }
 
 void TapePlayer::SetActor(const ObjectReference& actor)
@@ -510,7 +510,7 @@ void TapePlayer::Reload(const ActorProviders& providers)
                 ++added;
                 ClipPlayer* player = clip->CreatePlayer();
                 player->SetScene(m_scene);
-                player->SetUnk34(m_unk34);
+                player->SetResources(m_resources);
                 player->SetActor(m_actor);
                 player->SetProviders(providers);
                 player->SetPlayer(this);
@@ -801,7 +801,7 @@ s32 TapePlayer::CreateClips()
         if (player)
         {
             player->SetScene(m_scene);
-            player->SetUnk34(m_unk34);
+            player->SetResources(m_resources);
             player->SetActor(m_actor);
             player->SetProviders(m_providers);
             player->SetPlayer(this);

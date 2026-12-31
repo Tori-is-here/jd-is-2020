@@ -4,6 +4,7 @@
 #include "Archive.h"
 #include "ObjectReference.h"
 #include "Path.h"
+#include "Pickable.h"
 #include "String8.h"
 #include "Vec.h"
 
@@ -14,7 +15,7 @@ class Actor;
 // What an actor is made from. All names are guesses
 struct SpawnInfo {
     SpawnInfo()
-        : m_position(Vec3::c_zero), m_angle(0.0f), m_flip(0), m_unk50(NULL), m_actor(NULL), m_data(0),
+        : m_position(Vec3::c_zero), m_angle(0.0f), m_flip(0), m_resources(NULL), m_actor(NULL), m_data(0),
           m_isBackground(1), m_isLoaded(1), m_keepsDepth(1), m_isSaved(0), m_isDisabled(0), m_updateMode(6),
           m_referenceCount(0)
     {
@@ -26,7 +27,7 @@ struct SpawnInfo {
     bbool m_flip;
     Path m_path;
     Path m_scenePath;  // if the actor holds a scene
-    void* m_unk50;
+    Pickable::ResourceSet* m_resources;
     ObjectReference m_scene;
     Actor* m_actor;
     Archive m_data;  // the actor itself, instead of a path

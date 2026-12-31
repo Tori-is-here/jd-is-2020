@@ -1,6 +1,7 @@
 #include "ApplicationFramework.h"
 #include "GfxAdapter.h"
 #include "VideoManager.h"
+#include "WorldManager.h"
 
 namespace engine {
 
@@ -48,7 +49,7 @@ void ApplicationFramework::Draw(f32 time)
         if (g_engine.m_camera)
             g_engine.m_camera->Unk18();
         GetUnkD870()->Draw();
-        GetUnk328()->Draw();
+        GetWorldManager()->Draw();
     }
     DrawViews(0, 1);
     bbool drawn = DrawViews(2, 1);

@@ -51,6 +51,19 @@ public:
         Archive* m_saved;
     };
 
+    // From another library
+    class Unk64A860 {
+    public:
+        Unk64A860();
+        ~Unk64A860();
+
+        void Clear();
+        void Update(f32 time);
+
+    private:
+        u8 m_unk0[0xC];
+    };
+
     ObjectStates();
     virtual ~ObjectStates();
 
@@ -58,6 +71,7 @@ public:
     void AddSingle(Pickable* object);
     void Unk1C3318(Pickable* object);
     void RemoveSingle(Pickable* object);
+    Unk64A860& GetUnk10() { return m_unk10; }
     State* Find(const Pickable* object);
     SingleState* FindSingle(const Pickable* object);
     bbool Contains(const Pickable* object);
@@ -66,16 +80,6 @@ public:
 private:
     typedef Map<u32, State> States;
     typedef Map<u32, SingleState> SingleStates;
-
-    // From another library
-    class Unk64A860 {
-    public:
-        Unk64A860();
-        ~Unk64A860();
-
-    private:
-        u8 m_unk0[0xC];
-    };
 
     Unk64A860 m_unk10;
     States m_states;
