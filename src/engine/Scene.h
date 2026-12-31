@@ -49,6 +49,7 @@ public:
     void Unk3367C0();
     void Unk3370B4();
     void RemoveUnsavedActors();
+    Pickable* FindObject(const String8& name) const;
 
     bbool IsLoaded() const { return m_loaded; }
     bbool IsActive() const { return m_active; }
@@ -58,6 +59,7 @@ public:
     const Vector<Frise*>& GetFrises() const { return m_frises; }
     const Vector<Actor*>& GetActors() const { return m_actors; }
     const Vector<Pickable*>& GetObjects() const { return m_objects; }
+    const Vector<SubSceneActor*>& GetSubScenes() const { return m_subScenes; }
     World* GetWorld() const { return m_world; }
     // The object that the scene is part of, if there is one
     SubSceneActor* GetHolder() const { return m_holder; }
@@ -101,6 +103,7 @@ public:
 
     void AddScene(Scene* scene);
     Scene* GetFirstScene() const;
+    const SmallVector<Scene*, 1, 5>& GetScenes() const { return m_scenes; }
 
     bbool IsActive() const { return m_active; }
     bbool IsFlipped() const { return m_flip; }

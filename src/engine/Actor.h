@@ -143,6 +143,8 @@ public:
 
     template <class T>
     T* GetComponent();
+    template <class T>
+    bbool HasComponent();
 
     ActorBinding* GetBinding() const { return m_binding; }
     ActorChildren& GetChildren() { return m_children; }
@@ -215,6 +217,12 @@ T* Actor::GetComponent()
         }
     }
     return NULL;
+}
+
+template <class T>
+bbool Actor::HasComponent()
+{
+    return GetComponent<T>() != NULL;
 }
 
 }  // namespace engine

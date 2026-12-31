@@ -1,5 +1,9 @@
 #include "LinkManager.h"
 
+// The default is 8. The copies of the lists are inlined one step deeper in the
+// game
+#pragma inline_depth(9)
+
 namespace engine {
 
 void LinkManager::Add(const ObjectReference& parent, const ObjectReference& child)

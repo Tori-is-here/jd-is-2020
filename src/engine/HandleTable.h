@@ -14,9 +14,10 @@ public:
     static const u32 c_maxThreads = 16;
     static const u32 c_maxIndex = 1 << 20;
 
-    Handle() : m_value(0) {}
+    Handle() { Clear(); }
+    void Clear() { m_value = 0; }
     Handle(u32 thread, u32 index, u32 generation) : m_value(generation << 24 | index << 4 | thread) {}
-    Handle(const Handle& x) : m_value(x.m_value) {}
+    Handle(const Handle& x) : m_value(x.GetValue()) {}
 
     bbool operator==(const Handle& x) const { return m_value == x.m_value; }
     bbool operator<(const Handle& x) const { return m_value < x.m_value; }
@@ -27,6 +28,7 @@ public:
     }
     bbool IsValid() const { return m_value != 0; }
     u32 GetValue() const { return m_value; }
+    void SetValue(u32 x) { m_value = x; }
     u32 GetThread() const { return m_value & 0xF; }
     u32 GetIndex() const { return m_value >> 4 & 0xFFFFF; }
     u32 GetGeneration() const { return m_value >> 24; }
@@ -52,6 +54,14 @@ public:
         if (!handle.IsValid())
             return NULL;
         return s_instance->Get(handle.GetIndex(), handle.GetThread(), handle.GetGeneration());
+    }
+    static HandleTable* GetInstance() { return s_instance; }
+    void* GetObject(const Handle& handle)
+    {
+        Entry& entry = m_parts[handle.GetThread()].m_entries[handle.GetIndex()];
+        if (entry.m_generation != handle.GetGeneration())
+            return NULL;
+        return entry.m_object;
     }
 
     void* Get(u32 index, u32 thread, u32 generation)

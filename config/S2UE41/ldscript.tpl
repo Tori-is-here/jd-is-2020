@@ -99,6 +99,11 @@ SECTIONS
     "SetScene__Q26engine18SoundSetClipPlayerFPQ26engine5Scene" = "GXInitTexObjTlut";
     "GetClassId__Q26engine14SpawnActorClipCFv" = "GetClipId__Q26engine20SpawnActorClipPlayerCFv";
     "GetPlayerId__Q26engine14SpawnActorClipCFv" = "GetClassId__Q26engine20SpawnActorClipPlayerCFv";
+    "Clear__Q26engine6HandleFv" = "__ct__Q26engine16TextureReferenceFv";
+    "__ct__Q26engine6HandleFv" = "__ct__Q26engine16TextureReferenceFv";
+    "__ct__Q26engine6HandleFRCQ26engine6Handle" = "__ct__Q23std219__wrap_iterator<Q23std140vector<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,Q212videodecoder63Allocator<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,5>>,PCPQ212videodecoder31Decoder_WebM_StreamAdaptiveFile>FRCQ23std219__wrap_iterator<Q23std140vector<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,Q212videodecoder63Allocator<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,5>>,PCPQ212videodecoder31Decoder_WebM_StreamAdaptiveFile>";
+    "__ct__Q26engine15ObjectReferenceFv" = "__ct__Q26engine16TextureReferenceFv";
+    "__ct__Q26engine14ActorReferenceFRCQ26engine15ObjectReference" = "__ct__Q23std219__wrap_iterator<Q23std140vector<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,Q212videodecoder63Allocator<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,5>>,PCPQ212videodecoder31Decoder_WebM_StreamAdaptiveFile>FRCQ23std219__wrap_iterator<Q23std140vector<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,Q212videodecoder63Allocator<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,5>>,PCPQ212videodecoder31Decoder_WebM_StreamAdaptiveFile>";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

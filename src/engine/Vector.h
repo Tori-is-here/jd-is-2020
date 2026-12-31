@@ -198,7 +198,8 @@ public:
     u32 size() const { return m_size; }
     u32 capacity() const { return m_capacity; }
     T& operator[](u32 i) { return m_data.m_data[i]; }
-    const T& operator[](u32 i) const { return m_data.m_data[i]; }
+    const T& operator[](u32 i) const { return GetAt(i); }
+    const T& GetAt(u32 i) const { return m_data.Get()[i]; }
     const T* begin() const { return m_data.m_data; }
     const T* end() const { return m_data.m_data + size(); }
     Iterator begin() { return Iterator(m_data.m_data); }

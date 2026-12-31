@@ -2675,6 +2675,22 @@ engine/TapeCaseTemplate.cpp:
 engine/CurveValues.cpp:
 	.text       start:0x80390DE8 end:0x803913A4
 
+engine/SceneActorProvider.cpp:
+	.text       start:0x803913A4 end:0x80391A0C
+	.data       start:0x807039C0 end:0x807039D0
+
+engine/ChildActorProvider.cpp:
+	.text       start:0x80391A0C end:0x803923C8
+	.data       start:0x807039D0 end:0x807039E0
+
+engine/UIActorProvider.cpp:
+	.text       start:0x803923C8 end:0x80392538
+	.data       start:0x807039E0 end:0x807039F0
+
+engine/SimpleActorProvider.cpp:
+	.text       start:0x80392538 end:0x803925F8
+	.data       start:0x807039F0 end:0x80703A00
+
 engine/Tape.cpp:
 	.text       start:0x803925F8 end:0x80394C84
 	.data       start:0x80703A00 end:0x80703A30

@@ -48,12 +48,15 @@ public:
     const Vector<Level>& GetLevels() const { return m_levels; }
     const String8& GetName() const { return m_name; }
     bbool IsAbsolute() const { return m_isAbsolute; }
+    // The object that was found last
+    const ObjectReference& GetObject() const { return m_object; }
+    void SetObject(const ObjectReference& x) const { m_object = x; }
     bbool operator<(const ObjectPath& x) const;
 
 private:
     Vector<Level> m_levels;
     String8 m_name;
-    ObjectReference m_unk18;
+    mutable ObjectReference m_object;
     bbool m_isAbsolute;
 };
 
