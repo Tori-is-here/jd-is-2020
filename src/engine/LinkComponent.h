@@ -34,9 +34,10 @@ public:
     };
 
     // An actor that gets the events
-    class Child : public ObjectPath {
+    class Child {
     public:
         Child() : m_unk2C(0) {}
+        ~Child();
 
         static const char* GetTypeName();
         void Serialize(Serializer& serializer, u32 flags);
@@ -45,11 +46,13 @@ public:
         bbool GetAttribute(const StringId& id, f32& value) const;
         bbool GetAttribute(const StringId& id, u32& value) const;
 
+        const ObjectPath& GetPath() const { return m_path; }
         bbool HasAttributes() const { return m_attributes.size() != 0; }
 
     private:
         void SerializeMembers(Serializer& serializer, u32 flags);
 
+        ObjectPath m_path;
         Vector<Attribute> m_attributes;
         u32 m_unk2C;
     };

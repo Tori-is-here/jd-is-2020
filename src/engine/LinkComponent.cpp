@@ -4,7 +4,14 @@
 #include "LinkManager.h"
 #include "Serializer.h"
 
+// The default is 8. This keeps copies of vectors out of line like in the game
+#pragma inline_depth(7)
+
 namespace engine {
+
+#pragma inline_depth(8)
+inline LinkComponent::Child::~Child() {}
+#pragma inline_depth(7)
 
 inline void LinkComponent::Attribute::Serialize(Serializer& serializer, u32 flags)
 {
@@ -29,7 +36,7 @@ void LinkComponent::Child::Serialize(Serializer& serializer, u32 flags)
 
 void LinkComponent::Child::SerializeMembers(Serializer& serializer, u32 flags)
 {
-    serializer.SerializeObjectPath(NULL, *this);
+    serializer.SerializeObjectPath(NULL, m_path);
     SerializeVector(serializer, m_attributes, flags);
 }
 
@@ -96,7 +103,7 @@ void LinkComponent::AddLinks()
     for (u32 i = 0; i < count; ++i)
     {
         const Child& child = m_children[i];
-        Pickable* object = child.IsAbsolute() ? Pickable::Find(&child) : m_actor->FindObject(&child);
+        Pickable* object = child.GetPath().IsAbsolute() ? Pickable::Find(&child.GetPath()) : m_actor->FindObject(&child.GetPath());
         if (object)
             Singleton<LinkManager>::s_instance->Add(m_actor->GetHandle(), object->GetHandle());
     }
@@ -115,7 +122,7 @@ void LinkComponent::Send(GameEvent* event, bbool onlyPlain)
         const Child& child = m_children[i];
         if (onlyPlain && child.HasAttributes())
             continue;
-        Pickable* object = m_actor->FindObject(&child);
+        Pickable* object = m_actor->FindObject(&child.GetPath());
         if (object)
             object->OnEvent(event);
     }

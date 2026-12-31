@@ -5,6 +5,9 @@
 #include "SerializeMap.h"
 #include "Serializer.h"
 
+// The default is 8. This keeps copies of vectors out of line like in the game
+#pragma inline_depth(7)
+
 namespace engine {
 
 void TapeReferenceClip::Serialize(Serializer& serializer, u32 flags)

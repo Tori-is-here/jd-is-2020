@@ -202,7 +202,7 @@ void AfterFxComponent::Fade(f32 time)
             f32 alpha = Mix(start, end, position);
             for (Vector<LinkComponent::Child>::Iterator i = link->GetChildren().begin(); i != link->GetChildren().end(); ++i)
             {
-                Pickable* object = m_actor->FindObject(&*i);
+                Pickable* object = m_actor->FindObject(&i->GetPath());
                 if (object)
                     SetObjectAlpha(object, alpha);
             }
@@ -213,7 +213,7 @@ void AfterFxComponent::Fade(f32 time)
         {
             for (Vector<LinkComponent::Child>::Iterator i = link->GetChildren().begin(); i != link->GetChildren().end(); ++i)
             {
-                Pickable* object = m_actor->FindObject(&*i);
+                Pickable* object = m_actor->FindObject(&i->GetPath());
                 Vec2 center = reinterpret_cast<const Vec2&>(m_actor->GetPosition());
                 f32 duration = GetTemplate()->m_fadeTime;
                 FadeWithDistance(object, center, GetTemplate()->m_waveSpeed, m_time, duration, GetTemplate()->m_fadeIn);
