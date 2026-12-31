@@ -219,6 +219,14 @@ inline Vec2 operator/(const Vec2& a, const Vec2& b)
     return Divide(a.Load(), y);
 }
 
+// Two times the same number
+inline FloatPair Repeat(register f32 x)
+{
+    register FloatPair result;
+    asm { ps_merge00 result, x, x }
+    return result;
+}
+
 // a where x isn't negative, or b
 inline FloatPair Select(register FloatPair x, register FloatPair a, register FloatPair b)
 {
@@ -256,6 +264,36 @@ inline void SetMax(Vec2& x, const Vec2& a, const Vec2& b)
 {
     FloatPair first = a.Load(), second = b.Load();
     x.Store(Select(Subtract(first, second), first, second));
+}
+
+// Makes it larger or smaller, so that x is in it
+inline void ExtendMin(Vec2& min, const Vec2& x)
+{
+    register Vec2* to = &min;
+    register const Vec2* from = &x;
+    register FloatPair position, low, difference;
+    asm
+    {
+        psq_l low, 0(to), 0, 0
+        psq_l position, 0(from), 0, 0
+        ps_sub difference, position, low
+        ps_sel low, difference, low, position
+        psq_st low, 0(to), 0, 0
+    }
+}
+inline void ExtendMax(Vec2& max, const Vec2& x)
+{
+    register Vec2* to = &max;
+    register const Vec2* from = &x;
+    register FloatPair position, high, difference;
+    asm
+    {
+        psq_l high, 0(to), 0, 0
+        psq_l position, 0(from), 0, 0
+        ps_sub difference, position, high
+        ps_sel high, difference, position, high
+        psq_st high, 0(to), 0, 0
+    }
 }
 
 // The direction is that of the x axis after the rotation

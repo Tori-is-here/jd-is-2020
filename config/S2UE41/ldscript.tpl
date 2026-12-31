@@ -193,6 +193,9 @@ SECTIONS
     "Grow__Q26engine37VectorBase<PQ26engine13EventListener>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     "Grow__Q26engine46VectorBase<Q36engine17AutoEventListener5Entry>FUlUll" = "Grow__Q26engine46VectorBase<Q36engine10ActorInput11Description>FUlUll";
     "Grow__Q26engine37VectorBase<PQ26engine13MusicInstance>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "Create__Q26engine5SceneCFv" = "CreateObject<Q26engine5Scene>__6engineFv_Pv";
+    "CreateObject<Q26engine5Actor>__6engineFv_Pv" = "Create__Q26engine5ActorCFv";
+    "__nw__Q26engine5ActorFUlPv" = "__cl__Q36engine32Map<Ul,Q36engine4Path9Directory>6GetKeyCFRCQ26engine33Pair<Ul,Q36engine4Path9Directory>";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

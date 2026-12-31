@@ -10,6 +10,13 @@ class MetaFrieze : public Pickable {
 public:
     static const u32 c_id = 0xA2E15233;
 
+    static bbool IsClassId(u32 id)
+    {
+        if (id == c_id)
+            return 1;
+        return Pickable::IsClassId(id);
+    }
+
     static const char* GetTypeName();
 
     MetaFrieze();

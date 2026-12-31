@@ -388,6 +388,7 @@ public:
 
     Iterator Insert(Iterator i, const T& x) NEVER_INLINE { return InsertCount(i, 1, x); }
     void InsertIndex(u32 i, const T& x) { Insert(begin() + i, x); }
+    Iterator insert(Iterator i, u32 count, const T& x) { return InsertCount(i, count, x); }
 
     // Puts all from first to last before the element. Returns the last one of them
     template <class I>

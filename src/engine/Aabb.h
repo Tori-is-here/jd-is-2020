@@ -152,6 +152,13 @@ public:
         m_max = engine::GetMax(m_max, x);
     }
 
+    // The same, but compiled in another way
+    void AddPoint(const Vec2& x)
+    {
+        ExtendMin(m_min, x);
+        ExtendMax(m_max, x);
+    }
+
     void Grow(const Aabb& x)
     {
         if (IsValid())

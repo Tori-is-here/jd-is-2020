@@ -136,6 +136,8 @@ void* Actor::operator new(size_t size)
     return !p ? Allocate(size, MemoryId_Actor) : p;
 }
 
+void* Actor::operator new(size_t size, void* p) { return p; }
+
 void Actor::operator delete(void* p)
 {
     if (p)

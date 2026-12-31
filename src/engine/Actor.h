@@ -67,6 +67,7 @@ public:
     static void DestroyPool();
     static void* operator new(size_t size);
     static void* operator new(size_t size, MemoryId) { return operator new(size); }
+    static void* operator new(size_t size, void* p);
     static Actor* New();
     static void operator delete(void* p);
 

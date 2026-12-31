@@ -12,6 +12,13 @@ class Frise : public Pickable {
 public:
     static const u32 c_id = 0x99BA2AA8;
 
+    static bbool IsClassId(u32 id)
+    {
+        if (id == c_id)
+            return 1;
+        return Pickable::IsClassId(id);
+    }
+
     static const char* GetTypeName() NEVER_INLINE { return GetObjectName(); }
     static const char* GetObjectName();
 
