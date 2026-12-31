@@ -1,4 +1,5 @@
 #include "VideoSound.h"
+#include "SoundPlayer.h"
 
 #include "Engine.h"
 

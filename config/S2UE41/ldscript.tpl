@@ -153,6 +153,8 @@ SECTIONS
     "__dt__Q26engine39Vector<Q36engine10MusicTrack9Signature>Fv" = "__dt__Q26engine33Vector<PQ26engine13ObjectFactory>Fv";
     "__dt__Q26engine26Vector<Q26engine8TapeBeat>Fv" = "__dt__Q26engine33Vector<PQ26engine13ObjectFactory>Fv";
     "__dt__Q26engine12AtomicNumberFv" = "__dt__Q26engine11SoundSourceFv";
+    "__dt__Q26engine14GeneratedVoiceFv" = "__dt__Q26engine11StreamVoiceFv";
+    "Grow__Q26engine35VectorBase<PQ26engine11SoundPlayer>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

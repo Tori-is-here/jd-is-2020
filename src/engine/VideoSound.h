@@ -6,6 +6,8 @@
 
 namespace engine {
 
+class SoundPlayer;
+
 // Plays the sound of a video. The names are guesses
 class VideoSound : public SoundStream {
 public:

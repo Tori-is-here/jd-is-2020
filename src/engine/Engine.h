@@ -948,9 +948,16 @@ struct SoundConfig {
         StringId m_bus;
     };
 
+    // A SoundPlayer
+    struct Player {
+        StringId m_name;
+        u32 m_channelCount;
+    };
+
     u8 m_unk0[0x60];
     Vector<MusicSet> m_musicSets;
-    u8 m_unk6C[0x5C];
+    Vector<Player> m_players;
+    u8 m_unk78[0x50];
     f32 m_resumeTime;
     f32 m_pauseTime;
 };

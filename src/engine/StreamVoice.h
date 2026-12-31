@@ -7,11 +7,13 @@ namespace engine {
 
 class SoundSource;
 
-// A voice that plays a stream. The names are guesses
-class StreamVoice : public Voice {
+// The names in this file are guesses
+
+// A voice that gets its samples from a SoundSource
+class SourceVoice : public Voice {
 public:
-    StreamVoice(u32 channelCount);
-    virtual ~StreamVoice();
+    SourceVoice(u32 channelCount);
+    virtual ~SourceVoice();
     virtual void Unk0C();
     virtual void Unk10();
     virtual void Unk14();
@@ -65,7 +67,28 @@ public:
 private:
     u32 m_unkB8[2];
     void* m_owner;
-    u8 m_unkC4[0x2CC];
+    u32 m_unkC4;
+    u64 m_unkC8[0x57];
+};
+
+// A voice that plays a stream
+class StreamVoice : public SourceVoice {
+public:
+    StreamVoice(u32 channelCount);
+    virtual ~StreamVoice();
+
+private:
+    u8 m_unk380[0x10];
+};
+
+// A voice that plays sound that the game makes itself
+class GeneratedVoice : public SourceVoice {
+public:
+    GeneratedVoice(u32 channelCount);
+    virtual ~GeneratedVoice();
+
+private:
+    u8 m_unk380[8];
 };
 
 }  // namespace engine

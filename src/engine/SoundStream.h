@@ -93,27 +93,6 @@ protected:
     u64 m_position;
 };
 
-// Plays a stream
-class SoundPlayer {
-public:
-    void Open(SoundStream* stream, StringId type);
-    void Close();
-    void Start();
-    void Stop();
-    void Pause();
-    void Resume();
-
-private:
-    u8 m_unk0[0x14];
-    StringId m_id;
-};
-
-class SoundPlayers {
-public:
-    // The one with this name, or NULL
-    SoundPlayer* Find(StringId id);
-};
-
 // In seconds
 f32 GetSoundTime();
 // The opposite of SoundDecibels
