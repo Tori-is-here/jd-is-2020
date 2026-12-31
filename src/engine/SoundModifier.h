@@ -8,7 +8,11 @@ namespace engine {
 // Changes how a sound is played, such as its volume or its pitch
 class SoundModifier_Template : public FactoryObject {
 public:
-    static const char* GetTypeName();
+    static const char* GetTypeName() NEVER_INLINE;
+    static const char* GetName() NEVER_INLINE;
+
+    virtual bbool IsClass(u32 id) const;
+    virtual u32 GetClassId() const;
 
     virtual void Unk1C();
     virtual void Unk20();
@@ -19,6 +23,8 @@ public:
     virtual void Unk34();
     virtual void Load();
 };
+
+inline const char* SoundModifier_Template::GetName() { return NULL; }
 
 }  // namespace engine
 

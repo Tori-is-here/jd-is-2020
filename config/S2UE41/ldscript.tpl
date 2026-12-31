@@ -42,7 +42,6 @@ SECTIONS
     "Grow__Q26engine37VectorBase<PQ26engine13VideoConsumer>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     "Unk18__Q26engine11SoundStreamFv" = "Unk14__Q26engine11SoundStreamFv";
     "Unk1C__Q26engine11SoundStreamFv" = "Unk14__Q26engine11SoundStreamFv";
-    "Serialize__Q26engine9GameEventFRQ26engine10SerializerUl" = "Serialize__Q26engine28ClearColorComponent_TemplateFRQ26engine10SerializerUl";
     "__cl__Q36engine66Map<Q36engine20BrickProviderLibrary3Key,PQ26engine13BrickProvider>6GetKeyCFRCQ26engine67Pair<Q36engine20BrickProviderLibrary3Key,PQ26engine13BrickProvider>" = "__cl__Q36engine32Map<Ul,Q36engine4Path9Directory>6GetKeyCFRCQ26engine33Pair<Ul,Q36engine4Path9Directory>";
     "__mm__Q36engine66Map<Q36engine20BrickProviderLibrary3Key,PQ26engine13BrickProvider>8IteratorFv" = "__mm__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorFv";
     "__ml__Q36engine66Map<Q36engine20BrickProviderLibrary3Key,PQ26engine13BrickProvider>8IteratorCFv" = "__ml__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorCFv";
@@ -155,6 +154,21 @@ SECTIONS
     "__dt__Q26engine12AtomicNumberFv" = "__dt__Q26engine11SoundSourceFv";
     "__dt__Q26engine14GeneratedVoiceFv" = "__dt__Q26engine11StreamVoiceFv";
     "Grow__Q26engine35VectorBase<PQ26engine11SoundPlayer>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "Serialize__Q26engine16EventUnk4ED0D69FFRQ26engine10SerializerUl" = "Serialize__Q26engine26Camera3DComponent_TemplateFRQ26engine10SerializerUl";
+    "Serialize__Q26engine16EventAnimChangedFRQ26engine10SerializerUl" = "Serialize__Q26engine26Camera3DComponent_TemplateFRQ26engine10SerializerUl";
+    "Serialize__Q26engine18EventSetFloatInputFRQ26engine10SerializerUl" = "Serialize__Q26engine29FixedCameraComponent_TemplateFRQ26engine10SerializerUl";
+    "Serialize__Q26engine16EventGroupActionFRQ26engine10SerializerUl" = "Serialize__Q26engine29FixedCameraComponent_TemplateFRQ26engine10SerializerUl";
+    "Serialize__Q26engine14EventPlayMusicFRQ26engine10SerializerUl" = "Serialize__Q26engine32AFXPostProcessComponent_TemplateFRQ26engine10SerializerUl";
+    "Grow__Q26engine46VectorBase<PQ26engine22SoundModifier_Template>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "Grow__Q26engine45VectorBase<Q26engine22SoundCategory_Template>FUlUll" = "Grow__Q26engine33VectorBase<Q26engine10ActorInput>FUlUll";
+    "Grow__Q26engine52VectorBase<Q36engine20SoundConfig_Template8MusicSet>FUlUll" = "Grow__Q26engine46VectorBase<Q36engine10ActorInput11Description>FUlUll";
+    "Grow__Q26engine50VectorBase<Q36engine20SoundConfig_Template6Player>FUlUll" = "Grow__Q26engine46VectorBase<Q36engine10ActorInput11Description>FUlUll";
+    "__ct__Q26engine26Vector<Q26engine8StringId>FRCQ26engine26Vector<Q26engine8StringId>" = "__ct__Q26engine65Vector<PQ26engine45BlendTreeNode<Q26engine19AnimationTreeResult>>FRCQ26engine65Vector<PQ26engine45BlendTreeNode<Q26engine19AnimationTreeResult>>";
+    "__ct__Q26engine42Vector<PQ26engine22SoundModifier_Template>FRCQ26engine42Vector<PQ26engine22SoundModifier_Template>" = "__ct__Q26engine65Vector<PQ26engine45BlendTreeNode<Q26engine19AnimationTreeResult>>FRCQ26engine65Vector<PQ26engine45BlendTreeNode<Q26engine19AnimationTreeResult>>";
+    "__ct__Q26engine6VolumeFRCQ26engine6Volume" = "__ct__Q26engine5AngleFRCQ26engine5Angle";
+    "SerializeMembers__Q36engine20SoundConfig_Template8MusicSetFRQ26engine10SerializerUl" = "SerializeMembers__Q36engine26FeedbackFXManager_Template5AliasFRQ26engine10SerializerUl";
+    "Destroy<Q26engine11EventBusMix>__6engineFPQ26engine11EventBusMix_v" = "Destroy<Q26engine59BlendTreeTransitionTemplate<Q26engine19AnimationTreeResult>>__6engineFPQ26engine59BlendTreeTransitionTemplate<Q26engine19AnimationTreeResult>_v";
+    "__ct__Q26engine40VectorData<Q26engine17SoundBus_Template>Fv" = "__ct__Q26engine16TextureReferenceFv";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

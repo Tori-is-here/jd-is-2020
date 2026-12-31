@@ -59,23 +59,6 @@ private:
     f32 m_time;
 };
 
-// Says which animation ends
-class EventAnimChanged : public GameEvent {
-public:
-    static const u32 c_id = 0x091EBDD8;
-
-    EventAnimChanged(StringId name) : m_name(name) {}
-
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetClassId() const;
-    virtual void Serialize(Serializer& serializer, u32 flags);
-    virtual void* Create() const;
-    virtual void SerializeMembers(Serializer& serializer, u32 flags);
-
-private:
-    StringId m_name;
-};
-
 // Which parts of the picture are shown
 typedef SmallVector<char, 1, 5> PatchList;
 

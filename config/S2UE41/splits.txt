@@ -2233,6 +2233,11 @@ engine/VideoManager.cpp:
 	.text       start:0x801E4BE8 end:0x801E51C0
 	.data       start:0x806FE8E0 end:0x806FE940
 
+engine/GameEvent.cpp:
+	.text       start:0x802E5D1C end:0x802E7540
+	.data       start:0x807004F8 end:0x80700738
+	.sdata2     start:0x8072F0C0 end:0x8072F0C8
+
 engine/FileResource.cpp:
 	.text       start:0x8030B9AC end:0x8030BC18
 	.data       start:0x80700AB0 end:0x80700AE8
@@ -2617,9 +2622,22 @@ engine/SoundFileWriter.cpp:
 	.text       start:0x8035EBA0 end:0x8035EE7C
 	.data       start:0x80701C18 end:0x80701C40
 
+engine/SoundSettings.cpp:
+	.text       start:0x8035EE7C end:0x80360C30
+	.sdata2     start:0x8072F510 end:0x8072F520
+
 engine/Sound.cpp:
 	.text       start:0x80360D84 end:0x80360FF4
 	.data       start:0x80701C80 end:0x80701CB8
+
+engine/SoundConfig.cpp:
+	.text       start:0x80360FF4 end:0x8036562C
+	.ctors      start:0x806A3C7C end:0x806A3C80
+	.rodata     start:0x806AB0A8 end:0x806AB0D0
+	.data       start:0x80701CB8 end:0x80701CE8
+	.sdata      start:0x8072B628 end:0x8072B630
+	.sdata2     start:0x8072F528 end:0x8072F530
+	.bss        start:0x807AAC48 end:0x807AAC60
 
 engine/SoundSequence.cpp:
 	.text       start:0x8036562C end:0x80365CF4

@@ -1,13 +1,14 @@
+#include "SoundConfig.h"
 #include "MusicTrackPlayers.h"
 
 namespace engine {
 
-MusicTrackPlayers::MusicTrackPlayers(const SoundConfig* config)
+MusicTrackPlayers::MusicTrackPlayers(const SoundConfig_Template* config)
     : m_trackCount(0x100), m_currentSet(0), m_unk74(0), m_unk78(0), m_unk7C(TextureReference::c_none), m_unk80(TextureReference::c_none)
 {
     for (u32 i = 0; i < config->m_musicSets.size(); ++i)
     {
-        const SoundConfig::MusicSet& set = config->m_musicSets[i];
+        const SoundConfig_Template::MusicSet& set = config->m_musicSets[i];
         m_sets.push_back(new (MemoryId_Sound) MusicSetPlayer(StringId(set.m_name), i, StringId(set.m_bus), m_trackCount));
     }
 }

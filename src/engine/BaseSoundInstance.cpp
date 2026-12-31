@@ -3,6 +3,7 @@
 #include "FloatMath.h"
 #include "Random.h"
 #include "SoundCategories.h"
+#include "SoundConfig.h"
 #include "SoundInstance.h"
 
 #include <algorithm>

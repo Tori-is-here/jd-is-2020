@@ -940,27 +940,7 @@ class FadeCurves;
 class SoundCategories;
 class SoundInstance;
 
-// The settings of all sounds. The name is a guess
-struct SoundConfig {
-    // The name of a set of music, and what it is played to
-    struct MusicSet {
-        StringId m_name;
-        StringId m_bus;
-    };
-
-    // A SoundPlayer
-    struct Player {
-        StringId m_name;
-        u32 m_channelCount;
-    };
-
-    u8 m_unk0[0x60];
-    Vector<MusicSet> m_musicSets;
-    Vector<Player> m_players;
-    u8 m_unk78[0x50];
-    f32 m_resumeTime;
-    f32 m_pauseTime;
-};
+class SoundConfig_Template;
 
 class SoundManager {
 public:
@@ -987,9 +967,9 @@ public:
     // One with this descriptor that is played already
     SoundHandle Find(const SoundDescriptor_Template* descriptor);
     // How long sounds take to get silent when they are paused, in seconds
-    f32 GetPauseTime() const { return m_config ? m_config->m_pauseTime : 0.0f; }
+    f32 GetPauseTime() const;
     // The same for when they go on
-    f32 GetResumeTime() const { return m_config ? m_config->m_resumeTime : 0.0f; }
+    f32 GetResumeTime() const;
     // Called when a sound is played, and when it isn't any more
     void AddInstance(BaseSoundInstance* x);
     // Whether its categories have space for it
@@ -1009,7 +989,7 @@ public:
     SoundCategories* m_categories;
     MusicTrackPlayers* m_trackPlayers;
     SoundPlayers* m_players;
-    SoundConfig* m_config;
+    SoundConfig_Template* m_config;
     u8 m_unk9C[0x30];
     bbool m_isReady;
     bbool m_isMuted;

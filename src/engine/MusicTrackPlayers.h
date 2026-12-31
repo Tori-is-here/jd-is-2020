@@ -11,7 +11,7 @@ namespace engine {
 // Plays the music of songs. The names are guesses
 class MusicTrackPlayers {
 public:
-    MusicTrackPlayers(const SoundConfig* config);
+    MusicTrackPlayers(const SoundConfig_Template* config);
     virtual ~MusicTrackPlayers();
     virtual void Update(f32 seconds);
 

@@ -1,4 +1,5 @@
 #include "SoundPlayer.h"
+#include "SoundConfig.h"
 #include "Engine.h"
 
 namespace engine {
@@ -15,14 +16,14 @@ SoundPlayers::~SoundPlayers()
     }
 }
 
-void SoundPlayers::Init(const SoundConfig& config)
+void SoundPlayers::Init(const SoundConfig_Template& config)
 {
     u32 i = 0;
     if (config.m_players.size())
     {
         for (; i < config.m_players.size(); ++i)
         {
-            const SoundConfig::Player& player = config.m_players[i];
+            const SoundConfig_Template::Player& player = config.m_players[i];
             m_players.push_back(new (MemoryId_Sound) SoundPlayer(player.m_name, player.m_channelCount));
         }
     }

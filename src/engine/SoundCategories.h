@@ -19,6 +19,8 @@ struct SoundCategory_Template {
     static const char* GetTypeName() { return GetName(); }
     static const char* GetName() NEVER_INLINE;
 
+    SoundCategory_Template() : m_count(-1), m_mode(SoundDescriptor_Template::UnkB4_Unk0) {}
+
     void Serialize(Serializer& serializer, u32 flags);
     void SerializeMembers(Serializer& serializer, u32 flags);
 

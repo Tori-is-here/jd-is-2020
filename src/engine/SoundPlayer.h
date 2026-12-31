@@ -9,7 +9,7 @@
 
 namespace engine {
 
-struct SoundConfig;
+class SoundConfig_Template;
 
 // Plays a stream that the game makes itself, such as the sound of a video. The
 // names are guesses
@@ -63,7 +63,7 @@ public:
     SoundPlayers();
     virtual ~SoundPlayers();
 
-    void Init(const SoundConfig& config);
+    void Init(const SoundConfig_Template& config);
     void Update(f32 seconds);
     void Pause();
     void Resume();

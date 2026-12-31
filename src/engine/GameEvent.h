@@ -7,6 +7,8 @@
 #include "SoundHandle.h"
 #include "StringId.h"
 #include "ObjectReference.h"
+#include "Path.h"
+#include "SoundSettings.h"
 #include "Vec.h"
 #include "../videodecoder/InStream.h"
 
@@ -26,11 +28,12 @@ public:
     virtual bbool IsClass(u32 id) const { return id == c_id; }
     virtual u32 GetClassId() const { return c_id; }
     virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const { return new (MemoryId_Serializer) GameEvent; }
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
     virtual ObjectReference Unk20() { return ObjectReference(); }
-    virtual void Unk24() {}
+    virtual void Unk24(const ObjectReference& x) {}
     virtual bbool Unk28() { return 0; }
-    virtual void Unk2C() {}
+    virtual void Unk2C(bbool x) {}
 
     u32 m_unk4;
     EventSender* m_sender;
@@ -85,13 +88,54 @@ protected:
     Mutex* m_mutex;
 };
 
+// Starts or stops something
+class EventTrigger : public GameEvent {
+public:
+    static const u32 c_id = 0x500D33CE;
+
+    EventTrigger() : m_unk10(0), m_start(0), m_unk1C(0) {}
+
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return id == GameEvent::c_id;
+    }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const { return new (MemoryId_Serializer) EventTrigger; }
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
+    virtual ObjectReference Unk20() { return m_unk18; }
+    virtual void Unk24(const ObjectReference& x) { m_unk18 = x; }
+    virtual bbool Unk28() { return m_unk1C; }
+    virtual void Unk2C(bbool x) { m_unk1C = x; }
+
+    bbool IsStart() const { return m_start; }
+
+private:
+    u32 m_unk10;
+    bbool m_start;
+    ObjectReference m_unk18;
+    bbool m_unk1C;
+};
+
 // Moves an object to another place at once
 class EventTeleport : public GameEvent {
 public:
     static const u32 c_id = 0x4017E956;
 
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetClassId() const;
+    EventTeleport() : m_hasTransform(1), m_position(Vec3::c_zero), m_angle(0.0f), m_reset(0), m_unk28(0), m_unk2C(0) {}
+
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return id == GameEvent::c_id;
+    }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const { return new (MemoryId_Serializer) EventTeleport; }
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
 
     bbool HasTransform() const { return m_hasTransform; }
     const Vec3& GetPosition() const { return m_position; }
@@ -112,6 +156,248 @@ private:
     u32 m_unk2C;
 };
 
+class EventUnk4ED0D69F : public GameEvent {
+public:
+    static const u32 c_id = 0x4ED0D69F;
+
+    EventUnk4ED0D69F() : m_unk10(0) {}
+
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return id == GameEvent::c_id;
+    }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const { return new (MemoryId_Serializer) EventUnk4ED0D69F; }
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
+
+private:
+    u32 m_unk10;
+};
+
+class EventVideoCapture : public GameEvent {
+public:
+    static const u32 c_id = 0x7292D0DF;
+
+    EventVideoCapture() : m_unk10(1) {}
+
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return id == GameEvent::c_id;
+    }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const { return new (MemoryId_Serializer) EventVideoCapture; }
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
+
+private:
+    bbool m_unk10;
+    Path m_path;
+};
+
+// Says which animation ends
+class EventAnimChanged : public GameEvent {
+public:
+    static const u32 c_id = 0x091EBDD8;
+
+    EventAnimChanged() {}
+    EventAnimChanged(StringId name) : m_name(name) {}
+
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return id == GameEvent::c_id;
+    }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const { return new (MemoryId_Serializer) EventAnimChanged; }
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
+
+private:
+    StringId m_name;
+};
+
+// How the volume of a bus changes
+struct BusFade {
+    BusFade() : m_duration(0.0f), m_isFadeIn(0) {}
+
+    StringId m_name;
+    StringId m_bus;
+    f32 m_duration;
+    bool m_isFadeIn;
+};
+
+// Changes the volume of a part of the sounds slowly
+class EventBusFade : public GameEvent {
+public:
+    static const char* GetTypeName() NEVER_INLINE { return NULL; }
+
+    static const u32 c_id = 0x3B1FABE9;
+
+    EventBusFade() {}
+
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return id == GameEvent::c_id;
+    }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const { return new (MemoryId_Serializer) EventBusFade; }
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
+
+    BusFade m_fade;
+};
+
+// Gives a new value to an input of an object
+class EventSetFloatInput : public GameEvent {
+public:
+    static const u32 c_id = 0x302A1685;
+
+    EventSetFloatInput() : m_value(0.0f) {}
+
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return id == GameEvent::c_id;
+    }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const { return new (MemoryId_Serializer) EventSetFloatInput; }
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
+
+    const StringId& GetName() const { return m_name; }
+    f32 GetValue() const { return m_value; }
+
+private:
+    StringId m_name;
+    f32 m_value;
+};
+
+// Plays a part of a music
+class EventPlayMusic : public GameEvent {
+public:
+    static const u32 c_id = 0x8964ECD0;
+
+    EventPlayMusic() { Reset(); }
+
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return id == GameEvent::c_id;
+    }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const { return new (MemoryId_Serializer) EventPlayMusic; }
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
+
+    void Reset();
+
+    bbool IsSet() const { return m_unk10.IsValid(); }
+    u32 GetMusic() const { return m_music; }
+    StringId GetPart() const { return m_part; }
+    f32 GetFadeInTime() const { return m_fadeInTime; }
+    f32 GetFadeOutTime() const { return m_fadeOutTime; }
+    f32 GetVolume() const { return m_volume.m_decibels; }
+    u32 GetUnk28() const { return m_unk28; }
+    bbool GetUnk2C() const { return m_unk2C; }
+    f32 GetUnk30() const { return m_unk30; }
+    StringId GetBus() const { return m_bus; }
+    f32 GetDelay() const { return m_delay; }
+
+private:
+    StringId m_unk10;
+    u32 m_music;
+    StringId m_part;
+    f32 m_fadeInTime;
+    f32 m_fadeOutTime;
+    Volume m_volume;
+    u32 m_unk28;
+    bbool m_unk2C;
+    f32 m_unk30;
+    StringId m_bus;
+    f32 m_delay;
+};
+
+// Starts or stops a BusMix
+class EventBusMix : public GameEvent {
+public:
+    static const u32 c_id = 0xAEA6BBF0;
+
+    static const char* GetTypeName() NEVER_INLINE { return GetName(); }
+    static const char* GetName() NEVER_INLINE;
+
+    EventBusMix() : m_name(StringId::c_invalid), m_isStart(1) {}
+
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return id == GameEvent::c_id;
+    }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const { return new (MemoryId_Serializer) EventBusMix; }
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
+    virtual ~EventBusMix() {}
+
+    StringId m_name;
+    String8 m_text;
+    bbool m_isStart;
+    BusMix m_mix;
+};
+
+inline const char* EventBusMix::GetName() { return NULL; }
+
+// A video has ended
+class EventMovieEnd : public GameEvent {
+public:
+    static const u32 c_id = 0xA9349E76;
+
+    EventMovieEnd() {}
+
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return id == GameEvent::c_id;
+    }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const { return new (MemoryId_Serializer) EventMovieEnd; }
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
+};
+
+class EventGroupAction : public GameEvent {
+public:
+    static const u32 c_id = 0xD61DD8DC;
+
+    EventGroupAction() : m_action(-1), m_group(StringId::c_invalid) {}
+
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return id == GameEvent::c_id;
+    }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const { return new (MemoryId_Serializer) EventGroupAction; }
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
+
+private:
+    s32 m_action;
+    StringId m_group;
+};
+
 class EventReset : public GameEvent {
 public:
     static const u32 c_id = 0x980EC475;
@@ -120,18 +406,6 @@ public:
 class EventDie : public GameEvent {
 public:
     static const u32 c_id = 0x771044C1;
-};
-
-// Starts or stops something
-class EventTrigger : public GameEvent {
-public:
-    static const u32 c_id = 0x500D33CE;
-
-    bbool IsStart() const { return m_start; }
-
-private:
-    u32 m_unk10;
-    bbool m_start;
 };
 
 // Sets the speed of the metronome
@@ -154,19 +428,6 @@ public:
 class EventPlayMovie : public GameEvent {
 public:
     static const u32 c_id = 0x2F8DA1FF;
-};
-
-// A video has ended
-class EventMovieEnd : public GameEvent {
-public:
-    static const u32 c_id = 0xA9349E76;
-
-    EventMovieEnd() {}
-
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetClassId() const;
-    virtual void Serialize(Serializer& serializer, u32 flags);
-    virtual void* Create() const;
 };
 
 // A video can't be played. The name is a guess
@@ -240,19 +501,6 @@ private:
     bbool m_ignore;
 };
 
-// Gives a new value to an input of an object
-class EventSetFloatInput : public GameEvent {
-public:
-    static const u32 c_id = 0x302A1685;
-
-    const StringId& GetName() const { return m_name; }
-    f32 GetValue() const { return m_value; }
-
-private:
-    StringId m_name;
-    f32 m_value;
-};
-
 class EventSetUintInput : public GameEvent {
 public:
     static const u32 c_id = 0x603D2117;
@@ -263,47 +511,6 @@ public:
 private:
     StringId m_name;
     u32 m_value;
-};
-
-// Plays a part of a music
-class EventPlayMusic : public GameEvent {
-public:
-    static const u32 c_id = 0x8964ECD0;
-
-    EventPlayMusic() { Reset(); }
-
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetClassId() const;
-    virtual void Serialize(Serializer& serializer, u32 flags);
-    virtual void* Create() const;
-    virtual void SerializeMembers(Serializer& serializer, u32 flags);
-
-    void Reset();
-
-    bbool IsSet() const { return m_unk10.IsValid(); }
-    u32 GetMusic() const { return m_music; }
-    StringId GetPart() const { return m_part; }
-    f32 GetFadeInTime() const { return m_fadeInTime; }
-    f32 GetFadeOutTime() const { return m_fadeOutTime; }
-    f32 GetVolume() const { return m_volume.m_decibels; }
-    u32 GetUnk28() const { return m_unk28; }
-    bbool GetUnk2C() const { return m_unk2C; }
-    f32 GetUnk30() const { return m_unk30; }
-    StringId GetBus() const { return m_bus; }
-    f32 GetDelay() const { return m_delay; }
-
-private:
-    StringId m_unk10;
-    u32 m_music;
-    StringId m_part;
-    f32 m_fadeInTime;
-    f32 m_fadeOutTime;
-    Volume m_volume;
-    u32 m_unk28;
-    bbool m_unk2C;
-    f32 m_unk30;
-    StringId m_bus;
-    f32 m_delay;
 };
 
 class EventStopMusic : public GameEvent {

@@ -67,6 +67,8 @@ struct FadeCurve_Template {
         Type_Split10
     };
 
+    static const char* GetTypeName() NEVER_INLINE { return NULL; }
+
     FadeCurve_Template();
     void Serialize(Serializer& serializer, u32 flags);
     void SerializeMembers(Serializer& serializer, u32 flags);
