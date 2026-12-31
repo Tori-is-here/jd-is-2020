@@ -2559,6 +2559,10 @@ engine/SoundResource.cpp:
 	.text       start:0x80357714 end:0x803579B4
 	.data       start:0x80701A08 end:0x80701A40
 
+engine/MusicTrack.cpp:
+	.text       start:0x803579B4 end:0x8035A48C
+	.sdata2     start:0x8072F4B0 end:0x8072F4D0
+
 engine/VideoSound.cpp:
 	.text       start:0x8035C520 end:0x8035CDFC
 	.ctors      start:0x806A3C78 end:0x806A3C7C

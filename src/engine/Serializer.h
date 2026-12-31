@@ -364,6 +364,44 @@ inline void SerializeNumbers(Serializer& serializer, Vector<u32>& x)
     }
 }
 
+inline void SerializeNumbers(Serializer& serializer, Vector<s32>& x)
+{
+    serializer.DescribeArray(NULL, 1, "int", 0, 0);
+    if (serializer.m_reading)
+    {
+        u32 count;
+        if (serializer.ReadCount(NULL, count))
+        {
+            serializer.m_memory.SetVector(x, count);
+            for (u32 i = 0; i < count; ++i)
+            {
+                if (serializer.BeginItem(NULL, i))
+                {
+                    serializer.SerializeS32("VAL", x[i]);
+                    serializer.EndObject();
+                }
+            }
+        }
+    }
+    else
+    {
+        u32 count = u32(x.size());
+        serializer.WriteCount(NULL, count);
+        if (count)
+        {
+            serializer.m_size.Add(count * sizeof(s32), 4);
+            for (u32 i = 0; i < count; ++i)
+            {
+                if (serializer.BeginItem(NULL, i))
+                {
+                    serializer.SerializeS32("VAL", x[i]);
+                    serializer.EndObject();
+                }
+            }
+        }
+    }
+}
+
 // The names of something
 inline void SerializeIds(Serializer& serializer, Vector<StringId>& x)
 {

@@ -354,7 +354,7 @@ void TapeCase_Component::Update(f64 time)
                     if (data)
                     {
                         s32 beat = f32(floor(position->m_beat.GetValue()));
-                        MusicBar bar = data->GetTrack().GetBar(beat);
+                        MusicBar bar = data->GetTrack().GetBar(TapeBeat(beat));
                         f64 offset = (position->m_beat - Beat(bar.m_start)).GetValue();
                         while (f32(offset) > 4.0f)
                             offset = f32(offset) - 4.0f;

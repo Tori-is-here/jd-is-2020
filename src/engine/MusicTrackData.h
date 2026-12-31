@@ -36,11 +36,30 @@ struct MusicBar {
 // The beats of a song's music. The name is a guess
 class MusicTrack {
 public:
-    // The name that a part of the music has
+    // From where on bars have this many beats
+    struct Signature {
+        Signature() : m_beat(0) {}
+        Signature(const Signature& x) : m_beat(x.m_beat), m_beatsPerBar(x.m_beatsPerBar) {}
+
+        static const char* GetTypeName();
+        void Serialize(Serializer& serializer, u32 flags);
+        void SerializeMembers(Serializer& serializer, u32 flags);
+
+        TapeBeat m_beat;
+        u32 m_beatsPerBar;
+    };
+
+    // What a part of the music is
     struct Section {
-        u32 m_unk0;
-        u32 m_unk4;
-        String8 m_name;
+        Section() : m_beat(0) {}
+
+        static const char* GetTypeName();
+        void Serialize(Serializer& serializer, u32 flags);
+        void SerializeMembers(Serializer& serializer, u32 flags);
+
+        TapeBeat m_beat;  // where it starts
+        u32 m_type;
+        String8 m_comment;
     };
 
     MusicTrack();
@@ -53,36 +72,51 @@ public:
 
     static const char* GetTypeName();
     void Serialize(Serializer& serializer, u32 flags);
+    void SerializeMembers(Serializer& serializer, u32 flags);
 
     // In samples
     s32 GetSample(Beat beat) const;
     s32 GetSample(TapeBeat beat) const;
-    f32 GetBeat(s32 sample) const;
+    f32 GetBeat(s32 sample) const NEVER_INLINE;
+    // At this time in seconds
+    Beat GetBeatAt(f32 time) const;
+    TapeBeat GetLength() const;
+    // The first and last beat of the song
+    TapeBeat GetStartBeat() const;
+    TapeBeat GetEndBeat() const;
+    // From where to where the music can be heard
     TapeBeat GetStart() const;
     TapeBeat GetEnd() const;
 
-    bool HasFadeIn() const { return m_hasFadeIn; }
-    bool HasFadeOut() const { return m_hasFadeOut; }
+    bool HasFadeIn() const { return m_hasFadeInStart; }
+    bool HasFadeOut() const { return m_hasFadeOutEnd; }
     const Fade& GetFadeIn() const { return m_fadeIn; }
     const Fade& GetFadeOut() const { return m_fadeOut; }
     // In seconds
     f32 GetTime(Beat beat) const;
     // From where the video starts
     f32 GetVideoTime(Beat beat) const;
-    MusicBar GetBar(const s32& beat) const;
+    MusicBar GetBar(TapeBeat beat) const;
 
 private:
-    Vector<u32> m_beats;
-    Vector<MusicBar> m_bars;
+    // In samples, on average between these two beats
+    u32 GetBeatLength(u32 first, u32 last) const;
+    s32 GetSampleAt(f32 beat) const;
+    void SerializeUnk50(Serializer& serializer);
+
+    Vector<u32> m_beats;  // where they are, in samples
+    Vector<Signature> m_signatures;
     Vector<Section> m_sections;
-    u8 m_unk24[0xC];
-    bool m_hasFadeIn;
-    u32 m_unk34;
-    bool m_hasFadeOut;
-    u32 m_unk3C;
+    TapeBeat m_startBeat;
+    TapeBeat m_endBeat;
+    TapeBeat m_fadeInStart;
+    bool m_hasFadeInStart;
+    TapeBeat m_fadeOutEnd;
+    bool m_hasFadeOutEnd;
+    f32 m_videoStart;  // in seconds
     Fade m_fadeIn;
     Fade m_fadeOut;
-    Vector<u32> m_unk50;
+    Vector<TapeBeat> m_unk50;
 };
 
 // What the game knows about the music of a song
