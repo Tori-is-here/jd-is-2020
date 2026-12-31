@@ -6,14 +6,6 @@
 
 namespace engine {
 
-// How a volume changes over time. The name is a guess
-class FadeCurve {
-public:
-    virtual ~FadeCurve();
-    // Both from 0 to 1
-    virtual f32 GetValue(f32 x) = 0;
-};
-
 // Changes how the voices that play to it sound. The names are guesses
 class SoundBus {
 public:

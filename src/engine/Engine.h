@@ -935,8 +935,7 @@ class TapeBeat;
 // What is heard of a set of music
 struct MusicPosition;
 
-class FadeCurve;
-class FadeCurveId;
+class FadeCurves;
 class SoundCategories;
 class SoundInstance;
 
@@ -1015,7 +1014,7 @@ public:
     bbool m_isMuted;
     bbool m_hasMutedChanged;
     u8 m_unkD8[4];
-    Map<FadeCurveId, FadeCurve*>* m_curves;
+    FadeCurves* m_curves;
 };
 
 struct AnimationMeshData;

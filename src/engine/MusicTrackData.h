@@ -2,25 +2,13 @@
 #define ENGINE_MUSIC_TRACK_DATA_H
 
 #include "Beat.h"
+#include "FadeCurves.h"
 #include "ObjectFactory.h"
 #include "Path.h"
 #include "String8.h"
 #include "Vector.h"
 
 namespace engine {
-
-// The names of the curves are ids. The name of the class is a guess
-class FadeCurveId {
-public:
-    FadeCurveId() : m_value(0) {}
-    FadeCurveId(s32 x) : m_value(x) {}
-    FadeCurveId(const FadeCurveId& x) : m_value(x.m_value) {}
-
-    bbool operator<(const FadeCurveId& x) const { return m_value < x.m_value; }
-
-private:
-    s32 m_value;
-};
 
 // A bar of the music. The names are guesses
 struct MusicBar {
