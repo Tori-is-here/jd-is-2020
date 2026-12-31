@@ -20,8 +20,8 @@ public:
     {
         f64 time = GetSystem() ? GetSystem()->GetSeconds() : 0.0;
         u32 seconds = u32(time);
-        u32 milliseconds = u32(1000.0 * (time - seconds));
-        static RandomGenerator s_generator(milliseconds, seconds);
+        u32 fraction = u32(10000.0 * (time - seconds));
+        static RandomGenerator s_generator(fraction, seconds);
         return s_generator;
     }
 

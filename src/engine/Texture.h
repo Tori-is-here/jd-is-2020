@@ -66,6 +66,17 @@ private:
     Vec2 m_size;
 };
 
+// The start of a sound's data. The names are guesses
+struct SoundData {
+    struct Info {
+        u8 m_unk0[0x1C];
+        u32 m_flags;
+    };
+
+    u8 m_unk0[0x18];
+    const Info* m_info;
+};
+
 class Texture : public Resource {
 public:
     void Unk2D877C();
@@ -79,6 +90,8 @@ public:
     u32 GetHeight() const { return m_height; }
 
     void SetUnk5C(bbool x) { m_unk5C = x; }
+    // Of a sound
+    bbool IsUnk5DD2EC() const { return (static_cast<const SoundData*>(m_data)->m_info->m_flags & 4) != 0; }
 
 private:
     void* m_data;

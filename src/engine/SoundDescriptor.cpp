@@ -3,6 +3,7 @@
 #include "Engine.h"
 #include "PathVector.h"
 #include "Serializer.h"
+#include "SoundCategories.h"
 #include "SoundModifier.h"
 
 namespace engine {

@@ -1,0 +1,50 @@
+#ifndef ENGINE_WII_VOICE_H
+#define ENGINE_WII_VOICE_H
+
+#include "SoundInstance.h"
+
+namespace engine {
+
+// The names in this file are guesses
+
+class WiiVoice : public Voice {
+public:
+    WiiVoice();
+    virtual ~WiiVoice();
+    virtual void Unk0C();
+    virtual void Unk10();
+    virtual void Unk14();
+    virtual void Unk18();
+    virtual void Unk1C();
+    virtual void Unk20();
+    virtual bbool Open(void* data, const VoiceParams& params);
+    virtual void Unk28();
+    virtual bbool IsFree();
+    virtual void Unk30();
+    virtual void Start();
+    virtual void Unk38();
+    virtual void Unk3C();
+    virtual void Unk40();
+    virtual void Close();
+    virtual void Pause();
+    virtual void Resume();
+    virtual bbool IsPlaying();
+};
+
+class SoundMixer {
+public:
+    virtual ~SoundMixer();
+    virtual void Add(Voice* x) = 0;
+};
+
+class SoundOutput {
+public:
+    static SoundOutput* Get();
+
+    u32 m_unk0;
+    SoundMixer* m_mixer;
+};
+
+}  // namespace engine
+
+#endif  // ENGINE_WII_VOICE_H

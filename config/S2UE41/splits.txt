@@ -2460,6 +2460,25 @@ engine/Engine.cpp:
 	.sdata2     start:0x8072F378 end:0x8072F3A0
 	.bss        start:0x807AAB00 end:0x807AAC48
 
+engine/BaseSoundInstance.cpp:
+	.text       start:0x8034A7CC end:0x8034B4F0
+	.data       start:0x807017C8 end:0x80701830
+	.sdata      start:0x8072B5D8 end:0x8072B600
+	.sdata2     start:0x8072F3A0 end:0x8072F3C8
+
+engine/VoiceInstance.cpp:
+	.text       start:0x8034B4F0 end:0x8034B830
+	.data       start:0x80701830 end:0x807018B0
+
+engine/SoundInstances.cpp:
+	.text       start:0x8034B830 end:0x8034D03C
+	.sdata      start:0x8072B600 end:0x8072B608
+	.sdata2     start:0x8072F3C8 end:0x8072F3D0
+
+engine/SoundCategories.cpp:
+	.text       start:0x8034D03C end:0x8034DD04
+	.sdata2     start:0x8072F3D0 end:0x8072F3D8
+
 engine/VideoSound.cpp:
 	.text       start:0x8035C520 end:0x8035CDFC
 	.ctors      start:0x806A3C78 end:0x806A3C7C

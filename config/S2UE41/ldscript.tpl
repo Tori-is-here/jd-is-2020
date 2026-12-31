@@ -123,6 +123,13 @@ SECTIONS
     "__ct__Q26engine34Vector<Q36engine6Config9NamedPath>Fv" = "Init__Q26engine42VectorBase<Q36engine13ObjectFactory5Entry>Fv";
     "__ct__Q26engine32Vector<Q36engine6Config7PathSet>Fv" = "Init__Q26engine42VectorBase<Q36engine13ObjectFactory5Entry>Fv";
     "Grow__Q26engine32VectorBase<PQ26engine9Updatable>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "Grow__Q26engine37VectorBase<PQ26engine13VoiceInstance>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "Grow__Q26engine37VectorBase<PQ26engine13SoundInstance>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "Grow__Q26engine37VectorBase<PQ26engine13SoundCategory>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "__cl__Q36engine53Map<Q26engine11SoundHandle,PQ26engine13SoundInstance>6GetKeyCFRCQ26engine54Pair<Q26engine11SoundHandle,PQ26engine13SoundInstance>" = "__cl__Q36engine32Map<Ul,Q36engine4Path9Directory>6GetKeyCFRCQ26engine33Pair<Ul,Q36engine4Path9Directory>";
+    "__mm__Q36engine53Map<Q26engine11SoundHandle,PQ26engine13SoundInstance>8IteratorFv" = "__mm__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorFv";
+    "__ml__Q36engine53Map<Q26engine11SoundHandle,PQ26engine13SoundInstance>8IteratorCFv" = "__ml__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorCFv";
+    "SetResource__Q26engine13SoundInstanceFRCQ26engine16TextureReference" = "SetLabel__Q26engine10TapePlayerFRCQ26engine8StringId";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

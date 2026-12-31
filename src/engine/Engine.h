@@ -933,13 +933,6 @@ public:
 };
 
 // Most names are guesses
-// The categories of sounds. The names are guesses
-class SoundCategories {
-public:
-    // Its index, or -1
-    s32 Find(StringId name) const;
-};
-
 class Beat;
 class Brick;
 class TapeBeat;
@@ -973,6 +966,16 @@ public:
     void Remove(u32 set, SoundSetClipPlayer* clip);
 };
 
+class SoundCategories;
+class SoundInstance;
+
+// The settings of all sounds. The name is a guess
+struct SoundConfig {
+    u8 m_unk0[0xC8];
+    f32 m_resumeTime;
+    f32 m_pauseTime;
+};
+
 class SoundManager {
 public:
     SoundManager();
@@ -997,6 +1000,15 @@ public:
     bbool GetUnkA4(SoundHandle sound);
     // One with this descriptor that is played already
     SoundHandle Find(const SoundDescriptor_Template* descriptor);
+    // How long sounds take to get silent when they are paused, in seconds
+    f32 GetPauseTime() const { return m_config ? m_config->m_pauseTime : 0.0f; }
+    // The same for when they go on
+    f32 GetResumeTime() const { return m_config ? m_config->m_resumeTime : 0.0f; }
+    // Called when a sound is played, and when it isn't any more
+    void AddInstance(SoundInstance* x);
+    // Whether its categories have space for it
+    bbool AddToCategories(SoundInstance* x, const ObjectReference& actor, const SoundDescriptor_Template* descriptor);
+    void RemoveInstance(SoundInstance* x);
     // The music with this id, or NULL
     Music* GetMusic(u32 id);
     void AddMusic(Music* x);
@@ -1008,7 +1020,8 @@ public:
     SoundCategories* m_categories;
     MusicTrackPlayers* m_trackPlayers;
     SoundPlayers* m_players;
-    u8 m_unk98[0x34];
+    SoundConfig* m_config;
+    u8 m_unk9C[0x30];
     bbool m_isReady;
     u8 m_unkD0[0x10];
 };

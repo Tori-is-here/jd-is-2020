@@ -106,7 +106,7 @@ public:
         }
         if (!found)
             goto none;
-        if (key < found->m_value.m_first)
+        if (IsLess(key, found->m_value.m_first))
         {
         none:
             found = static_cast<Node*>(&this->m_header);
@@ -124,6 +124,12 @@ public:
     V& GetOnce(const K& key)
     {
         Value& x = FindOrInsertOnce(key);
+        return x.m_second;
+    }
+    // The same again, for keys that are classes
+    V& GetShared(const K& key)
+    {
+        Value& x = FindOrInsertShared(key);
         return x.m_second;
     }
     // The same as operator[], but for larger values
@@ -153,6 +159,14 @@ public:
         Iterator i = Find(key);
         if (i == GetEnd())
             return *InsertLarge(Value(key, V())).m_first;
+        return *i;
+    }
+
+    Value& FindOrInsertShared(const K& key) NEVER_INLINE
+    {
+        Iterator i = Find(key);
+        if (i == GetEnd())
+            return *InsertShared(Value(key, V())).m_first;
         return *i;
     }
 
@@ -327,6 +341,30 @@ public:
         return InsertResult(i, false);
     }
 
+    // The same as Insert, but for keys that are classes
+    InsertResult InsertShared(const Value& x)
+    {
+        Node* parent = static_cast<Node*>(&this->m_header);
+        Node* node = GetTop();
+        bbool less = 1;
+        while (node)
+        {
+            parent = node;
+            less = IsLess(GetKey()(x), node);
+            node = static_cast<Node*>(less ? node->m_left : node->m_right);
+        }
+        Iterator i(parent);
+        if (less)
+        {
+            if (i == GetBegin())
+                return InsertResult(Iterator(InsertSharedAt(parent, parent, x)), true);
+            --i;
+        }
+        if (IsLess(GetKey()(*i), GetKey()(x)))
+            return InsertResult(Iterator(InsertSharedAt(node, parent, x)), true);
+        return InsertResult(i, false);
+    }
+
 protected:
     struct Function {};
     struct GetKey : Function {
@@ -369,6 +407,18 @@ protected:
             left = 1;
         else
             left = 0;
+        TreeRoot::Insert(made, parent, left);
+        return made;
+    }
+
+    Node* InsertSharedAt(Node* node, Node* parent, const Value& x) NEVER_INLINE
+    {
+        Node* made = CreateNode(x);
+        bbool left = parent == &this->m_header;
+        if (!left)
+            left = node != NULL;
+        if (!left)
+            left = IsLess(GetKey()(x), parent);
         TreeRoot::Insert(made, parent, left);
         return made;
     }

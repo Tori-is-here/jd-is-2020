@@ -14,6 +14,19 @@ public:
     SoundHandle() NEVER_INLINE : m_id(u32(-1)) {}
     explicit SoundHandle(u32 id) : m_id(id) {}
     SoundHandle(const SoundHandle& x) : m_id(x.m_id) {}
+    ~SoundHandle() {}
+
+    SoundHandle& operator=(const SoundHandle& x)
+    {
+        m_id = x.m_id;
+        return *this;
+    }
+
+
+    // One that wasn't used before
+    static SoundHandle GetNew();
+
+    bbool operator<(SoundHandle x) const NEVER_INLINE { return m_id < x.m_id; }
 
     bbool IsValid() const { return m_id != u32(-1); }
     void Clear() { m_id = u32(-1); }
