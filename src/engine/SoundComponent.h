@@ -37,7 +37,7 @@ public:
 
     // The sound that a file has
     TextureReference GetResource(u32 i) const;
-    SoundHandle Play(u32 unk, const SoundFade* fade);
+    SoundHandle Play(u32 unk, const SoundStart* start);
     void Stop(SoundHandle& sound, bbool unk) const;
     void Stop(bbool unk);
     bbool IsPlaying(const SoundHandle& sound) const;

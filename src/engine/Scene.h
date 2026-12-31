@@ -63,6 +63,7 @@ public:
     SubSceneActor* GetHolder() const { return m_holder; }
     void SetHolder(SubSceneActor* x) { m_holder = x; }
     RenderWorld* GetRenderWorld() const { return m_renderWorld; }
+    u32 GetUnk110() const { return m_unk110; }
 
 private:
     struct Unk58 {

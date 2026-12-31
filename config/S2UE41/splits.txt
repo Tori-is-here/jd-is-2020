@@ -2501,13 +2501,38 @@ engine/ScaleClipPlayer.cpp:
 	.text       start:0x8037E988 end:0x8037EC2C
 	.data       start:0x80702C40 end:0x80702D48
 
-engine/TapeReferenceClip.cpp:
-	.text       start:0x80381384 end:0x80382AA0
+engine/SoundSetClipPlayer.cpp:
+	.text       start:0x8037EC2C end:0x80380104
+	.data       start:0x80702D48 end:0x80702DD0
+	.sdata2     start:0x8072F670 end:0x8072F6A8
+
+engine/SpawnActorClipPlayer.cpp:
+	.text       start:0x80380104 end:0x803811E8
+	.rodata     start:0x806AB128 end:0x806AB138
+	.data       start:0x80702DD0 end:0x80702E58
+	.sdata      start:0x8072B6C8 end:0x8072B6D0
+	.sdata2     start:0x8072F6A8 end:0x8072F6B0
+
+engine/TapeLauncherClipPlayer.cpp:
+	.text       start:0x803811E8 end:0x80381378
+	.data       start:0x80702E58 end:0x80702EE0
+
+engine/TapeReferenceClipPlayer.cpp:
+	.text       start:0x80381378 end:0x80382AA0
 	.rodata     start:0x806AB138 end:0x806AB140
 	.data       start:0x80702EE0 end:0x80702F68
 	.sdata      start:0x8072B6D0 end:0x8072B6D8
 	.sbss       start:0x8072CFA8 end:0x8072CFB0
 	.sdata2     start:0x8072F6B0 end:0x8072F6C0
+
+engine/TextClipPlayer.cpp:
+	.text       start:0x80382AA0 end:0x80382C24
+	.data       start:0x80702F68 end:0x80702FF0
+
+engine/TranslationClipPlayer.cpp:
+	.text       start:0x80382C24 end:0x80382DF8
+	.data       start:0x80702FF0 end:0x80703078
+	.sdata2     start:0x8072F6C0 end:0x8072F6C8
 
 engine/AlphaClip.cpp:
 	.text       start:0x80382DF8 end:0x803832AC
@@ -2600,6 +2625,32 @@ engine/RotationClip.cpp:
 engine/ScaleClip.cpp:
 	.text       start:0x80387F4C end:0x803883A0
 	.data       start:0x80703660 end:0x807036E8
+
+engine/SoundSetClip.cpp:
+	.text       start:0x803883A0 end:0x803888EC
+	.data       start:0x807036E8 end:0x80703730
+
+engine/SpawnActorClip.cpp:
+	.text       start:0x803888EC end:0x80388DD4
+	.data       start:0x80703730 end:0x80703778
+	.sdata2     start:0x8072F6E0 end:0x8072F6E8
+
+engine/TapeLauncherClip.cpp:
+	.text       start:0x80388DD4 end:0x803890C4
+	.data       start:0x80703778 end:0x807037C0
+
+engine/TapeReferenceClip.cpp:
+	.text       start:0x803890C4 end:0x8038A3CC
+	.data       start:0x807037C0 end:0x80703808
+	.sdata      start:0x8072B6E0 end:0x8072B6F8
+
+engine/TextClip.cpp:
+	.text       start:0x8038A3CC end:0x8038A62C
+	.data       start:0x80703808 end:0x80703850
+
+engine/TranslationClip.cpp:
+	.text       start:0x8038A62C end:0x8038A7E8
+	.data       start:0x80703850 end:0x80703898
 
 engine/CurveValues.cpp:
 	.text       start:0x80390DE8 end:0x803913A4

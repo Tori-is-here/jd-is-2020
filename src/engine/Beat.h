@@ -8,7 +8,7 @@ namespace engine {
 // A time in the music of a song. The name is a guess
 class Beat {
 public:
-    Beat(f32 x) : m_value(x) {}
+    Beat(f32 x = 0.0f) : m_value(x) {}
     Beat(const Beat& x) : m_value(x.m_value) {}
 
     Beat& operator=(const Beat& x)

@@ -6,6 +6,8 @@
 
 namespace engine {
 
+struct LocalisationId;
+
 // Shows a text. The name of the class is known
 class UITextBox : public ActorComponent {
 public:
@@ -13,6 +15,7 @@ public:
 
     void SetColor(Color color);
     void SetAlpha(f32 alpha);
+    void SetText(const LocalisationId& text);
 
     const Color& GetColor() const { return m_color; }
 

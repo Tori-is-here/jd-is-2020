@@ -1,6 +1,7 @@
 #ifndef ENGINE_SOUND_HANDLE_H
 #define ENGINE_SOUND_HANDLE_H
 
+#include "Beat.h"
 #include "EngineTypes.h"
 
 namespace engine {
@@ -8,7 +9,10 @@ namespace engine {
 // Refers to a sound that is played
 class SoundHandle {
 public:
+    static const u32 c_none = 0xFFFFFFFF;
+
     SoundHandle() NEVER_INLINE : m_id(u32(-1)) {}
+    explicit SoundHandle(u32 id) : m_id(id) {}
     SoundHandle(const SoundHandle& x) : m_id(x.m_id) {}
 
     bbool IsValid() const { return m_id != u32(-1); }
@@ -25,11 +29,11 @@ struct Volume {
     f32 m_decibels;
 };
 
-// How a sound starts. The names are guesses
-struct SoundFade {
-    u32 m_type;
-    Volume m_volume;
-    f32 m_unk8;
+// Starts a sound at a beat of the music
+struct SoundStart {
+    u32 m_set;  // of music
+    Beat m_beat;
+    f32 m_offset;  // in seconds, if it is too late to start at the beginning
 };
 
 }  // namespace engine

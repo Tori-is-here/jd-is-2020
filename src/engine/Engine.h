@@ -57,6 +57,8 @@ class Object314;
 struct ResourceKey;
 class Object324;
 class Object328;
+class SpawnInfoReference;
+class SoundSetClipPlayer;
 class InputEvents;
 class SoundComponent;
 struct SoundDescriptor_Template;
@@ -902,6 +904,9 @@ public:
     void Remove(u32 sound);
     // Stops the sounds of a clip
     void RemoveClip(Brick* brick);
+    // Clips that have to know the beat of the set
+    void Add(u32 set, SoundSetClipPlayer* clip);
+    void Remove(u32 set, SoundSetClipPlayer* clip);
 };
 
 class SoundManager {
@@ -914,7 +919,7 @@ public:
     SoundHandle Play(Texture* resource, ObjectReference actor, SoundComponent* component, u32 unk, f32 unk2);
     SoundHandle PlayStream(Texture* resource, ObjectReference actor, SoundComponent* component, u32 unk);
     void Start(SoundHandle sound);
-    void Start(SoundHandle sound, const SoundFade& fade);
+    void Start(SoundHandle sound, const SoundStart& start);
     void Stop(SoundHandle sound);
     void Cancel(SoundHandle sound);
     void SetPosition(SoundHandle sound, const Vec3& x);
@@ -1008,6 +1013,7 @@ public:
 // Objects are updated and drawn after the ones that their cells are in
 class Cell {
 public:
+    void SetUnk8(u32 x) { m_unk8 = x; }
     static const u32 c_allViews = 0xFFFFFFFF;
 
     // The views that show the object, one bit for each
@@ -1025,7 +1031,8 @@ public:
 private:
     u32 m_views;
     u32 m_unk4;
-    u8 m_unk8[0x10];
+    u32 m_unk8;
+    u8 m_unkC[0xC];
     Cell* m_parent;
 };
 
@@ -1041,6 +1048,8 @@ public:
     CellTree& GetCells() { return m_cells; }
 
     void Remove(Pickable* object, bbool unk);
+    // Returns NULL if it is not possible
+    Actor* Spawn(const SpawnInfoReference& info);
     void Init();
     void BeginFrame();
     void Update(f32 time);

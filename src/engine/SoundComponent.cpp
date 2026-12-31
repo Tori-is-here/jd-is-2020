@@ -146,7 +146,7 @@ void SoundComponent::Update(f32 time)
     }
 }
 
-SoundHandle SoundComponent::Play(u32 unk, const SoundFade* fade)
+SoundHandle SoundComponent::Play(u32 unk, const SoundStart* start)
 {
     if (m_sound.IsValid())
         Stop(0);
@@ -175,14 +175,14 @@ SoundHandle SoundComponent::Play(u32 unk, const SoundFade* fade)
     {
         if (!resource.Get())
             return SoundHandle();
-        sound = GetSound()->Play(resource.Get(), m_actor->GetHandle(), this, unk, fade ? fade->m_unk8 : 0.0f);
+        sound = GetSound()->Play(resource.Get(), m_actor->GetHandle(), this, unk, start ? start->m_offset : 0.0f);
     }
     if (sound.IsValid())
     {
         if (View::s_views[0][0] && View::s_views[0][0]->GetCamera())
             GetSound()->SetPosition(sound, View::s_views[0][0]->GetCamera()->GetPosition());
-        if (fade)
-            GetSound()->Start(sound, *fade);
+        if (start)
+            GetSound()->Start(sound, *start);
         else
             GetSound()->Start(sound);
         m_sound = sound;

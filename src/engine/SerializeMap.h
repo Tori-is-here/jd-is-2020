@@ -2,6 +2,7 @@
 #define ENGINE_SERIALIZE_MAP_H
 
 #include "Map.h"
+#include "ObjectPath.h"
 #include "Serializer.h"
 
 namespace engine {
@@ -87,6 +88,52 @@ inline void SerializeMap(Serializer& serializer, Map<StringId, V>& x, u32 flags)
                         serializer.EndObject();
                     }
                     ++i;
+                }
+            }
+        }
+    }
+}
+
+// Paths that belong to other paths
+inline void SerializeMap(Serializer& serializer, Map<ObjectPath, ObjectPath>& x)
+{
+    serializer.DescribeArray(NULL, 2, ObjectPath::GetTypeName(), ObjectPath::GetTypeName(), 0);
+    if (serializer.m_reading)
+    {
+        u32 count;
+        if (serializer.ReadCount(NULL, count))
+        {
+            ObjectPath key;
+            x.clear();
+            serializer.m_memory.SetMap(x, count);
+            for (u32 i = 0; i < count; ++i)
+            {
+                if (serializer.BeginItem(NULL, i))
+                {
+                    serializer.SerializeObjectPath("KEY", key);
+                    serializer.SerializeObjectPath("VAL", x.Get(key));
+                    serializer.EndObject();
+                }
+            }
+        }
+    }
+    else
+    {
+        u32 count = x.GetCount();
+        serializer.WriteCount(NULL, count);
+        if (count)
+        {
+            u32 i = 0;
+            serializer.m_size.Add(count * sizeof(Map<ObjectPath, ObjectPath>::Node), 4);
+            for (Map<ObjectPath, ObjectPath>::Iterator it = x.GetBegin(); it != x.GetEnd(); ++it, ++i)
+            {
+                if (serializer.BeginItem(NULL, i))
+                {
+                    ObjectPath& key = (*it).m_first;
+                    ObjectPath& value = (*it).m_second;
+                    serializer.SerializeObjectPath("KEY", key);
+                    serializer.SerializeObjectPath("VAL", value);
+                    serializer.EndObject();
                 }
             }
         }

@@ -44,6 +44,7 @@ struct Vec2 {
     }
 
     bbool operator==(const Vec2& x) const { return m_x == x.m_x && m_y == x.m_y; }
+    bbool operator!=(const Vec2& x) const { return m_x != x.m_x || m_y != x.m_y; }
 
     FloatPair Load() const
     {

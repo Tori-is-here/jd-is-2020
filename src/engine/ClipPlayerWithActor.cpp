@@ -58,7 +58,7 @@ void ClipPlayerWithActor::FindActor(u32 i)
             {
                 if (spawn->IsActor(tape, path.GetName()))
                 {
-                    ObjectReference actor = spawn->GetActor();
+                    ObjectReference actor = spawn->GetActorReference();
                     if (GetActor(actor))
                         m_actors[i] = actor;
                     return;

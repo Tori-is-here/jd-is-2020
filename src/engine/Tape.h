@@ -231,6 +231,7 @@ public:
     void SetName(const String8& name);
     void SetParent(ClipPlayer* parent);
     TapePlayer* GetParent() const;
+    ClipPlayer* GetParentClip() const { return m_parent; }
     ActorProvider* GetProvider(const u32& id);
     void SetProviders(const ActorProviders& providers);
     void SetProvider(u32 id, ActorProvider* provider);

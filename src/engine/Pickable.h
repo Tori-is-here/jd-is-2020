@@ -85,6 +85,10 @@ public:
     const Vec2& GetInitialScale() const { return m_initialScale; }
     bbool IsFlipped() const { return m_flip; }
     void Disable() { m_enabled = 0; }
+    void Enable() { m_enabled = 1; }
+    void SetSaved(bbool x) { m_isSaved = x; }
+    bbool GetUnk8_6() const { return m_unk8_6; }
+    bbool IsStarted() const { return m_started; }
     bbool IsActive() const { return m_active; }
     bbool IsRemoving() const { return m_isRemoving; }
     bbool HaveBoundsChanged() const { return m_boundsChanged; }
@@ -127,6 +131,9 @@ public:
     void UpdateTransform();
     void Unk318550();
     void Unk3185A8();
+    // Returns whether everything is loaded
+    bbool Unk318610();
+    void SetName(const String8& name);
     Vec3 GetInitialScenePosition() const;
     Vec3 GetScenePosition() const;
     f32 GetInitialSceneAngle() const;

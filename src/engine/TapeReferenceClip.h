@@ -2,6 +2,7 @@
 #define ENGINE_TAPE_REFERENCE_CLIP_H
 
 #include "Clip.h"
+#include "ObjectPath.h"
 #include "Path.h"
 
 namespace engine {
@@ -20,6 +21,26 @@ public:
         Loop_Unk5 = 5
     };
 
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return Clip::IsClass(id);
+    }
+    virtual u32 GetClassId() const { return c_id; }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const { return NewObject<TapeReferenceClip>(); }
+
+    TapeReferenceClip() : m_loop(Loop_None) {}
+    virtual ~TapeReferenceClip() {}
+
+    virtual ClipPlayer* CreatePlayer();
+    virtual void DestroyPlayer(ClipPlayer* player) { delete player; }
+    virtual u32 GetPlayerId() const;
+    virtual s32 GetLength() const;
+
+    void SerializeMembers(Serializer& serializer, u32 flags);
+
     Path& GetPath() { return m_path; }
     Loop GetLoop() const { return m_loop; }
 
@@ -35,12 +56,13 @@ public:
     static const u32 c_id = 0x7BE3F2D6;
 
     TapeReferenceClipPlayer() : m_tape(NULL), m_tapePlayer(NULL), m_length(0), m_scene(NULL), m_unk20(NULL), m_unk28(0) {}
+    TapeReferenceClipPlayer(Clip* clip) : ClipPlayer(clip), m_tape(NULL), m_tapePlayer(NULL), m_length(0), m_scene(NULL), m_unk20(NULL), m_unk28(0) {}
     virtual ~TapeReferenceClipPlayer() {}
 
     virtual bbool IsClass(u32 id) const;
     virtual u32 GetClassId() const;
     virtual void* Create() const;
-    virtual u32 GetClipId() const { return TapeReferenceClip::c_id; }
+    virtual u32 GetClipId() const;
     virtual void Update(f64 ticks);
     virtual void Load();
     virtual void Prepare();
@@ -79,6 +101,8 @@ private:
     ObjectReference m_actor;
     u32 m_unk28;
 };
+
+inline u32 TapeReferenceClip::GetPlayerId() const { return TapeReferenceClipPlayer::c_id; }
 
 }  // namespace engine
 
