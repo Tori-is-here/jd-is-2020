@@ -39,6 +39,8 @@ public:
 
 class SoundOutput {
 public:
+    // In bytes, for this many buffers
+    u32 GetBufferSize(u32 kind, u32 count);
     static SoundOutput* Get();
 
     u32 m_unk0;

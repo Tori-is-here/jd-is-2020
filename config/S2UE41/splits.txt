@@ -2493,6 +2493,11 @@ engine/Music.cpp:
 	.data       start:0x80701900 end:0x80701910
 	.sdata2     start:0x8072F400 end:0x8072F410
 
+engine/MusicPartResource.cpp:
+	.text       start:0x80351510 end:0x80351CA8
+	.data       start:0x80701938 end:0x80701970
+	.sdata2     start:0x8072F428 end:0x8072F430
+
 engine/VideoSound.cpp:
 	.text       start:0x8035C520 end:0x8035CDFC
 	.ctors      start:0x806A3C78 end:0x806A3C7C

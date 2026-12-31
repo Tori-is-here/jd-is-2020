@@ -1254,6 +1254,7 @@ config.libs = [
             Object(Matching, "engine/Metronome.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/MetronomeManager.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/Music.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/MusicPartResource.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/InputActionMap.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/InputActionMaps.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/InputAction.cpp", cflags=cflags_engine_core),

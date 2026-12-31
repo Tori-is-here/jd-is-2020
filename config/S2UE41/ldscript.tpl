@@ -130,6 +130,11 @@ SECTIONS
     "__mm__Q36engine53Map<Q26engine11SoundHandle,PQ26engine13SoundInstance>8IteratorFv" = "__mm__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorFv";
     "__ml__Q36engine53Map<Q26engine11SoundHandle,PQ26engine13SoundInstance>8IteratorCFv" = "__ml__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorCFv";
     "SetResource__Q26engine13SoundInstanceFRCQ26engine16TextureReference" = "SetLabel__Q26engine10TapePlayerFRCQ26engine8StringId";
+    "__ct__Q26engine12SoundMarkersFPCvUl" = "__ct__Q212videodecoder13ConsumerQueryFiPCv";
+    "__ct__Q26engine10SoundTextsFPCvUl" = "__ct__Q212videodecoder13ConsumerQueryFiPCv";
+    "__dt__Q26engine12SoundMarkersFv" = "__dt__Q26engine11SoundSourceFv";
+    "__dt__Q26engine10SoundTextsFv" = "__dt__Q26engine11SoundSourceFv";
+    "__dt__Q26engine18MusicPart_TemplateFv" = "__dt__Q36engine22UITextManager_Template5StyleFv";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

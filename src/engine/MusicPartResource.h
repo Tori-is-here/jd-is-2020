@@ -4,6 +4,7 @@
 #include "Map.h"
 #include "MusicTree.h"
 #include "Resource.h"
+#include "SoundFile.h"
 
 namespace engine {
 
@@ -28,8 +29,8 @@ public:
     Markers& GetMarkers() { return m_markers; }
 
 private:
-    void* m_buffer;
-    void* m_data;
+    SoundMemory* m_memory;
+    SoundFile* m_soundFile;
     MusicPart_Template m_part;
     u32 m_sampleCount;
     u32 m_size;
