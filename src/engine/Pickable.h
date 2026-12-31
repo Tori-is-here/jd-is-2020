@@ -123,6 +123,7 @@ public:
     void SetScene(Scene* x);
     Scene* GetScene() const { return m_scene; }
     Cell* GetCell() const { return m_cell; }
+    void SetCell(Cell* x);
 
     static Pickable* Find(const ObjectPath* path);
     Pickable* FindObject(const ObjectPath* path);

@@ -1005,6 +1005,7 @@ public:
     };
 
     void Update();
+    void Unk1F9048();
     void Unk1F9478(bbool unk);
     void Unk1F9330(View* view);
     void Unk1F93D8(View* view);

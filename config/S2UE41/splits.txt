@@ -2440,6 +2440,12 @@ engine/WorldManager.cpp:
 	.data       start:0x80701658 end:0x80701668
 	.sdata2     start:0x8072F360 end:0x8072F370
 
+engine/CellTree.cpp:
+	.text       start:0x80343B18 end:0x80347370
+	.data       start:0x80701668 end:0x80701678
+	.sbss       start:0x8072CF50 end:0x8072CF58
+	.sdata2     start:0x8072F370 end:0x8072F378
+
 engine/VideoSound.cpp:
 	.text       start:0x8035C520 end:0x8035CDFC
 	.ctors      start:0x806A3C78 end:0x806A3C7C

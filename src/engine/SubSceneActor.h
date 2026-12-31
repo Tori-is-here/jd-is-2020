@@ -52,6 +52,7 @@ public:
 
     void SetSubScene(Scene* scene);
     Scene* GetSubScene() const;
+    bbool IsSinglePiece() const { return m_isSinglePiece; }
     void UpdateBounds();
     bbool IsEmbedded() const { return m_isEmbedded; }
     Path& GetPath() { return m_path; }
