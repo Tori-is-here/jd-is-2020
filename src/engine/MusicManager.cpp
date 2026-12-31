@@ -112,12 +112,13 @@ MusicInstance* MusicManager::Open(Music* music, f32 unk, const StringId bus)
     for (Vector<MusicInstance*>::Iterator i = m_free.begin(); i != m_free.end(); ++i)
     {
         MusicInstance* instance = *i;
-        instance->Update(0.001f);
+        instance->Update(0.016f);
         if (instance->IsFree())
         {
             *i = m_free.back();
             m_free.pop_back();
-            SoundBus* voiceBus = GetSound()->GetBus(bus);
+            SoundBus* const& found = GetSound()->GetBus(bus);
+            SoundBus* voiceBus = found;
             SoundHandle handle = SoundHandle::GetNew();
             instance->Reinit(0);
             instance->Init(music);

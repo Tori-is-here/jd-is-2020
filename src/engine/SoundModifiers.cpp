@@ -114,9 +114,9 @@ static inline f32 GetVolumeAt(f32 distance, const f32& near, const f32& far, con
 
 f32 ScreenRollOff::GetVolume(const SoundInstance* sound)
 {
-    f32 width = View::s_views[0][0]->GetArea().GetMax().m_x;
+    f32 width = View::s_views[0][0]->GetViewport().m_width;
     f32 scaleX = 2.0f / width;
-    f32 height = View::s_views[0][0]->GetArea().GetMax().m_y;
+    f32 height = View::s_views[0][0]->GetViewport().m_height;
     f32 scaleY = 2.0f / height;
     f32 ratio = scaleX / scaleY;
     Vec3 position;
@@ -130,9 +130,9 @@ f32 ScreenRollOff::GetVolume(const SoundInstance* sound)
 
 f32 ScreenRollOffXY::GetVolume(const SoundInstance* sound)
 {
-    f32 width = View::s_views[0][0]->GetArea().GetMax().m_x;
+    f32 width = View::s_views[0][0]->GetViewport().m_width;
     f32 scaleX = 2.0f / width;
-    f32 height = View::s_views[0][0]->GetArea().GetMax().m_y;
+    f32 height = View::s_views[0][0]->GetViewport().m_height;
     f32 scaleY = 2.0f / height;
     Vec3 position;
     View::s_views[0][0]->Project(sound->m_position, position);
@@ -156,7 +156,7 @@ f32 ZRollOff::GetVolume(const SoundInstance* sound)
 
 f32 SpatializedPanning::GetPan(const SoundInstance* sound)
 {
-    f32 width = View::s_views[0][0]->GetArea().GetMax().m_x;
+    f32 width = View::s_views[0][0]->GetViewport().m_width;
     f32 scale = 2.0f / width;
     Vec3 position;
     View::s_views[0][0]->Project(sound->m_position, position);

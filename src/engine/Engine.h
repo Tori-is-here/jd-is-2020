@@ -297,6 +297,9 @@ struct Frustum {
 
 class Camera {
 public:
+    Camera();
+    ~Camera();
+
     void SetPosition(const Vec3& x);
     void SetDirection(const Vec3& x);
     void SetUp(const Vec3& x);
@@ -304,6 +307,10 @@ public:
     void Apply();
     void Unk24F0E4();
     Vec3 GetPosition() const { return Vec3(m_position.m_x, m_position.m_y, m_position.m_z); }
+    f32 GetNear() const { return m_near; }
+    f32 GetFar() const { return m_far; }
+    f32 GetFieldOfView() const { return m_fieldOfView; }
+    f32 GetAspectRatio() const { return m_aspectRatio; }
 
     // Whether a part of the box may be in the picture
     bbool IsVisible(const Box& box) const
@@ -324,8 +331,13 @@ public:
         m_unkC = 0.0f == m_unk8 ? 0.0f : 1.0f / m_unk8;
     }
 
-    f32 m_unk0;
-    f32 m_unk4;
+    enum {
+        Mirror_X = 1 << 0,
+        Mirror_Y = 1 << 1
+    };
+
+    f32 m_near;
+    f32 m_far;
     f32 m_unk8;
     f32 m_unkC;  // 1 / m_unk8
     u8 m_unk10[0x9C];
@@ -333,9 +345,11 @@ public:
     u8 m_unkB8[4];
     f32 m_fieldOfView;
     f32 m_aspectRatio;
-    u8 m_unkC4[0x1C];
+    u8 m_unkC4[4];
+    Vec3 m_direction;
+    Vec3 m_up;
     f32 m_unkE0;
-    u32 m_unkE4;
+    u32 m_mirror;  // Mirror
     Frustum m_frustum;  // the sides of what can be seen
     Frustum m_wideFrustum;  // the same, with some space around it
     Frustum m_unk188;
@@ -345,7 +359,7 @@ public:
 
 // Where the surface is that everything is reflected on. The names are guesses
 struct Reflection {
-    Reflection() : m_unk8(0), m_unkC(0), m_unk10(0), m_unk14(0) {}
+    Reflection() : m_height(0.0f), m_depth(0.0f), m_unk8(0), m_unkC(0), m_unk10(0), m_unk14(0), m_frame(0) {}
 
     f32 m_height;
     f32 m_depth;
@@ -356,47 +370,66 @@ struct Reflection {
     u32 m_frame;  // when it was set
 };
 
+// Where the picture of a camera is. It has the range of the depth values too
+struct Viewport {
+    f32 m_x;
+    f32 m_y;
+    f32 m_width;
+    f32 m_height;
+    f32 m_near;
+    f32 m_far;
+};
+
 class View {
 public:
-    void SetViewport(f32 near, f32 far, u32 x, u32 y, u32 width, u32 height);
+    // The camera is made by Init
+    View(u32 mask, u32 list);
+    virtual ~View();
+    virtual void SetSize(u32 width, u32 height);
+
+    void SetViewport(f32 near, f32 far, u32 left, u32 top, u32 right, u32 bottom);
+    // The part of the screen that it is drawn to, from 0 to 1
+    void SetScreenArea(f32 left, f32 top, f32 right, f32 bottom);
+    void SetFrustum(const Frustum& x);
+    void SetEnabled(bbool x);
     void SetWorld(u32 x) { m_world = x; }
     void SetReflection(const Reflection& x) { m_reflection = x; }
     Camera* GetCamera() { return m_camera; }
-    const Aabb& GetArea() const;
+    const Viewport& GetViewport() const;
     bbool IsType(s32 x) const { return m_type == x; }
-    void UpdatePixelSize()
-    {
-        f32 width = m_width, targetWidth = m_reflection.m_unk10;
-        m_pixelWidth = 1.0f / (width == targetWidth ? width : targetWidth);
-        f32 height = m_height, targetHeight = m_reflection.m_unk14;
-        m_pixelHeight = 1.0f / (height == targetHeight ? height : targetHeight);
-    }
     bbool Unk2E3038();
-    static View* Create(const char* name, bbool unk, u32 list, bbool unk2);
+    // The view is the main one if there was none
+    static View* Create(const char* name, u32 mask, u32 list, bbool main);
+    static void Destroy(View* x);
     static void DeleteAll();
     void Init();
+    void DeleteCamera();
     void SetMain();
     void SetRemote();
     void Update();
     void MakeCurrent();
-    // Where a position is seen, in pixels
+    // Where a position is seen, in pixels, and back
     void Project(const Vec3& position, Vec3& result);
+    void Unproject(const Vec3& position, Vec3& result);
 
-    u8 m_unk0[4];
     Camera* m_camera;
-    u8 m_unk8[4];
+    u32 m_unk8;
     bbool m_enabled;
-    u8 m_unk10[0x64];
+    u32 m_unk10;
+    Vec2 m_unk14;
+    Vec2 m_unk1C;
+    Frustum m_frustum;
     s32 m_type;
-    u8 m_unk78[0xC];
+    String8 m_name;
     u32 m_mask;  // one bit
-    u32 m_unk88;
-    Aabb m_area;
-    u32 m_width;
-    u32 m_height;
-    f32 m_pixelWidth;
-    f32 m_pixelHeight;
-    u8 m_unkAC[0x10];
+    u32 m_list;
+    Viewport m_viewport;
+    f32 m_left;
+    f32 m_top;
+    f32 m_right;
+    f32 m_bottom;
+    f32 m_unkB4;
+    f32 m_unkB8;
     u32 m_world;  // -1 if there is nothing to draw
     Reflection m_reflection;
     s32 m_capture;
@@ -408,6 +441,9 @@ public:
     static Vector<View*>& GetViews(s32 i) { return s_views[i]; }
 
     static Vector<View*> s_views[2];
+
+private:
+    static void Remove(View* x);
 };
 
 // The bits of all these

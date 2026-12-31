@@ -94,9 +94,9 @@ void CameraSettingsComponent::Apply(View* view)
     if (m_unk8 > 0.0f)
         view->GetCamera()->SetUnk8(Blend(m_unk8, m_speed, view->GetCamera()->m_unk8));
     if (m_unk0 > 0.0f)
-        view->GetCamera()->m_unk0 = Blend(m_unk0, m_speed, view->GetCamera()->m_unk0);
+        view->GetCamera()->m_near = Blend(m_unk0, m_speed, view->GetCamera()->m_near);
     if (m_unk4 > 0.0f)
-        view->GetCamera()->m_unk4 = Blend(m_unk4, m_speed, view->GetCamera()->m_unk4);
+        view->GetCamera()->m_far = Blend(m_unk4, m_speed, view->GetCamera()->m_far);
     if (m_unk8ToSet > 0.0f)
     {
         view->GetCamera()->SetUnk8(m_unk8ToSet);
@@ -104,12 +104,12 @@ void CameraSettingsComponent::Apply(View* view)
     }
     if (m_unk4ToSet > 0.0f)
     {
-        view->GetCamera()->m_unk4 = m_unk4ToSet;
+        view->GetCamera()->m_far = m_unk4ToSet;
         m_unk4ToSet = 0.0f;
     }
     if (m_unk0ToSet > 0.0f)
     {
-        view->GetCamera()->m_unk0 = m_unk0ToSet;
+        view->GetCamera()->m_near = m_unk0ToSet;
         m_unk0ToSet = 0.0f;
     }
 }

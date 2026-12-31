@@ -19,14 +19,24 @@ class MaskResolver;
 class PostProcessParameters;
 class RenderWorld;
 
-// Where the picture of a camera is. It has the range of the depth values too
-struct Viewport {
-    f32 m_x;
-    f32 m_y;
-    f32 m_width;
-    f32 m_height;
-    f32 m_near;
-    f32 m_far;
+// A picture that is drawn to another one. The names are guesses
+struct PixelTarget {
+    void UpdatePixelSize()
+    {
+        f32 width = m_width, targetWidth = m_targetWidth;
+        m_pixelWidth = 1.0f / (width == targetWidth ? width : targetWidth);
+        f32 height = m_height, targetHeight = m_targetHeight;
+        m_pixelHeight = 1.0f / (height == targetHeight ? height : targetHeight);
+    }
+
+    u8 m_unk0[0x9C];
+    u32 m_width;
+    u32 m_height;
+    f32 m_pixelWidth;
+    f32 m_pixelHeight;
+    u8 m_unkAC[0x24];
+    u32 m_targetWidth;
+    u32 m_targetHeight;
 };
 
 // Has a part of the screen from 0 to 1
@@ -582,7 +592,18 @@ public:
     void SetSize(u32 width, u32 height);
     static String8 GetSizeText(u32 width, u32 height);
     void Unk1DBD3C(View* view);
-    void UpdatePixelSize(View* view);
+    void UpdatePixelSize(PixelTarget* target);
+    // The part of the picture that is drawn to
+    void SetScreenSize(u32 width, u32 height)
+    {
+        m_screenWidth = width;
+        m_screenHeight = height;
+    }
+    void SetScreenPosition(u32 x, u32 y)
+    {
+        m_screenX = x;
+        m_screenY = y;
+    }
     void SetReflectionCamera();
     bbool Unk1DC2C8(View* view);
     void Unk1DC36C(View* view);
@@ -676,8 +697,8 @@ public:
     u32 m_unk574;
     u32 m_screenWidth;
     u32 m_screenHeight;
-    u32 m_unk580;
-    u32 m_unk584;
+    u32 m_screenX;
+    u32 m_screenY;
     u32 m_width;
     u32 m_height;
     u32 m_unk590;

@@ -191,8 +191,8 @@ GfxAdapter::GfxAdapter()
     m_unk560 = 0;
     m_screenWidth = 0;
     m_screenHeight = 0;
-    m_unk580 = 0;
-    m_unk584 = 0;
+    m_screenX = 0;
+    m_screenY = 0;
     m_width = 0;
     m_height = 0;
     m_unk590 = 0;
@@ -390,9 +390,9 @@ void GfxAdapter::Unk1DBD3C(View* view)
     EndMarker(0);
 }
 
-void GfxAdapter::UpdatePixelSize(View* view)
+void GfxAdapter::UpdatePixelSize(PixelTarget* target)
 {
-    view->UpdatePixelSize();
+    target->UpdatePixelSize();
 }
 
 void GfxAdapter::BeginFrame()
@@ -483,8 +483,8 @@ void GfxAdapter::Unk1DC36C(View* view)
 
 static inline Vec4 GetScreenSize(const View* view)
 {
-    f32 height = view->GetArea().GetMax().m_y;
-    f32 width = view->GetArea().GetMax().m_x;
+    f32 height = view->GetViewport().m_height;
+    f32 width = view->GetViewport().m_width;
     return MakeVec4(width, height, 0.0f, 0.0f);
 }
 
@@ -1326,6 +1326,8 @@ static inline void SetPlane(Plane& plane, const Vec4& x)
 void GfxAdapter::UpdatePlanes(const Matrix44& matrix, Camera& camera)
 {
     struct Work {
+        Work(const Frustum& frustum) : m_frustum(frustum) {}
+
         Vec4 m_near;
         Vec4 m_bottom;
         Vec4 m_top;
@@ -1335,8 +1337,7 @@ void GfxAdapter::UpdatePlanes(const Matrix44& matrix, Camera& camera)
         Frustum m_frustum;
     };
 
-    Work work;
-    work.m_frustum = camera.m_frustum;
+    Work work(camera.m_frustum);
     work.m_columns.m_rows[0].m_x = matrix.m_rows[0].m_x;
     work.m_columns.m_rows[0].m_y = matrix.m_rows[1].m_x;
     work.m_columns.m_rows[0].m_z = matrix.m_rows[2].m_x;

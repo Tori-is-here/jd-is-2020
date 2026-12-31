@@ -285,7 +285,7 @@ void CameraControllerManager::ApplyView()
     camera->SetUp(m_view.m_up);
     camera->SetUnkE0(m_view.m_unk2C);
     camera->m_fieldOfView = m_view.m_fieldOfView;
-    camera->m_unkE4 = m_view.m_unk30;
+    camera->m_mirror = m_view.m_unk30;
     camera->Apply();
 }
 

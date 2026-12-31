@@ -2233,6 +2233,14 @@ engine/VideoManager.cpp:
 	.text       start:0x801E4BE8 end:0x801E51C0
 	.data       start:0x806FE8E0 end:0x806FE940
 
+engine/View.cpp:
+	.text       start:0x802E2F14 end:0x802E3D50
+	.ctors      start:0x806A3C3C end:0x806A3C40
+	.data       start:0x80700478 end:0x80700488
+	.sbss       start:0x8072CED0 end:0x8072CEE0
+	.sdata2     start:0x8072F0A8 end:0x8072F0C0
+	.bss        start:0x807A85F8 end:0x807A8620
+
 engine/AutoEventListener.cpp:
 	.text       start:0x802E4714 end:0x802E4BD4
 	.data       start:0x80700488 end:0x807004C8

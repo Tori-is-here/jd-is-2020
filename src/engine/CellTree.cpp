@@ -200,7 +200,7 @@ template <class I, class F>
 void CellTree::CheckView(View* view, I first, I last, F function)
 {
     u32 mask = view->m_mask;
-    u32 id = view->m_unk88;
+    u32 id = view->m_list;
     if (view->m_camera)
     {
         I i = first;
@@ -268,7 +268,7 @@ void CellTree::CheckAlwaysActive()
             for (u32 k = 0; k < views.size(); ++k)
             {
                 View* view = views[k];
-                if (view->m_enabled && view->m_camera && (cell->m_views & view->m_mask) && cell->m_unk8 == view->m_unk88)
+                if (view->m_enabled && view->m_camera && (cell->m_views & view->m_mask) && cell->m_unk8 == view->m_list)
                     cell->m_shownBy.push_back(view);
             }
         }
@@ -323,7 +323,7 @@ void CellTree::UpdateStates(u32 unk)
                                 for (u32 m = 0; m < parent->m_shownBy.size(); ++m)
                                 {
                                     View* view = parent->m_shownBy[m];
-                                    if (view->m_camera && (child->m_views & view->m_mask) && child->m_unk8 == view->m_unk88)
+                                    if (view->m_camera && (child->m_views & view->m_mask) && child->m_unk8 == view->m_list)
                                         child->m_shownBy.push_back(view);
                                 }
                                 if (isReady && !object->IsLoaded())

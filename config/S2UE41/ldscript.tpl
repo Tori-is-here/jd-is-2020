@@ -192,6 +192,7 @@ SECTIONS
     "Serialize__Q26engine13BusMixCommandFRQ26engine10SerializerUl" = "Serialize__Q26engine17EventVideoCaptureFRQ26engine10SerializerUl";
     "Grow__Q26engine37VectorBase<PQ26engine13EventListener>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     "Grow__Q26engine46VectorBase<Q36engine17AutoEventListener5Entry>FUlUll" = "Grow__Q26engine46VectorBase<Q36engine10ActorInput11Description>FUlUll";
+    "Grow__Q26engine37VectorBase<PQ26engine13MusicInstance>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

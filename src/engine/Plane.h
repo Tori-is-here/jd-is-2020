@@ -6,6 +6,8 @@
 namespace engine {
 
 struct Plane {
+    Plane() : m_distance(0.0f) {}
+
     const Vec3& GetNormal() const { return m_normal; }
     f32 GetDistance() const { return m_distance; }
     // The corner of the box that is the farthest one against the normal
