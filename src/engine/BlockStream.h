@@ -50,7 +50,6 @@ private:
 
     Mutex m_mutex;
     Blocks m_blocks;
-    u32 m_unk28;
     u32 m_capacity;
     u32 m_size;
     u32 m_position;

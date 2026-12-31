@@ -51,7 +51,7 @@ public:
     struct Entry {
         void* (*m_create)();
         void* (*m_createAt)(void* memory);
-        u32 m_unk8;
+        bbool (*m_isClass)(u32 id);
         u32 m_id;
         u32 m_alignment;
         u32 m_size;
@@ -63,7 +63,7 @@ public:
 
     void Register();
     void Unregister();
-    void Add(u32 id, void* (*create)(), void* (*createAt)(void* memory), u32 unk8, u32 alignment, u32 size, u32 unk18);
+    void Add(u32 id, void* (*create)(), void* (*createAt)(void* memory), bbool (*isClass)(u32 id), u32 alignment, u32 size, u32 unk18);
 
     Entry* Find(u32 id)
     {
@@ -75,7 +75,8 @@ public:
 
     void* Create(u32 id)
     {
-        Map<u32, s32>::Iterator i = m_indices.Find(id);
+        const u32& key = id;
+        Map<u32, s32>::Iterator i = m_indices.Find(key);
         if (i != m_indices.GetEnd())
             return m_entries[i->m_second].m_create();
         return NULL;

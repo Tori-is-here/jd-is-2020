@@ -2,6 +2,7 @@
 
 #include <float.h>
 
+#include "ClipPlayerPool.h"
 #include "Engine.h"
 #include "MusicPosition.h"
 #include "MusicTrackData.h"
@@ -104,7 +105,7 @@ TapePlayer* Tape::CreatePlayer(const ActorProviders& providers, u32 id, s32 star
         {
             if (id == StringId::s_invalid || id == (*i)->GetClassId())
             {
-                if (!ReferenceTable::Get().HasClips((*i)->GetPlayerId()))
+                if (!ClipPlayerPool::Get().HasClass((*i)->GetPlayerId()))
                 {
                     ClipPlayer* clip = (*i)->CreatePlayer();
                     clip->SetProviders(providers);

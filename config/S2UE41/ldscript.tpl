@@ -66,9 +66,6 @@ SECTIONS
 	"Grow__Q26engine39VectorBase<PQ26engine15TapeUnk6671DFCF>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     "Grow__Q26engine28VectorBase<PQ26engine5Actor>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     "__dt__Q26engine24Vector<PQ26engine5Actor>Fv" = "__dt__Q26engine33Vector<PQ26engine13ObjectFactory>Fv";
-    "__dt__Q26engine19AnimationClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
-    "__dt__Q26engine16FXBaseClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
-    "__dt__Q26engine23GameplayEventClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
     "DestroyPlayer__Q26engine13AnimationClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
     "DestroyPlayer__Q26engine9ColorClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
     "DestroyPlayer__Q26engine6FXClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
@@ -82,15 +79,10 @@ SECTIONS
     "DestroyPlayer__Q26engine26MaterialGraphicUVScaleClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
     "DestroyPlayer__Q26engine27MaterialGraphicUVScrollClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
     "DestroyPlayer__Q26engine32MaterialGraphicUVTranslationClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
-    "__dt__Q26engine25MaterialGraphicClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
-    "__dt__Q26engine15ColorClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
     "DestroyPlayer__Q26engine9PivotClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
     "DestroyPlayer__Q26engine14ProportionClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
     "DestroyPlayer__Q26engine12RotationClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
     "DestroyPlayer__Q26engine8SizeClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
-    "__dt__Q26engine20ProportionClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
-    "__dt__Q26engine18RotationClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
-    "__dt__Q26engine14SizeClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
     "SerializeMembers__Q26engine8SizeClipFRQ26engine10SerializerUl" = "SerializeMembers__Q26engine14ProportionClipFRQ26engine10SerializerUl";
     "DestroyPlayer__Q26engine9ScaleClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
     "DestroyPlayer__Q26engine12SoundSetClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
@@ -101,9 +93,6 @@ SECTIONS
     "DestroyPlayer__Q26engine15TranslationClipFPQ26engine10ClipPlayer" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
     "__mm__Q36engine48Map<Q26engine10ObjectPath,Q26engine10ObjectPath>8IteratorFv" = "__mm__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorFv";
     "__ml__Q36engine48Map<Q26engine10ObjectPath,Q26engine10ObjectPath>8IteratorCFv" = "__ml__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorCFv";
-    "__dt__Q26engine22TapeLauncherClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
-    "__dt__Q26engine14TextClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
-    "__dt__Q26engine21TranslationClipPlayerFv" = "__dt__Q26engine15AlphaClipPlayerFv";
     "__ct__Q36engine48Map<Q26engine10ObjectPath,Q26engine10ObjectPath>8IteratorFRCQ36engine48Map<Q26engine10ObjectPath,Q26engine10ObjectPath>8Iterator" = "__ct__Q23std219__wrap_iterator<Q23std140vector<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,Q212videodecoder63Allocator<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,5>>,PCPQ212videodecoder31Decoder_WebM_StreamAdaptiveFile>FRCQ23std219__wrap_iterator<Q23std140vector<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,Q212videodecoder63Allocator<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,5>>,PCPQ212videodecoder31Decoder_WebM_StreamAdaptiveFile>";
     "__cl__Q36engine48Map<Q26engine10ObjectPath,Q26engine10ObjectPath>6GetKeyCFRCQ26engine49Pair<Q26engine10ObjectPath,Q26engine10ObjectPath>" = "__cl__Q36engine32Map<Ul,Q36engine4Path9Directory>6GetKeyCFRCQ26engine33Pair<Ul,Q36engine4Path9Directory>";
     "__ct__Q26engine15ObjectReferenceFRCQ26engine15ObjectReference" = "__ct__Q23std219__wrap_iterator<Q23std140vector<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,Q212videodecoder63Allocator<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,5>>,PCPQ212videodecoder31Decoder_WebM_StreamAdaptiveFile>FRCQ23std219__wrap_iterator<Q23std140vector<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,Q212videodecoder63Allocator<PQ212videodecoder31Decoder_WebM_StreamAdaptiveFile,5>>,PCPQ212videodecoder31Decoder_WebM_StreamAdaptiveFile>";

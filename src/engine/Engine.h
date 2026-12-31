@@ -5,7 +5,6 @@
 #include "CameraFeed.h"
 #include "Color.h"
 #include "CommandArgs.h"
-#include "List.h"
 #include "ObjectFactory.h"
 #include "ObjectReference.h"
 #include "Path.h"
@@ -1151,42 +1150,6 @@ public:
     static void AddMode(u32 mode) { s_mode |= mode; }
 
     static u32 s_mode;
-};
-
-struct Reference {
-    u32 m_unk0;
-};
-
-class ReferenceTable {
-public:
-    ReferenceTable();
-
-    void Init();
-
-    // Whether there are players for clips with the id, that are used again
-    bbool HasClips(u32 id) const;
-    ClipPlayer* TakeClip(Clip* clip, TapePlayer* player, ClipPlayer* parent);
-    // Returns whether it was taken from here
-    bbool ReturnClip(ClipPlayer* clip);
-
-    static ReferenceTable& Get()
-    {
-        static ReferenceTable s_table;
-        return s_table;
-    }
-
-private:
-    struct Value {
-        u32 m_key;
-        List<Reference> m_list;
-    };
-
-    ObjectFactory m_factory;
-    Tree<Value> m_lists;
-    Tree<Reference> m_references;
-    bool m_unk60;
-    bool m_unk61;
-    u32 m_unk64;
 };
 
 }  // namespace engine

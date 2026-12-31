@@ -10,6 +10,12 @@ namespace engine {
 class SizeClipPlayer : public ClipPlayerWithActor {
 public:
     static const u32 c_id = 0x57F8B032;
+    static bbool IsClassId(u32 id)
+    {
+        if (id == c_id)
+            return 1;
+        return ClipPlayerWithActor::IsClassId(id);
+    }
 
     virtual u32 GetClassId() const { return c_id; }
     virtual bbool IsClass(u32 id) const

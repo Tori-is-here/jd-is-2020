@@ -9,6 +9,12 @@ namespace engine {
 class MaterialGraphicDiffuseAlphaClipPlayer : public MaterialGraphicClipPlayer {
 public:
     static const u32 c_id = 0x57572F98;
+    static bbool IsClassId(u32 id)
+    {
+        if (id == c_id)
+            return 1;
+        return MaterialGraphicClipPlayer::IsClassId(id);
+    }
 
     virtual u32 GetClassId() const { return c_id; }
     virtual bbool IsClass(u32 id) const
@@ -19,7 +25,7 @@ public:
     }
     virtual void* Create() const { return NewObject<MaterialGraphicDiffuseAlphaClipPlayer>(); }
 
-    MaterialGraphicDiffuseAlphaClipPlayer() NEVER_INLINE {}
+    MaterialGraphicDiffuseAlphaClipPlayer() {}
     MaterialGraphicDiffuseAlphaClipPlayer(Clip* clip) : MaterialGraphicClipPlayer(clip) {}
     virtual ~MaterialGraphicDiffuseAlphaClipPlayer() {}
 

@@ -42,13 +42,13 @@ void ObjectFactory::Unregister()
     }
 }
 
-void ObjectFactory::Add(u32 id, void* (*create)(), void* (*createAt)(void* memory), u32 unk8, u32 alignment, u32 size,
+void ObjectFactory::Add(u32 id, void* (*create)(), void* (*createAt)(void* memory), bbool (*isClass)(u32 id), u32 alignment, u32 size,
                         u32 unk18)
 {
     Entry entry;
     entry.m_create = create;
     entry.m_createAt = createAt;
-    entry.m_unk8 = unk8;
+    entry.m_isClass = isClass;
     entry.m_id = id;
     entry.m_alignment = alignment;
     entry.m_size = size;

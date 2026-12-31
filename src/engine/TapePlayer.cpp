@@ -3,6 +3,7 @@
 
 #include "Tape.h"
 
+#include "ClipPlayerPool.h"
 #include "Engine.h"
 #include "PivotClip.h"
 #include "Scene.h"
@@ -504,7 +505,7 @@ void TapePlayer::Reload(const ActorProviders& providers)
         else if (j == old.end() || (i != clips.end() && *i < *j))
         {
             Clip* clip = *i;
-            if (!ReferenceTable::Get().HasClips(clip->GetPlayerId()))
+            if (!ClipPlayerPool::Get().HasClass(clip->GetPlayerId()))
             {
                 ++added;
                 ClipPlayer* player = clip->CreatePlayer();
@@ -796,7 +797,7 @@ s32 TapePlayer::CreateClips()
     for (Vector<Clip*>::Iterator i = m_tape->GetClips().begin(); i != m_tape->GetClips().end(); ++i)
     {
         Clip* clip = *i;
-        ClipPlayer* player = ReferenceTable::Get().TakeClip(clip, this, m_parent);
+        ClipPlayer* player = ClipPlayerPool::Get().Take(clip, this, m_parent);
         if (player)
         {
             player->SetScene(m_scene);
@@ -828,7 +829,7 @@ s32 TapePlayer::DestroyClips()
     for (s32 i = m_clips.size() - 1; i >= 0; --i)
     {
         ClipPlayer* clip = m_clips[i];
-        if (ReferenceTable::Get().ReturnClip(clip))
+        if (ClipPlayerPool::Get().Return(clip))
         {
             clip->Release();
             m_clips.RemoveAt(i);

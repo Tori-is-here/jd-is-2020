@@ -2398,6 +2398,12 @@ engine/SoundDescriptor.cpp:
 	.text       start:0x80365CF4 end:0x80368694
 	.sdata2     start:0x8072F550 end:0x8072F558
 
+engine/ClipPlayerPool.cpp:
+	.text       start:0x803781DC end:0x80379888
+	.rodata     start:0x806AB110 end:0x806AB120
+	.data       start:0x807020C8 end:0x80702158
+	.sdata      start:0x8072B6A0 end:0x8072B6B0
+
 engine/AlphaClipPlayer.cpp:
 	.text       start:0x80379888 end:0x80379C90
 	.data       start:0x80702158 end:0x807021E0

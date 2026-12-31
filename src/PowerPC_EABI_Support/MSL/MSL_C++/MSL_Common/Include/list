@@ -48,9 +48,10 @@ public:
     };
 
     __list_base();
+    ~__list_base() {}
 
-    A& alloc() { return end_; }
-    void init()
+    A& alloc() __attribute__((always_inline)) { return end_; }
+    void init() __attribute__((always_inline))
     {
         size_ = 0;
         end_.node_.next_ = &end_.node_;
@@ -101,9 +102,16 @@ public:
     void push_back(const T& x);
     iterator begin();
     iterator end();
+    T& back() { return *--end(); }
 
-    iterator insert(iterator pos, const T& x);
+    // The order of these two decides that of their code
     bool pop_back();
+    iterator insert(iterator pos, const T& x);
+    static void unlink(node_base* prev, node_base* next)
+    {
+        prev->next_ = next;
+        next->prev_ = prev;
+    }
     iterator erase(iterator pos)
     {
         node_base* p = pos.ptr_;
@@ -124,14 +132,24 @@ public:
         node_base* p = this->end_.node_.next_;
         while (p != &this->end_.node_)
         {
-            node_base* old = p;
+            node* old = static_cast<node*>(p);
             p = p->next_;
+            destroy(old);
             this->alloc().deallocate(old);
         }
         this->init();
     }
 
 private:
+    // It is one word larger than what it uses
+    struct unused {};
+
+    void assign(iterator from, iterator to)
+    {
+        for (; to.ptr_ != &this->end_.node_; ++to, ++from)
+            *to = *from;
+    }
+    static void destroy(node* p) { p->~node(); }
     void push_n(size_t n, const T& x)
     {
         while (n--)
@@ -152,6 +170,8 @@ private:
                 pop_n(this->size_ - n);
         }
     }
+
+    unused unused_;
 };
 
 template <class T, class A>
@@ -184,15 +204,13 @@ list<T, A>::list(const list& x) : base(x)
     this->end_.node_.next_ = &this->end_.node_;
     this->end_.node_.prev_ = &this->end_.node_;
     this->size_ = 0;
-    if (x.empty())
+    list& y = const_cast<list&>(x);
+    if (y.end_.node_.next_ == &y.end_.node_)
         clear();
     else
     {
-        resize(x.size_, *end());
-        node_base* p = this->end_.node_.next_;
-        const node_base* from = x.end_.node_.next_;
-        for (; p != &this->end_.node_; p = p->next_, from = from->next_)
-            static_cast<node*>(p)->data_ = static_cast<const node*>(from)->data_;
+        resize(y.size_, *y.begin());
+        assign(y.begin(), begin());
     }
 }
 
@@ -208,10 +226,7 @@ bool list<T, A>::pop_back()
     if (this->size_ != 0)
     {
         node_base* p = this->end_.node_.prev_;
-        node_base* prev = p->prev_;
-        node_base* next = p->next_;
-        prev->next_ = next;
-        next->prev_ = prev;
+        unlink(p->prev_, p->next_);
         this->alloc().deallocate(p);
         --this->size_;
         return true;

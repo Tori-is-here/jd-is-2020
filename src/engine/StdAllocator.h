@@ -9,7 +9,7 @@ namespace engine {
 class StdAllocator {
 public:
     void* allocate(size_t size) { return Allocate(size, MemoryId_Std); }
-    void deallocate(void* p) { Free(p); }
+    void deallocate(void* p) ALWAYS_INLINE { Free(p); }
 };
 
 }  // namespace engine

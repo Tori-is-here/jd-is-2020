@@ -1,5 +1,6 @@
 #include "ApplicationFramework.h"
 #include "CameraController.h"
+#include "ClipPlayerPool.h"
 #include "ContextIconsManager.h"
 #include "FeedbackFXManager.h"
 #include "FileCache.h"
@@ -434,7 +435,7 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
     if (g_engine.m_unk40)
         g_engine.m_unk40->Init();
     g_engine.m_unk80->Init();
-    ReferenceTable::Get().Init();
+    ClipPlayerPool::Get().Init();
     GetUnk314()->Init();
     Path unused;
     SetSystemEventHandler(OnSystemEvent);

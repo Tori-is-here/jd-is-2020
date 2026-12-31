@@ -31,6 +31,7 @@ typedef Map<u32, ActorProvider*> ActorProviders;
 class ClipPlayer : public FactoryObject {
 public:
     static const u32 c_id = 0x0D53DBA7;
+    static bbool IsClassId(u32 id) { return id == c_id; }
 
     ClipPlayer();
     ClipPlayer(Clip* clip);
@@ -85,6 +86,12 @@ protected:
 class ClipPlayerWithActor : public ClipPlayer {
 public:
     static const u32 c_id = 0x3C33C23F;
+    static bbool IsClassId(u32 id)
+    {
+        if (id == c_id)
+            return 1;
+        return ClipPlayer::IsClassId(id);
+    }
 
     virtual u32 GetClassId() const { return c_id; }
     virtual bbool IsClass(u32 id) const
