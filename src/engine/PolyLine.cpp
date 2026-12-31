@@ -160,7 +160,7 @@ void PolyLine::Update()
         m_bounds.SetMin(m_points.GetPosition(0));
         m_bounds.SetMax(m_points.GetPosition(0));
         for (u32 i = 1; i < count; ++i)
-            m_bounds.Extend(m_points.GetPosition(i));
+            m_bounds.AddPoint(m_points.GetPosition(i));
     }
 }
 

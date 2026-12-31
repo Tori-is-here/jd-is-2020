@@ -353,7 +353,7 @@ void AnimLightComponent::UpdateMeshBounds()
     }
     if (data.m_patchBounds.IsValid())
     {
-        data.m_patchBounds.Scale(GetScale());
+        data.m_patchBounds.Stretch(GetScale());
         if (m_actor->IsFlipped())
             data.m_patchBounds.Flip();
         data.m_patchBounds.Rotate(GetAngle());

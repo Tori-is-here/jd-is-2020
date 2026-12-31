@@ -136,8 +136,9 @@ void AtlasAnimationComponent::UpdateFrame(f32 time)
 void AtlasAnimationComponent::UpdateBounds()
 {
     Aabb bounds(m_corners[0]);
-    for (u32 i = 1; i < 4; ++i)
-        bounds.Add(m_corners[i]);
+    bounds.Add(m_corners[1]);
+    bounds.Add(m_corners[2]);
+    bounds.Add(m_corners[3]);
     m_actor->AddToBounds(bounds);
 }
 

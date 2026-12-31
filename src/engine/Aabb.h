@@ -74,8 +74,8 @@ public:
     // The same as Scale, but compiled in another way
     void Stretch(const Vec2& x)
     {
-        m_min.Store(Multiply2(m_min.Load(), x.Load()));
-        m_max.Store(Multiply2(m_max.Load(), x.Load()));
+        m_min *= x;
+        m_max *= x;
         Sort();
     }
     void ScaleAroundCenter(const Vec2& x)
@@ -153,28 +153,20 @@ public:
     }
     void Add(const Aabb& x)
     {
-        FloatPair a = x.m_min.Load(), low = m_min.Load();
-        m_min.Store(Select(Subtract(a, low), low, a));
-        FloatPair b = x.m_max.Load(), high = m_max.Load();
-        m_max.Store(Select(Subtract(b, high), b, high));
+        ExtendMin(m_min, x.m_min);
+        ExtendMax(m_max, x.m_max);
     }
-
     void Add(const Vec2& x)
-    {
-        m_min = engine::GetMin(m_min, x);
-        m_max = engine::GetMax(m_max, x);
-    }
-
-    // The same as Add, but compiled in another way
-    void Extend(const Vec2& x)
     {
         ExtendMin(m_min, x);
         ExtendMax(m_max, x);
     }
-    void Extend(const Aabb& x)
+
+    // The same as Add, but compiled in another way
+    void AddPoint(const Vec2& x)
     {
-        ExtendMin(m_min, x.m_min);
-        ExtendMax(m_max, x.m_max);
+        IncludeMin(m_min, x);
+        IncludeMax(m_max, x);
     }
 
     void Grow(const Aabb& x)
@@ -191,7 +183,13 @@ public:
         m_min.m_x = axis - (m_max.m_x - axis);
         m_max.m_x = axis - (min - axis);
     }
-    void Flip() { Flip(0.0f); }
+    void Flip()
+    {
+        f32 axis = 0.0f;
+        f32 min = m_min.m_x;
+        m_min.m_x = axis - (m_max.m_x - axis);
+        m_max.m_x = axis - (min - axis);
+    }
 
     static const char* GetTypeName();
     void Serialize(Serializer& serializer, u32 flags);

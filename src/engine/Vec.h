@@ -196,8 +196,16 @@ inline Vec2 MultiplyAll(const Vec2& a, register f32 b)
 }
 inline Vec2 operator*(const Vec2& a, const Vec2& b)
 {
-    FloatPair y = b.Load();
-    return Multiply2(a.Load(), y);
+    register const f32* from = &a.m_x;
+    register const f32* with = &b.m_x;
+    register FloatPair result, x, y;
+    asm
+    {
+        psq_l x, 0(from), 0, 0
+        psq_l y, 0(with), 0, 0
+        ps_mul result, x, y
+    }
+    return result;
 }
 // The same as the operator, but compiled in another way
 inline Vec2 MultiplyEach(const Vec2& a, const Vec2& b)
@@ -266,33 +274,63 @@ inline void SetMax(Vec2& x, const Vec2& a, const Vec2& b)
     x.Store(Select(Subtract(first, second), first, second));
 }
 
-// Makes it larger or smaller, so that x is in it
-inline void ExtendMin(Vec2& min, const Vec2& x)
+// Move the bound if x is beyond it
+inline void ExtendMin(Vec2& bound, const Vec2& x)
 {
-    register Vec2* to = &min;
     register const Vec2* from = &x;
-    register FloatPair position, low, difference;
+    register Vec2* to = &bound;
+    register FloatPair position, old, difference, result;
     asm
     {
-        psq_l low, 0(to), 0, 0
         psq_l position, 0(from), 0, 0
-        ps_sub difference, position, low
-        ps_sel low, difference, low, position
-        psq_st low, 0(to), 0, 0
+        psq_l old, 0(to), 0, 0
+        ps_sub difference, position, old
+        ps_sel result, difference, old, position
+        psq_st result, 0(to), 0, 0
     }
 }
-inline void ExtendMax(Vec2& max, const Vec2& x)
+inline void ExtendMax(Vec2& bound, const Vec2& x)
 {
-    register Vec2* to = &max;
     register const Vec2* from = &x;
-    register FloatPair position, high, difference;
+    register Vec2* to = &bound;
+    register FloatPair position, old, difference, result;
     asm
     {
-        psq_l high, 0(to), 0, 0
         psq_l position, 0(from), 0, 0
-        ps_sub difference, position, high
-        ps_sel high, difference, position, high
-        psq_st high, 0(to), 0, 0
+        psq_l old, 0(to), 0, 0
+        ps_sub difference, position, old
+        ps_sel result, difference, position, old
+        psq_st result, 0(to), 0, 0
+    }
+}
+
+// The same, but compiled in another way
+inline void IncludeMin(Vec2& bound, const Vec2& x)
+{
+    register Vec2* to = &bound;
+    register const Vec2* from = &x;
+    register FloatPair position, old, difference;
+    asm
+    {
+        psq_l old, 0(to), 0, 0
+        psq_l position, 0(from), 0, 0
+        ps_sub difference, position, old
+        ps_sel old, difference, old, position
+        psq_st old, 0(to), 0, 0
+    }
+}
+inline void IncludeMax(Vec2& bound, const Vec2& x)
+{
+    register Vec2* to = &bound;
+    register const Vec2* from = &x;
+    register FloatPair position, old, difference;
+    asm
+    {
+        psq_l old, 0(to), 0, 0
+        psq_l position, 0(from), 0, 0
+        ps_sub difference, position, old
+        ps_sel old, difference, position, old
+        psq_st old, 0(to), 0, 0
     }
 }
 

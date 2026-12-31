@@ -144,7 +144,7 @@ void GraphicComponent::UpdateShadow(f32 unk, f32 angle)
         m_shadow->m_isVisible = 0;
         m_shadow->m_firstPoint = 1;
         m_shadow->m_lastPoint = 3;
-        Vec2 offset = m_shadowHasNoOffset ? Vec2::c_zero : reinterpret_cast<const Vec2&>(GetTemplate()->m_shadowOffset) * m_actor->GetScale();
+        Vec2 offset = m_shadowHasNoOffset ? Vec2::c_zero : m_actor->GetScale() * reinterpret_cast<const Vec2&>(GetTemplate()->m_shadowOffset);
         if (GetTemplate()->m_turnShadow)
         {
             if (m_actor->IsFlipped())

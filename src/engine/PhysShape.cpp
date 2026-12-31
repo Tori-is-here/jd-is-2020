@@ -76,7 +76,7 @@ void PhysShapeMovingPolyline::Update()
 void PhysShapeMovingPolyline::GetBounds(const Vec2& position, const Vec2& previous, f32 angle, Aabb& bounds) const
 {
     bounds = m_line->GetBounds();
-    bounds.Extend(m_previous.GetBounds());
+    bounds.Add(m_previous.GetBounds());
 }
 
 }  // namespace engine
