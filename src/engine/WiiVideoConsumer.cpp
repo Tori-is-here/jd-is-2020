@@ -36,7 +36,7 @@ void WiiVideoConsumer::CreateTexture(s32 width, s32 height)
     TextureSettings settings;
     settings.m_width = width;
     settings.m_height = height;
-    settings.m_levels = 1;
+    settings.m_format = 1;
     settings.m_type = 0;
     m_texture = CreateBlankTexture(settings, GetTexturePath());
 }

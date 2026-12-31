@@ -87,6 +87,8 @@ struct FileError {
 // Files on the internet. These classes are not decompiled yet
 class OnlineFile : public BaseFile {
 public:
+    bbool IsBusy();
+    bbool HasFailed();
     u32 GetSpeed(f64 seconds);
     u32 GetLastSpeed(f64 seconds);
     const FileError& GetError();

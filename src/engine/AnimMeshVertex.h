@@ -2,6 +2,7 @@
 #define ENGINE_ANIM_MESH_VERTEX_H
 
 #include "Aabb.h"
+#include "AnimationFile.h"
 #include "Mesh.h"
 #include "ObjectFactory.h"
 #include "StringId.h"
@@ -12,10 +13,15 @@ namespace engine {
 
 // Animations whose frames are complete meshes. The names of the members are
 // guesses
-class AnimMeshVertex {
+class AnimMeshVertex : public AnimationFile {
 public:
     struct Frame;
     typedef Vector<Frame> Animation;
+
+    AnimMeshVertex();
+    virtual ~AnimMeshVertex();
+    virtual void Serialize(Archive& archive, bbool isNative);
+    virtual void Clear();
 
     u32 GetAnimationCount() const { return m_animations.size(); }
     const Animation& GetAnimation(u32 i) const { return m_animations[i]; }
@@ -25,10 +31,10 @@ public:
     u32 FindAnimation(const StringId& name) const;
 
 private:
-    u8 m_unk0[8];
     Vector<Animation> m_animations;
     Vector<u32> m_unk14;
     Vector<Aabb> m_bounds;
+    u8 m_unk2C[0x44];
 };
 
 // Shows one animation at some place

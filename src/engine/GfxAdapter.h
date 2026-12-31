@@ -349,6 +349,8 @@ private:
     u32 m_unk14;
 };
 
+struct ImageSize;
+
 struct LockedTexture {
     u32 m_stride;
     void* m_data;
@@ -377,7 +379,7 @@ public:
     virtual void Unk3C() {}
     virtual void Unk40() {}
     virtual void Unk44() {}
-    virtual bbool Unk48() { return 0; }
+    virtual bbool LoadTexture(Texture* texture, const Path& path) { return 0; }
     virtual void Shutdown();
     virtual void Begin2D() {}
     virtual void End2D() {}
@@ -423,10 +425,11 @@ public:
     virtual bbool UnkB8() { return 0; }
     virtual void CreateTextureMemory(Texture* texture, u32 width, u32 height, u32 levels, u32 format, u32 unk1, u32 unk2) {}
     virtual void UnkC0() {}
-    virtual void UnkC4() {}
+    // For pictures of the usual formats
+    virtual void CreateImageMemory(Texture* texture, const ImageSize& size) {}
     virtual bbool UnkC8() { return 0; }
     virtual bbool UnkCC() { return 0; }
-    virtual bbool UnkD0() { return 0; }
+    virtual bbool SetImage(const void* data, const ImageSize& size, Texture* texture, bbool isPng, u32 dataSize, u32 unk1, u32 unk2) { return 0; }
     virtual bbool UnkD4() { return 0; }
     virtual void UnkD8() {}
     virtual void UnkDC() {}

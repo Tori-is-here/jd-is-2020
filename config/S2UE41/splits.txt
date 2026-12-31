@@ -2233,6 +2233,34 @@ engine/VideoManager.cpp:
 	.text       start:0x801E4BE8 end:0x801E51C0
 	.data       start:0x806FE8E0 end:0x806FE940
 
+engine/AnimationResources.cpp:
+	.text       start:0x802047EC end:0x80204C48
+	.data       start:0x806FECC8 end:0x806FEDA8
+
+engine/AnimationFile.cpp:
+	.text       start:0x80204C48 end:0x80204F84
+	.data       start:0x806FEDA8 end:0x806FEDC8
+
+engine/Texture.cpp:
+	.text       start:0x802D86DC end:0x802D8D90
+	.data       start:0x80700350 end:0x807003C0
+	.sdata      start:0x8072B4C8 end:0x8072B4D0
+	.sdata2     start:0x8072F080 end:0x8072F098
+
+engine/TextureHermesCache.cpp:
+	.text       start:0x802D8D90 end:0x802D8F74
+	.data       start:0x807003C0 end:0x807003F8
+
+engine/TextureHttp.cpp:
+	.text       start:0x802D8F74 end:0x802D9C38
+	.rodata     start:0x806AA600 end:0x806AA608
+	.data       start:0x807003F8 end:0x80700430
+	.sdata      start:0x8072B4D0 end:0x8072B4D8
+
+engine/TextureF780863F.cpp:
+	.text       start:0x802D9C38 end:0x802D9F50
+	.data       start:0x80700430 end:0x80700468
+
 engine/View.cpp:
 	.text       start:0x802E2F14 end:0x802E3D50
 	.ctors      start:0x806A3C3C end:0x806A3C40

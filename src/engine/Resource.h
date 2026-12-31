@@ -14,16 +14,23 @@ enum ResourceState {
     ResourceState_Failed
 };
 
+class ResourceInterface {
+public:
+    virtual ~ResourceInterface() {}
+    virtual bbool IsClass(u32 id) const = 0;
+    virtual u32 GetClassId() const = 0;
+};
+
 // Something that is loaded from a file, such as a texture or a sound. The
 // names in this file are guesses
-class Resource {
+class Resource : public ResourceInterface {
 public:
     Resource();
     Resource(const ResourceKey& key);
     Resource(const Path& path);
     virtual ~Resource();
-    virtual bbool IsClass(u32 id) const { return id == 0x3205E118; }
     virtual u32 GetClassId() const { return 0x3205E118; }
+    virtual bbool IsClass(u32 id) const { return id == 0x3205E118; }
     virtual void Unk14() {}
     virtual bbool Unk18() { return 0; }
     virtual u32 GetType() = 0;
@@ -51,6 +58,7 @@ public:
     bbool IsLoaded() const { return m_isLoaded; }
     s32 GetState() const { return m_state; }
     bbool HasLoadingUsers() const { return m_loadingUserCount; }
+    u32 GetLoadingUserCount() const { return m_loadingUserCount; }
 
 protected:
     ResourceKey m_key;

@@ -1,6 +1,7 @@
 #ifndef ENGINE_RESOURCE_TYPES_H
 #define ENGINE_RESOURCE_TYPES_H
 
+#include "AnimationFile.h"
 #include "Resource.h"
 
 namespace engine {
@@ -61,29 +62,24 @@ class AnimSkeletonResource : public Resource {
 public:
     AnimSkeletonResource(const Path& path);
     virtual ~AnimSkeletonResource();
-    virtual u32 GetClassId() const;
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetType();
+    virtual u32 GetClassId() const { return 0x481DD42F; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == 0x481DD42F)
+            return 1;
+        return Resource::IsClass(id);
+    }
+    virtual u32 GetType() { return ResourceType_AnimSkeleton; }
     virtual bbool Load();
     virtual void UnloadData();
 
+    bbool Load(const u32& platform);
+
 private:
-    void* m_data;
+    AnimationFile* m_data;
     bbool m_unk58;
-};
 
-// The movement of a skeleton. It has no id of its own, so the name is a guess
-class AnimTrackResource : public Resource {
-public:
-    AnimTrackResource(const Path& path);
-    virtual ~AnimTrackResource();
-    virtual u32 GetType();
-    virtual bbool Load();
-    virtual void UnloadData();
-
-private:
-    bbool m_unk54;
-    void* m_data;
+    friend class Object30C;
 };
 
 class AnimPatchBankResource : public Resource {
@@ -102,8 +98,26 @@ public:
     virtual void UnloadData();
 
 private:
-    void* m_data;
+    AnimationFile* m_data;
     bbool m_unk58;
+
+    friend class Object30C;
+};
+
+// The movement of a skeleton. It has no id of its own, so the name is a guess
+class AnimTrackResource : public Resource {
+public:
+    AnimTrackResource(const Path& path);
+    virtual ~AnimTrackResource();
+    virtual u32 GetType() { return ResourceType_AnimTrack; }
+    virtual bbool Load();
+    virtual void UnloadData();
+
+private:
+    bbool m_unk54;
+    AnimationFile* m_data;
+
+    friend class Object30C;
 };
 
 class AnimMeshVertexResource : public Resource {
@@ -122,8 +136,10 @@ public:
     virtual void UnloadData();
 
 private:
-    void* m_data;
+    AnimationFile* m_data;
     bbool m_unk58;
+
+    friend class Object30C;
 };
 
 // The start of a video on the internet
@@ -167,9 +183,14 @@ class TextureHttp : public Resource {
 public:
     TextureHttp(const ResourceKey& key);
     virtual ~TextureHttp();
-    virtual u32 GetClassId() const;
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetType();
+    virtual u32 GetClassId() const { return 0xE6D9697F; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == 0xE6D9697F)
+            return 1;
+        return Resource::IsClass(id);
+    }
+    virtual u32 GetType() { return ResourceType_TextureHttp; }
     virtual bbool Load();
     virtual void UnloadData();
 
@@ -182,9 +203,14 @@ class TextureF780863F : public Resource {
 public:
     TextureF780863F(const ResourceKey& key);
     virtual ~TextureF780863F();
-    virtual u32 GetClassId() const;
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetType();
+    virtual u32 GetClassId() const { return 0xF780863F; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == 0xF780863F)
+            return 1;
+        return Resource::IsClass(id);
+    }
+    virtual u32 GetType() { return ResourceType_TextureF780863F; }
     virtual bbool Load();
     virtual void UnloadData();
 
@@ -197,10 +223,15 @@ class TextureHermesCache : public Resource {
 public:
     TextureHermesCache(const ResourceKey& key);
     virtual ~TextureHermesCache();
-    virtual u32 GetClassId() const;
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetType();
-    virtual bbool Load();
+    virtual u32 GetClassId() const { return 0x309485A4; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == 0x309485A4)
+            return 1;
+        return Resource::IsClass(id);
+    }
+    virtual u32 GetType() { return ResourceType_TextureHermesCache; }
+    virtual bbool Load() { return 1; }
     virtual void UnloadData();
 
 private:

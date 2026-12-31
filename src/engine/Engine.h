@@ -523,6 +523,7 @@ public:
     Path ResolveCache(const Path& path);
     void SetRoot(const String8& root);
     void SetPlatform(const u32& platform);
+    const u32& GetPlatform() const { return m_platform; }
 
 private:
     bbool GetCookedDirectory(Path& to, const Path& path);
@@ -1162,6 +1163,9 @@ public:
 };
 
 struct AnimationMeshData;
+class AnimPatchBankResource;
+class AnimSkeletonResource;
+class AnimTrackResource;
 class AnimMeshVertex;
 struct AnimMeshVertexInstance;
 struct AnimMeshVertexSettings;
@@ -1182,6 +1186,9 @@ public:
     Object30C();
     virtual ~Object30C();
 
+    bbool LoadSkeleton(AnimSkeletonResource* to, const Path& path, const u32& platform, bbool unk);
+    bbool LoadPatchBank(AnimPatchBankResource* to, const Path& path, bbool unk);
+    bbool LoadTrack(AnimTrackResource* to, const Path& path, bbool unk);
     void Update();
     void Unk1F9048();
     void Unk1F9478(bbool unk);

@@ -77,19 +77,45 @@ struct SoundData {
     const Info* m_info;
 };
 
+// The start of a file with a texture. The names are guesses
+struct TextureHeader {
+    static char s_magic[4];
+
+    u32 m_version;
+    char m_magic[4];
+    u32 m_headerSize;
+    u32 m_dataSize;
+    u16 m_width;
+    u16 m_height;
+    u16 m_depth;
+    u8 m_unk16[0xA];
+    // How many pixels are of one kind
+    u32 m_unk20;
+    u32 m_unk24;
+    u8 m_wrapX;
+    u8 m_wrapY;
+    u8 m_unk2A[2];
+};
+
 class Texture : public Resource {
 public:
     Texture(const Path& path);
     virtual ~Texture() {}
-    virtual u32 GetClassId() const;
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetType();
-    virtual void Unk20();
+    virtual u32 GetClassId() const { return 0xE54BF2CB; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == 0xE54BF2CB)
+            return 1;
+        return Resource::IsClass(id);
+    }
+    virtual u32 GetType() { return ResourceType_Texture; }
+    virtual void Unk20() { m_unkCE = 1; }
     virtual bbool Load();
     virtual void UnloadData();
     virtual void Unk2C();
 
     void Unk2D877C();
+    void SetHeader(const TextureHeader& header);
 
     bbool NeedsUnk2D877C() const { return m_unkCE; }
     TextureAtlas* GetAtlas() const { return m_atlas; }
@@ -103,17 +129,32 @@ public:
     // Of a sound
     bbool IsUnk5DD2EC() const { return (static_cast<const SoundData*>(m_data)->m_info->m_flags & 4) != 0; }
 
-private:
+protected:
     void* m_data;
     void* m_modelData;  // or of a skeleton, or of an animation
     bbool m_unk5C;  // of a sound
-    u8 m_unk60[0x60];
+    u8 m_unk60[0x38];
+    u32 m_unk98;
+    u32 m_unk9C;
+    u32 m_unkA0;
+    f32 m_unkA4;
+    f32 m_unkA8;
+    u32 m_unkAC;
+    u32 m_unkB0;
+    f32 m_unkB4;  // parts of the pixels
+    f32 m_unkB8;
+    f32 m_unkBC;
     TextureAtlas* m_atlas;
-    u8 m_unkC4[0xA];
+    u8* m_unkC4;
+    u32 m_unkC8;
+    u8 m_wrapX;
+    u8 m_wrapY;
     u8 m_unkCE;
     u32 m_width;
     u32 m_height;
 };
+
+struct TextureSettings;
 
 // One that isn't loaded, but drawn into. The name is a guess
 class BlankTexture : public Texture {
@@ -122,14 +163,18 @@ public:
     virtual ~BlankTexture();
     virtual void UnloadData();
 
+    void Create(const TextureSettings& settings);
+
 private:
-    u32 m_unkD8[2];
+    static const u32 c_memoryCount = 2;
+
+    void* m_memories[c_memoryCount];  // if there is more than one
 };
 
 struct TextureSettings {
     u32 m_width;
     u32 m_height;
-    u32 m_levels;
+    u32 m_format;
     s32 m_type;
 };
 
