@@ -7,6 +7,17 @@
 
 namespace engine {
 
+// A bar of the music. The names are guesses
+struct MusicBar {
+    s32 m_start;
+    s32 m_length;  // in beats
+    f32 m_speed;
+    u32 m_index;
+
+    MusicBar() {}
+    MusicBar(const MusicBar& x) : m_start(x.m_start), m_length(x.m_length), m_speed(x.m_speed), m_index(x.m_index) {}
+};
+
 // The beats of a song's music. The name is a guess
 class MusicTrack {
 public:
@@ -14,6 +25,7 @@ public:
     f32 GetTime(Beat beat) const;
     // From where the video starts
     f32 GetVideoTime(Beat beat) const;
+    MusicBar GetBar(const s32& beat) const;
 
 private:
     u8 m_unk0[0x5C];

@@ -100,6 +100,7 @@ public:
         return Aabb(reinterpret_cast<const Vec2&>(m_bounds.GetMin()), reinterpret_cast<const Vec2&>(m_bounds.GetMax()));
     }
     ActorTemplate* GetTemplate() const { return m_template; }
+    bbool IsUnk8_8() const { return m_unk8_8; }
     ResourceSet* GetResources() { return &m_resources; }
     World* GetWorld() const;
     Scene* GetScene() const { return m_scene; }

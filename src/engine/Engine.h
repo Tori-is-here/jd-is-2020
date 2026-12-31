@@ -899,6 +899,7 @@ public:
     void PauseSet(u32 set);
     bbool IsSetPlaying(u32 set);
     const MusicPosition& GetPosition(u32 set) const;
+    const MusicPosition& GetCurrentPosition() const;
     f32 GetTime(u32 set, Beat beat) const;
     void Remove(u32 sound);
     // Stops the sounds of a clip

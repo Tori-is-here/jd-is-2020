@@ -2658,6 +2658,14 @@ engine/TranslationClip.cpp:
 	.text       start:0x8038A62C end:0x8038A7E8
 	.data       start:0x80703850 end:0x80703898
 
+engine/TapeCaseComponent.cpp:
+	.text       start:0x8038A7E8 end:0x8038DA10
+	.ctors      start:0x806A3C84 end:0x806A3C88
+	.rodata     start:0x806AB160 end:0x806AB170
+	.data       start:0x80703898 end:0x80703988
+	.sdata      start:0x8072B6F8 end:0x8072B700
+	.sdata2     start:0x8072F6E8 end:0x8072F720
+
 engine/CurveValues.cpp:
 	.text       start:0x80390DE8 end:0x803913A4
 

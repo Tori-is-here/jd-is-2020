@@ -297,6 +297,19 @@ public:
         }
         return -1;
     }
+    // The last one takes its place
+    void RemoveFast(u32 i)
+    {
+        *Iterator(m_data.m_data + i) = back();
+        pop_back();
+    }
+    // The same, but compiled in another way
+    void EraseFast(u32 i)
+    {
+        m_data.m_data[i] = back();
+        if (m_size)
+            --m_size;
+    }
     void Remove(const T& x)
     {
         s32 i = FindIndex(x);

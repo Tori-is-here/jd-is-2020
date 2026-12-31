@@ -1,4 +1,4 @@
-#include "Tape.h"
+#include "TapeCaseComponent.h"
 
 namespace engine {
 
@@ -6,8 +6,8 @@ TapeRegistry::TapeRegistry() : m_unk3C(0) {}
 
 void TapeRegistry::Update(f64 time)
 {
-    for (u32 i = 0; i < m_updaters.size(); ++i)
-        m_updaters[i]->Update(time);
+    for (u32 i = 0; i < m_cases.size(); ++i)
+        m_cases[i]->Update(time);
 }
 
 void TapeRegistry::AddPlayer(s32 kind, ObjectReference scene, TapePlayer* player, const StringId& label)

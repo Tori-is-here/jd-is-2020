@@ -77,6 +77,9 @@ public:
 
     void Add(const K& key, const V& value) { InsertLarge(Value(key, value)); }
 
+    // Where the key is. Does nothing if it is there already
+    Iterator InsertPair(const K& key, const V& value) { return Insert(Value(key, value)).m_first; }
+
     void AddNew(const K& key, const V& value) { InsertNew(Value(key, value)); }
 
     // The value of the key, or NULL

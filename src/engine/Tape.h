@@ -20,7 +20,7 @@ namespace engine {
 
 class Scene;
 class TapePlayable;
-class TapeUpdater;
+class TapeCase_Component;
 class TapePlayer;
 
 f64 GetTicks(f64 beats);
@@ -122,6 +122,8 @@ public:
     void* CreateUnk6671DFCF(u32 id);
 
     const String8& GetName() const { return m_name; }
+    const String8& GetPathText() const { return m_pathText; }
+    u32 GetBarCount() const { return m_barCount; }
     __declspec(weak) s32 GetLength() const;
     const ObjectPath& GetActorPath(u32 i) const { return m_actorPaths[i]; }
     Type GetType() const { return m_type; }
@@ -154,10 +156,10 @@ class TapePlayerListener {
 public:
     virtual ~TapePlayerListener() {}
 
-    virtual void OnStop(TapePlayer* player) = 0;
-    virtual void OnState(TapePlayer* player) = 0;
-    virtual void OnClipStart(TapePlayer* player, Clip* clip, Actor* actor) = 0;
-    virtual void OnClipStop(TapePlayer* player, Clip* clip, Actor* actor) = 0;
+    virtual void OnStop(TapePlayer* player) {}
+    virtual void OnState(TapePlayer* player) {}
+    virtual void OnClipStart(TapePlayer* player, Clip* clip, Actor* actor) {}
+    virtual void OnClipStop(TapePlayer* player, Clip* clip, Actor* actor) {}
 };
 
 // A clip that is found between two times
@@ -257,6 +259,19 @@ public:
     void* GetUnk34() const { return m_unk34; }
     const ObjectReference& GetActor() const { return m_actor; }
     const ActorProviders& GetProviders() const { return m_providers; }
+    void AddListener(TapePlayerListener* listener)
+    {
+        if (m_listeners.FindIndex(listener) == -1)
+            m_listeners.push_back(listener);
+    }
+    void RemoveListener(TapePlayerListener* listener)
+    {
+        s32 i = m_listeners.FindIndex(listener);
+        if (i != -1)
+            m_listeners.RemoveFast(i);
+    }
+    void SetLabel(const StringId& label);
+    void ResetStartTime() { m_startTime = 0.0; }
 
 private:
     void ChangeState(State state);
@@ -329,12 +344,6 @@ public:
     virtual void OnTapeRemoved(TapePlayer* player) = 0;
 };
 
-// The name and the purpose are guesses
-class TapeUpdater {
-public:
-    void Update(f64 time);
-};
-
 // The tape players of the scenes
 class TapeRegistry {
 public:
@@ -359,6 +368,10 @@ public:
     void RemoveListener(ObjectReference scene, BaseObject* listener);
     // Finds the players of a scene that have the label
     void GetPlayers(ObjectReference scene, Vector<TapePlayer*>& players, const StringId& label);
+    // Those that are updated
+    void AddCase(TapeCase_Component* x) { m_cases.push_back(x); }
+    s32 FindCase(TapeCase_Component* x) const { return m_cases.FindIndex(x); }
+    Vector<TapeCase_Component*>& GetCases() { return m_cases; }
 
 private:
     struct Entry {
@@ -368,7 +381,7 @@ private:
         TapePlayer* m_player;
     };
 
-    Vector<TapeUpdater*> m_updaters;
+    Vector<TapeCase_Component*> m_cases;
     Map<ObjectReference, Vector<Entry> > m_players;
     Map<ObjectReference, Vector<ObjectReference> > m_listeners;
     u32 m_unk3C;
