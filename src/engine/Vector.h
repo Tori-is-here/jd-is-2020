@@ -203,9 +203,11 @@ public:
     const T& GetAt(u32 i) const { return m_data.Get()[i]; }
     const T* begin() const { return m_data.m_data; }
     const T* end() const { return m_data.m_data + size(); }
-    Iterator begin() { return Iterator(m_data.m_data); }
-    Iterator end() { return Iterator(m_data.m_data + size()); }
+    Iterator begin() { return Iterator(m_data.GetData()); }
+    Iterator end() { return Iterator(m_data.GetData() + size()); }
 
+    Iterator First() const { return const_cast<VectorBase*>(this)->begin(); }
+    Iterator Last() const { return const_cast<VectorBase*>(this)->end(); }
     void clear()
     {
         if (m_data.Get())
@@ -254,13 +256,13 @@ public:
     {
         if (size() >= capacity())
             reserve(size() + 1, 0);
-        new (m_data.m_data + size()) T;
+        new (m_data.Get() + size()) T;
         ++m_size;
         return back();
     }
 
     void Reserve(u32 count) { reserve(count, 0); }
-    T& back() { return m_data.m_data[m_size - 1]; }
+    T& back() { return m_data.Get()[m_size - 1]; }
     void RemoveLast()
     {
         u32 last = m_size - 1;
@@ -285,7 +287,7 @@ public:
 
     void erase(Iterator i)
     {
-        EraseAt(size() - 1, (reinterpret_cast<u32>(i.m_p) - reinterpret_cast<u32>(m_data.m_data)) / sizeof(T));
+        EraseAt(size() - 1, (reinterpret_cast<u32>(i.m_p) - reinterpret_cast<u32>(m_data.Get())) / sizeof(T));
         --m_size;
     }
 
@@ -297,14 +299,21 @@ public:
         return i;
     }
     void EraseIndex(u32 i) { Erase(begin() + i); }
+    Iterator Erase(Iterator i, u32 count) NEVER_INLINE
+    {
+        u32 index = (reinterpret_cast<u32>(i.m_p) - reinterpret_cast<u32>(m_data.Get())) / sizeof(T);
+        RemoveAt(size() - count, index);
+        m_size -= count;
+        return i;
+    }
 
-    void RemoveAt(u32 i) { erase(Iterator(m_data.m_data + i)); }
+    void RemoveAt(u32 i) { erase(Iterator(m_data.Get() + i)); }
     // Where x is, or -1
-    s32 FindIndex(const T& x) const
+    s32 FindIndex(T x) const
     {
         for (u32 i = 0; i < size(); ++i)
         {
-            if (m_data.m_data[i] == x)
+            if (m_data.Get()[i] == x)
                 return i;
         }
         return -1;
@@ -312,15 +321,21 @@ public:
     // The last one takes its place
     void RemoveFast(u32 i)
     {
-        *Iterator(m_data.m_data + i) = back();
+        *Iterator(m_data.Get() + i) = back();
         pop_back();
     }
     // The same, but compiled in another way
     void EraseFast(u32 i)
     {
-        m_data.m_data[i] = back();
+        m_data.Get()[i] = back();
         if (m_size)
             --m_size;
+    }
+    // The same, but compiled in another way
+    void SwapRemove(s32 i)
+    {
+        m_data.Get()[i] = (*this)[m_size - 1];
+        pop_back();
     }
     void Remove(const T& x)
     {
@@ -331,10 +346,26 @@ public:
     // x is put before the element
     void insert(Iterator i, const T& x)
     {
-        u32 index = (reinterpret_cast<u32>(i.m_p) - reinterpret_cast<u32>(m_data.m_data)) / sizeof(T);
+        u32 index = (reinterpret_cast<u32>(i.m_p) - reinterpret_cast<u32>(m_data.Get())) / sizeof(T);
         Grow(size() + 1, index, 0);
-        Construct(m_data.m_data + index, x);
+        Construct(m_data.Get() + index, x);
         ++m_size;
+    }
+
+    // Puts all from first to last before the element. Returns the last one of them
+    template <class I>
+    Iterator insert(Iterator at, I first, I last)
+    {
+        if (last.m_p < first.m_p)
+            return end();
+        u32 count = (reinterpret_cast<u32>(last.m_p) - reinterpret_cast<u32>(first.m_p)) / sizeof(T);
+        u32 index = (reinterpret_cast<u32>(at.m_p) - reinterpret_cast<u32>(m_data.Get())) / sizeof(T);
+        Grow(size() + count, index, 0);
+        T* to = m_data.Get() + index;
+        for (u32 i = 0; i < count; ++first, ++i)
+            Construct(to++, *first);
+        m_size += count;
+        return Iterator(to - 1);
     }
 
     // The same as resize, but isn't faster for 0
@@ -346,7 +377,7 @@ public:
             {
                 reserve(count, 1);
                 for (u32 i = size(); i < count; ++i)
-                    Construct(&m_data.m_data[i], T());
+                    Construct(&m_data.Get()[i], T());
             }
             else
                 Shrink(count);
@@ -427,14 +458,14 @@ protected:
         u32 removed = size() - count;
         if (size() > count)
         {
-            T* p = m_data.m_data + at;
+            T* p = m_data.Get() + at;
             for (u32 i = 0; i < removed; ++i, ++p)
                 Destroy(p);
             u32 after = size() - (at + removed);
             if (after)
             {
-                T* to = m_data.m_data + at;
-                T* from = m_data.m_data + (at + removed);
+                T* to = m_data.Get() + at;
+                T* from = m_data.Get() + (at + removed);
                 for (u32 i = 0; i < after; ++i, ++from, ++to)
                 {
                     Construct(to, *from);
@@ -457,6 +488,7 @@ protected:
     u32 m_size : 31;
     VectorData<T> m_data;
 };
+
 
 template <class T>
 void VectorBase<T>::swap(VectorBase& x)

@@ -52,7 +52,7 @@ void FixedCameraComponent::Load(u32 mode) { m_actor->AddListener(EventTrigger::c
 
 void FixedCameraComponent::ReceiveEvent(GameEvent* event)
 {
-    EventTrigger* trigger = DynamicCast<EventTrigger>(event);
+    EventTrigger* trigger = DynamicCast<EventTrigger>(event, EventTrigger::c_id);
     if (trigger)
         SetEnabled(trigger->IsStart());
 }

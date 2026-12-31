@@ -277,7 +277,7 @@ void SubSceneActor::ScaleObjects(const Vec2& change, bbool initial)
 void SubSceneActor::SendToAll(GameEvent* event)
 {
     Send(event);
-    EventTeleport* teleport = DynamicCast<EventTeleport>(event);
+    EventTeleport* teleport = DynamicCast<EventTeleport>(event, EventTeleport::c_id);
     if (teleport)
     {
         EventTeleport own(*teleport);
@@ -288,7 +288,7 @@ void SubSceneActor::SendToAll(GameEvent* event)
             for (u32 i = 0; i < count; ++i)
             {
                 Pickable* object = scene->GetObjects()[i];
-                Actor* actor = DynamicCast<Actor>(object);
+                Actor* actor = DynamicCast<Actor>(object, Actor::c_id);
                 if (actor)
                 {
                     Vec3 position = actor->GetInitialScenePosition(1);
@@ -312,8 +312,8 @@ void SubSceneActor::SendToAll(GameEvent* event)
                     position = Rotate(position, m_angle) + GetPosition2();
                     own.SetPlace(Vec3(position.m_x, position.m_y, depth + m_position.m_z), angle + m_angle);
                 }
-                if (DynamicCast<Actor>(object))
-                    DynamicCast<Actor>(object)->Send(&own);
+                if (DynamicCast<Actor>(object, Actor::c_id))
+                    DynamicCast<Actor>(object, Actor::c_id)->Send(&own);
                 else
                     object->OnEvent(&own);
             }
@@ -328,8 +328,8 @@ void SubSceneActor::SendToAll(GameEvent* event)
             u32 count = objects.size();
             for (u32 i = 0; i < count; ++i)
             {
-                if (DynamicCast<Actor>(objects[i]))
-                    DynamicCast<Actor>(objects[i])->Send(event);
+                if (DynamicCast<Actor>(objects[i], Actor::c_id))
+                    DynamicCast<Actor>(objects[i], Actor::c_id)->Send(event);
                 else
                     objects[i]->OnEvent(event);
             }
@@ -410,7 +410,7 @@ bbool SubSceneActor::IsInSinglePiece(const Pickable* object)
 
 void SubSceneActor::SetViews(Pickable* object) const
 {
-    if (DynamicCast<SubSceneActor>(object))
+    if (DynamicCast<SubSceneActor>(object, SubSceneActor::c_id))
         return;
     Cell* cell = object->GetCell();
     if (cell->GetViews() != Cell::c_allViews)

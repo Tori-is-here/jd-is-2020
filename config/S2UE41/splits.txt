@@ -2395,6 +2395,11 @@ engine/InputAction.cpp:
 	.data       start:0x80701530 end:0x80701608
 	.sdata2     start:0x8072F340 end:0x8072F348
 
+engine/Scene.cpp:
+	.text       start:0x80331F5C end:0x80338AEC
+	.rodata     start:0x806AAA48 end:0x806AAA50
+	.data       start:0x80701608 end:0x80701630
+
 engine/VideoSound.cpp:
 	.text       start:0x8035C520 end:0x8035CDFC
 	.ctors      start:0x806A3C78 end:0x806A3C7C

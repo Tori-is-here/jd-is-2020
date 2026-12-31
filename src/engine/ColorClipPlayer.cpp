@@ -60,7 +60,7 @@ static void SetActorColor(Actor* actor, CurveValues<3>& values)
 // Also changes everything in a scene
 static void SetColorOfAll(Actor* actor, CurveValues<3>& values)
 {
-    SubSceneActor* subScene = DynamicCast<SubSceneActor>(actor);
+    SubSceneActor* subScene = DynamicCast<SubSceneActor>(actor, SubSceneActor::c_id);
     if (subScene)
     {
         Scene* scene = subScene->GetSubScene();

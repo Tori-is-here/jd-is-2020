@@ -1236,6 +1236,7 @@ config.libs = [
             Object(Matching, "engine/VideoThreads.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/WiiVideoConsumer.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/Resource.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/Scene.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/InputActionMap.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/InputActionMaps.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/InputAction.cpp", cflags=cflags_engine_core),

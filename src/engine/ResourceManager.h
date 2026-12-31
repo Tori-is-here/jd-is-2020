@@ -53,7 +53,7 @@ T* ResourceManager::GetTemplate(Path& path, const ObjectReference& user)
         if (!T::IsClassId(found->GetClassId()))
             return NULL;
         static_cast<T*>(found)->AddUser();
-        return DynamicCast<T>(found);
+        return DynamicCast<T>(found, T::c_id);
     }
     return NULL;
 }

@@ -158,7 +158,7 @@ void AfterFxComponent::Load(u32 mode)
 
 void AfterFxComponent::ReceiveEvent(GameEvent* event)
 {
-    if (EventTrigger* trigger = DynamicCast<EventTrigger>(event))
+    if (EventTrigger* trigger = DynamicCast<EventTrigger>(event, EventTrigger::c_id))
     {
         if (trigger->IsStart())
         {
@@ -171,9 +171,9 @@ void AfterFxComponent::ReceiveEvent(GameEvent* event)
             m_isStopped = 1;
         }
     }
-    else if (EventSetFloatInput* input = DynamicCast<EventSetFloatInput>(event))
+    else if (EventSetFloatInput* input = DynamicCast<EventSetFloatInput>(event, EventSetFloatInput::c_id))
         SetInput(input->GetName(), input->GetValue());
-    else if (EventSetUintInput* input = DynamicCast<EventSetUintInput>(event))
+    else if (EventSetUintInput* input = DynamicCast<EventSetUintInput>(event, EventSetUintInput::c_id))
         SetInput(input->GetName(), input->GetValue());
     else if (event->IsClass(EventUnk72A2AA9D::c_id))
     {

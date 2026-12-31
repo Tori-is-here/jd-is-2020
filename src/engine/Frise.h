@@ -12,6 +12,16 @@ class Frise : public Pickable {
 public:
     static const u32 c_id = 0x99BA2AA8;
 
+    static const char* GetTypeName() NEVER_INLINE { return GetObjectName(); }
+    static const char* GetObjectName();
+
+    Frise();
+    // The destructor is the compiler's own. It also destroys members that aren't
+    // known here yet
+
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void LoadTemplate();
+
     void SetColor(const Color& color);
     void SetAlpha(f32 alpha);
 
@@ -20,6 +30,10 @@ public:
 private:
     u8 m_unk[0xE8 - sizeof(Pickable)];
     Color m_color;
+    u8 m_unkF8[0x14C - 0xF8];
+    Path m_unk14C;
+    u8 m_unk164[0x2B4 - 0x164];
+    Vector<u32> m_unk2B4;
 };
 
 }  // namespace engine

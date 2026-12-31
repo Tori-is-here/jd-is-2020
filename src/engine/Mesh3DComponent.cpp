@@ -234,7 +234,7 @@ void Mesh3DComponent::ReceiveEvent(GameEvent* event)
 {
     GraphicComponent::ReceiveEvent(event);
     Matrix44 matrix;
-    if (EventUnk0A63C099* rotation = DynamicCast<EventUnk0A63C099>(event))
+    if (EventUnk0A63C099* rotation = DynamicCast<EventUnk0A63C099>(event, EventUnk0A63C099::c_id))
     {
         if (rotation->IsQuestion())
         {
@@ -250,7 +250,7 @@ void Mesh3DComponent::ReceiveEvent(GameEvent* event)
             SetRotation(normalized);
         }
     }
-    else if (EventQueryPosition* query = DynamicCast<EventQueryPosition>(event))
+    else if (EventQueryPosition* query = DynamicCast<EventQueryPosition>(event, EventQueryPosition::c_id))
     {
         const Skeleton3D* skeleton = m_player.GetSkeleton();
         const StringId& name = query->GetName();

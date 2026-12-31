@@ -135,7 +135,7 @@ void AnimMeshVertexComponent::UpdateBounds(bbool local)
 void AnimMeshVertexComponent::ReceiveEvent(GameEvent* event)
 {
     GraphicComponent::ReceiveEvent(event);
-    if (EventShow* show = DynamicCast<EventShow>(event))
+    if (EventShow* show = DynamicCast<EventShow>(event, EventShow::c_id))
         SetAlpha(show->GetAlpha());
 }
 

@@ -20,7 +20,7 @@ void ProviderPlayable::SetChannel(SceneId scene, s32 channel)
 
 void ProviderPlayable::ReceiveEvent(GameEvent* event)
 {
-    EventBrickProvider* change = DynamicCast<EventBrickProvider>(event);
+    EventBrickProvider* change = DynamicCast<EventBrickProvider>(event, EventBrickProvider::c_id);
     if (change->GetScene() == m_scene && m_channel == change->GetChannel())
     {
         if (change->IsRemoved() == 1)

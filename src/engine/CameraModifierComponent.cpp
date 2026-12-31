@@ -98,7 +98,7 @@ void CameraModifierComponent::Activate()
 
 void CameraModifierComponent::ReceiveEvent(GameEvent* event)
 {
-    if (EventPause* pause = DynamicCast<EventPause>(event))
+    if (EventPause* pause = DynamicCast<EventPause>(event, EventPause::c_id))
     {
         if (pause->IsPaused())
         {
@@ -111,7 +111,7 @@ void CameraModifierComponent::ReceiveEvent(GameEvent* event)
             Register();
         }
     }
-    else if (EventTrigger* trigger = DynamicCast<EventTrigger>(event))
+    else if (EventTrigger* trigger = DynamicCast<EventTrigger>(event, EventTrigger::c_id))
     {
         if (trigger->IsStart())
         {

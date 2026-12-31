@@ -51,6 +51,9 @@ class Actor : public Pickable, public EventSender {
 public:
     static const u32 c_id = 0x97CA628B;
 
+    static const char* GetTypeName() NEVER_INLINE { return GetObjectName(); }
+    static const char* GetObjectName();
+
     // What is needed to make the actor again
     struct SavedState {
         Actor* m_actor;

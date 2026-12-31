@@ -2,6 +2,7 @@
 #define ENGINE_SCENE_H
 
 #include "BaseObject.h"
+#include "ObjectPath.h"
 #include "Path.h"
 #include "SmallVector.h"
 #include "Vec.h"
@@ -13,8 +14,64 @@ class Actor;
 class Pickable;
 class RenderWorld;
 class Frise;
+class MetaFrieze;
 class SubSceneActor;
 class World;
+
+class PlatformId {
+public:
+    PlatformId() {}
+    explicit PlatformId(s32 id) : m_id(id) {}
+    PlatformId(const PlatformId& x) : m_id(x.m_id) {}
+
+    bbool operator==(const PlatformId& x) const { return m_id == x.m_id; }
+
+private:
+    s32 m_id;
+};
+
+// The objects that a scene only has on one platform. The names are from the
+// game's scene files
+struct TargetFilterList {
+    bbool operator==(const TargetFilterList& x) const { return m_platform == x.m_platform; }
+
+    PlatformId m_platform;
+    Vector<String8> m_objects;
+};
+
+// Two objects of a scene that belong together. The name is a guess
+struct SceneLink {
+    SceneLink() : m_unk0(0), m_unk4(0)
+    {
+        m_unk30 = u32(-1);
+        m_unk54 = u32(-1);
+    }
+
+    static const char* GetTypeName();
+    void Serialize(Serializer& serializer, u32 flags);
+    void SerializeMembers(Serializer& serializer, u32 flags);
+
+    u32 m_unk0;
+    u32 m_unk4;
+    Vec2 m_unk8;
+    ObjectPath m_unk10;
+    u32 m_unk30;
+    ObjectPath m_unk34;
+    u32 m_unk54;
+};
+
+// The name is from the game's scene files
+class SceneConfigs {
+public:
+    SceneConfigs();
+    ~SceneConfigs();
+
+    static const char* GetTypeName();
+    void Serialize(Serializer& serializer, u32 flags);
+
+private:
+    u8 m_unk0[0x10];
+};
 
 // Objects that are loaded together from one file. An object of a scene can be
 // a scene itself
@@ -29,16 +86,21 @@ public:
         return id == BaseObject::c_id;
     }
     static const char* GetTypeName();
+    static void operator delete(void* p)
+    {
+        if (p)
+            Free(p);
+    }
 
     Scene();
     virtual ~Scene();
 
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetClassId() const;
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const { return IsClassId(id); }
     virtual void Serialize(Serializer& serializer, u32 flags);
     virtual void* Create() const;
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
-    virtual Type GetType() const;
+    virtual Type GetType() const { return Type_Scene; }
 
     void Load();
     void Unload();
@@ -50,6 +112,18 @@ public:
     void Unk3370B4();
     void RemoveUnsavedActors();
     Pickable* FindObject(const String8& name) const;
+    void Add(Pickable* object);
+    // The object is removed with the others, by RemoveNow. It is also deleted if
+    // wanted
+    void Remove(Pickable* object, bbool isDeleted);
+    void RemoveNow(bbool subScenes, bbool later);
+    static bbool IsRemoving(const Pickable* object);
+    // Whether everything is loaded
+    bbool IsReady() const;
+    // Adds the ones of the scenes in this one too
+    void GetAllFrises(Vector<Frise*>& frises) const;
+    // Whether the object isn't there on the platform
+    bbool IsFiltered(const String8& name, const PlatformId& platform);
 
     bbool IsLoaded() const { return m_loaded; }
     bbool IsActive() const { return m_active; }
@@ -59,40 +133,68 @@ public:
     const Vector<Frise*>& GetFrises() const { return m_frises; }
     const Vector<Actor*>& GetActors() const { return m_actors; }
     const Vector<Pickable*>& GetObjects() const { return m_objects; }
+    void GetFrises(Vector<Frise*>& frises) const;
     const Vector<SubSceneActor*>& GetSubScenes() const { return m_subScenes; }
     World* GetWorld() const { return m_world; }
     // The object that the scene is part of, if there is one
     SubSceneActor* GetHolder() const { return m_holder; }
     void SetHolder(SubSceneActor* x) { m_holder = x; }
     RenderWorld* GetRenderWorld() const { return m_renderWorld; }
-    u32 GetUnk110() const { return m_unk110; }
+    u32 GetUnk110() const { return m_viewFamily; }
+    void SetViewFamily(s32 x) { m_viewFamily = x; }
+    // Gives it to the objects, also to the ones of the scenes in this one
+    void UpdateViewFamily();
 
 private:
-    struct Unk58 {
-        u32 m_unk0;
-        SmallVector<Handle, 2, 5> m_unk4;
+    struct Removal {
+        Removal() {}
+        Removal(Pickable* object, bbool isDeleted) : m_object(object), m_isDeleted(isDeleted) {}
+
+        Pickable* m_object;
+        bbool m_isDeleted;
     };
+    typedef SmallVector<Removal, 1, 5> Removals;
+
+    void BeginSave();
+    void EndSave();
+    // Takes out the objects that don't belong in the file
+    void HideUnsaved();
+    void ShowUnsaved();
+    void RegisterObjects();
+    void RemoveFrise(Frise* object, bbool isDeleted);
+    void RemoveMetaFrieze(MetaFrieze* object, bbool isDeleted);
+    void RemoveActor(Actor* object, bbool isDeleted);
+    void ProcessRemovals(bbool later);
+    void RemoveAll();
 
     Vector<Frise*> m_frises;
     Vector<Actor*> m_actors;
-    Vector<Pickable*> m_unk20;
+    Vector<MetaFrieze*> m_metaFriezes;
     Vector<Pickable*> m_objects;  // all of them
     String8 m_name;
     Path m_path;
-    u8 m_unk5C[0x48];
+    Removals m_removedFrises;
+    Removals m_removedActors;
+    Removals m_removedMetaFriezes;
     Vector<SubSceneActor*> m_subScenes;
     u32 m_loaded : 1;
     u32 m_active : 1;
     u32 m_started : 1;
-    u32 m_unkB0_3 : 1;
-    u32 m_unkB0_4 : 1;
+    u32 m_isHandleRemoved : 1;
+    u32 m_isMounted : 1;
     u32 m_unkB0_5 : 27;
     World* m_world;
-    u8 m_unkB8[0x10];
+    SceneConfigs m_configs;
     SubSceneActor* m_holder;
-    u8 m_unkCC[0x40];
+    // While the scene is saved
+    Vector<Frise*> m_unsavedFrises;
+    Vector<Actor*> m_unsavedActors;
+    u32 m_unkE4;
+    Vector<TargetFilterList> m_filters;
+    Vector<Path> m_unkF4;
+    Vector<SceneLink> m_links;
     RenderWorld* m_renderWorld;
-    u32 m_unk110;
+    s32 m_viewFamily;  // the name is from the game's scene files
 };
 
 // The scenes that belong together, and the place of everything in them
@@ -102,6 +204,7 @@ public:
     virtual ~World();
 
     void AddScene(Scene* scene);
+    void RemoveScene(Scene* scene);
     Scene* GetFirstScene() const;
     const SmallVector<Scene*, 1, 5>& GetScenes() const { return m_scenes; }
 

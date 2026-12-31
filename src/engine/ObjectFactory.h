@@ -20,25 +20,14 @@ public:
     virtual void* Create() const { return NULL; }
 };
 
-// The object, if it is one of the class
-template <class T>
-inline T* SelectClass(T* x, u32 id)
+// The object as a class that is derived from its own, if it is one. The id is
+// that of the class
+template <class T, class U>
+inline T* DynamicCast(U* x, u32 id)
 {
     if (x)
     {
         if (x->IsClass(id))
-            return x;
-    }
-    return NULL;
-}
-
-// The object as a class that is derived from its own, if it is one
-template <class T, class U>
-inline T* DynamicCast(U* x)
-{
-    if (x)
-    {
-        if (x->IsClass(T::c_id))
             return static_cast<T*>(x);
     }
     return NULL;

@@ -137,7 +137,7 @@ void ParticleGeneratorComponent::Unk8C() { m_generator.InitAnimations(); }
 void ParticleGeneratorComponent::ReceiveEvent(GameEvent* event)
 {
     GraphicComponent::ReceiveEvent(event);
-    if (EventTrigger* trigger = DynamicCast<EventTrigger>(event))
+    if (EventTrigger* trigger = DynamicCast<EventTrigger>(event, EventTrigger::c_id))
     {
         if (trigger->IsStart())
             m_isStopping = 0;
@@ -148,9 +148,9 @@ void ParticleGeneratorComponent::ReceiveEvent(GameEvent* event)
         m_isStopping = 1;
     else if (event->IsClass(EventUnk42BB4EF3::c_id))
         m_generator.Reset();
-    else if (EventSetFloatInput* input = DynamicCast<EventSetFloatInput>(event))
+    else if (EventSetFloatInput* input = DynamicCast<EventSetFloatInput>(event, EventSetFloatInput::c_id))
         SetInput(input->GetName(), input->GetValue());
-    else if (EventSetUintInput* input = DynamicCast<EventSetUintInput>(event))
+    else if (EventSetUintInput* input = DynamicCast<EventSetUintInput>(event, EventSetUintInput::c_id))
         SetInput(input->GetName(), input->GetValue());
 }
 

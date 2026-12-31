@@ -81,7 +81,7 @@ void TimedClip::Update(f64 ticks)
     }
     ticks = Clamp(ticks, f64(m_start), f64(m_end));
     ticks -= clip->GetStart();
-    TapeReferenceClipPlayer* reference = DynamicCast<TapeReferenceClipPlayer>(m_player);
+    TapeReferenceClipPlayer* reference = DynamicCast<TapeReferenceClipPlayer>(m_player, TapeReferenceClipPlayer::c_id);
     if (reference)
     {
         if (ticks < reference->GetLength())
@@ -168,7 +168,7 @@ void TapePlayer::Update(f64 ticks)
             f64 time = m_time - clip->GetClip()->GetStart();
             PlaySkippedClip(clip, previous - clip->GetClip()->GetStart(), time);
             StopClip(clip, time, 1);
-            if (DynamicCast<PivotClipPlayer>(clip))
+            if (DynamicCast<PivotClipPlayer>(clip, PivotClipPlayer::c_id))
                 PlayClip(clip, time);
             if (m_state == State_Stopped)
                 break;
@@ -177,7 +177,7 @@ void TapePlayer::Update(f64 ticks)
         {
             ClipPlayer* clip = *i;
             f64 time = m_time - clip->GetClip()->GetStart();
-            if (!DynamicCast<PivotClipPlayer>(clip))
+            if (!DynamicCast<PivotClipPlayer>(clip, PivotClipPlayer::c_id))
             {
                 PlayClip(clip, time);
                 if (m_state == State_Stopped)
@@ -443,13 +443,13 @@ void TapePlayer::Refresh()
     for (u32 i = 0; i < m_clips.size(); ++i)
     {
         ClipPlayer* clip = m_clips[i];
-        ClipPlayerWithActor* actor = DynamicCast<ClipPlayerWithActor>(clip);
+        ClipPlayerWithActor* actor = DynamicCast<ClipPlayerWithActor>(clip, ClipPlayerWithActor::c_id);
         if (actor)
             actor->ClearActors();
-        SpawnActorClipPlayer* spawn = DynamicCast<SpawnActorClipPlayer>(clip);
+        SpawnActorClipPlayer* spawn = DynamicCast<SpawnActorClipPlayer>(clip, SpawnActorClipPlayer::c_id);
         if (spawn)
             spawn->Refresh();
-        TapeReferenceClipPlayer* reference = DynamicCast<TapeReferenceClipPlayer>(clip);
+        TapeReferenceClipPlayer* reference = DynamicCast<TapeReferenceClipPlayer>(clip, TapeReferenceClipPlayer::c_id);
         if (reference)
             reference->GetTapePlayer()->Refresh();
     }
@@ -692,7 +692,7 @@ void TapePlayer::GetClips(Vector<TimedClip>& clips, s32 from, s32 to, s32 offset
             isInside = 1;
         if (clip->IsEnabled() && isInside)
         {
-            TapeReferenceClipPlayer* reference = DynamicCast<TapeReferenceClipPlayer>(player);
+            TapeReferenceClipPlayer* reference = DynamicCast<TapeReferenceClipPlayer>(player, TapeReferenceClipPlayer::c_id);
             if (reference)
             {
                 s32 first = Clamp(clip->GetStart(), from, to) - clip->GetStart();
@@ -717,7 +717,7 @@ void TapePlayer::GetPlayers(Vector<TapePlayer*>& players) const
     for (u32 i = 0; i < GetClipCount(); ++i)
     {
         TapeReferenceClipPlayer* reference =
-            static_cast<TapeReferenceClipPlayer*>(SelectClass(GetClip(i), TapeReferenceClipPlayer::c_id));
+            DynamicCast<TapeReferenceClipPlayer>(GetClip(i), TapeReferenceClipPlayer::c_id);
         if (reference)
         {
             TapePlayer* player = reference->GetTapePlayer();
@@ -734,7 +734,7 @@ void TapePlayer::ClearActors()
 {
     for (u32 i = 0; i < m_clips.size(); ++i)
     {
-        ClipPlayerWithActor* actor = DynamicCast<ClipPlayerWithActor>(m_clips[i]);
+        ClipPlayerWithActor* actor = DynamicCast<ClipPlayerWithActor>(m_clips[i], ClipPlayerWithActor::c_id);
         if (actor)
             actor->ClearActors();
     }

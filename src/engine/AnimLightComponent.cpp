@@ -677,11 +677,11 @@ inline bbool AnimLightComponent::GetBoneDirection(u32 i, Vec2& direction) const
 void AnimLightComponent::ReceiveEvent(GameEvent* event)
 {
     GraphicComponent::ReceiveEvent(event);
-    if (DynamicCast<EventReset>(event))
+    if (DynamicCast<EventReset>(event, EventReset::c_id))
         ResetColor();
-    else if (EventShow* show = DynamicCast<EventShow>(event))
+    else if (EventShow* show = DynamicCast<EventShow>(event, EventShow::c_id))
         OnShow(show);
-    else if (EventQueryPosition* query = DynamicCast<EventQueryPosition>(event))
+    else if (EventQueryPosition* query = DynamicCast<EventQueryPosition>(event, EventQueryPosition::c_id))
     {
         if (query->GetName().IsValid())
         {

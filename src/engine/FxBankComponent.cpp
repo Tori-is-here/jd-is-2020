@@ -462,9 +462,9 @@ void FxBankComponent::ReceiveEvent(GameEvent* event)
             Remove(&m_playing[i]);
         m_playing.clear();
     }
-    else if (EventSetFloatInput* input = DynamicCast<EventSetFloatInput>(event))
+    else if (EventSetFloatInput* input = DynamicCast<EventSetFloatInput>(event, EventSetFloatInput::c_id))
         SetInput(StringId(input->GetName()), input->GetValue());
-    else if (EventSetUintInput* input = DynamicCast<EventSetUintInput>(event))
+    else if (EventSetUintInput* input = DynamicCast<EventSetUintInput>(event, EventSetUintInput::c_id))
         SetInput(input->GetName(), input->GetValue());
 }
 

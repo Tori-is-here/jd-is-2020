@@ -23,7 +23,7 @@ static void SetActorAlpha(Actor* actor, f32 alpha)
 // Also changes everything in a scene
 static void SetAlphaOfAll(Actor* actor, f32 alpha)
 {
-    SubSceneActor* subScene = DynamicCast<SubSceneActor>(actor);
+    SubSceneActor* subScene = DynamicCast<SubSceneActor>(actor, SubSceneActor::c_id);
     if (subScene)
     {
         Scene* scene = subScene->GetSubScene();

@@ -257,7 +257,7 @@ void CameraControllerManager::MoveAttached()
         BaseObject* object = static_cast<BaseObject*>(attached.m_object.Get());
         if (object)
         {
-            Pickable* pickable = DynamicCast<Pickable>(object);
+            Pickable* pickable = DynamicCast<Pickable>(object, Pickable::c_id);
             if (pickable)
             {
                 Vec3 position = pickable->GetPosition();
@@ -290,11 +290,11 @@ void CameraControllerManager::ApplyView()
 
 void CameraControllerManager::ReceiveEvent(GameEvent* event)
 {
-    if (EventRegisterCameraSubject* x = DynamicCast<EventRegisterCameraSubject>(event))
+    if (EventRegisterCameraSubject* x = DynamicCast<EventRegisterCameraSubject>(event, EventRegisterCameraSubject::c_id))
         OnRegisterSubject(x);
-    else if (EventCameraShake* x = DynamicCast<EventCameraShake>(event))
+    else if (EventCameraShake* x = DynamicCast<EventCameraShake>(event, EventCameraShake::c_id))
         StartShake(x->GetName());
-    else if (EventCameraIgnoreShake* x = DynamicCast<EventCameraIgnoreShake>(event))
+    else if (EventCameraIgnoreShake* x = DynamicCast<EventCameraIgnoreShake>(event, EventCameraIgnoreShake::c_id))
         m_ignoresShake = x->IsIgnored();
 }
 
@@ -780,7 +780,7 @@ void CameraControllerManager::OnRegisterSubject(EventRegisterCameraSubject* even
     if (event->GetAction() != EventRegisterCameraSubject::Action_None)
     {
         ObjectReference object = event->GetObject();
-        Actor* actor = DynamicCast<Actor>(static_cast<BaseObject*>(object.Get()));
+        Actor* actor = DynamicCast<Actor>(static_cast<BaseObject*>(object.Get()), Actor::c_id);
         if (actor)
         {
             if (event->GetAction() == EventRegisterCameraSubject::Action_Add)
@@ -791,7 +791,7 @@ void CameraControllerManager::OnRegisterSubject(EventRegisterCameraSubject* even
     }
     if (event->GetChildAction() != EventRegisterCameraSubject::Action_None)
     {
-        Actor* sender = DynamicCast<Actor>(static_cast<BaseObject*>(event->GetSenderReference().Get()));
+        Actor* sender = DynamicCast<Actor>(static_cast<BaseObject*>(event->GetSenderReference().Get()), Actor::c_id);
         if (sender)
         {
             LinkComponent* links = sender->GetComponent<LinkComponent>();

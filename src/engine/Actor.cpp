@@ -324,7 +324,7 @@ void Actor::LoadComponents(u32 mode)
                 component->Load(mode);
                 if (!m_linkCapturesEvents)
                 {
-                    if (DynamicCast<LinkComponent>(component))
+                    if (DynamicCast<LinkComponent>(component, LinkComponent::c_id))
                     {
                         LinkComponent* link = static_cast<LinkComponent*>(component);
                         if (link->GetTemplate())
@@ -474,7 +474,7 @@ bbool Actor::BeginSending(GameEvent* event)
 {
     if (m_isRemoving)
         return 0;
-    EventTeleport* teleport = DynamicCast<EventTeleport>(event);
+    EventTeleport* teleport = DynamicCast<EventTeleport>(event, EventTeleport::c_id);
     if (teleport)
     {
         if (teleport->HasTransform())
@@ -489,7 +489,7 @@ bbool Actor::BeginSending(GameEvent* event)
     }
     else
     {
-        EventPause* pause = DynamicCast<EventPause>(event);
+        EventPause* pause = DynamicCast<EventPause>(event, EventPause::c_id);
         if (pause)
         {
             if (pause->IsPaused())
@@ -515,7 +515,7 @@ bbool Actor::CanSendTo(GameEvent* event, EventListener* listener)
 
 void Actor::EndSending(GameEvent* event)
 {
-    EventQueryPosition* query = DynamicCast<EventQueryPosition>(event);
+    EventQueryPosition* query = DynamicCast<EventQueryPosition>(event, EventQueryPosition::c_id);
     if (query && query->IsQuestion() && !query->IsAnswered())
     {
         query->SetPosition(m_position);
@@ -742,7 +742,7 @@ void Actor::SetBinding(ActorBinding* binding, u32 unk)
             object = FindObject(&binding->GetPath());
         if (object)
         {
-            Actor* parent = DynamicCast<Actor>(object);
+            Actor* parent = DynamicCast<Actor>(object, Actor::c_id);
             if (parent)
                 parent->m_children.Add(this, 0);
         }

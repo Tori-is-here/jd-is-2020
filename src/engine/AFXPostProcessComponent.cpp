@@ -110,7 +110,7 @@ void AFXPostProcessComponent::Load(u32 mode)
 
 void AFXPostProcessComponent::ReceiveEvent(GameEvent* event)
 {
-    if (EventSetFloatInput* input = DynamicCast<EventSetFloatInput>(event))
+    if (EventSetFloatInput* input = DynamicCast<EventSetFloatInput>(event, EventSetFloatInput::c_id))
     {
         f32 value = input->GetValue();
         StringId id = input->GetName();

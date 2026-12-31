@@ -94,7 +94,7 @@ void SpawnActorClipPlayer::CreateActor()
         // It can be an actor of another clip
         for (u32 i = 0; i < m_player->GetClipCount(); ++i)
         {
-            SpawnActorClipPlayer* other = DynamicCast<SpawnActorClipPlayer>(m_player->GetClip(i));
+            SpawnActorClipPlayer* other = DynamicCast<SpawnActorClipPlayer>(m_player->GetClip(i), SpawnActorClipPlayer::c_id);
             if (other)
             {
                 SpawnActorClip* otherClip = static_cast<SpawnActorClip*>(other->m_clip);

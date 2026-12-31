@@ -81,7 +81,7 @@ Pickable* FindObject(Scene* scene, const ObjectPath& path)
     }
     if (object)
     {
-        Pickable* result = DynamicCast<Pickable>(object);
+        Pickable* result = DynamicCast<Pickable>(object, Pickable::c_id);
         if (result)
         {
             path.SetObject(result->GetHandle());

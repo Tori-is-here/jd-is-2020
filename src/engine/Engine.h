@@ -202,7 +202,8 @@ struct Config {
     u32 m_onlineDebug;
     u8 m_unk1C0[0x18];
     bbool m_enableDS;
-    u8 m_unk1DC[0x44];
+    String8 m_filterPlatform;  // the scenes leave out what isn't for this one
+    u8 m_unk1E8[0x38];
     String8 m_gameLog;
     String8 m_appPath;
 };
@@ -342,7 +343,7 @@ public:
     virtual void Unmount(const Path& path) = 0;
     virtual void Unk18() = 0;
     virtual void Unk1C() = 0;
-    virtual void Unk20() = 0;
+    virtual Path Unk20(const Path& path) = 0;
     virtual void Unk24() = 0;
     virtual bbool Exists(const Path& path) = 0;
     virtual void Unk2C() = 0;
@@ -1066,6 +1067,8 @@ private:
     Cell* m_parent;
 };
 
+class Scene;
+
 class CellTree {
 public:
     void Attach(Cell* parent, Cell* child);
@@ -1078,6 +1081,10 @@ public:
     CellTree& GetCells() { return m_cells; }
 
     void Remove(Pickable* object, bbool unk);
+    // For the objects of the scenes. The names are guesses
+    void Register(Pickable* object);
+    void Unregister(Pickable* object);
+    void RemoveScene(Scene* scene);
     // Returns NULL if it is not possible
     Actor* Spawn(const SpawnInfoReference& info);
     void Init();
@@ -1128,7 +1135,8 @@ struct Engine {
     u8 m_unk90[8];
     GameManager* m_game;
     Scheduler* m_scheduler;
-    u8 m_unkA0[8];
+    u8 m_unkA0[4];
+    ObjectFactory* m_actorFactory;
     FeedbackFXManager* m_feedbackFX;
     UITextManager* m_textManager;
     ContextIconsManager* m_contextIcons;

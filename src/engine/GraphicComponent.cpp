@@ -314,7 +314,7 @@ void GraphicComponent::DrawShadow(void* view)
 
 void GraphicComponent::ReceiveEvent(GameEvent* event)
 {
-    if (EventShow* show = DynamicCast<EventShow>(event))
+    if (EventShow* show = DynamicCast<EventShow>(event, EventShow::c_id))
     {
         if (show->HasAlpha())
         {

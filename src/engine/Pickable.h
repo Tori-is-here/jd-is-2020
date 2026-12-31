@@ -74,6 +74,12 @@ public:
 
     bbool IsLoaded() const { return m_unk8_7; }
     bbool GetUnk8_8() const { return m_unk8_8; }
+    bbool IsLoadStarted() const { return m_loaded; }
+    // Whether the scene is going to remove it
+    bbool IsInRemovals() const { return m_unk8_13; }
+    void SetInRemovals(bbool x) { m_unk8_13 = x; }
+    const Path& GetTemplatePath() const { return m_templatePath; }
+    void SetInitialScale(const Vec2& x);
     bbool IsSaved() const { return m_isSaved; }
     bbool IsEnabled() const { return m_enabled; }
     const Vec3& GetPosition() const { return m_position; }
@@ -103,6 +109,7 @@ public:
     bbool IsUnk8_8() const { return m_unk8_8; }
     ResourceSet* GetResources() { return &m_resources; }
     World* GetWorld() const;
+    void SetScene(Scene* x);
     Scene* GetScene() const { return m_scene; }
     Cell* GetCell() const { return m_cell; }
 

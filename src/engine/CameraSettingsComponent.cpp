@@ -72,7 +72,7 @@ void CameraSettingsComponent::Load(u32 mode) { m_actor->AddListener(EventSetFloa
 
 void CameraSettingsComponent::ReceiveEvent(GameEvent* event)
 {
-    if (EventSetFloatInput* input = DynamicCast<EventSetFloatInput>(event))
+    if (EventSetFloatInput* input = DynamicCast<EventSetFloatInput>(event, EventSetFloatInput::c_id))
     {
         StringId name = input->GetName();
         if (GetTemplate()->GetSpeedInput() == name)

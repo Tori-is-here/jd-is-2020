@@ -68,7 +68,7 @@ void TapePlayable::SetPlayer(TapePlayer* player)
     BaseObject* object = static_cast<BaseObject*>(player->GetActor().Get());
     if (object)
     {
-        Actor* actor = DynamicCast<Actor>(object);
+        Actor* actor = DynamicCast<Actor>(object, Actor::c_id);
         if (actor)
             m_scene = actor->GetWorld()->GetFirstScene()->GetHandle();
     }

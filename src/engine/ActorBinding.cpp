@@ -56,7 +56,7 @@ void ActorBinding::SerializeMembers(Serializer& serializer, u32 flags)
     {
         if (serializer.BeginCondition(flags, 0x2))
         {
-            Actor* parent = DynamicCast<Actor>(static_cast<BaseObject*>(m_parent.Get()));
+            Actor* parent = DynamicCast<Actor>(static_cast<BaseObject*>(m_parent.Get()), Actor::c_id);
             String8 name(parent ? parent->GetName() : "");
             serializer.UnkE0(1);
             serializer.SerializeString(NULL, name);
@@ -186,7 +186,7 @@ void ActorChildren::Activate()
         if (child == m_owner)
         {
             // It can't follow itself
-            Actor* actor = DynamicCast<Actor>(child);
+            Actor* actor = DynamicCast<Actor>(child, Actor::c_id);
             if (actor)
                 Remove(actor);
             else

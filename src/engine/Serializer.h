@@ -459,6 +459,70 @@ inline void SerializeMember(Serializer& serializer, T& x, u32 flags)
     }
 }
 
+// Objects of one class that belong to the vector. Those that it has already are
+// kept
+template <class T>
+inline void SerializePointers(Serializer& serializer, Vector<T*>& x, u32 flags)
+{
+    if (serializer.IsDescribing())
+    {
+        if (serializer.BeginType(T::GetTypeName(), 0))
+        {
+            T element;
+            element.Serialize(serializer, flags);
+        }
+        serializer.DescribeArray(NULL, 1, T::GetTypeName(), 0, 0);
+    }
+    else
+    {
+        serializer.DescribeArray(NULL, 1, T::GetTypeName(), 0, 0);
+        if (serializer.m_reading)
+        {
+            u32 count;
+            if (serializer.ReadCount(NULL, count))
+            {
+                u32 oldCount = x.size();
+                for (u32 i = count; i < oldCount; ++i)
+                {
+                    delete x[i];
+                    x[i] = NULL;
+                }
+                serializer.m_memory.SetVector(x, count);
+                for (u32 i = 0; i < count; ++i)
+                {
+                    if (serializer.BeginItem(NULL, i))
+                    {
+                        T* object = x[i];
+                        if (i >= oldCount)
+                            object = serializer.m_memory.New<T>();
+                        object->Serialize(serializer, flags);
+                        serializer.EndObject();
+                        x[i] = object;
+                    }
+                }
+            }
+        }
+        else
+        {
+            u32 count = u32(x.size());
+            serializer.WriteCount(NULL, count);
+            if (count)
+            {
+                serializer.m_size.Add(count * sizeof(T*), 4);
+                for (u32 i = 0; i < count; ++i)
+                {
+                    if (serializer.BeginItem(NULL, i))
+                    {
+                        serializer.m_size.Add(sizeof(T), 4);
+                        x[i]->Serialize(serializer, flags);
+                        serializer.EndObject();
+                    }
+                }
+            }
+        }
+    }
+}
+
 // An object of a class that is known from an id before it
 template <class T>
 inline void SerializeObject(Serializer& serializer, T*& x, ObjectFactory* factory, u32 flags)

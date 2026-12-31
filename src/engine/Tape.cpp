@@ -148,7 +148,7 @@ s32 Tape::GetFirstStart() const
     s32 first = 0;
     for (u32 i = 0; i < m_clips.size(); ++i)
     {
-        Clip* clip = DynamicCast<Clip>(m_clips[i]);
+        Clip* clip = DynamicCast<Clip>(m_clips[i], Clip::c_id);
         s32 start = clip->GetStart() + clip->GetLead();
         if (start < first)
             first = start;

@@ -46,12 +46,12 @@ void MusicControllerComponent::Load(u32 mode)
 void MusicControllerComponent::ReceiveEvent(GameEvent* event)
 {
     m_isChanged = 0;
-    if (EventSetFloatInput* input = DynamicCast<EventSetFloatInput>(event))
+    if (EventSetFloatInput* input = DynamicCast<EventSetFloatInput>(event, EventSetFloatInput::c_id))
     {
         SetInput(input->GetName(), input->GetValue());
         m_isChanged = 1;
     }
-    else if (EventSetUintInput* input = DynamicCast<EventSetUintInput>(event))
+    else if (EventSetUintInput* input = DynamicCast<EventSetUintInput>(event, EventSetUintInput::c_id))
     {
         SetInput(input->GetName(), input->GetValue());
         m_isChanged = 1;

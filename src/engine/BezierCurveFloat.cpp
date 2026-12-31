@@ -97,7 +97,7 @@ void BezierCurveFloat::SerializeMembers(Serializer& serializer, u32 flags)
         if (serializer.BeginCondition(flags, 0x10000))
         {
             MakeMulti();
-            BezierCurveFloatMulti* multi = DynamicCast<BezierCurveFloatMulti>(m_curve);
+            BezierCurveFloatMulti* multi = DynamicCast<BezierCurveFloatMulti>(m_curve, BezierCurveFloatMulti::c_id);
             Vector<KeyFloat>& keys = multi->GetKeys();
             SERIALIZE_VECTOR(serializer, keys, KeyFloat, flags);
         }
@@ -122,7 +122,7 @@ void BezierCurveFloat::SerializeMembers(Serializer& serializer, u32 flags)
             else
             {
                 MakeMulti();
-                BezierCurveFloatMulti* multi = DynamicCast<BezierCurveFloatMulti>(m_curve);
+                BezierCurveFloatMulti* multi = DynamicCast<BezierCurveFloatMulti>(m_curve, BezierCurveFloatMulti::c_id);
                 Vector<KeyFloat>& keys = multi->GetKeys();
             SERIALIZE_VECTOR(serializer, keys, KeyFloat, flags);
             }
@@ -262,7 +262,7 @@ void BezierCurveFloat::Simplify()
     }
     else if (m_curve->GetKeyCount() == 2)
     {
-        BezierCurveFloatMulti* old = DynamicCast<BezierCurveFloatMulti>(m_curve);
+        BezierCurveFloatMulti* old = DynamicCast<BezierCurveFloatMulti>(m_curve, BezierCurveFloatMulti::c_id);
         BezierCurveFloatLinear* curve =
             new (Allocate(sizeof(BezierCurveFloatLinear), MemoryId_Sequence)) BezierCurveFloatLinear;
         const KeyFloat* keys = &old->GetKeys()[0];

@@ -107,9 +107,9 @@ void AnimatedComponent::ReceiveEvent(GameEvent* event)
     AnimLightComponent::ReceiveEvent(event);
     if (event->IsClass(EventReset::c_id))
         m_followsBone = 0;
-    else if (EventSetFloatInput* input = DynamicCast<EventSetFloatInput>(event))
+    else if (EventSetFloatInput* input = DynamicCast<EventSetFloatInput>(event, EventSetFloatInput::c_id))
         SetInput(input->GetName(), input->GetValue());
-    else if (EventSetUintInput* input = DynamicCast<EventSetUintInput>(event))
+    else if (EventSetUintInput* input = DynamicCast<EventSetUintInput>(event, EventSetUintInput::c_id))
         SetInput(input->GetName(), input->GetValue());
 }
 
