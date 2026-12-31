@@ -20,12 +20,17 @@ static inline TextureReference GetReference(const Path& path)
 }
 
 template <class T>
-static inline f32 GetRatio(T a, T b) { return f32(a) / f32(b); }
-
-static inline FadeCurve* GetCurve(Map<FadeCurveId, FadeCurve*>* curves, FadeCurveId id)
+static inline f32 GetRatio(T a, T b)
 {
+    f32 result = f32(a) / f32(b);
+    return result;
+}
+
+static inline f32 GetVolume(Map<FadeCurveId, FadeCurve*>* curves, FadeCurveId id, f32 x)
+{
+    Map<FadeCurveId, FadeCurve*>* all = curves;
     const FadeCurveId key = id;
-    return (*curves->Find(key)).m_second;
+    return (*all->Find(key)).m_second->GetValue(x);
 }
 
 MusicTrackPlayer::MusicTrackPlayer(MusicSetPlayer* set, u32 channels, StringId bus)
@@ -227,7 +232,7 @@ void MusicTrackPlayer::Update(f32 seconds)
         m_stream.Unk0C(1);
         isChanged = 1;
         Position position = m_position.Get();
-        Beat beat = m_data->GetTrack().GetBeat(position.m_frame - m_offset);
+        Beat beat = m_data->m_track.GetBeat(position.m_frame - m_offset);
         if (beat > m_end)
         {
             m_voice.Close();
@@ -393,9 +398,8 @@ void MusicTrackPlayer::UpdateVolume()
                 s32 count = last - first;
                 if (count > 0)
                 {
-                    Map<FadeCurveId, FadeCurve*>* curves = GetSound()->m_curves;
                     f32 x = Clamp(GetRatio(sample - first, count), 0.0f, 1.0f);
-                    volume *= GetCurve(curves, m_data->GetTrack().GetFadeIn().m_curve)->GetValue(x);
+                    volume *= GetVolume(GetSound()->m_curves, m_data->GetTrack().GetFadeIn().m_curve, x);
                 }
                 else
                     volume = 0.0f;
@@ -412,9 +416,8 @@ void MusicTrackPlayer::UpdateVolume()
                 s32 count = last - first;
                 if (count > 0)
                 {
-                    Map<FadeCurveId, FadeCurve*>* curves = GetSound()->m_curves;
                     f32 x = Clamp(GetRatio(sample - first, count), 0.0f, 1.0f);
-                    volume *= GetCurve(curves, m_data->GetTrack().GetFadeOut().m_curve)->GetValue(1.0f - x);
+                    volume *= GetVolume(GetSound()->m_curves, m_data->GetTrack().GetFadeOut().m_curve, 1.0f - x);
                 }
                 else
                     volume = 0.0f;

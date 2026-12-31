@@ -145,6 +145,9 @@ SECTIONS
     "Unk354784__Q26engine11MusicStreamFv" = "IsClosed__Q26engine16MusicTrackStreamFv";
     "GetReadThread__Q26engine12InputAdapterFv" = "GXGetTexObjUserData";
     "SetThread__Q26engine19BufferedSoundReaderFPQ26engine15SoundReadThread" = "SetSilent__Q26engine13SystemAdapterFl";
+    "Grow__Q26engine38VectorBase<PQ26engine14MusicSetPlayer>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "Grow__Q26engine39VectorBase<PQ26engine15MusicTrackStart>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "GetType__Q26engine13SoundResourceFv" = "GetType__Q26engine5SceneCFv";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

@@ -16,12 +16,12 @@ public:
     virtual bbool Load();
     virtual void UnloadData();
 
-    SoundFile* GetFile() const { return m_file; }
+    SoundFile* GetFile() const { return m_soundFile; }
     u32 GetSampleRate() const { return m_sampleRate; }
     u32 GetSampleCount() const { return m_sampleCount; }
 
 private:
-    SoundFile* m_file;
+    SoundFile* m_soundFile;
     u32 m_sampleRate;
     u32 m_sampleCount;
 };

@@ -2539,6 +2539,26 @@ engine/MusicTrackPlayer.cpp:
 	.sbss       start:0x8072CF78 end:0x8072CF80
 	.sdata2     start:0x8072F460 end:0x8072F490
 
+engine/MusicTrackPlayers.cpp:
+	.text       start:0x803564CC end:0x80356C68
+	.data       start:0x807019F8 end:0x80701A08
+	.sdata2     start:0x8072F490 end:0x8072F4A0
+
+engine/MusicPosition.cpp:
+	.text       start:0x80356C68 end:0x80356C94
+	.sdata2     start:0x8072F4A0 end:0x8072F4A8
+
+engine/MusicTrackStart.cpp:
+	.text       start:0x80356C94 end:0x80357064
+	.sdata2     start:0x8072F4A8 end:0x8072F4B0
+
+engine/MusicTrackStarts.cpp:
+	.text       start:0x80357064 end:0x80357714
+
+engine/SoundResource.cpp:
+	.text       start:0x80357714 end:0x803579B4
+	.data       start:0x80701A08 end:0x80701A40
+
 engine/VideoSound.cpp:
 	.text       start:0x8035C520 end:0x8035CDFC
 	.ctors      start:0x806A3C78 end:0x806A3C7C

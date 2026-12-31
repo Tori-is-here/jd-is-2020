@@ -25,12 +25,20 @@ public:
     // The others are for all sounds of a set
     void Reset(u32 set);
     void Seek(u32 set, Beat beat);
+    void End(u32 set, TapeBeat beat, f32 fadeTime);
     void StartSet(u32 set);
     void PauseSet(u32 set);
     bbool IsSetPlaying(u32 set);
     const MusicPosition& GetPosition(u32 set) const;
     const MusicPosition& GetCurrentPosition() const;
+    // In seconds
+    f32 GetTime(u32 set) const;
     f32 GetTime(u32 set, Beat beat) const;
+    f32 GetTime(u32 set, TapeBeat beat) const;
+    // Starts a sound some samples before the end of the track, or at a beat
+    bbool PlaySound(BaseSoundInstance* sound, u32 set, u32 offset);
+    bbool PlaySound(BaseSoundInstance* sound, u32 set, Beat beat);
+    void RemoveSound(BaseSoundInstance* sound);
     void Remove(u32 sound);
     // Stops the sounds of a clip
     void RemoveClip(Brick* brick);
@@ -43,7 +51,9 @@ private:
     MusicTrackStarts m_starts;
     Vector<MusicSetPlayer*> m_sets;
     u32 m_trackCount;  // of a set
-    Vector<StringId> m_unk70;
+    u32 m_currentSet;
+    u32 m_unk74;
+    u32 m_unk78;
     TextureReference m_unk7C;
     TextureReference m_unk80;
 };

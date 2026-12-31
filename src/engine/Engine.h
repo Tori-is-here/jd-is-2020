@@ -942,7 +942,15 @@ class SoundInstance;
 
 // The settings of all sounds. The name is a guess
 struct SoundConfig {
-    u8 m_unk0[0xC8];
+    // The name of a set of music, and what it is played to
+    struct MusicSet {
+        StringId m_name;
+        StringId m_bus;
+    };
+
+    u8 m_unk0[0x60];
+    Vector<MusicSet> m_musicSets;
+    u8 m_unk6C[0x5C];
     f32 m_resumeTime;
     f32 m_pauseTime;
 };

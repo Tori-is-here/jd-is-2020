@@ -317,6 +317,12 @@ public:
     }
 
     void RemoveAt(u32 i) { erase(Iterator(m_data.Get() + i)); }
+    // The same, but compiled in another way
+    void RemoveIndex(u32 i)
+    {
+        EraseAt(size() - 1, (reinterpret_cast<u32>(m_data.m_data + i) - reinterpret_cast<u32>(m_data.m_data)) / sizeof(T));
+        --m_size;
+    }
     // Where x is, or -1
     s32 FindIndex(T x) const
     {

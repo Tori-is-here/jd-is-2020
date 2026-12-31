@@ -19,6 +19,8 @@ extern const char c_textPart[];        // "STRG"
 extern const char c_leftDspPart[];     // "dspL"
 extern const char c_rightDspPart[];    // "dspR"
 
+extern const u32 c_soundMemoryKind;  // 4
+
 // Memory that sound can be read to
 class SoundMemory {
 public:
@@ -26,6 +28,7 @@ public:
     virtual ~SoundMemory();
 
     void Allocate(u64 size, u32 kind, u32 heap);
+    void Free();
 
     void* GetData() const { return m_data; }
     u64 GetSize() const { return m_size; }
