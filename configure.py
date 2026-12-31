@@ -1148,6 +1148,7 @@ config.libs = [
             Object(Matching, "engine/PleoPlayable.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/AlphaClipPlayer.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/AnimationClipPlayer.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/Variant.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/ClipPlayerPool.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/ClipPlayer.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/ClipPlayerWithActor.cpp", cflags=cflags_engine_core),
