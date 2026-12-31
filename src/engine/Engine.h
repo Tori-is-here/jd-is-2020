@@ -607,7 +607,8 @@ public:
     ObjectFactory m_clipFactory;
     ObjectFactory m_trackFactory;
     ObjectFactory m_tapeFactory484;
-    u8 m_unk4B4[0xC0 - sizeof(ObjectFactory)];
+    u8 m_unk4B4[0x90 - sizeof(ObjectFactory)];
+    ObjectFactory m_inputActionFactory;
     ObjectFactory m_factory;
 };
 
