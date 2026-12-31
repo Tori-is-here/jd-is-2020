@@ -2666,6 +2666,12 @@ engine/TapeCaseComponent.cpp:
 	.sdata      start:0x8072B6F8 end:0x8072B700
 	.sdata2     start:0x8072F6E8 end:0x8072F720
 
+engine/TapeCaseTemplate.cpp:
+	.text       start:0x8038DA10 end:0x80390DE8
+	.data       start:0x80703988 end:0x807039C0
+	.sdata      start:0x8072B700 end:0x8072B718
+	.sdata2     start:0x8072F720 end:0x8072F730
+
 engine/CurveValues.cpp:
 	.text       start:0x80390DE8 end:0x803913A4
 

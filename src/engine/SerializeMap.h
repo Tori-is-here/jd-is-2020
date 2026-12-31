@@ -94,6 +94,52 @@ inline void SerializeMap(Serializer& serializer, Map<StringId, V>& x, u32 flags)
     }
 }
 
+// Paths that have names
+inline void SerializeMap(Serializer& serializer, Map<StringId, Path>& x)
+{
+    serializer.DescribeArray(NULL, 2, StringId::GetTypeName(), Path::GetTypeName(), 0);
+    if (serializer.m_reading)
+    {
+        u32 count;
+        if (serializer.ReadCount(NULL, count))
+        {
+            StringId key;
+            x.clear();
+            serializer.m_memory.SetMap(x, count);
+            for (u32 i = 0; i < count; ++i)
+            {
+                if (serializer.BeginItem(NULL, i))
+                {
+                    serializer.SerializeId("KEY", key);
+                    serializer.SerializePath("VAL", x.Get(key));
+                    serializer.EndObject();
+                }
+            }
+        }
+    }
+    else
+    {
+        u32 count = x.GetCount();
+        serializer.WriteCount(NULL, count);
+        if (count)
+        {
+            u32 i = 0;
+            serializer.m_size.Add(count * sizeof(Map<StringId, Path>::Node), 4);
+            for (Map<StringId, Path>::Iterator it = x.GetBegin(); it != x.GetEnd(); ++it, ++i)
+            {
+                if (serializer.BeginItem(NULL, i))
+                {
+                    StringId& key = (*it).m_first;
+                    Path& value = (*it).m_second;
+                    serializer.SerializeId("KEY", key);
+                    serializer.SerializePath("VAL", value);
+                    serializer.EndObject();
+                }
+            }
+        }
+    }
+}
+
 // Paths that belong to other paths
 inline void SerializeMap(Serializer& serializer, Map<ObjectPath, ObjectPath>& x)
 {

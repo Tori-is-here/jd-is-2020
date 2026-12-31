@@ -12,8 +12,7 @@ inline void SerializePaths(Serializer& serializer, Vector<Path>& x)
 {
     static char s_writtenName[] = "VAL";
     static char s_readName[] = "VAL";
-    static char s_type[] = "Path";
-    serializer.DescribeArray(NULL, 1, s_type, 0, 0);
+    serializer.DescribeArray(NULL, 1, Path::GetTypeName(), 0, 0);
     if (serializer.m_reading)
     {
         u32 count;

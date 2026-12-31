@@ -34,6 +34,8 @@ public:
 
     static const Path c_empty;
 
+    static const char* GetTypeName() { return "Path"; }
+
     static const u32 c_maxLength = 256;
     static const u32 c_maxName = 65;
 

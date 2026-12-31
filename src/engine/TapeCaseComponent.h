@@ -4,6 +4,8 @@
 #include "ActorComponent.h"
 #include "LowerBound.h"
 #include "CompactVector.h"
+#include "Map.h"
+#include "Serializer.h"
 #include "Tape.h"
 
 namespace engine {
@@ -12,6 +14,27 @@ class TapeCase_Template;
 
 // A tape that an actor has
 struct TapeCaseEntry {
+    static const char* GetTypeName() { return NULL; }
+
+    void Serialize(Serializer& serializer, u32 flags)
+    {
+        serializer.BeginClass(sizeof(*this), 4);
+        if (serializer.BeginItem(NULL, 0))
+        {
+            SerializeMembers(serializer, flags);
+            serializer.EndObject();
+        }
+    }
+    void SerializeMembers(Serializer& serializer, u32 flags)
+    {
+        if (serializer.BeginCondition(flags, Serializer::Condition_Data))
+        {
+            serializer.SerializeId(NULL, m_label);
+            serializer.SerializePath(NULL, m_path);
+        }
+        serializer.EndCondition();
+    }
+
     StringId m_label;
     Path m_path;
     u32 m_group;  // only one of the group is played at a time
@@ -138,7 +161,63 @@ class TapeCase_Template : public ActorComponentTemplate {
 public:
     static const u32 c_id = 0x8229ABC3;
 
+    static bbool IsClassId(u32 id)
+    {
+        if (id == c_id)
+            return 1;
+        return ActorComponentTemplate::IsClassId(id);
+    }
+
+    TapeCase_Template() : m_isChanged(0) {}
+    virtual ~TapeCase_Template() {}
+
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const { return IsClassId(id); }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const { return NewObject<TapeCase_Template>(); }
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
+    virtual ActorComponent* CreateComponent() const { return new (MemoryId_Template) TapeCase_Component; }
+    virtual u32 GetComponentId() const { return TapeCase_Component::c_id; }
+
     void GetEntries(Vector<TapeCaseEntry*>& entries) const;
+    void Add(const StringId& label, const Path& path, u32 group);
+    bbool Contains(const StringId& label) const;
+
+private:
+    // Tapes of which only one is played at a time
+    class Group {
+    public:
+        static const char* GetTypeName() NEVER_INLINE { return TapeCaseEntry::GetTypeName(); }
+
+        void Serialize(Serializer& serializer, u32 flags)
+        {
+            serializer.BeginClass(sizeof(*this), 4);
+            if (serializer.BeginItem(NULL, 0))
+            {
+                SerializeMembers(serializer, flags);
+                serializer.EndObject();
+            }
+        }
+        void SerializeMembers(Serializer& serializer, u32 flags) NEVER_INLINE
+        {
+            if (serializer.BeginCondition(flags, Serializer::Condition_Data))
+                SerializeVector(serializer, m_entries, flags);
+            serializer.EndCondition();
+        }
+
+        Vector<TapeCaseEntry> m_entries;
+    };
+
+    // Makes a group of every tape of an older version
+    void Convert();
+    // Removes the tapes without clips
+    void RemoveEmpty();
+    // Tells the tapes in which group they are
+    void SetGroups();
+
+    Map<StringId, Path> m_paths;  // only in older versions
+    bbool m_isChanged;
+    Vector<Group> m_groups;
 };
 
 }  // namespace engine

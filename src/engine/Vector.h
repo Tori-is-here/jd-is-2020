@@ -47,10 +47,10 @@ inline I FindIf(I first, I last, const F& function)
 template <class T>
 class Allocator {
 public:
-    Allocator() ALWAYS_INLINE {}
-    // It is empty, but still has a byte that is copied
-    Allocator(const Allocator& x) { *reinterpret_cast<u8*>(this) = *reinterpret_cast<const u8*>(&x); }
+    // It has no constructors, so copying it copies the byte that an empty class still has
     Allocator& operator=(const Allocator& x) { return *this; }
+    // The same, for the constructor of VectorPointer
+    Allocator& Assign(const Allocator& x) ALWAYS_INLINE { return *this; }
 
     T* Allocate(u32 count, const void*, bbool unk) { return static_cast<T*>(engine::Allocate(count * sizeof(T), unk)); }
     void Deallocate(T*& data) { Free(data); }
@@ -60,13 +60,14 @@ public:
 template <class T>
 struct VectorPointer {
     VectorPointer() : m_data(NULL) {}
-    VectorPointer(const Allocator<T>&, T* const& data) : m_data(data) {}
+    VectorPointer(const Allocator<T>& a, T* const& data) : m_data(data) { GetSelf().Assign(a); }
 
     T*& Get() { return m_data; }
     T* const& Get() const { return m_data; }
     // It has no members
     Allocator<T>& GetAllocator() { return *reinterpret_cast<Allocator<T>*>(this); }
     const Allocator<T>& GetAllocator() const { return *reinterpret_cast<const Allocator<T>*>(this); }
+    Allocator<T>& GetSelf() ALWAYS_INLINE { return *reinterpret_cast<Allocator<T>*>(this); }
     Allocator<T>& GetAllocatorData() ALWAYS_INLINE { return GetAllocator(); }
     const Allocator<T>& GetAllocatorData() const ALWAYS_INLINE { return GetAllocator(); }
     T*& GetData() ALWAYS_INLINE { return Get(); }
@@ -286,6 +287,15 @@ public:
         --m_size;
     }
 
+    // The same, but compiled in another way
+    Iterator Erase(Iterator i) NEVER_INLINE
+    {
+        EraseOne(i);
+        --m_size;
+        return i;
+    }
+    void EraseIndex(u32 i) { Erase(begin() + i); }
+
     void RemoveAt(u32 i) { erase(Iterator(m_data.m_data + i)); }
     // Where x is, or -1
     s32 FindIndex(const T& x) const
@@ -400,6 +410,13 @@ protected:
                 }
             }
         }
+    }
+
+    // The size isn't changed
+    void EraseOne(Iterator i)
+    {
+        u32 index = (reinterpret_cast<u32>(i.m_p) - reinterpret_cast<u32>(m_data.Get())) / sizeof(T);
+        EraseAt(size() - 1, index);
     }
 
     // The same, for erase

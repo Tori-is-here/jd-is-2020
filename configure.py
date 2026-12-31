@@ -1204,6 +1204,7 @@ config.libs = [
             Object(Matching, "engine/TextClip.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/TranslationClip.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/TapeCaseComponent.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/TapeCaseTemplate.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/CurveValues.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/Tape.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/TapeUnk6671DFCF.cpp", cflags=cflags_engine_core),
