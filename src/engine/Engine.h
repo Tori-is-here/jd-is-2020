@@ -58,6 +58,7 @@ struct ResourceKey;
 class Object324;
 class Object328;
 class SpawnInfoReference;
+class LoadTask;
 class SoundSetClipPlayer;
 class InputEvents;
 class SoundComponent;
@@ -339,7 +340,7 @@ class FileServer {
 public:
     virtual void Unk08() = 0;
     virtual void Init() = 0;
-    virtual void Mount(const Path& path, u32 unk1, u32 unk2, u32 unk3) = 0;
+    virtual bbool Mount(const Path& path, u32 unk1, u32 unk2, u32 unk3) = 0;
     virtual void Unmount(const Path& path) = 0;
     virtual void Unk18() = 0;
     virtual void Unk1C() = 0;
@@ -362,6 +363,14 @@ public:
     virtual void Unk5C() = 0;
     virtual void Unk60() = 0;
     virtual void Unk64() {}
+    virtual void Unk68() = 0;
+    virtual void Unk6C() = 0;
+    virtual void Unk70() = 0;
+    virtual void Unk74() = 0;
+    virtual void Unk78() = 0;
+    virtual void Unk7C() = 0;
+    virtual void Unk80() = 0;
+    virtual void Unk84() = 0;
 };
 
 // Knows where the files of the game are
@@ -1098,6 +1107,11 @@ public:
     void Unk34121C();
     void Unk34351C();
     void Unk3437F4();
+    bbool HasRequests() const;
+    // For the thread that loads them
+    void OnWorldLoaded(World* world);
+    void OnActorLoaded(const SpawnInfoReference& info);
+    void OnTaskDone(LoadTask* task);
 
 private:
     u8 m_unk0[4];

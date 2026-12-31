@@ -129,7 +129,16 @@ public:
     bbool IsActive() const { return m_active; }
     bbool IsStarted() const { return m_started; }
     const String8& GetName() const { return m_name; }
+    void SetName(const String8& x)
+    {
+        m_name.Set(x);
+        m_name.ToLower();
+    }
     const Path& GetPath() const { return m_path; }
+    void SetPath(const Path& x) { m_path = x; }
+    // Whether the files of the scene are in a bundle that has been opened
+    void SetMounted(bbool x) { m_isMounted = x; }
+    Vector<Path>& GetUnkF4() { return m_unkF4; }
     const Vector<Frise*>& GetFrises() const { return m_frises; }
     const Vector<Actor*>& GetActors() const { return m_actors; }
     const Vector<Pickable*>& GetObjects() const { return m_objects; }

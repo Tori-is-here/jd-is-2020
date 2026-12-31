@@ -28,7 +28,9 @@ void Semaphore::Wait(u32 count)
 
 bbool Semaphore::TryWait() { return OSTryWaitSemaphore(&m_semaphore) > 0; }
 
-void Event::Init(u32 unk, bbool autoReset) { InitEvent(&m_data, unk, autoReset); }
+void Event::Init(const char* name, bbool autoReset) { InitEvent(&m_data, name, autoReset); }
+
+void Event::Shutdown() {}
 
 void Event::Reset() { ResetEvent(&m_data); }
 

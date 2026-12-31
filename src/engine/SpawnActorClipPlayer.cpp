@@ -111,19 +111,19 @@ void SpawnActorClipPlayer::CreateActor()
     Vec3 origin(0.0f, 0.0f, 0.0f);
     if (parent)
         origin = parent->GetPosition();
-    SpawnInfoReference reference;
+    SpawnInfoReference reference = SpawnInfoReference::Create();
     SpawnInfo& info = *reference.Get();
     Vec3 position = origin + clip->GetPosition();
     info.m_position = position;
     info.m_scene = m_scene ? ObjectReference(m_scene->GetHandle()) : ObjectReference();
     info.m_path = clip->GetPath();
-    info.m_unk74_1 = 1;
+    info.m_isLoaded = 1;
     info.m_unk50 = m_unk18;
     String8 name = GetActorName();
     info.m_name = name;
     info.m_parent = ObjectReference(parentHandle);
-    info.m_unk74_2 = 0;
-    info.m_unk74_4 = 1;
+    info.m_keepsDepth = 0;
+    info.m_isDisabled = 1;
     Actor* actor = GetUnk328()->Spawn(reference);
     if (actor)
     {

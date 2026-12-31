@@ -100,10 +100,10 @@ void SoundSetClipPlayer::StopSound()
 void SoundSetClipPlayer::CreateActor()
 {
     SoundSetClip* clip = static_cast<SoundSetClip*>(m_clip);
-    SpawnInfoReference reference;
+    SpawnInfoReference reference = SpawnInfoReference::Create();
     SpawnInfo* info = reference.Get();
     info->m_path = clip->GetPath();
-    info->m_unk74_1 = 1;
+    info->m_isLoaded = 1;
     info->m_unk50 = m_unk1C;
     Actor* actor = GetUnk328()->Spawn(reference);
     if (actor)

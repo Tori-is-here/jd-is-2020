@@ -120,6 +120,12 @@ public:
         return x.m_second;
     }
 
+    // The same as Get, but smaller where it is used
+    V& GetOnce(const K& key)
+    {
+        Value& x = FindOrInsertOnce(key);
+        return x.m_second;
+    }
     // The same as operator[], but for larger values
     V& Get(const K& key)
     {
@@ -136,6 +142,13 @@ public:
     }
 
     Value& FindOrInsertLarge(const K& key)
+    {
+        Iterator i = Find(key);
+        if (i == GetEnd())
+            return *InsertLarge(Value(key, V())).m_first;
+        return *i;
+    }
+    Value& FindOrInsertOnce(const K& key) NEVER_INLINE
     {
         Iterator i = Find(key);
         if (i == GetEnd())

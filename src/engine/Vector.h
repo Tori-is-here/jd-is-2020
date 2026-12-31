@@ -12,6 +12,15 @@ inline T* Construct(T* p, const T& x)
     return p;
 }
 
+// The same, for an element that is moved to new memory
+template <class T>
+inline T* ConstructMoved(T* p, const T& x)
+{
+    const T& from = x;
+    new (p) T(from);
+    return p;
+}
+
 template <class T>
 inline void Destroy(T* p) { p->~T(); }
 
@@ -515,8 +524,8 @@ void VectorBase<T>::Grow(u32 count, u32 at, bbool exact)
             return;
     }
     {
-        T* data = m_data.m_data;
         T* const old = m_data.m_data;
+        T* data = m_data.m_data;
         if (m_capacity < count)
         {
             if (!exact)
@@ -533,7 +542,7 @@ void VectorBase<T>::Grow(u32 count, u32 at, bbool exact)
                     T* to = data;
                     for (u32 i = 0; i < at; ++i, ++to)
                     {
-                        Construct(to, old[i]);
+                        ConstructMoved(to, old[i]);
                         Destroy(&old[i]);
                     }
                 }
@@ -542,7 +551,7 @@ void VectorBase<T>::Grow(u32 count, u32 at, bbool exact)
                     T* to = data + count - 1;
                     for (s32 i = size() - 1; i >= (s32)at; --i, --to)
                     {
-                        Construct(to, old[i]);
+                        ConstructMoved(to, old[i]);
                         Destroy(&old[i]);
                     }
                 }

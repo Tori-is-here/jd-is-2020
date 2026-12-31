@@ -79,6 +79,14 @@ public:
     bbool IsInRemovals() const { return m_unk8_13; }
     void SetInRemovals(bbool x) { m_unk8_13 = x; }
     const Path& GetTemplatePath() const { return m_templatePath; }
+    void SetTemplatePath(const Path& x) { m_templatePath = x; }
+    // Whether it is going to be deleted in the background
+    bbool IsUnk8_14() const { return m_unk8_14; }
+    void SetUnk8_14() { m_unk8_14 = 1; }
+    void SetUnk8_21(u32 x) { m_unk8_21 = x; }
+    // Doesn't change the depth
+    void SetInitialPosition2(const Vec2& x) { m_initialPosition = x; }
+    void SetInitialFlip(bbool x) { m_initialFlip = x; }
     void SetInitialScale(const Vec2& x);
     bbool IsSaved() const { return m_isSaved; }
     bbool IsEnabled() const { return m_enabled; }
@@ -131,6 +139,7 @@ public:
     void Unk315C4C(bbool unk);
     Vec3 GetInitialPosition() const { return Vec3(m_initialPosition.m_x, m_initialPosition.m_y, m_initialDepth); }
     void SetInitialPosition(const Vec3& x);
+    void SetInitialAngle(f32 x);
     // From a position that is relative to this object
     void ToWorld(Vec3& x) const;
     void ToWorld(Vec2& x) const;
@@ -182,7 +191,8 @@ protected:
     u32 m_enabled : 1;
     u32 m_initialFlip : 1;
     u32 m_flip : 1;
-    u32 m_unk8_21 : 11;
+    u32 m_unk8_21 : 3;
+    u32 m_unk8_24 : 8;
     String8 m_name;
     u32 m_unk18;
     Box m_bounds;

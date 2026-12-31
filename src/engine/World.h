@@ -55,6 +55,7 @@ public:
     const SmallVector<Scene*, 1, 5>& GetScenes() const { return m_scenes; }
     bbool IsActive() const { return m_active; }
     bbool IsFlipped() const { return m_flip; }
+    bbool IsLoaded() const { return m_loaded; }
     const Vec3& GetPosition() const { return m_position; }
     f32 GetAngle() const { return m_angle; }
     const Vec2& GetScale() const { return m_scale; }

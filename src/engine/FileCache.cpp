@@ -17,7 +17,7 @@ FileCache::Settings FileCache::s_settings[Id_Count] = {
     Settings("dwldmaps", 0, 0x400000, false, false, true),
 };
 
-FileCache::FileCache() : m_thread(NULL), m_stop(false) { m_start.Init(0, 1); }
+FileCache::FileCache() : m_thread(NULL), m_stop(false) { m_start.Init(NULL, 1); }
 
 FileCache::~FileCache()
 {

@@ -7,7 +7,7 @@ namespace engine {
 ThreadLocal g_threadId;
 ThreadLocal g_threadColor;
 
-void InitEvent(EventData* event, u32 unk, bbool autoReset)
+void InitEvent(EventData* event, const char* name, bbool autoReset)
 {
     OSInitCond(&event->m_condition);
     OSInitMutex(&event->m_mutex);

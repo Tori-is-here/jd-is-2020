@@ -203,7 +203,7 @@ private:
 
     Cache m_caches[Id_Count];
     Thread* m_thread;
-    bool m_stop;
+    volatile bool m_stop;
     Event m_start;
 };
 

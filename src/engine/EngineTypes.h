@@ -35,6 +35,7 @@ typedef s32 bbool;
 // What the memory is for, given to operator new
 enum MemoryId {
     MemoryId_Std = 1,
+    MemoryId_Scene = 6,
     MemoryId_Animation = 7,
     MemoryId_CommandArgs = 9,
     MemoryId_Default = 10,
@@ -62,7 +63,8 @@ enum MemoryId {
     MemoryId_Brick = 80,
     MemoryId_FileResource = 85,
     MemoryId_Sequence = 87,
-    MemoryId_VideoOther = 89
+    MemoryId_VideoOther = 89,
+    MemoryId_SpawnInfo = 92
 };
 
 void* Allocate(size_t size);

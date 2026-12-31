@@ -36,18 +36,18 @@ struct EventData {
 
     OSMutex m_mutex;
     OSCond m_condition;
-    bbool m_set;
+    volatile bbool m_set;
     bbool m_autoReset;  // is over once a thread has waited for it
 };
 
-void InitEvent(EventData* event, u32 unk, bbool autoReset);
+void InitEvent(EventData* event, const char* name, bbool autoReset);
 void SetEvent(EventData* event);
 void ResetEvent(EventData* event);
 void WaitEvent(EventData* event);
 
 class Event {
 public:
-    void Init(u32 unk, bbool autoReset);
+    void Init(const char* name, bbool autoReset);
     void Reset();
     void Set();
     void Wait();

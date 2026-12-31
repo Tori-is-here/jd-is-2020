@@ -53,6 +53,9 @@ public:
     void SetSubScene(Scene* scene);
     Scene* GetSubScene() const;
     void UpdateBounds();
+    bbool IsEmbedded() const { return m_isEmbedded; }
+    Path& GetPath() { return m_path; }
+    void SetPath(const Path& x) { m_path = x; }
     String8 GetDisplayName() const;
     void SetDepthForced(bbool x);
     void RemoveUnsavedActors();
