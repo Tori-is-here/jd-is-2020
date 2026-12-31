@@ -242,6 +242,18 @@ SECTIONS
     "__dt__Q26engine32AnimTreeNodeTwoBranches_TemplateFv" = "__dt__Q26engine37AnimTreeNodeBranchTransition_TemplateFv";
     "Serialize__Q26engine20AnimTreeNodePlayAnimFRQ26engine10SerializerUl" = "Serialize__Q26engine17EventVideoCaptureFRQ26engine10SerializerUl";
     "Serialize__Q26engine37AnimTreeNodePlayAnimInterpolateCursorFRQ26engine10SerializerUl" = "Serialize__Q26engine13EventTeleportFRQ26engine10SerializerUl";
+    "SerializeMembers__Q26engine36AnimTreeNodePlayAnimProceduralSmoothFRQ26engine10SerializerUl" = "SerializeMembers__Q26engine37AnimTreeNodePlayAnimInterpolateCursorFRQ26engine10SerializerUl";
+    "Serialize__Q26engine45AnimTreeNodePlayAnimProceduralSmooth_TemplateFRQ26engine10SerializerUl" = "Serialize__Q26engine28MusicTrackComponent_TemplateFRQ26engine10SerializerUl";
+    "__dt__Q26engine45AnimTreeNodePlayAnimProceduralSmooth_TemplateFv" = "__dt__Q26engine46AnimTreeNodePlayAnimInterpolateCursor_TemplateFv";
+    "Serialize__Q26engine14SharedTemplateFRQ26engine10SerializerUl" = "Serialize__Q26engine36AnimTreeNodePlayAnimProceduralSmoothFRQ26engine10SerializerUl";
+    "Init__Q26engine36AnimTreeNodePlayAnimProceduralSmoothFRQ26engine47BlendTreeInitContext<Q26engine14AnimTreeResult>PCQ26engine48BlendTreeNodeTemplate<Q26engine14AnimTreeResult>" = "Init__Q26engine37AnimTreeNodePlayAnimInterpolateCursorFRQ26engine47BlendTreeInitContext<Q26engine14AnimTreeResult>PCQ26engine48BlendTreeNodeTemplate<Q26engine14AnimTreeResult>";
+    "Serialize__Q26engine24AnimTreeNodeRandomBranchFRQ26engine10SerializerUl" = "Serialize__Q26engine28AnimTreeNodeBranchTransitionFRQ26engine10SerializerUl";
+    "SerializeMembers__Q26engine24AnimTreeNodeRandomBranchFRQ26engine10SerializerUl" = "SerializeMembers__Q26engine28AnimTreeNodeBranchTransitionFRQ26engine10SerializerUl";
+    "__dt__Q26engine24AnimTreeNodeRandomBranchFv" = "__dt__Q26engine28AnimTreeNodeBranchTransitionFv";
+    "__dt__Q26engine33AnimTreeNodeRandomBranch_TemplateFv" = "__dt__Q26engine37AnimTreeNodeBranchTransition_TemplateFv";
+    "Serialize__Q26engine20AnimTreeNodeSequenceFRQ26engine10SerializerUl" = "Serialize__Q26engine32CameraSettingsComponent_TemplateFRQ26engine10SerializerUl";
+    "Collect__Q26engine24AnimTreeNodeRandomBranchCFRCQ26engine29Vector<Q26engine10ActorInput>RQ26engine61Vector<PCQ26engine40BlendTreeNode<Q26engine14AnimTreeResult>>" = "Collect__Q26engine28AnimTreeNodeBranchTransitionCFRCQ26engine29Vector<Q26engine10ActorInput>RQ26engine61Vector<PCQ26engine40BlendTreeNode<Q26engine14AnimTreeResult>>";
+    "Choose__Q26engine24AnimTreeNodeRandomBranchFRCQ26engine29Vector<Q26engine10ActorInput>l" = "onMove__Q310homebutton3gui9ComponentFff";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

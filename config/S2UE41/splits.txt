@@ -2320,6 +2320,22 @@ engine/AnimTreeNodePlayAnimInterpolateCursor.cpp:
 	.sdata      start:0x8072B220 end:0x8072B228
 	.sdata2     start:0x8072E758 end:0x8072E770
 
+engine/AnimTreeNodePlayAnimProceduralSmooth.cpp:
+	.text       start:0x8022D348 end:0x8022D940
+	.data       start:0x806FF670 end:0x806FF6F8
+	.sdata      start:0x8072B228 end:0x8072B230
+	.sdata2     start:0x8072E770 end:0x8072E788
+
+engine/AnimTreeNodeRandomBranch.cpp:
+	.text       start:0x802302C4 end:0x80230784
+	.data       start:0x806FF778 end:0x806FF800
+	.sdata2     start:0x8072E790 end:0x8072E7B8
+
+engine/AnimTreeNodeSequence.cpp:
+	.text       start:0x80230784 end:0x80230E64
+	.data       start:0x806FF800 end:0x806FF880
+	.sdata2     start:0x8072E7B8 end:0x8072E7D0
+
 engine/AnimTreeResult.cpp:
 	.text       start:0x80230E64 end:0x802312B4
 	.data       start:0x806FF880 end:0x806FF8A0
