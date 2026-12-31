@@ -119,6 +119,7 @@ SECTIONS
     "Serialize__Q26engine19InputAction9ED03AF7FRQ26engine10SerializerUl" = "Serialize__Q26engine29FixedCameraComponent_TemplateFRQ26engine10SerializerUl";
     "Serialize__Q26engine19InputActionC806D517FRQ26engine10SerializerUl" = "Serialize__Q26engine29FixedCameraComponent_TemplateFRQ26engine10SerializerUl";
     "Serialize__Q26engine19InputAction7C26B061FRQ26engine10SerializerUl" = "Serialize__Q26engine29FixedCameraComponent_TemplateFRQ26engine10SerializerUl";
+    "Delete__Q26engine11TaskManagerFPQ26engine4Task" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

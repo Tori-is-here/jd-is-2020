@@ -1245,6 +1245,7 @@ config.libs = [
             Object(Matching, "engine/SceneLoaderThread.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/WorldManager.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/CellTree.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/TaskManager.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/InputActionMap.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/InputActionMaps.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/InputAction.cpp", cflags=cflags_engine_core),

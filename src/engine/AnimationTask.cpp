@@ -4,7 +4,7 @@ namespace engine {
 
 static s32 s_unk = -1;
 
-void AnimationTask::Run()
+void AnimationTask::Run(bbool now)
 {
     m_work.Run();
 }

@@ -6,35 +6,12 @@
 #include "GraphicComponent.h"
 #include "Map.h"
 #include "Serializer.h"
-#include "Singleton.h"
+#include "TaskManager.h"
 
 namespace engine {
 
 class AnimLightComponent;
 class AnimLightComponent_Template;
-
-// Work that another thread can do
-class Task {
-public:
-    Task() : m_unk4(0), m_unk10(0) { memset(m_unk8, 0, sizeof(m_unk8)); }
-
-    virtual ~Task() {}
-    virtual s32 Unk0C() { return 0; }
-    virtual void Run() {}
-    virtual void Unk14() {}
-
-    void SetUnk4(bbool x) { m_unk4 = x; }
-
-private:
-    bbool m_unk4;
-    u8 m_unk8[8];
-    u32 m_unk10;
-};
-
-class TaskManager : public Singleton<TaskManager> {
-public:
-    void Add(Task* task);
-};
 
 // Moves the bones of an animation, and then what is drawn with them
 struct AnimationWork {
@@ -55,7 +32,7 @@ struct AnimationWork {
 class AnimationTask : public Task {
 public:
     virtual s32 Unk0C();
-    virtual void Run();
+    virtual void Run(bbool now);
 
     void SetWork(const AnimationWork& x) { m_work = x; }
 

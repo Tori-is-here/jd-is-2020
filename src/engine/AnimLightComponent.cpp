@@ -325,13 +325,13 @@ void AnimLightComponent::Update(f32 time)
         if (!m_unk244_3 && IsVisible())
         {
             m_task->SetWork(AnimationWork(this, 0, IsVisible()));
-            Singleton<TaskManager>::s_instance->Add(m_task);
+            TaskManager::s_instance->Add(m_task);
         }
     }
     else
     {
         m_task->SetWork(AnimationWork(this, 1, IsVisible()));
-        Singleton<TaskManager>::s_instance->Add(m_task);
+        TaskManager::s_instance->Add(m_task);
         GetUnk30C()->AddAnimation(m_actor->GetHandle(), &m_mesh->m_data);
     }
 }

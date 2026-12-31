@@ -2446,6 +2446,10 @@ engine/CellTree.cpp:
 	.sbss       start:0x8072CF50 end:0x8072CF58
 	.sdata2     start:0x8072F370 end:0x8072F378
 
+engine/TaskManager.cpp:
+	.text       start:0x80347370 end:0x80347488
+	.sbss       start:0x8072CF58 end:0x8072CF60
+
 engine/VideoSound.cpp:
 	.text       start:0x8035C520 end:0x8035CDFC
 	.ctors      start:0x806A3C78 end:0x806A3C7C
