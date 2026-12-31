@@ -2498,6 +2498,12 @@ engine/MusicPartResource.cpp:
 	.data       start:0x80701938 end:0x80701970
 	.sdata2     start:0x8072F428 end:0x8072F430
 
+engine/MusicPartSet.cpp:
+	.text       start:0x80351CA8 end:0x80352620
+
+engine/MusicPart.cpp:
+	.text       start:0x80352620 end:0x803527CC
+
 engine/VideoSound.cpp:
 	.text       start:0x8035C520 end:0x8035CDFC
 	.ctors      start:0x806A3C78 end:0x806A3C7C

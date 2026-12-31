@@ -23,12 +23,13 @@ public:
     static const char* GetTypeName();
 
     void Serialize(Serializer& serializer, u32 flags);
+    void SerializeMembers(Serializer& serializer, u32 flags);
 
     StringId m_name;
     Path m_path;
     u32 m_unk1C;
     u32 m_unk20;
-    u32 m_unk24;
+    s32 m_unk24;
 };
 
 class MusicPartSet_Template {
@@ -39,6 +40,7 @@ public:
     static const char* GetTypeName();
 
     void Serialize(Serializer& serializer, u32 flags);
+    void SerializeMembers(Serializer& serializer, u32 flags);
 
     Vector<MusicPart_Template> m_parts;
 };
