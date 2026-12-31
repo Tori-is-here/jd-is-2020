@@ -2253,6 +2253,10 @@ engine/Animation3DDescription.cpp:
 engine/Animation3DList.cpp:
 	.text       start:0x8021C414 end:0x8021C4F4
 
+engine/Animation3DPlayer.cpp:
+	.text       start:0x8021C4F4 end:0x8021D4C8
+	.sdata2     start:0x8072E6C8 end:0x8072E6F0
+
 engine/PlayedAnimation3D.cpp:
 	.text       start:0x8021D4C8 end:0x8021DF34
 	.sdata2     start:0x8072E6F0 end:0x8072E708
@@ -2264,6 +2268,11 @@ engine/Animation3DSet.cpp:
 engine/Skeleton3DResource.cpp:
 	.text       start:0x8021F8B4 end:0x80221D08
 	.data       start:0x806FEFB0 end:0x806FEFF0
+
+engine/WiiAnimation3DPlayer.cpp:
+	.text       start:0x8024CF80 end:0x8024E5AC
+	.sbss       start:0x8072CE80 end:0x8072CE88
+	.sdata2     start:0x8072E8A8 end:0x8072E8B8
 
 engine/Mesh3DResource.cpp:
 	.text       start:0x802B7704 end:0x802BCB00

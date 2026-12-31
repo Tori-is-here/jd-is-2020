@@ -79,7 +79,7 @@ Animation3D::Animation3D() : m_nativeSize(0), m_native(NULL)
 {
     m_frameRate = 60;
     m_frameCount = 0;
-    m_unkC = 0;
+    m_firstFrame = 0;
     m_unk4 = 0;
 }
 
@@ -121,7 +121,7 @@ void Animation3D::Serialize(Archive& archive, bbool isNative)
     m_name.Serialize(archive);
     archive.Serialize(m_unk4);
     archive.Serialize(reinterpret_cast<u32&>(m_frameRate));
-    archive.Serialize(m_unkC);
+    archive.Serialize(m_firstFrame);
     archive.Serialize(reinterpret_cast<u32&>(m_frameCount));
     engine::Serialize(m_nodes, archive);
     engine::Serialize(m_tracks, archive);

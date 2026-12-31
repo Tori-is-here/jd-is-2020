@@ -853,7 +853,7 @@ void Mesh3DComponent::SetAnimation(const Texture* x, f32 time)
 
 void Mesh3DComponent::SetNode(const StringId& name)
 {
-    m_player.SetNode(StringId(name));
+    m_player.SetNode(name);
 }
 
 bbool Mesh3DComponent::GetLocalNodeMatrix(s32 node, Matrix44& result) const

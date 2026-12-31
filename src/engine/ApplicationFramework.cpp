@@ -51,8 +51,8 @@ void Unk2456D0();
 void Unk245708();
 void Unk34A678(f32 framesPerSecond);
 void Unk2C4854();
-void Unk24D434();
-void Unk24D46C();
+void CreateAnimation3DBuffers();
+void DestroyAnimation3DBuffers();
 void UpdateSound(f32 seconds);
 void Unk23CD54();
 void Unk347404();
@@ -493,7 +493,7 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
     Unk10();
     if (!Unk28())
         return 0;
-    Unk24D434();
+    CreateAnimation3DBuffers();
     if (g_engine.m_videoFeed)
         g_engine.m_videoFeed->Init();
     if (g_engine.m_gestures)
@@ -802,7 +802,7 @@ void ApplicationFramework::Exit()
     if (GetSystem())
         GetSystem()->Unk14();
     g_engine.Unk348A60();
-    Unk24D46C();
+    DestroyAnimation3DBuffers();
     OnShutdown();
 }
 

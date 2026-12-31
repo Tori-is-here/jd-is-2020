@@ -340,6 +340,9 @@ public:
     u32 Unk68() const { return m_nodeResult.m_unk24; }
     // Over how many frames the picture should change, or -1
     u32 GetBlend() const { return m_blend; }
+    bbool HasNode(StringId name) { return FindNode(name) != NULL; }
+    void SetRestart(bbool x) { m_restart = x; }
+    void SetSkipTransition(bbool x) { m_skipTransition = x; }
 
 protected:
     static StringId s_noName;

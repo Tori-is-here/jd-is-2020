@@ -15,6 +15,8 @@ namespace engine {
 class Actor;
 class ActorInput;
 class Animation3DTree;
+class Animation3DTreeResult;
+struct Animation3DTreeResultEntry;
 class Archive;
 class ResourceSet;
 class Serializer;
@@ -55,6 +57,7 @@ public:
 
     u32 GetNodeCount() const { return m_nodes.size(); }
     const Node& GetNode(s32 i) const { return m_nodes.GetAt(i); }
+    bbool IsLoaded() const { return m_native != NULL; }
 
 private:
     // What the console draws
@@ -130,20 +133,25 @@ public:
 
     s32 GetFrameRate() const { return m_frameRate; }
     s32 GetFrameCount() const { return m_frameCount; }
+    u32 GetLength() const { return m_frameCount - m_firstFrame; }
+    const Vector<Track>& GetTracks() const { return m_tracks; }
 
-private:
     // What the console draws
     struct NativeData {
-        u8 m_unk0[0xE];
+        u8 m_unk0[0xC];
+        u16 m_unkC;
         u16 m_nodeCount;
     };
 
+    const NativeData* GetNative() const { return m_native; }
+
+private:
     void SendEvent(Actor* actor, Track& track);
 
     StringId m_name;
     u32 m_unk4;
     s32 m_frameRate;
-    u32 m_unkC;
+    u32 m_firstFrame;
     s32 m_frameCount;
     Vector<NodeName> m_nodes;
     Vector<Track> m_tracks;
@@ -290,7 +298,7 @@ public:
 
     void SetSkeleton(Skeleton3D* x);
     void SetAnimation(Animation3D* x, const Vec3* position, f32 time);
-    void SetNode(const StringId& name);
+    void SetNode(StringId name);
     bbool IsActive() const;
     // Returns whether the matrices were set
     bbool Update(f32 time, Vector<Matrix44>& matrices);
@@ -316,12 +324,84 @@ public:
         m_inputs = inputs;
     }
 
+    // The memory that all players use to move nodes
+    struct Buffers {
+        ~Buffers() {}
+
+        void* m_unk0;
+        void* m_unk4;
+        void* m_unk8;
+    };
+
+    static Buffers* GetBuffers();
+
     s32 m_mode;  // a Mode
     bbool m_isMoved;
     Matrix44 m_move;    // since the last frame
     Matrix44 m_offset;  // of the first node
 
 private:
+    // An animation that a part of the nodes' movement comes from
+    struct Layer {
+        Layer(const Animation3D::NativeData* animation, u16 unk4, u16 unk6, f32 time, u32 unkC)
+            : m_animation(animation), m_unk4(unk4), m_unk6(unk6), m_time(time), m_unkC(unkC)
+        {
+        }
+
+        const Animation3D::NativeData* m_animation;
+        u16 m_unk4;
+        u16 m_unk6;
+        f32 m_time;
+        u32 m_unkC;
+    };
+
+    // Mixes two layers, or the results of earlier ones
+    struct Blend {
+        enum {
+            Source_Blend = 0x4000,
+            Source_Layer = 0x8000
+        };
+
+        Blend(u16 unk0, s16 from, s16 to, u16 unk6, f32 weight, u32 unkC)
+            : m_unk0(unk0), m_from(from), m_to(to), m_unk6(unk6), m_weight(weight), m_unkC(unkC)
+        {
+        }
+
+        static u32 FromLayer(u16 i) { return i | Source_Layer; }
+        static u32 FromBlend(u16 i) { return i | Source_Blend; }
+        // What a source is after others were put before it
+        static u16 Move(u32 source, u32 layers, u32 blends)
+        {
+            if (source & Source_Layer)
+                return source + layers;
+            return source + blends;
+        }
+
+        u16 m_unk0;
+        u16 m_from;
+        u16 m_to;
+        u16 m_unk6;
+        f32 m_weight;  // of m_to
+        u32 m_unkC;
+    };
+
+    void UpdateTime(f32 time);
+    void UpdateTree(f32 time);
+    void UpdateAnimation(const Animation3D* animation, f32 time);
+    // The argument isn't used
+    bbool UpdateTracks(const Animation3DTreeResult* result);
+
+    void ClearLayers();
+    void SetLayers(Animation3DTreeResult& result);
+    // Returns how much of it is used
+    f32 AddLayer(const Animation3DTreeResultEntry& entry);
+    void AddBlend(s16 from, s16 to, f32 weight);
+    void SetLayer(const Animation3D* animation, f32 time);
+    void ClearLastLayers();
+    // Keeps the layers, to change from them to others over time
+    void KeepLayers();
+    void BlendLastLayers();
+
     Animation3DList* m_list;
     Animation3DSet* m_set;
     Animation3DTree* m_tree;
@@ -329,14 +409,20 @@ private:
     StringId m_node;
     Skeleton3D* m_skeleton;
     Animation3D* m_animation;
-    u8 m_unkA4[0x1C];
-    Vector<Vec3> m_unkC0;
+    f32 m_time;
+    f32 m_frameTime;  // the time at which m_frame starts
+    s32 m_frame;
+    bbool m_isFrameFixed;
+    Vec3 m_position;
+    Vector<Matrix44> m_matrices;
     Vector<Animation3D::TrackState> m_trackStates;
-    Vector<u32> m_unkD8;
-    Vector<u32> m_unkE4;
-    Vector<u32> m_unkF0;
-    Vector<u32> m_unkFC;
-    u8 m_unk108[0xC];
+    Vector<Blend> m_blends;
+    Vector<Layer> m_layers;
+    Vector<Blend> m_lastBlends;
+    Vector<Layer> m_lastLayers;
+    f32 m_lastWeight;  // -1 if the last layers aren't used
+    f32 m_blendSpeed;
+    f32 m_blendTime;  // that the tree still has to do
 };
 
 }  // namespace engine

@@ -6,6 +6,16 @@
 
 namespace engine {
 
+// An animation of the result of a tree
+struct Animation3DTreeResultEntry {
+    Animation3DTrack* m_track;
+    f32 m_time;
+    f32 m_weight;
+    bbool m_isMoved;
+    Vector<Animation3D::TrackState> m_states;
+    const Vector<Animation3D::TrackState>* m_last;  // from the frame before
+};
+
 // The same as AnimationTreeResult, for models
 class Animation3DTreeResult : public BlendTreeResult<Animation3DTreeResult> {
 public:
@@ -15,22 +25,7 @@ public:
         Animation3DSet* m_set;
     };
 
-    struct Event {
-        u32 m_unk0;
-        u32 m_unk4;
-        u32 m_unk8;
-
-        ~Event() {}
-    };
-
-    struct Entry {
-        Animation3DTrack* m_animation;
-        f32 m_unk4;
-        f32 m_weight;
-        u32 m_unkC;
-        Vector<Event> m_events;
-        u32 m_unk1C;
-    };
+    typedef Animation3DTreeResultEntry Entry;
 
     Animation3DTreeResult() : m_unk1C(0.0f), m_isFinished(0), m_unk24(0) {}
 
@@ -69,6 +64,16 @@ class Animation3DTree : public BlendTree<Animation3DTreeResult> {
 public:
     Animation3DTree() : m_unkD0(0) {}
     virtual ~Animation3DTree() {}
+
+    void SetUnkD0(bbool x) { m_unkD0 = x; }
+    // The same as GetBlend, but 0 if there is none
+    u32 GetBlendFrames() const
+    {
+        u32 blend = m_blend;
+        if (blend == -1)
+            blend = 0;
+        return blend;
+    }
 
     virtual void Serialize(Serializer& serializer, u32 flags);
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
