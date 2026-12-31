@@ -1,6 +1,7 @@
 #ifndef ENGINE_SOUND_INSTANCE_H
 #define ENGINE_SOUND_INSTANCE_H
 
+#include "Atomic.h"
 #include "ObjectReference.h"
 #include "SmallVector.h"
 #include "SoundDescriptor.h"
@@ -15,38 +16,6 @@ class SoundCategory;
 class SoundModifier;
 
 // The names in this file are guesses
-
-// Sets a number that another thread reads
-inline void AtomicSet(volatile s32* x, s32 value)
-{
-    register volatile s32* p = x;
-    register s32 old;
-    register s32 next = value;
-    asm
-    {
-    retry:
-        lwarx old, 0, p
-        stwcx. next, 0, p
-        bne retry
-    }
-}
-
-// Gives the number that it had before
-inline u32 AtomicIncrement(volatile u32* x)
-{
-    register volatile u32* p = x;
-    register u32 old;
-    register u32 next;
-    asm
-    {
-    retry:
-        lwarx old, 0, p
-        addi next, old, 1
-        stwcx. next, 0, p
-        bne- retry
-    }
-    return old;
-}
 
 // Turns loudness from 0 to 1 into decibels
 class SoundDecibels {
@@ -77,7 +46,7 @@ public:
     virtual void Unk10() = 0;
     virtual void Unk14() = 0;
     virtual void Unk18() = 0;
-    virtual void Unk1C() = 0;
+    virtual void Unk1C(bbool x) = 0;
     virtual void SetBus(SoundBus* x) = 0;
     virtual bbool Open(void* data, const VoiceParams& params) = 0;
     virtual void Unk28() = 0;

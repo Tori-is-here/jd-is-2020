@@ -1,29 +1,13 @@
 #ifndef ENGINE_MUSIC_INSTANCE_H
 #define ENGINE_MUSIC_INSTANCE_H
 
+#include "Atomic.h"
 #include "MusicTree.h"
+#include "MusicVoices.h"
 #include "SoundInstance.h"
 #include "WiiVoice.h"
 
 namespace engine {
-
-// Shows the last value that a thread has set to the others. The name is a guess
-template <class T>
-class Publisher {
-public:
-    void Set(const T& x)
-    {
-        u32 i = AtomicIncrement(&m_next) % m_capacity;
-        m_values[i] = x;
-        AtomicSet(&m_last, i);
-    }
-
-private:
-    u32 m_capacity;
-    volatile s32 m_last;
-    volatile u32 m_next;
-    T* m_values;
-};
 
 // Plays the sound files of the music
 class MusicStream {
@@ -33,15 +17,6 @@ public:
 
 private:
     u8 m_unk0[0x150];
-};
-
-// The voices that start together with the music
-class MusicVoices {
-public:
-    bbool Add(Voice* voice, f32 volume, bbool unk);
-
-private:
-    u8 m_unk0[0x424];
 };
 
 // A music that is played. The names of the class and of most functions come from

@@ -136,6 +136,12 @@ SECTIONS
     "__dt__Q26engine10SoundTextsFv" = "__dt__Q26engine11SoundSourceFv";
     "GetTypeName__Q26engine18MusicPart_TemplateFv" = "update__Q310homebutton3gui9ComponentFiPC10KPADStatusffPv";
     "Print__6engineFPCce" = "__DSP_debug_printf";
+    "Grow__Q26engine40VectorBase<PQ26engine16MusicTrackPlayer>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "Grow__Q26engine42VectorBase<PQ26engine18SoundSetClipPlayer>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "OnUpdated__Q26engine14MusicSetPlayerFv" = "onMove__Q310homebutton3gui9ComponentFff";
+    "GetTypeName__Q26engine10MusicTrackFv" = "update__Q310homebutton3gui9ComponentFiPC10KPADStatusffPv";
+    "__dt__Q26engine10Vector<Ul>Fv" = "__dt__Q26engine33Vector<PQ26engine13ObjectFactory>Fv";
+    "__dt__Q26engine26Vector<Q26engine8MusicBar>Fv" = "__dt__Q26engine33Vector<PQ26engine13ObjectFactory>Fv";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

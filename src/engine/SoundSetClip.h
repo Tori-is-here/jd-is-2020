@@ -2,6 +2,7 @@
 #define ENGINE_SOUND_SET_CLIP_H
 
 #include "Clip.h"
+#include "MusicSetPlayer.h"
 #include "ObjectReference.h"
 #include "Path.h"
 #include "SoundChannel.h"
@@ -10,13 +11,6 @@
 namespace engine {
 
 class SoundComponent;
-
-// Plays a set of music. The name is a guess
-class MusicSetPlayer {
-public:
-    // In seconds
-    f32 GetTime(Beat beat) const;
-};
 
 class SoundSetClipPlayer : public ClipPlayer {
 public:

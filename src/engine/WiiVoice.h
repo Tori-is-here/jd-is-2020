@@ -15,7 +15,7 @@ public:
     virtual void Unk10();
     virtual void Unk14();
     virtual void Unk18();
-    virtual void Unk1C();
+    virtual void Unk1C(bbool x);
     virtual void SetBus(SoundBus* x);
     virtual bbool Open(void* data, const VoiceParams& params);
     virtual void Unk28();

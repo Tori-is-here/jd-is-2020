@@ -10,6 +10,10 @@ class MusicTrackData;
 
 // Where the music of a set is. The name is a guess
 struct MusicPosition {
+    MusicPosition();
+
+    void Set(Beat beat, const MusicTrackData* data, Brick* brick);
+
     Beat m_beat;
     const MusicTrackData* m_data;
     Brick* m_brick;  // that the music belongs to
