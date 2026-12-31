@@ -50,6 +50,8 @@ public:
 
     void Add(SoundProcess* x);
     void Remove(SoundProcess* x);
+    // Waits until it has stopped
+    void Stop();
 };
 
 }  // namespace engine

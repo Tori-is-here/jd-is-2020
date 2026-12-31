@@ -6,7 +6,7 @@
 
 namespace engine {
 
-void SoundRadiusModifier::Serialize(Serializer& serializer, u32 flags)
+void ScreenRollOff::Serialize(Serializer& serializer, u32 flags)
 {
     serializer.BeginClass(sizeof(*this), 4);
     if (serializer.BeginItem(NULL, 0))
@@ -16,7 +16,7 @@ void SoundRadiusModifier::Serialize(Serializer& serializer, u32 flags)
     }
 }
 
-void SoundRadiusModifier::SerializeMembers(Serializer& serializer, u32 flags)
+void ScreenRollOff::SerializeMembers(Serializer& serializer, u32 flags)
 {
     serializer.Unk0C(NULL);
     SoundModifier::SerializeMembers(serializer, flags);
@@ -25,7 +25,7 @@ void SoundRadiusModifier::SerializeMembers(Serializer& serializer, u32 flags)
     serializer.SerializeF32(NULL, m_far);
 }
 
-void SoundBoxModifier::Serialize(Serializer& serializer, u32 flags)
+void ScreenRollOffXY::Serialize(Serializer& serializer, u32 flags)
 {
     serializer.BeginClass(sizeof(*this), 4);
     if (serializer.BeginItem(NULL, 0))
@@ -35,7 +35,7 @@ void SoundBoxModifier::Serialize(Serializer& serializer, u32 flags)
     }
 }
 
-void SoundBoxModifier::SerializeMembers(Serializer& serializer, u32 flags)
+void ScreenRollOffXY::SerializeMembers(Serializer& serializer, u32 flags)
 {
     serializer.Unk0C(NULL);
     SoundModifier::SerializeMembers(serializer, flags);
@@ -48,7 +48,7 @@ void SoundBoxModifier::SerializeMembers(Serializer& serializer, u32 flags)
     serializer.SerializeS32(NULL, m_usesY);
 }
 
-void SoundDepthModifier::Serialize(Serializer& serializer, u32 flags)
+void ZRollOff::Serialize(Serializer& serializer, u32 flags)
 {
     serializer.BeginClass(sizeof(*this), 4);
     if (serializer.BeginItem(NULL, 0))
@@ -58,7 +58,7 @@ void SoundDepthModifier::Serialize(Serializer& serializer, u32 flags)
     }
 }
 
-void SoundDepthModifier::SerializeMembers(Serializer& serializer, u32 flags)
+void ZRollOff::SerializeMembers(Serializer& serializer, u32 flags)
 {
     serializer.Unk0C(NULL);
     SoundModifier::SerializeMembers(serializer, flags);
@@ -67,7 +67,7 @@ void SoundDepthModifier::SerializeMembers(Serializer& serializer, u32 flags)
     serializer.SerializeF32(NULL, m_far);
 }
 
-void SoundPanModifier::Serialize(Serializer& serializer, u32 flags)
+void SpatializedPanning::Serialize(Serializer& serializer, u32 flags)
 {
     serializer.BeginClass(sizeof(*this), 4);
     if (serializer.BeginItem(NULL, 0))
@@ -77,7 +77,7 @@ void SoundPanModifier::Serialize(Serializer& serializer, u32 flags)
     }
 }
 
-void SoundPanModifier::SerializeMembers(Serializer& serializer, u32 flags)
+void SpatializedPanning::SerializeMembers(Serializer& serializer, u32 flags)
 {
     serializer.Unk0C(NULL);
     SoundModifier::SerializeMembers(serializer, flags);
@@ -86,7 +86,7 @@ void SoundPanModifier::SerializeMembers(Serializer& serializer, u32 flags)
     serializer.SerializeF32(NULL, m_far);
 }
 
-void SoundDopplerModifier::Serialize(Serializer& serializer, u32 flags)
+void Doppler::Serialize(Serializer& serializer, u32 flags)
 {
     serializer.BeginClass(sizeof(*this), 4);
     if (serializer.BeginItem(NULL, 0))
@@ -96,7 +96,7 @@ void SoundDopplerModifier::Serialize(Serializer& serializer, u32 flags)
     }
 }
 
-void SoundDopplerModifier::SerializeMembers(Serializer& serializer, u32 flags)
+void Doppler::SerializeMembers(Serializer& serializer, u32 flags)
 {
     serializer.Unk0C(NULL);
     SoundModifier::SerializeMembers(serializer, flags);
@@ -112,7 +112,7 @@ static inline f32 GetVolumeAt(f32 distance, const f32& near, const f32& far, con
     return distance > near ? volume : 1.0f;
 }
 
-f32 SoundRadiusModifier::GetVolume(const SoundInstance* sound)
+f32 ScreenRollOff::GetVolume(const SoundInstance* sound)
 {
     f32 width = View::s_views[0][0]->GetArea().GetMax().m_x;
     f32 scaleX = 2.0f / width;
@@ -128,7 +128,7 @@ f32 SoundRadiusModifier::GetVolume(const SoundInstance* sound)
     return GetVolumeAt(distance, m_near, m_far, 0.0f, 1.0f);
 }
 
-f32 SoundBoxModifier::GetVolume(const SoundInstance* sound)
+f32 ScreenRollOffXY::GetVolume(const SoundInstance* sound)
 {
     f32 width = View::s_views[0][0]->GetArea().GetMax().m_x;
     f32 scaleX = 2.0f / width;
@@ -148,13 +148,13 @@ f32 SoundBoxModifier::GetVolume(const SoundInstance* sound)
     return x * y;
 }
 
-f32 SoundDepthModifier::GetVolume(const SoundInstance* sound)
+f32 ZRollOff::GetVolume(const SoundInstance* sound)
 {
     f32 distance = sound->m_position.m_z - sound->m_listenerPosition.m_z;
     return GetVolumeAt(AbsSingle(distance), m_near, m_far, 0.0f, 1.0f);
 }
 
-f32 SoundPanModifier::GetPan(const SoundInstance* sound)
+f32 SpatializedPanning::GetPan(const SoundInstance* sound)
 {
     f32 width = View::s_views[0][0]->GetArea().GetMax().m_x;
     f32 scale = 2.0f / width;
@@ -174,7 +174,7 @@ f32 SoundPanModifier::GetPan(const SoundInstance* sound)
     return (x + m_near) / (m_far - m_near);
 }
 
-f32 SoundDopplerModifier::GetPitch(const SoundInstance* sound)
+f32 Doppler::GetPitch(const SoundInstance* sound)
 {
     Vec3 position = sound->m_position;
     Vec3 listener = sound->m_listenerPosition;

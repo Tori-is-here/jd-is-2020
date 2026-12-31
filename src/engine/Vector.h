@@ -367,6 +367,9 @@ public:
         ++m_size;
     }
 
+    Iterator Insert(Iterator i, const T& x) NEVER_INLINE { return InsertCount(i, 1, x); }
+    void InsertIndex(u32 i, const T& x) { Insert(begin() + i, x); }
+
     // Puts all from first to last before the element. Returns the last one of them
     template <class I>
     Iterator insert(Iterator at, I first, I last)
@@ -460,7 +463,18 @@ protected:
         }
     }
 
-    // The size isn't changed
+    // Puts x before the element, count times. Returns the first one of them
+    Iterator InsertCount(Iterator i, u32 count, const T& x)
+    {
+        u32 index = (reinterpret_cast<u32>(i.m_p) - reinterpret_cast<u32>(m_data.Get())) / sizeof(T);
+        Grow(size() + count, index, 0);
+        T* p = m_data.Get() + index;
+        for (u32 n = 0; n < count; ++n)
+            Construct(p + n, x);
+        m_size += count;
+        return Iterator(p);
+    }
+
     void EraseOne(Iterator i)
     {
         u32 index = (reinterpret_cast<u32>(i.m_p) - reinterpret_cast<u32>(m_data.Get())) / sizeof(T);

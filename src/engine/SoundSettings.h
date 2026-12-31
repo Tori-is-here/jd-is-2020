@@ -32,10 +32,11 @@ struct SoundBus_Template {
     void UpdateId();
     f32 GetFrequency() const { return m_filterFrequency; }
     f32 GetQuality() const { return m_filterQuality; }
+    FilterType GetFilterType() const { return m_filterType; }
 
     StringId m_id;
     String8 m_name;
-    Vector<StringId> m_children;
+    Vector<StringId> m_parents;  // only the first one is used
     Volume m_volume;
     FilterType m_filterType;
     f32 m_filterFrequency;
@@ -52,6 +53,20 @@ struct BusMix {
 
     void Serialize(Serializer& serializer, u32 flags);
     void SerializeMembers(Serializer& serializer, u32 flags);
+
+    // The changes of a bus, or NULL
+    const SoundBus_Template* FindBus(StringId id) const
+    {
+        for (u32 i = 0; i < m_buses.size(); ++i)
+        {
+            if (m_buses[i].m_id == id)
+                return &m_buses[i];
+        }
+        return NULL;
+    }
+    SoundBus_Template GetBus(u32 i) const { return m_buses[i]; }
+    f32 GetFadeInTime() const { return m_fadeInTime; }
+    f32 GetFadeOutTime() const { return m_fadeOutTime; }
 
     StringId m_id;
     u32 m_priority;

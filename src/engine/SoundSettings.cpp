@@ -23,7 +23,7 @@ void SoundBus_Template::Serialize(Serializer& serializer, u32 flags)
 void SoundBus_Template::SerializeMembers(Serializer& serializer, u32 flags)
 {
     serializer.SerializeString(NULL, m_name);
-    SerializeIds(serializer, m_children);
+    SerializeIds(serializer, m_parents);
     serializer.Unk9C(NULL, reinterpret_cast<u32&>(m_volume));
     serializer.SerializeF32(NULL, m_filterFrequency);
     serializer.BeginEnum(NULL, reinterpret_cast<u32&>(m_filterType));

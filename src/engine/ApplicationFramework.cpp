@@ -53,7 +53,7 @@ void Unk34A678(f32 framesPerSecond);
 void Unk2C4854();
 void Unk24D434();
 void Unk24D46C();
-void Unk36BE64();
+void UpdateSound(f32 seconds);
 void Unk23CD54();
 void Unk347404();
 void Unk663630();
@@ -338,7 +338,7 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
     srand(time(NULL));
 
     RegisterLogFilters(platform, GetConfig()->m_remote);
-    GetUnk304()->Init(GetConfig()->m_unkC4);
+    GetSoundAdapter()->Init(GetConfig()->m_unkC4);
 
     String8 title;
     String8 branch("undefined");
@@ -555,7 +555,7 @@ void ApplicationFramework::UpdateUnk30C()
 
 void ApplicationFramework::UpdateOnline(f32 time)
 {
-    Unk36BE64();
+    UpdateSound(time);
     if (g_engine.m_mic)
         g_engine.m_mic->Update();
 }

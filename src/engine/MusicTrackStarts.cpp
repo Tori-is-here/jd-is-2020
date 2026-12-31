@@ -10,8 +10,8 @@ MusicTrackStarts::~MusicTrackStarts() { m_reader.Close(); }
 
 void MusicTrackStarts::Init()
 {
-    if (GetUnk304())
-        m_thread = GetUnk304()->GetReadThread();
+    if (GetSoundAdapter())
+        m_thread = GetSoundAdapter()->GetReadThread();
 }
 
 void MusicTrackStarts::Update()

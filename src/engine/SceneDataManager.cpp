@@ -130,6 +130,6 @@ void SceneDataManager::Seek(u32 set, Beat beat) { m_players[set]->Seek(beat); }
 
 bbool SceneDataManager::HasBricks(u32 set) const { return m_players[set]->HasBricks(); }
 
-void SceneDataManager::UpdateSound() { GetSound()->Update(); }
+void SceneDataManager::UpdateSound() { GetSound()->Clear(); }
 
 }  // namespace engine

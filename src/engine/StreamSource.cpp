@@ -33,7 +33,7 @@ void StreamSource::Open(StreamInstance* sound, StreamResource* resource)
         m_rightHeader = resource->GetFile()->GetHeader(c_rightDspPart);
         m_leftHeader = resource->GetFile()->GetHeader(c_leftDspPart);
     }
-    m_reader.SetThread(GetUnk304()->GetReadThread());
+    m_reader.SetThread(GetSoundAdapter()->GetReadThread());
     Unk34();
 }
 

@@ -1,6 +1,7 @@
 #ifndef ENGINE_GAME_EVENT_H
 #define ENGINE_GAME_EVENT_H
 
+#include "AuxReverbParams.h"
 #include "Color.h"
 #include "Matrix44.h"
 #include "ObjectFactory.h"
@@ -15,6 +16,7 @@
 namespace engine {
 
 class EventSender;
+class SoundCommand;
 class Mutex;
 
 // Something that objects tell each other. It is called an event in the game's
@@ -511,6 +513,70 @@ public:
 private:
     StringId m_name;
     u32 m_value;
+};
+
+class EventSetBusVolume : public GameEvent {
+public:
+    static const u32 c_id = 0x6241355A;
+
+    f32 GetTime() const { return m_time; }
+
+    StringId m_bus;
+    Volume m_volume;
+    f32 m_time;
+};
+
+class EventSetBusFilter : public GameEvent {
+public:
+    static const u32 c_id = 0x136F9CA4;
+
+    SoundBus_Template::FilterType GetType() const { return m_type; }
+    f32 GetFrequency() const { return m_frequency; }
+
+    StringId m_bus;
+    f32 m_frequency;
+    SoundBus_Template::FilterType m_type;
+};
+
+class EventSetBusPitch : public GameEvent {
+public:
+    static const u32 c_id = 0x73B21DD0;
+
+    f32 GetPitch() const { return m_pitch; }
+
+    StringId m_bus;
+    f32 m_pitch;
+};
+
+// The name is a guess
+class EventSetReverbParams : public GameEvent {
+public:
+    static const u32 c_id = 0xCEDE3BFA;
+
+    u32 m_effect;
+    f32 m_time;
+    AuxReverbParams m_params;
+};
+
+// The name is a guess
+class EventSetBusEffect : public GameEvent {
+public:
+    static const u32 c_id = 0x990E6AE9;
+
+    u32 GetEffect() const { return m_effect; }
+    f32 GetVolume() const { return m_volume; }
+
+    StringId m_bus;
+    u32 m_effect;
+    f32 m_volume;
+};
+
+// Does several things to the sound at once
+class EventSoundCommand : public GameEvent {
+public:
+    static const u32 c_id = 0xDB5E61B6;
+
+    Vector<SoundCommand*> m_commands;
 };
 
 class EventStopMusic : public GameEvent {

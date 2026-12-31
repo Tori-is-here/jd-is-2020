@@ -48,11 +48,15 @@ public:
 
     void Start(const SoundSystemParams& params);
     void Stop();
+    // Does nothing in this version of the game
+    void Update() NEVER_INLINE;
 
 private:
     SoundPlatform m_platform;
     SoundEngine* m_engine;
 };
+
+inline void SoundSystem::Update() {}
 
 }  // namespace engine
 

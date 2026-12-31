@@ -64,6 +64,7 @@ public:
 
 class SoundCategories {
 public:
+    SoundCategories();
     ~SoundCategories();
 
     void Init(const Vector<SoundCategory_Template>& categories);

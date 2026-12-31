@@ -19,7 +19,7 @@ bbool Sound::Load()
 {
     if (!GetSound()->m_isReady)
         return 1;
-    if (!GetUnk304())
+    if (!GetSoundAdapter())
         return 0;
     SoundFileReader reader;
     if (!reader.Open(m_file))

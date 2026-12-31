@@ -83,7 +83,7 @@ struct FadeCurve_Template {
 // The curves of the sound's settings
 class FadeCurves : public Map<FadeCurveId, FadeCurve*> {
 public:
-    FadeCurves() {}
+    FadeCurves() NEVER_INLINE {}
     ~FadeCurves();
 
     void Clear();

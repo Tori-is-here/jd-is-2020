@@ -33,7 +33,7 @@ SoundInstances::~SoundInstances()
     }
 }
 
-void SoundInstances::Cancel(const SoundHandle& handle)
+void SoundInstances::Cancel(SoundHandle handle)
 {
     Instances::Iterator i = m_instances.Find(handle);
     if (i != m_instances.GetEnd())
@@ -238,7 +238,7 @@ StreamInstance* SoundInstances::MakeStream()
     return instance;
 }
 
-SoundInstance* SoundInstances::Find(const SoundHandle& handle)
+SoundInstance* SoundInstances::Find(SoundHandle handle)
 {
     Instances::Iterator i = m_instances.Find(handle);
     if (i != m_instances.GetEnd())

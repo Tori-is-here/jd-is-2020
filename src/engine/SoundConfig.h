@@ -40,19 +40,35 @@ public:
 
     typedef Map<u32, const SoundBus_Template*> Buses;
 
-    SoundConfig_Template() NEVER_INLINE : m_resumeTime(0.0f), m_pauseTime(0.0f) {}
-    virtual ~SoundConfig_Template();
-    virtual u32 GetClassId() const { return c_id; }
-    virtual bbool IsClass(u32 id) const
+    static bbool IsClassId(u32 id)
     {
         if (id == c_id)
             return 1;
         return SharedTemplate::IsClassId(id);
     }
+
+    // Other files make them inline, but it isn't known how the game's sources
+    // did that
+#ifdef SOUND_CONFIG_OWN_CONSTRUCTOR
+    SoundConfig_Template() NEVER_INLINE : m_resumeTime(0.0f), m_pauseTime(0.0f) {}
+    virtual ~SoundConfig_Template();
+#else
+    SoundConfig_Template() : m_resumeTime(0.0f), m_pauseTime(0.0f) {}
+    virtual ~SoundConfig_Template() {}
+#endif
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const { return IsClassId(id); }
     virtual void Serialize(Serializer& serializer, u32 flags);
     virtual void* Create() const { return NewObject<SoundConfig_Template>(); }
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
     virtual bbool Load(bbool unk);
+
+    // The settings of a bus, or NULL
+    const SoundBus_Template* FindBus(StringId id)
+    {
+        Buses::Iterator i = m_busesById.Find(id.Get());
+        return i != m_busesById.GetEnd() ? i->m_second : NULL;
+    }
 
     Vector<EventBusMix> m_mixes;
     Vector<EventBusFade> m_fades;

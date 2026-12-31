@@ -7,6 +7,7 @@
 #include "CommandArgs.h"
 #include "FileListLoader.h"
 #include "GameEvent.h"
+#include "SmallVector.h"
 #include "ObjectFactory.h"
 #include "ObjectReference.h"
 #include "Path.h"
@@ -37,7 +38,7 @@ class FogBox;
 class Actor;
 class World;
 class GfxAdapter;
-class InputAdapter;
+class SoundAdapter;
 class InputManager;
 class FileCache;
 class ThreadManager;
@@ -68,6 +69,7 @@ class InputEvents;
 class BaseSoundInstance;
 class SoundBus;
 class SoundReadThread;
+class ReverbSettings;
 class SoundComponent;
 struct SoundDescriptor_Template;
 class SoundManager;
@@ -101,8 +103,8 @@ inline Object30C* GetUnk30C() ALWAYS_INLINE;
 inline Object30C* GetUnk30C() { return Singleton<Object30C>::s_instance; }
 inline SoundManager* GetSound() ALWAYS_INLINE;
 inline SoundManager* GetSound() { return Singleton<SoundManager>::s_instance; }
-inline InputAdapter* GetUnk304() ALWAYS_INLINE;
-inline InputAdapter* GetUnk304() { return Singleton<InputAdapter>::s_instance; }
+inline SoundAdapter* GetSoundAdapter() ALWAYS_INLINE;
+inline SoundAdapter* GetSoundAdapter() { return Singleton<SoundAdapter>::s_instance; }
 inline Object300* GetUnk300() ALWAYS_INLINE;
 inline Object300* GetUnk300() { return Singleton<Object300>::s_instance; }
 inline InputManager* GetInput() ALWAYS_INLINE;
@@ -413,12 +415,23 @@ u32 GetViewMask(const Vector<View*>& views);
 
 class ObjectReference;
 
-class InputAdapter {
+// The parts of the sound that depend on the console. The name is confirmed by
+// those of the game's logs
+class SoundAdapter : public Singleton<SoundAdapter> {
 public:
-    virtual void Unk08() = 0;
+    virtual ~SoundAdapter();
     virtual bbool Init(u32 unk) = 0;
+    virtual bbool IsReady() = 0;
+    virtual void Unk14() = 0;
+    virtual void Update(f32 seconds) = 0;
+    virtual void Unk1C() = 0;
+    virtual void Unk20() = 0;
+    virtual void Shutdown() = 0;
+    virtual void Stop() = 0;
 
     SoundReadThread* GetReadThread();
+    // Changes one of the hardware's effects slowly
+    void SetReverb(const ReverbSettings& settings, u32 effect, f32 time);
 };
 
 class FileServer : public Singleton<FileServer> {
@@ -943,23 +956,36 @@ class SoundCategories;
 class SoundInstance;
 
 class SoundConfig_Template;
+class SoundInstances;
+class MusicManager;
+class NamedSoundBus;
+class SoundCommand;
+class BusVolumeCommand;
+class BusPitchCommand;
+class BusFilterCommand;
+class AuxReverbCommand;
+class BusMixCommand;
 
-class SoundManager {
+class SoundManager : public EventListener, public Singleton<SoundManager> {
 public:
     SoundManager();
     virtual ~SoundManager();
+    virtual void ReceiveEvent(GameEvent* event);
+    virtual String8 GetListenerName() { return "SoundManager"; }
 
     void StopAll();
     void Shutdown();
     void Init();
-    void Update();
+    void Update(f32 seconds);
+    // Deletes all sounds
+    void Clear();
     void SetVolume(f32 decibels);
     void SetMusicVolume(u32 music, f32 volume);
     // The sounds are ready, but silent until they are started
     SoundHandle Play(Texture* resource, ObjectReference actor, SoundComponent* component, u32 unk, f32 unk2);
     SoundHandle PlayStream(Texture* resource, ObjectReference actor, SoundComponent* component, u32 unk);
     void Start(SoundHandle sound);
-    void Start(SoundHandle sound, const SoundStart& start);
+    bbool Start(SoundHandle sound, const SoundStart& start);
     void Stop(SoundHandle sound);
     void Cancel(SoundHandle sound);
     void SetPosition(SoundHandle sound, const Vec3& x);
@@ -990,20 +1016,77 @@ public:
     void AddMusic(Music* x);
     void RemoveMusic(Music* x);
 
-    u8 m_unk4[8];
+    void StopMusic(f32 fadeTime);
+    // Whether nothing else uses the sound
+    bbool Unshare(SoundInstance* x);
+    // The time is that of the settings if it is negative. The mask says who
+    // wants the pause
+    void Pause(f32 time, u32 mask);
+    void Resume(f32 time, u32 mask);
+
+    // The one of the settings, or NULL
+    EventBusMix* GetMix(StringId name);
+    void StartMix(const BusMix& mix);
+    void StopMix(StringId name);
+    f32 GetFadeTime(StringId name);
+    void StartFade(StringId name);
+    bbool IsFading(StringId name);
+    void SetBusVolume(StringId name, Volume volume, f32 time);
+    void SetBusFilter(StringId name, SoundBus_Template::FilterType type, f32 frequency, f32 quality, f32 time);
+    void SetBusPitch(StringId name, f32 pitch);
+    void SetBusEffect(StringId name, u32 effect, f32 decibels, f32 time);
+    void Run(const Vector<SoundCommand*>& commands, StringId sender);
+
+    u32 GetOutputs() const { return m_outputs; }
+    SoundConfig_Template* GetSettings() const { return m_config; }
+
+private:
+    typedef Map<u32, NamedSoundBus*> Buses;
+
+    void UpdateMixes(f32 seconds);
+    bbool HasBus(StringId name) const;
+    void RunVolume(const BusVolumeCommand* command);
+    void RunPitch(const BusPitchCommand* command);
+    void RunFilter(const BusFilterCommand* command);
+    void RunReverb(const AuxReverbCommand* command);
+    void RunMix(BusMixCommand* command, StringId sender);
+    void StartReverb(const AuxReverbCommand* command);
+    void UpdateHeadphones();
+    void AddHeadphones();
+    void RemoveHeadphones();
+
+    bbool m_hasHeadphones;
+
+public:
     ObjectFactory m_modifierFactory;
-    u8 m_unk0C[0x80 - sizeof(ObjectFactory)];
+    ObjectFactory m_commandFactory;
+
+private:
+    u32 m_unk6C;  // is never set
+    SmallVector<BaseSoundInstance*, 1, 5> m_playing;
+    SoundInstances* m_instances;
+    MusicManager* m_music;
+
+public:
     SoundCategories* m_categories;
     MusicTrackPlayers* m_trackPlayers;
     SoundPlayers* m_players;
     SoundConfig_Template* m_config;
-    u8 m_unk9C[0x30];
-    bbool m_isReady;
-    u32 GetOutputs() const { return m_outputs; }
 
+private:
+    Buses m_buses;
+    Vector<BusMix> m_mixes;  // the most important ones come first
+    Vector<AuxReverbCommand> m_reverbs;
+
+public:
+    bbool m_isReady;
     u32 m_outputs;  // for all sounds
     bbool m_haveOutputsChanged;
-    u8 m_unkD8[4];
+
+private:
+    u32 m_pauseMask;
+
+public:
     FadeCurves* m_curves;
 };
 
@@ -1114,19 +1197,6 @@ public:
 class HTTPFileServiceProvider {
 public:
     virtual ~HTTPFileServiceProvider();
-};
-
-class SoundAdapter {
-public:
-    virtual ~SoundAdapter();
-    virtual void Unk0C() = 0;
-    virtual void Unk10() = 0;
-    virtual void Unk14() = 0;
-    virtual void Unk18() = 0;
-    virtual void Unk1C() = 0;
-    virtual void Unk20() = 0;
-    virtual void Shutdown() = 0;
-    virtual void Stop() = 0;
 };
 
 // Makes everything that a scene can hold

@@ -29,6 +29,7 @@ public:
 // Where a sound is heard: at the television, or at the speakers of controllers
 enum SoundOutputs {
     SoundOutputs_Main = 1,
+    SoundOutputs_Headphones = 2,
     SoundOutputs_Controller1 = 4,
     SoundOutputs_Controller2 = 8,
     SoundOutputs_Controller3 = 0x10,
@@ -218,6 +219,9 @@ public:
     void Init(ObjectReference actor, SoundComponent* component, u32 outputs);
     const SoundDescriptor_Template* GetDescriptor() const;
     void SetResource(const TextureReference& x);
+    void SetListenerPosition(const Vec3& x) { m_listenerPosition = x; }
+    bbool IsSequence() const { return m_isSequence; }
+    bbool GetUnkA4() const { return m_unkA4; }
     void DeleteModifiers();
     SoundFilter GetFilter();
     // Changes the voice, if something is new or it is forced

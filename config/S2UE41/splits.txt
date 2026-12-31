@@ -2662,6 +2662,15 @@ engine/SoundInstance.cpp:
 	.sdata      start:0x8072B640 end:0x8072B658
 	.sdata2     start:0x8072F558 end:0x8072F590
 
+engine/SoundManager.cpp:
+	.text       start:0x8036A4E8 end:0x803722F4
+	.rodata     start:0x806AB0D0 end:0x806AB100
+	.data       start:0x80701D68 end:0x80701E68
+	.sdata      start:0x8072B658 end:0x8072B660
+	.sbss       start:0x8072CFA0 end:0x8072CFA8
+	.sdata2     start:0x8072F590 end:0x8072F5B0
+	.bss        start:0x807AAC60 end:0x807AAC88
+
 engine/SoundModifiers.cpp:
 	.text       start:0x803722F4 end:0x80372F28
 	.data       start:0x80701E68 end:0x80701FD0

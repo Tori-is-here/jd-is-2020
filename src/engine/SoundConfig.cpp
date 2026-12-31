@@ -1,3 +1,4 @@
+#define SOUND_CONFIG_OWN_CONSTRUCTOR
 #include "SoundConfig.h"
 #include "PathVector.h"
 #include "Serializer.h"

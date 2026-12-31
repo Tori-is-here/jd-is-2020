@@ -17,6 +17,8 @@ public:
     virtual void ReceiveEvent(GameEvent* event);
     virtual String8 GetListenerName() { return "MusicManager"; }
 
+    // Does nothing in this version of the game
+    void Init() NEVER_INLINE;
     void Update(f32 seconds);
     void Stop(u32 music, f32 fadeTime, bbool isOnNext);
     void StopAll(f32 fadeTime);
@@ -24,6 +26,8 @@ public:
     // Plays a sound with the music
     bbool PlaySound(SoundHandle sound, u32 music, f32 volume, bbool unk);
     Music* GetMusic(u32 id);
+    // The one with this handle, or NULL
+    MusicInstance* FindInstance(const SoundHandle& handle) { return m_playing.Find(handle); }
     void AddMusic(Music* music);
     void RemoveMusic(Music* music);
 
@@ -57,6 +61,8 @@ private:
     // Played when their music is added
     EventPlayMusic m_waiting[c_count];
 };
+
+inline void MusicManager::Init() {}
 
 }  // namespace engine
 

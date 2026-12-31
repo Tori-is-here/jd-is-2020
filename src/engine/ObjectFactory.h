@@ -84,6 +84,13 @@ T* NewObject()
     return new (MemoryId_Serializer) T;
 }
 
+// The same for a factory
+template <class T>
+inline void* CreateObject()
+{
+    return new (MemoryId_Serializer) T;
+}
+
 }  // namespace engine
 
 #endif  // ENGINE_OBJECT_FACTORY_H

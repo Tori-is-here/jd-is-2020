@@ -33,7 +33,7 @@ void MusicTrackStream::Open(SoundResource* resource, StreamVoice* voice, u64 sta
         m_start = m_size;
     m_partReader.Open(&m_fileReader, dataStart, m_size);
     m_reader.Open(NULL, 0, &m_partReader, NULL);
-    m_reader.SetThread(GetUnk304()->GetReadThread());
+    m_reader.SetThread(GetSoundAdapter()->GetReadThread());
     MusicTrackStart* memory = GetSound()->m_trackPlayers->GetStarts().Find(data, dataStart + m_start);
     if (memory)
         m_memory = memory;

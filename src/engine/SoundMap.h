@@ -32,6 +32,13 @@ public:
         }
     }
 
+    // The value of the key, or NULL
+    T Find(const SoundHandle& key)
+    {
+        s32 i = m_keys.Find(key.Get());
+        return i != -1 ? m_values[i] : NULL;
+    }
+
 private:
     SmallVector<u32, 1, 5> m_keys;
     Vector<T> m_values;

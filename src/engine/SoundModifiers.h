@@ -5,14 +5,14 @@
 
 namespace engine {
 
-// The names in this file are guesses
+// The names of the classes are confirmed by their ids
 
 // Makes a sound quieter if it is far from the center of the screen
-class SoundRadiusModifier : public SoundModifier {
+class ScreenRollOff : public SoundModifier {
 public:
     static const u32 c_id = 0x4EDC3030;
 
-    SoundRadiusModifier() : m_near(0.0f), m_far(2.0f) {}
+    ScreenRollOff() : m_near(0.0f), m_far(2.0f) {}
 
     virtual u32 GetClassId() const { return c_id; }
     virtual bbool IsClass(u32 id) const
@@ -22,7 +22,7 @@ public:
         return id == SoundModifier::c_id;
     }
     virtual void Serialize(Serializer& serializer, u32 flags);
-    virtual void* Create() const { return new (MemoryId_Serializer) SoundRadiusModifier; }
+    virtual void* Create() const { return new (MemoryId_Serializer) ScreenRollOff; }
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
     virtual f32 GetVolume(const SoundInstance* sound);
 
@@ -32,11 +32,11 @@ private:
 };
 
 // The same with other distances for the directions
-class SoundBoxModifier : public SoundModifier {
+class ScreenRollOffXY : public SoundModifier {
 public:
     static const u32 c_id = 0x6C8F3C79;
 
-    SoundBoxModifier() : m_usesX(1), m_usesY(1), m_nearX(0.0f), m_farX(2.0f), m_nearY(0.0f), m_farY(2.0f) {}
+    ScreenRollOffXY() : m_usesX(1), m_usesY(1), m_nearX(0.0f), m_farX(2.0f), m_nearY(0.0f), m_farY(2.0f) {}
 
     virtual u32 GetClassId() const { return c_id; }
     virtual bbool IsClass(u32 id) const
@@ -46,7 +46,7 @@ public:
         return id == SoundModifier::c_id;
     }
     virtual void Serialize(Serializer& serializer, u32 flags);
-    virtual void* Create() const { return new (MemoryId_Serializer) SoundBoxModifier; }
+    virtual void* Create() const { return new (MemoryId_Serializer) ScreenRollOffXY; }
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
     virtual f32 GetVolume(const SoundInstance* sound);
 
@@ -60,11 +60,11 @@ private:
 };
 
 // Makes a sound quieter if it is far behind or in front of the listener
-class SoundDepthModifier : public SoundModifier {
+class ZRollOff : public SoundModifier {
 public:
     static const u32 c_id = 0xDA9B18F2;
 
-    SoundDepthModifier() {}
+    ZRollOff() {}
 
     virtual u32 GetClassId() const { return c_id; }
     virtual bbool IsClass(u32 id) const
@@ -74,7 +74,7 @@ public:
         return id == SoundModifier::c_id;
     }
     virtual void Serialize(Serializer& serializer, u32 flags);
-    virtual void* Create() const { return new (MemoryId_Serializer) SoundDepthModifier; }
+    virtual void* Create() const { return new (MemoryId_Serializer) ZRollOff; }
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
     virtual f32 GetVolume(const SoundInstance* sound);
 
@@ -84,11 +84,11 @@ private:
 };
 
 // Plays a sound at the side of the screen where it is
-class SoundPanModifier : public SoundModifier {
+class SpatializedPanning : public SoundModifier {
 public:
     static const u32 c_id = 0x6922689D;
 
-    SoundPanModifier() : m_near(0.5f), m_far(2.0f) {}
+    SpatializedPanning() : m_near(0.5f), m_far(2.0f) {}
 
     virtual u32 GetClassId() const { return c_id; }
     virtual bbool IsClass(u32 id) const
@@ -98,7 +98,7 @@ public:
         return id == SoundModifier::c_id;
     }
     virtual void Serialize(Serializer& serializer, u32 flags);
-    virtual void* Create() const { return new (MemoryId_Serializer) SoundPanModifier; }
+    virtual void* Create() const { return new (MemoryId_Serializer) SpatializedPanning; }
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
     virtual f32 GetPan(const SoundInstance* sound);
 
@@ -108,11 +108,11 @@ private:
 };
 
 // Makes a sound higher when it comes nearer
-class SoundDopplerModifier : public SoundModifier {
+class Doppler : public SoundModifier {
 public:
     static const u32 c_id = 0xF0C59556;
 
-    SoundDopplerModifier() : m_strength(1.0f) {}
+    Doppler() : m_strength(1.0f) {}
 
     virtual u32 GetClassId() const { return c_id; }
     virtual bbool IsClass(u32 id) const
@@ -122,7 +122,7 @@ public:
         return id == SoundModifier::c_id;
     }
     virtual void Serialize(Serializer& serializer, u32 flags);
-    virtual void* Create() const { return new (MemoryId_Serializer) SoundDopplerModifier; }
+    virtual void* Create() const { return new (MemoryId_Serializer) Doppler; }
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
     virtual f32 GetPitch(const SoundInstance* sound);
     virtual bbool Unk30() { return 1; }

@@ -1293,6 +1293,7 @@ config.libs = [
             Object(Matching, "engine/SoundConfig.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/SoundHandle.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/SoundInstance.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/SoundManager.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/SoundModifiers.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/VideoParams.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/OnlineVideoStream.cpp", cflags=cflags_engine_core),

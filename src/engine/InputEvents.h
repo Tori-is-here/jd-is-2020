@@ -91,7 +91,7 @@ public:
     virtual bbool Unk74() { return 0; }
     virtual void Unk78() {}
     virtual void Unk7C() {}
-    virtual bbool Unk80() { return 0; }
+    virtual bbool HasHeadphones() { return 0; }
     virtual void OnInit() {}
     virtual void Shutdown() {}
     virtual void OpenText(const TextRequest& request);

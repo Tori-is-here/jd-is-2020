@@ -12,6 +12,13 @@ struct SoundBus_Template;
 // Changes how the voices that play to it sound. The names are guesses
 class SoundBus {
 public:
+    enum State {
+        State_Unk0,
+        State_Unk1,
+        State_FadeIn,
+        State_FadeOut
+    };
+
     SoundBus();
     virtual ~SoundBus();
     // The getters add the values of the parents
@@ -32,11 +39,20 @@ public:
 
     void SetVolume(f32 decibels, f32 time);
     void AddFilter(const SoundFilter& x, f32 time);
+    // Slowly get silent, or as loud as before
+    void FadeIn(f32 time);
+    void FadeOut(f32 time);
+    void SetPitch(f32 x, f32 time);
+    void SetEffect(u32 i, f32 decibels, f32 time);
     void SetParent(SoundBus* x) { m_parent = x; }
+    SoundBus* GetParent() const { return m_parent; }
+    State GetState() const { return m_state; }
 
 private:
     SoundBus* m_parent;
-    u8 m_unk8[0x118];
+    u8 m_unk8[0x20];
+    State m_state;
+    u8 m_unk2C[0xF4];
 };
 
 // A bus of the game's settings
@@ -46,6 +62,8 @@ public:
     virtual ~NamedSoundBus();
 
     u32 GetOutputs() const { return m_outputs; }
+    void SetOutputs(u32 x) { m_outputs = x; }
+    const SoundBus_Template* GetTemplate() const { return m_template; }
     // Whether it is heard at the television
     u32 GetMainOutput() const { return m_outputs & SoundOutputs_Main; }
 

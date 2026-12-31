@@ -14,13 +14,13 @@ public:
     SoundInstances(u32 voiceCount);
     ~SoundInstances();
 
-    void Cancel(const SoundHandle& handle);
+    void Cancel(SoundHandle handle);
     void Clear();
     SoundHandle Play(Texture* resource, ObjectReference actor, SoundComponent* component, u32 unk, f32 offset);
     SoundHandle PlayStream(Texture* resource, ObjectReference actor, SoundComponent* component, u32 unk);
     void Update(f32 seconds);
     // The sound, or NULL
-    SoundInstance* Find(const SoundHandle& handle);
+    SoundInstance* Find(SoundHandle handle);
 
 private:
     typedef Map<SoundHandle, SoundInstance*> Instances;

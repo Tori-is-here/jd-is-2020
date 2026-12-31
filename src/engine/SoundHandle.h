@@ -40,6 +40,9 @@ private:
 // How loud something is, in decibels
 struct Volume {
     Volume() : m_decibels(0.0f) {}
+    Volume(const Volume& x) : m_decibels(x.m_decibels) {}
+
+    f32 Get() const { return m_decibels; }
 
     f32 m_decibels;
 };

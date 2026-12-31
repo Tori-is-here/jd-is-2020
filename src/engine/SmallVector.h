@@ -76,6 +76,8 @@ public:
 
     u32 GetSize() const { return m_size; }
     T* GetData() { return m_data; }
+    T* begin() { return m_data; }
+    T* end() { return m_data + m_size; }
     T& operator[](u32 i) { return m_data[i]; }
     const T& operator[](u32 i) const { return m_data[i]; }
     T RemoveLast()
