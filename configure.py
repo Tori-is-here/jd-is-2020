@@ -1275,6 +1275,7 @@ config.libs = [
             Object(NonMatching, "engine/InputActionMaps.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/InputAction.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/VideoSound.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/SoundFileReader.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/VideoParams.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/OnlineVideoStream.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/LoadedVideoStream.cpp", cflags=cflags_engine_core),

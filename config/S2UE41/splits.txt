@@ -2576,6 +2576,10 @@ engine/VideoSound.cpp:
 	.sbss       start:0x8072CF80 end:0x8072CF88
 	.sdata2     start:0x8072F4D8 end:0x8072F4F8
 
+engine/SoundFileReader.cpp:
+	.text       start:0x8035E05C end:0x8035E744
+	.data       start:0x80701BA8 end:0x80701BD0
+
 engine/SoundSequence.cpp:
 	.text       start:0x8036562C end:0x80365CF4
 	.sdata2     start:0x8072F530 end:0x8072F550

@@ -51,12 +51,20 @@ public:
     virtual u64 GetPosition() = 0;
     virtual u64 GetSize() = 0;
 
-private:
+protected:
     bool m_unk4;
 };
 
+// Opens what it reads from itself
+class SoundPathReader : public SoundReader {
+public:
+    virtual ~SoundPathReader() {}
+    virtual bbool Open(const char* path) = 0;
+    virtual bbool Open(const Path& path) = 0;
+};
+
 // Reads from a file of the game
-class SoundFileReader : public SoundReader {
+class SoundFileReader : public SoundPathReader {
 public:
     SoundFileReader();
     virtual ~SoundFileReader();
@@ -72,8 +80,8 @@ public:
     void SetPath(const Path& path);
 
 private:
-    Path m_path;
-    u64 m_position;
+    Path m_path;     // what is opened when something is read
+    s64 m_position;  // where it starts then
     BaseFile* m_file;
     u64 m_size;
 };
