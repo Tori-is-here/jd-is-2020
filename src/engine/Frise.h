@@ -22,6 +22,9 @@ public:
     virtual void Serialize(Serializer& serializer, u32 flags);
     virtual void LoadTemplate();
 
+    static void Unk277F48(const Vector<Frise*>& frises);
+    void Unk26F6E0();
+    void Unk26F754();
     void SetColor(const Color& color);
     void SetAlpha(f32 alpha);
 

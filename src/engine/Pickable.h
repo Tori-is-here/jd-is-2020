@@ -115,10 +115,14 @@ public:
 
     static Pickable* Find(const ObjectPath* path);
     Pickable* FindObject(const ObjectPath* path);
-    static void MakePath(Pickable* from, Pickable* to, ObjectPath* path);
-    static void FindName(Pickable* parent, ObjectPath* path);
+    // The path from one object to the other. Returns whether there is one
+    static bbool MakePath(Pickable* from, Pickable* to, ObjectPath* path);
+    // The path from the first scene of the world
+    static void FindName(Pickable* object, ObjectPath* path);
 
     void Unk18();
+    void Unk31824C();
+    void Unk3182B0();
     void AddToBounds(const Aabb& bounds);
     void AddToBounds(const Box& bounds);
     void SetBounds(const Box& bounds);

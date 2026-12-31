@@ -807,6 +807,8 @@ public:
     virtual Actor* FindActor(const String8& name) = 0;
 
     void Unk651A2C();
+    void OnWorldActivated(World* world);
+    void OnWorldDeactivated(World* world);
     s32 GetUnk654268() const;
 
     // Has files that all games need. The name is a guess
@@ -1079,6 +1081,7 @@ public:
 class Object328 {
 public:
     CellTree& GetCells() { return m_cells; }
+    const SmallVector<World*, 1, 5>& GetWorlds() const { return m_worlds; }
 
     void Remove(Pickable* object, bbool unk);
     // For the objects of the scenes. The names are guesses
@@ -1097,7 +1100,9 @@ public:
     void Unk3437F4();
 
 private:
-    u8 m_unk0[0x120];
+    u8 m_unk0[4];
+    SmallVector<World*, 1, 5> m_worlds;
+    u8 m_unk18[0x120 - 0x18];
     CellTree m_cells;
 };
 

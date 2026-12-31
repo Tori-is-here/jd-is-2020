@@ -5,6 +5,7 @@
 #include "LinkComponent.h"
 #include "ResourceManager.h"
 #include "Scene.h"
+#include "World.h"
 
 #include <float.h>
 #include <math.h>

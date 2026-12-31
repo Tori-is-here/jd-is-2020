@@ -117,6 +117,14 @@ public:
         }
     }
 
+    // Keeps the order of the others
+    void EraseAt(u32 i)
+    {
+        --m_size;
+        if (i != m_size)
+            memmove(&m_data[i], &m_data[i + 1], (m_size - i) * sizeof(T));
+    }
+
     // Without values for the new elements
     void SetSize(u32 size)
     {

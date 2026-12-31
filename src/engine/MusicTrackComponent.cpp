@@ -4,6 +4,7 @@
 #include "Scene.h"
 #include "SceneData.h"
 #include "Serializer.h"
+#include "World.h"
 
 namespace engine {
 

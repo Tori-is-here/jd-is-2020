@@ -126,6 +126,7 @@ public:
     void Bind(bbool isRuntime, Actor* parent, u32 type, u32 typeValue, bbool useParentFlip, u32 scaleMode,
               bbool removeWithParent, u32 unk);
     void SetBinding(ActorBinding* binding, u32 unk);
+    void BindToParent(u32 mode);
     void Unbind();
     void UnbindChildren(bbool runtimeOnly);
     void UpdateInParent();
@@ -173,7 +174,6 @@ protected:
     void UnbindRuntime();
     void CreateComponents();
     void CreateComponents(const ActorTemplate* actorTemplate);
-    void BindToParent(u32 mode);
     void InitComponents(u32 mode);
     void LoadComponents(u32 mode);
 

@@ -136,6 +136,7 @@ public:
     void GetFrises(Vector<Frise*>& frises) const;
     const Vector<SubSceneActor*>& GetSubScenes() const { return m_subScenes; }
     World* GetWorld() const { return m_world; }
+    void SetWorld(World* x) { m_world = x; }
     // The object that the scene is part of, if there is one
     SubSceneActor* GetHolder() const { return m_holder; }
     void SetHolder(SubSceneActor* x) { m_holder = x; }
@@ -195,38 +196,6 @@ private:
     Vector<SceneLink> m_links;
     RenderWorld* m_renderWorld;
     s32 m_viewFamily;  // the name is from the game's scene files
-};
-
-// The scenes that belong together, and the place of everything in them
-class World : public BaseObject {
-public:
-    World();
-    virtual ~World();
-
-    void AddScene(Scene* scene);
-    void RemoveScene(Scene* scene);
-    Scene* GetFirstScene() const;
-    const SmallVector<Scene*, 1, 5>& GetScenes() const { return m_scenes; }
-
-    bbool IsActive() const { return m_active; }
-    bbool IsFlipped() const { return m_flip; }
-    const Vec3& GetPosition() const { return m_position; }
-    f32 GetAngle() const { return m_angle; }
-    const Vec2& GetScale() const { return m_scale; }
-
-private:
-    String8 m_name;
-    u8 m_unk14[0x18];
-    u32 m_active : 1;
-    u32 m_unk2C_1 : 5;
-    u32 m_flip : 1;
-    u32 m_loaded : 1;
-    u32 m_started : 1;
-    u32 m_unk2C_9 : 23;
-    SmallVector<Scene*, 1, 5> m_scenes;
-    Vec3 m_position;
-    f32 m_angle;
-    Vec2 m_scale;
 };
 
 }  // namespace engine

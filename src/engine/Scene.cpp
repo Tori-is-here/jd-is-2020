@@ -8,6 +8,7 @@
 #include "PathVector.h"
 #include "Serializer.h"
 #include "SubSceneActor.h"
+#include "World.h"
 
 #include <math.h>
 

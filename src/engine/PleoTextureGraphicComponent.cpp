@@ -6,6 +6,7 @@
 #include "SceneData.h"
 #include "Serializer.h"
 #include "VideoManager.h"
+#include "World.h"
 
 namespace engine {
 

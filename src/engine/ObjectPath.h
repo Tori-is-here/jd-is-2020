@@ -30,6 +30,8 @@ public:
         void Serialize(Serializer& serializer, u32 flags);
         void SerializeMembers(Serializer& serializer, u32 flags);
 
+        bbool operator!=(const Level& x) const { return !(m_name == x.m_name) || m_isParent != x.m_isParent; }
+
         String8 m_name;
         bbool m_isParent;  // it goes up, and doesn't have a name
     };
@@ -51,6 +53,23 @@ public:
     // The object that was found last
     const ObjectReference& GetObject() const { return m_object; }
     void SetObject(const ObjectReference& x) const { m_object = x; }
+    void SetName(const String8& x)
+    {
+        m_name = x;
+        m_object.Clear();
+    }
+    void ClearName()
+    {
+        m_name.Clear();
+        m_object.Clear();
+    }
+    void Clear()
+    {
+        m_levels.clear();
+        ClearName();
+    }
+    void AddLevel(const Level& x) { m_levels.push_back(x); }
+    void SetAbsolute(bbool x) { m_isAbsolute = x; }
     bbool operator<(const ObjectPath& x) const;
 
 private:

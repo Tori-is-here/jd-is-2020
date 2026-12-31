@@ -52,6 +52,7 @@ public:
 
     void SetSubScene(Scene* scene);
     Scene* GetSubScene() const;
+    void UpdateBounds();
     String8 GetDisplayName() const;
     void SetDepthForced(bbool x);
     void RemoveUnsavedActors();
@@ -62,7 +63,6 @@ public:
 
 private:
     void UpdatePath();
-    void UpdateBounds();
     // These change all objects of the scene
     void MoveObjects(const Vec3& change, bbool initial);
     void TurnObjects(f32 change, bbool initial, const Vec3* center);

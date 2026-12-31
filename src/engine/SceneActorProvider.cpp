@@ -3,6 +3,7 @@
 #include "Engine.h"
 #include "Scene.h"
 #include "SubSceneActor.h"
+#include "World.h"
 
 namespace engine {
 

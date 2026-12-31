@@ -2400,6 +2400,22 @@ engine/Scene.cpp:
 	.rodata     start:0x806AAA48 end:0x806AAA50
 	.data       start:0x80701608 end:0x80701630
 
+engine/SceneLink.cpp:
+	.text       start:0x80338AEC end:0x80338C44
+
+engine/ObjectSearch.cpp:
+	.text       start:0x80338C44 end:0x8033A0E0
+	.ctors      start:0x806A3C64 end:0x806A3C68
+	.rodata     start:0x806AAA50 end:0x806AAA78
+	.bss        start:0x807AA940 end:0x807AA958
+
+engine/World.cpp:
+	.text       start:0x8033A0E0 end:0x8033BBB0
+	.ctors      start:0x806A3C68 end:0x806A3C6C
+	.data       start:0x80701630 end:0x80701658
+	.sdata2     start:0x8072F350 end:0x8072F358
+	.bss        start:0x807AA958 end:0x807AA978
+
 engine/VideoSound.cpp:
 	.text       start:0x8035C520 end:0x8035CDFC
 	.ctors      start:0x806A3C78 end:0x806A3C7C

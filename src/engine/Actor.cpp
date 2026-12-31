@@ -8,6 +8,7 @@
 #include "Serializer.h"
 #include "SubSceneActor.h"
 #include "Thread.h"
+#include "World.h"
 
 namespace engine {
 

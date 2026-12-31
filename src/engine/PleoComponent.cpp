@@ -10,6 +10,7 @@
 #include "Texture.h"
 #include "VideoConsumer.h"
 #include "VideoManager.h"
+#include "World.h"
 
 namespace engine {
 

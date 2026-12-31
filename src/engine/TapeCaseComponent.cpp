@@ -8,6 +8,7 @@
 #include "MusicTrackData.h"
 #include "Scene.h"
 #include "Serializer.h"
+#include "World.h"
 
 namespace engine {
 
