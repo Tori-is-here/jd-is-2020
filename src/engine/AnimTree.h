@@ -1,5 +1,5 @@
-#ifndef ENGINE_ANIMATION_TREE_H
-#define ENGINE_ANIMATION_TREE_H
+#ifndef ENGINE_ANIM_TREE_H
+#define ENGINE_ANIM_TREE_H
 
 #include "Animation.h"
 #include "BlendTree.h"
@@ -7,7 +7,7 @@
 namespace engine {
 
 // The animations that the nodes of a tree play, and how much there is of each
-class AnimationTreeResult : public BlendTreeResult<AnimationTreeResult> {
+class AnimTreeResult : public BlendTreeResult<AnimTreeResult> {
 public:
     // What the nodes need to find their animations
     struct Context {
@@ -24,15 +24,15 @@ public:
         bbool m_sendsEvents;
     };
 
-    AnimationTreeResult() : m_unk1C(0.0f), m_isFinished(0), m_isLooped(0) {}
+    AnimTreeResult() : m_unk1C(0.0f), m_isFinished(0), m_isLooped(0) {}
 
-    virtual ~AnimationTreeResult() {}
-    virtual void Append(AnimationTreeResult& x, f32 weight, bbool isMain);
-    virtual void Add(const AnimationTreeResult& x);
+    virtual ~AnimTreeResult() {}
+    virtual void Append(AnimTreeResult& x, f32 weight, bbool isMain);
+    virtual void Add(const AnimTreeResult& x);
     virtual void Free();
     virtual void Clear()
     {
-        BlendTreeResult<AnimationTreeResult>::Clear();
+        BlendTreeResult<AnimTreeResult>::Clear();
         m_entries.clear();
         m_isFinished = 0;
         m_isLooped = 0;
@@ -48,11 +48,11 @@ public:
     bbool m_isLooped;
 };
 
-class AnimationTree_Template : public BlendTreeTemplate<AnimationTreeResult> {
+class AnimTree_Template : public BlendTreeTemplate<AnimTreeResult> {
 public:
     static const u32 c_id = 0x6A25A2FB;
 
-    AnimationTree_Template();
+    AnimTree_Template();
 
     static const char* GetTypeName();
 
@@ -63,16 +63,16 @@ public:
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
 };
 
-class AnimationTree : public BlendTree<AnimationTreeResult> {
+class AnimTree : public BlendTree<AnimTreeResult> {
 public:
-    AnimationTree() {}
-    virtual ~AnimationTree() {}
+    AnimTree() {}
+    virtual ~AnimTree() {}
 
     virtual void Serialize(Serializer& serializer, u32 flags);
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
-    virtual void UpdateTransition(f32 time, const Vector<ActorInput>& inputs, Transition*& transition, Transition*& old, Vector<Transition>& transitions, Node* node, u32& blend, AnimationTreeResult& result);
+    virtual void UpdateTransition(f32 time, const Vector<ActorInput>& inputs, Transition*& transition, Transition*& old, Vector<Transition>& transitions, Node* node, u32& blend, AnimTreeResult& result);
 };
 
 }  // namespace engine
 
-#endif  // ENGINE_ANIMATION_TREE_H
+#endif  // ENGINE_ANIM_TREE_H

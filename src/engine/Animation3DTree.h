@@ -18,7 +18,7 @@ struct Animation3DTreeResultEntry {
     const Vector<Animation3D::TrackState>* m_last;  // from the frame before
 };
 
-// The same as AnimationTreeResult, for models
+// The same as AnimTreeResult, for models
 class Animation3DTreeResult : public BlendTreeResult<Animation3DTreeResult> {
 public:
     struct Context {

@@ -3,7 +3,7 @@
 
 #include "ActorInput.h"
 #include "AnimLightComponent.h"
-#include "AnimationTree.h"
+#include "AnimTree.h"
 #include "Archive.h"
 
 namespace engine {
@@ -95,13 +95,13 @@ private:
     // At the depth of the actor. It doesn't change if there is no such bone
     void GetBonePlace(Vec3& position) const;
     void FollowBone();
-    void GetNames(const AnimationTreeResult& result, SmallVector<StringId, 1, 5>& names);
+    void GetNames(const AnimTreeResult& result, SmallVector<StringId, 1, 5>& names);
 
     SmallVector<StringId, 1, 5> m_oldNames;
     SmallVector<StringId, 1, 5> m_newNames;
     Unk2CC* m_unk2CC;
     Vector<Unk2D0> m_unk2D0;
-    AnimationTree* m_tree;
+    AnimTree* m_tree;
     StringId m_nextNode;
     StringId m_node;
     u32 m_bone;  // the one that stays at its place
@@ -140,10 +140,10 @@ public:
     virtual void Unload(bbool unk);
     virtual ~AnimatedComponent_Template() {}
 
-    AnimationTree* CreateTree() const;
+    AnimTree* CreateTree() const;
 
     Vector<ActorInput::Description> m_inputs;
-    AnimationTree_Template m_tree;
+    AnimTree_Template m_tree;
 
 private:
     // The tree, from which the ones of the actors are read

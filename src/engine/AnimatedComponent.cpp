@@ -72,7 +72,7 @@ void AnimatedComponent::Load(u32 mode)
         for (u32 i = 0; i < c_unk2D0Count; ++i)
             m_unk2D0.push_back(Unk2D0());
     }
-    BlendTreeInitContext<AnimationTreeResult> context(m_inputs, 1);
+    BlendTreeInitContext<AnimTreeResult> context(m_inputs, 1);
     m_tree = GetTemplate()->CreateTree();
     m_tree->Init(context, &GetTemplate()->m_tree);
     m_actor->AddListener(EventReset::c_id, this);
@@ -117,7 +117,7 @@ void AnimatedComponent::Unk8C()
 {
     AnimLightComponent::Unk8C();
     m_bone = FindBone(StringId(0x0117AC92));
-    AnimationTreeResult::Context context(m_set);
+    AnimTreeResult::Context context(m_set);
     m_tree->Start(context);
 }
 
@@ -157,7 +157,7 @@ void AnimatedComponent::UpdateAnimations(f32 time)
         m_tree->Update(time, m_inputs);
     if (m_tree->GetBlend() != -1)
         StartBlend(m_tree->GetBlend());
-    const AnimationTreeResult& result = m_tree->GetResult();
+    const AnimTreeResult& result = m_tree->GetResult();
     m_newNames.Clear();
     GetNames(result, m_newNames);
     u32 oldCount = m_oldNames.GetSize();
@@ -175,7 +175,7 @@ void AnimatedComponent::UpdateAnimations(f32 time)
     ClearAnimations();
     for (u32 i = 0; i < count; ++i)
     {
-        const AnimationTreeResult::Entry& entry = result[i];
+        const AnimTreeResult::Entry& entry = result[i];
         AddAnimation(*entry.m_animation, entry.m_weight, entry.m_unk1C);
         if (entry.m_sendsEvents)
         {
@@ -220,7 +220,7 @@ void AnimatedComponent::FollowBone()
     m_mesh->m_data.m_position = GetPosition();
 }
 
-void AnimatedComponent::GetNames(const AnimationTreeResult& result, SmallVector<StringId, 1, 5>& names)
+void AnimatedComponent::GetNames(const AnimTreeResult& result, SmallVector<StringId, 1, 5>& names)
 {
     u32 count = result.GetCount();
     for (u32 i = 0; i < count; ++i)
@@ -232,7 +232,7 @@ void AnimatedComponent::GetNames(const AnimationTreeResult& result, SmallVector<
 
 void AnimatedComponent::Restart()
 {
-    const AnimationTreeResult* result = &m_tree->GetResult();
+    const AnimTreeResult* result = &m_tree->GetResult();
     if (result)
     {
         u32 count = result->GetCount();
@@ -274,7 +274,7 @@ bbool AnimatedComponent_Template::Load(bbool unk)
 {
     bbool result = AnimLightComponent_Template::Load(unk);
     result &= m_tree.Load(m_actorTemplate->GetPath());
-    AnimationTree tree;
+    AnimTree tree;
     tree.Build(&m_tree);
     {
         BlockSerializer serializer;
@@ -293,13 +293,13 @@ void AnimatedComponent_Template::Unload(bbool unk)
     m_archive.Clear();
 }
 
-AnimationTree* AnimatedComponent_Template::CreateTree() const
+AnimTree* AnimatedComponent_Template::CreateTree() const
 {
     Archive archive(m_archive.GetData(), m_archive.GetSize());
     BlockSerializer serializer;
     serializer.m_factory = &g_engine.m_unk80->m_treeFactory;
     serializer.Init(&archive, 0, NULL);
-    AnimationTree* tree = serializer.m_memory.New<AnimationTree>();
+    AnimTree* tree = serializer.m_memory.New<AnimTree>();
     tree->Serialize(serializer, 0x40);
     return tree;
 }
