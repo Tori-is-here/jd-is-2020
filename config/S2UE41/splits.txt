@@ -2334,6 +2334,10 @@ engine/WiiAnimation3DPlayer.cpp:
 	.sbss       start:0x8072CE80 end:0x8072CE88
 	.sdata2     start:0x8072E8A8 end:0x8072E8B8
 
+engine/QuadList.cpp:
+	.text       start:0x8024E5AC end:0x8024EF30
+	.sdata2     start:0x8072E8B8 end:0x8072E8C8
+
 engine/Mesh3DResource.cpp:
 	.text       start:0x802B7704 end:0x802BCB00
 	.data       start:0x80700158 end:0x80700198

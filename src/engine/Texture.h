@@ -57,6 +57,8 @@ public:
     bbool HasShape(s32 index) const;
     const Shape* GetShape(s32 index) const;
     const ShapeDetail* GetDetail(s32 index) const;
+    // Of a shape with four points, or with two corners of a rectangle
+    void GetCorners(s32 index, Vec2* corners) const;
     const Vec2& GetSize() const { return m_size; }
 
 private:

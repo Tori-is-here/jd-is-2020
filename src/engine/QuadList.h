@@ -8,6 +8,7 @@
 namespace engine {
 
 class RenderWorld;
+class Texture;
 
 // Rectangles that are drawn with parts of one texture. The texture's file can
 // divide it into frames
@@ -27,6 +28,12 @@ public:
     void SetParameters(const PrimitiveParameters& x) { m_parameters = x; }
 
 private:
+    void CreateBuffers();
+    // 0 if the texture isn't loaded
+    bbool GetTextureCorners(u32 frame, Vec2* corners);
+    bbool IsReady();
+    Texture* GetTexture() { return m_mesh.GetMaterial(m_mesh.GetPart(0).m_unk0).GetTexture(0).Get(); }
+
     u32 m_capacity;
     Material m_material;
     Mesh m_mesh;

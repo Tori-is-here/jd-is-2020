@@ -75,6 +75,7 @@ public:
     }
 
     u32 GetSize() const { return m_size; }
+    u32 GetCapacity() const { return m_capacity; }
     T* GetData() { return m_data; }
     T* begin() { return m_data; }
     T* end() { return m_data + m_size; }

@@ -1342,6 +1342,7 @@ config.libs = [
             Object(Matching, "engine/AnimTreeResult.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/ActorInput.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/WiiAnimation3DPlayer.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/QuadList.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/Mesh3DResource.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/ModelData.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/PleoDashAdaptationSet.cpp", cflags=cflags_engine_core),

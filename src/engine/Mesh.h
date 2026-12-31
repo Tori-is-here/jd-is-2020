@@ -231,6 +231,7 @@ public:
         return index;
     }
     void SetTransform(const Matrix44& x) { m_transform = x; }
+    Matrix44& GetTransform() { return m_transform; }
 
 private:
     ShortVector<MeshPart> m_parts;
