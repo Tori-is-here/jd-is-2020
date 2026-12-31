@@ -2,7 +2,7 @@
 #define ENGINE_OBJECT_FACTORY_H
 
 #include "Map.h"
-#include "String8.h"
+#include "StringId.h"
 #include "Vector.h"
 
 namespace engine {
@@ -56,7 +56,8 @@ public:
 
     Entry* Find(u32 id)
     {
-        Map<u32, s32>::Iterator i = m_indices.Find(id);
+        const StringId key(id);
+        Map<u32, s32>::Iterator i = m_indices.Find(key.Get());
         if (i != m_indices.GetEnd())
             return &m_entries[i->m_second];
         return NULL;

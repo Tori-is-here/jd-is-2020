@@ -346,6 +346,25 @@ public:
         if (m_size)
             --m_size;
     }
+    // The same for larger elements, with calls
+    void ReplaceByLast(u32 i)
+    {
+        GetElement(i) = GetLast();
+        RemoveBack();
+    }
+    T& GetElement(u32 i) NEVER_INLINE { return m_data.Get()[i]; }
+    T& GetLast() NEVER_INLINE { return m_data.Get()[size() - 1]; }
+    // Returns whether there was an element
+    bbool RemoveBack() NEVER_INLINE
+    {
+        if (size())
+        {
+            Destroy(&m_data.Get()[size() - 1]);
+            --m_size;
+            return 1;
+        }
+        return 0;
+    }
     // The same, but compiled in another way
     void SwapRemove(s32 i)
     {

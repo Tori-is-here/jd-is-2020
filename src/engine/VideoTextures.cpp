@@ -155,7 +155,7 @@ void VideoTextures::Hide(PleoTextureGraphicComponent* x)
         channel->SetShown(NULL);
 }
 
-void VideoTextures::Bind(StringId id, const TextureReference& texture)
+void VideoTextures::Bind(StringId id, TextureReference texture)
 {
     Channel* channel = Add(id);
     channel->m_textures.m_data[0] = texture;

@@ -67,13 +67,17 @@ public:
     virtual void ReceiveEvent(GameEvent* event) { Send(event); }
     virtual String8 GetListenerName() { return ListenerName<EventSender>::s_name; }
     virtual bbool Unk14() { return 0; }
-    virtual bbool Unk18(GameEvent* event, EventListener* listener) { return listener != this; }
+    virtual bbool CanAddListener(u32 event, EventListener* listener) { return listener != this; }
     virtual bbool BeginSending(GameEvent* event) { return 1; }
     virtual bbool CanSendTo(GameEvent* event, EventListener* listener) { return 1; }
     virtual void EndSending(GameEvent* event) {}
-    virtual void Unk28() {}
+    virtual void OnListenerAdded(u32 event, EventListener* listener) {}
 
     void Send(GameEvent* event);
+    // Sends it to one of the listeners, or to all if it is NULL
+    void Send(GameEvent* event, EventListener* listener);
+    // Whether the listener gets the event. NULL stands for any listener
+    bbool HasListener(u32 event, EventListener* listener);
     void AddListener(u32 event, EventListener* listener);
     void RemoveListener(u32 event, EventListener* listener);
     void RemoveListener(EventListener* listener);
@@ -81,12 +85,23 @@ public:
 protected:
     // Who wants the events of a class
     struct ListenerList {
-        u32 m_event;
+        ListenerList() {}
+        ListenerList& operator=(const ListenerList& x) NEVER_INLINE
+        {
+            m_event = x.m_event;
+            m_listeners = x.m_listeners;
+            return *this;
+        }
+
+        StringId m_event;
         Vector<EventListener*> m_listeners;
     };
 
+    // Gets the factory that knows which classes events are derived from
+    void UpdateFactory();
+
     Vector<ListenerList> m_lists;
-    u32 m_unk10;
+    ObjectFactory* m_factory;
     Mutex* m_mutex;
 };
 

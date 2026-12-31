@@ -25,7 +25,7 @@ public:
     void Show(PleoTextureGraphicComponent* x);
     void Hide(PleoTextureGraphicComponent* x);
     // Which texture has the channel's pictures
-    void Bind(StringId channel, const TextureReference& texture);
+    void Bind(StringId channel, TextureReference texture);
     void Unbind(StringId channel);
     void SetAlpha(StringId channel, f32 alpha);
     // Shows only a part of the video

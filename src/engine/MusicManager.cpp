@@ -107,7 +107,7 @@ void MusicManager::DeleteMusics()
     }
 }
 
-MusicInstance* MusicManager::Open(Music* music, f32 unk, StringId bus)
+MusicInstance* MusicManager::Open(Music* music, f32 unk, const StringId bus)
 {
     for (Vector<MusicInstance*>::Iterator i = m_free.begin(); i != m_free.end(); ++i)
     {
