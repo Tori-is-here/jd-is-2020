@@ -116,7 +116,7 @@ void MusicTrackPlayer::Stop()
     {
         m_voice.Close();
         m_isStarted = 0;
-        m_stream.SetUrgent(0);
+        m_stream.SetListener(NULL);
     }
     m_stream.Close();
     m_isStopped = 0;
@@ -171,7 +171,7 @@ void MusicTrackPlayer::Update(f32 seconds)
             SoundOutput::Get()->m_mixer->Add(&m_voice);
             m_voice.SetSource(&m_stream);
             m_voice.Pause();
-            m_stream.SetUrgent(0);
+            m_stream.SetListener(NULL);
             m_voice.SetOwner(this);
             bbool isMuted = 1;
             SoundBus* bus = GetSound()->GetBus(m_busName);
@@ -239,7 +239,7 @@ void MusicTrackPlayer::Update(f32 seconds)
             m_isStarted = 0;
             m_isStopped = 1;
             SetPlayState(PlayState_None);
-            m_stream.SetUrgent(0);
+            m_stream.SetListener(NULL);
         }
     }
     if (GetSound()->m_hasMutedChanged)
@@ -320,7 +320,7 @@ void MusicTrackPlayer::Start()
         m_isStarted = 0;
         m_isStopped = 1;
         SetPlayState(PlayState_None);
-        m_stream.SetUrgent(0);
+        m_stream.SetListener(NULL);
     }
 }
 

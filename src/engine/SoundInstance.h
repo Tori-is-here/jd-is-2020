@@ -86,7 +86,7 @@ private:
     volatile s32 m_unk5C;
     u8 m_unk60[0x3C];
     bool m_isOpen;
-    u8 m_unk9D[0x1B];
+    u8 m_unk9D[0x17];
 };
 
 // Makes a sound louder and quieter
@@ -243,24 +243,6 @@ public:
 
     Voice* m_voice;
     bbool m_isUsed;
-};
-
-// A sound that is read while it is played
-class StreamInstance : public SoundInstance {
-public:
-    StreamInstance(u32 count);
-    virtual ~StreamInstance();
-    virtual void Close();
-    virtual bbool IsTemporary() { return 1; }
-    virtual void PauseVoice();
-    virtual void ResumeVoice();
-    virtual bbool Open(void* data, const VoiceParams& params);
-    virtual bbool IsFree();
-    virtual void Unk78();
-
-    u8 m_unkEC[0x148];
-    Texture* m_stream;
-    u8 m_unk238[8];
 };
 
 }  // namespace engine

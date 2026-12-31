@@ -32,6 +32,6 @@ void SoundSystem::Stop() { m_engine->Stop(); }
 
 SoundReader* SoundSystem::CreateFileReader() { return new (AllocateSound(sizeof(SoundFileReader), 0)) SoundFileReader; }
 
-SoundReader* SoundSystem::CreateUnk10() { return new (AllocateSound(sizeof(SoundMemoryReader), 0)) SoundMemoryReader; }
+SoundReader* SoundSystem::CreateFileWriter() { return new (AllocateSound(sizeof(SoundFileWriter), 0)) SoundFileWriter; }
 
 }  // namespace engine

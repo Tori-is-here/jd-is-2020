@@ -39,7 +39,7 @@ public:
     virtual u64 Unk18();
     virtual u64 Unk1C();
     virtual u64 GetPosition();
-    virtual bbool Unk24() { return 0; }
+    virtual Resource* Unk24() { return NULL; }
     virtual bbool Unk28();
     virtual u64 GetSize(u64 frameCount);
     virtual void Unk30() {}
@@ -53,7 +53,7 @@ public:
     void Close();
     bbool IsClosed();
     bbool IsEmpty();
-    void SetUrgent(bbool x) { m_reader.SetUrgent(x); }
+    void SetListener(SoundReadListener* x) { m_reader.SetListener(x); }
     u32 GetChannelCount() const { return m_channelCount; }
 
 private:

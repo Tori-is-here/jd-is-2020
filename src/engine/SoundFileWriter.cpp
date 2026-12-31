@@ -1,0 +1,67 @@
+#include "SoundFile.h"
+#include "Engine.h"
+#include "File.h"
+
+namespace engine {
+
+SoundFileWriter::SoundFileWriter() : m_file(NULL), m_size(0) { m_isWriter = 1; }
+
+SoundFileWriter::~SoundFileWriter() { Close(); }
+
+bbool SoundFileWriter::Open(const char* path) { return Open(GetFiles()->MakePath(path)); }
+
+bbool SoundFileWriter::Open(const Path& path)
+{
+    if (m_file)
+        Close();
+    m_size = 0;
+    m_file = GetFileServer()->Open(path, FileMode_Create | FileMode_Write);
+    if (!m_file)
+        return 0;
+    return 1;
+}
+
+void SoundFileWriter::Close()
+{
+    if (m_file)
+        GetFileServer()->Close(m_file);
+    m_file = NULL;
+}
+
+u64 SoundFileWriter::Read(void* to, u64 size)
+{
+    u32 done = 0;
+    if (m_file)
+        m_file->Write(to, size, &done);
+    return done;
+}
+
+s64 SoundFileWriter::Seek(s64 offset, u32 origin)
+{
+    s64 position = 0;
+    if (m_file)
+    {
+        const s32 from = origin;
+        if (from == 0)
+            position = m_file->Seek(offset, 0);
+        else if (from == 1)
+            position = m_file->Seek(offset, 1);
+    }
+    return position;
+}
+
+u64 SoundFileWriter::GetPosition()
+{
+    if (m_file)
+        return m_file->Seek(0, 1);
+    return 0;
+}
+
+u64 SoundFileWriter::GetSize()
+{
+    if (m_file)
+        return m_size;
+    return 0;
+}
+
+}  // namespace engine

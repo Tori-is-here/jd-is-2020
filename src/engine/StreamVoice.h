@@ -1,19 +1,19 @@
 #ifndef ENGINE_STREAM_VOICE_H
 #define ENGINE_STREAM_VOICE_H
 
+#include "BufferedSoundReader.h"
 #include "SoundInstance.h"
 
 namespace engine {
 
-class SoundSource;
 
 // The names in this file are guesses
 
-// A voice that gets its samples from a SoundSource
-class SourceVoice : public Voice {
+// The functions of SourceVoice. In the game it has several other bases. From
+// Unk54 to UnkA4 are their tables of functions
+class SourceVoiceBase : public Voice {
 public:
-    SourceVoice(u32 channelCount);
-    virtual ~SourceVoice();
+    virtual ~SourceVoiceBase();
     virtual void Unk0C();
     virtual void Unk10();
     virtual void Unk14();
@@ -61,6 +61,13 @@ public:
     virtual void UnkBC();
     virtual void SetSource(SoundSource* x);
     virtual void Update();
+};
+
+// A voice that gets its samples from a SoundSource
+class SourceVoice : public SourceVoiceBase, public SoundReadListener {
+public:
+    SourceVoice(u32 channelCount);
+    virtual ~SourceVoice();
 
     void SetOwner(void* x) { m_owner = x; }
 

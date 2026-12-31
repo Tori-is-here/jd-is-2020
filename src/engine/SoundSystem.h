@@ -9,12 +9,12 @@ class SoundReader;
 
 // The names in this file are guesses
 
-// Makes what sound files are read with
+// Makes what sound files are read and written with
 class SoundReaderFactory {
 public:
     virtual ~SoundReaderFactory() {}
     virtual SoundReader* CreateFileReader() = 0;
-    virtual SoundReader* CreateUnk10() = 0;
+    virtual SoundReader* CreateFileWriter() = 0;
 };
 
 struct SoundEngineParams {
@@ -44,7 +44,7 @@ public:
     SoundSystem();
     virtual ~SoundSystem();
     virtual SoundReader* CreateFileReader();
-    virtual SoundReader* CreateUnk10();
+    virtual SoundReader* CreateFileWriter();
 
     void Start(const SoundSystemParams& params);
     void Stop();

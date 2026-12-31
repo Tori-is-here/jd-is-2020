@@ -52,7 +52,7 @@ public:
     virtual u64 GetSize() = 0;
 
 protected:
-    bool m_unk4;
+    bool m_isWriter;
 };
 
 // Opens what it reads from itself
@@ -86,19 +86,22 @@ private:
     u64 m_size;
 };
 
-// Reads from memory
-class SoundMemoryReader : public SoundReader {
+// Writes to a file. It is a reader, too, whose Read writes the bytes
+class SoundFileWriter : public SoundPathReader {
 public:
-    SoundMemoryReader();
-    virtual ~SoundMemoryReader();
+    SoundFileWriter();
+    virtual ~SoundFileWriter();
     virtual u64 Read(void* to, u64 size);
+    virtual void Close();
     virtual s64 Seek(s64 offset, u32 origin);
     virtual u64 GetPosition();
     virtual u64 GetSize();
+    virtual bbool Open(const char* path);
+    virtual bbool Open(const Path& path);
 
 private:
-    const void* m_data;
-    u64 m_position;
+    BaseFile* m_file;
+    u64 m_size;
 };
 
 // What a sound file starts with
@@ -118,6 +121,8 @@ public:
     virtual u32 GetHeaderSize(const void* type);
 
     bbool Open(SoundReader& reader);
+    // All of it
+    bbool Load(SoundReader& reader);
     u32 GetDataStart();
     u32 GetDataSize();
     u32 GetSampleCount();

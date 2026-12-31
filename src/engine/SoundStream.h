@@ -6,6 +6,8 @@
 
 namespace engine {
 
+class Resource;
+
 // The names in this file are guesses
 
 // The same as in the header of a WAV file
@@ -50,7 +52,8 @@ public:
     virtual u64 Unk18();
     virtual u64 Unk1C();
     virtual u64 GetPosition();
-    virtual bbool Unk24();
+    // What it is read from, or NULL
+    virtual Resource* Unk24();
     virtual bbool Unk28() { return 0; }
     virtual u64 GetSize(u64 frameCount);
     virtual void Unk30();
@@ -79,7 +82,7 @@ public:
     virtual u64 Unk18();
     virtual u64 Unk1C();
     virtual u64 GetPosition() { return m_position; }
-    virtual bbool Unk24() { return 0; }
+    virtual Resource* Unk24() { return NULL; }
     virtual u64 GetSize(u64 frameCount);
     virtual void Unk30() {}
     virtual void Unk34() {}

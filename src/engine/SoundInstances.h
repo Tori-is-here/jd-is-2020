@@ -6,6 +6,8 @@
 
 namespace engine {
 
+class StreamInstance;
+
 // Has all sounds that are played. The names are guesses
 class SoundInstances {
 public:

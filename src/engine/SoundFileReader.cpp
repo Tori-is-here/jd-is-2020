@@ -4,7 +4,7 @@
 
 namespace engine {
 
-SoundFileReader::SoundFileReader() : m_position(0), m_file(NULL), m_size(0) { m_unk4 = 0; }
+SoundFileReader::SoundFileReader() : m_position(0), m_file(NULL), m_size(0) { m_isWriter = 0; }
 
 SoundFileReader::~SoundFileReader() { Close(); }
 

@@ -1,4 +1,5 @@
 #include "SoundInstances.h"
+#include "StreamInstance.h"
 
 // Otherwise the insertion into the map is inlined completely
 #pragma inline_max_total_size(450)
@@ -150,7 +151,7 @@ SoundHandle SoundInstances::PlayStream(Texture* resource, ObjectReference actor,
                 VoiceParams params(0, loops, 0, 0.0f);
                 if (instance->Open(resource->GetModelData(), params))
                 {
-                    instance->m_stream = resource;
+                    instance->m_stream = static_cast<StreamResource*>(static_cast<Resource*>(resource));
                     instance->Init(actor, component, unk);
                     instance->SetResource(TextureReference(resource));
                     GetSound()->AddInstance(instance);

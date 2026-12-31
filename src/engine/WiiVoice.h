@@ -29,6 +29,9 @@ public:
     virtual void Pause();
     virtual void Resume();
     virtual bbool IsPlaying();
+
+private:
+    u32 m_unkB4;
 };
 
 class SoundMixer {

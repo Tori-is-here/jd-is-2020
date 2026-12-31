@@ -2609,6 +2609,18 @@ engine/SoundFileReader.cpp:
 	.text       start:0x8035E05C end:0x8035E744
 	.data       start:0x80701BA8 end:0x80701BD0
 
+engine/StreamSource.cpp:
+	.text       start:0x8035E744 end:0x8035EBA0
+	.data       start:0x80701BD0 end:0x80701C18
+
+engine/SoundFileWriter.cpp:
+	.text       start:0x8035EBA0 end:0x8035EE7C
+	.data       start:0x80701C18 end:0x80701C40
+
+engine/Sound.cpp:
+	.text       start:0x80360D84 end:0x80360FF4
+	.data       start:0x80701C80 end:0x80701CB8
+
 engine/SoundSequence.cpp:
 	.text       start:0x8036562C end:0x80365CF4
 	.sdata2     start:0x8072F530 end:0x8072F550
@@ -2616,6 +2628,16 @@ engine/SoundSequence.cpp:
 engine/SoundDescriptor.cpp:
 	.text       start:0x80365CF4 end:0x80368694
 	.sdata2     start:0x8072F550 end:0x8072F558
+
+engine/StreamResource.cpp:
+	.text       start:0x80372F28 end:0x80373324
+	.rodata     start:0x806AB100 end:0x806AB108
+	.data       start:0x80701FD0 end:0x80702008
+	.sdata2     start:0x8072F5D0 end:0x8072F5E0
+
+engine/StreamInstance.cpp:
+	.text       start:0x80373324 end:0x8037388C
+	.data       start:0x80702008 end:0x80702088
 
 engine/InputDevices.cpp:
 	.text       start:0x8037388C end:0x803754F0
