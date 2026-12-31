@@ -64,6 +64,8 @@ public:
     T* Allocate(u32 count, const void*, bbool unk) { return static_cast<T*>(engine::Allocate(count * sizeof(T), unk)); }
     void Deallocate(T*& data) { Free(data); }
     u32 GetMemoryId(u32) const { return MemoryId_Std; }
+    // Does nothing
+    const Allocator& SetMemoryId(u32) const { return *this; }
 };
 
 template <class T>
@@ -72,6 +74,8 @@ struct VectorPointer {
     VectorPointer(const Allocator<T>& a, T* const& data) : m_data(data) { GetSelf().Assign(a); }
 
     T*& Get() { return m_data; }
+    // The same, but the game calls it in another way
+    T*& GetElements() { return Get(); }
     T* const& Get() const { return m_data; }
     // It has no members
     Allocator<T>& GetAllocator() { return *reinterpret_cast<Allocator<T>*>(this); }
@@ -255,7 +259,7 @@ public:
     {
         if (size() >= capacity())
             reserve(size() + 1, 0);
-        Construct(m_data.Get() + m_size, x);
+        Construct(m_data.GetElements() + m_size, x);
         ++m_size;
     }
 
@@ -615,6 +619,7 @@ template <class T>
 class Vector : public VectorBase<T> {
 public:
     Vector() : VectorBase<T>(Allocator<T>()) {}
+    explicit Vector(const Allocator<T>& a) : VectorBase<T>(a) {}
     explicit Vector(u32 count) : VectorBase<T>(count, Allocator<T>()) {}
     Vector(u32 count, const Allocator<T>& a) : VectorBase<T>(count, a) {}
     ~Vector() { this->clear(); }

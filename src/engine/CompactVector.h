@@ -1,6 +1,7 @@
 #ifndef ENGINE_COMPACT_VECTOR_H
 #define ENGINE_COMPACT_VECTOR_H
 
+#include "EngineTypes.h"
 #include "Memory.h"
 
 namespace engine {
@@ -14,12 +15,15 @@ public:
 
     u16 size() const { return m_count; }
     T& operator[](u16 i) { return m_data[i]; }
+    T* begin() { return m_data; }
+    T* end() { return m_data + m_count; }
 
     void push_back(const T& x)
     {
         if (m_count == m_capacity)
             SetCapacity(GetGrowth(m_capacity));
-        m_data[m_count] = x;
+        T* p = new (&m_data[m_count]) T;
+        *p = x;
         ++m_count;
     }
     // The new element is not set
@@ -37,6 +41,14 @@ public:
             m_count = count;
     }
     void clear() { SetSize(0); }
+    // The last one takes its place
+    void RemoveFast(T* p)
+    {
+        u16 i = p - m_data;
+        if (i != m_count - 1)
+            m_data[i] = m_data[m_count - 1];
+        m_count = u16(m_count - 1);
+    }
 
 private:
     static u16 GetGrowth(u16 old)

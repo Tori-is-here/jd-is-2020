@@ -3,6 +3,7 @@
 #include "Actor.h"
 #include "Engine.h"
 #include "ResourceKey.h"
+#include "ResourceSet.h"
 #include "Serializer.h"
 #include "Texture.h"
 
@@ -55,8 +56,8 @@ bbool SoundComponent_Template::Load(bbool unk)
     ResourceType type = m_descriptor.m_isStream ? ResourceType_SoundStream : ResourceType_Sound;
     for (u32 i = 0; i < paths.size(); ++i)
     {
-        void* user = m_actorTemplate->GetUnk2C();
-        TextureReference resource = LoadResource(user, type, ResourceKey(paths[i]));
+        ResourceSet* resources = m_actorTemplate->GetResourceSet();
+        TextureReference resource = resources->Load(type, ResourceKey(paths[i]));
         if (resource.Get())
         {
             if (m_descriptor.m_isStream)
@@ -71,7 +72,10 @@ void SoundComponent_Template::Unload(bbool unk)
 {
     m_descriptor.Unload();
     for (u32 i = 0; i < m_resources.size(); ++i)
-        ReleaseResource(m_actorTemplate->GetUnk2C(), m_resources[i]);
+    {
+        TextureReference resource = m_resources[i];
+        m_actorTemplate->GetResourceSet()->Remove(resource);
+    }
     m_resources.Release();
 }
 

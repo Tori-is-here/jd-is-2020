@@ -3,6 +3,7 @@
 #include "Engine.h"
 #include "MusicComponent.h"
 #include "MusicPartResource.h"
+#include "ResourceSet.h"
 
 namespace engine {
 
@@ -15,9 +16,9 @@ Music::~Music()
     m_tree = NULL;
 }
 
-static inline TextureReference LoadPart(void* resources, const Path& path)
+static inline TextureReference LoadPart(ResourceSet* resources, const Path& path)
 {
-    return LoadResource(resources, ResourceType_MusicPart, path);
+    return resources->Load(ResourceType_MusicPart, path);
 }
 
 void Music::Init(Actor* actor, const MusicComponent_Template* x)

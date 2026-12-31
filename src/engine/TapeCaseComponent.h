@@ -123,6 +123,7 @@ private:
         bbool m_x;
     };
     struct Change {
+        Change() {}
         Change(const Flag& isStopped, TapePlayer* player) : m_isStopped(isStopped), m_player(player) {}
         Flag m_isStopped;
         TapePlayer* m_player;

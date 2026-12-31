@@ -3,6 +3,7 @@
 #include "Actor.h"
 #include "Engine.h"
 #include "ResourceKey.h"
+#include "ResourceSet.h"
 #include "Serializer.h"
 #include "Texture.h"
 
@@ -266,16 +267,16 @@ void AnimMeshVertexComponent::CreateBatches(bbool single)
 bbool AnimMeshVertexComponent_Template::Load(bbool unk)
 {
     bbool result = GraphicComponent_Template::Load(unk);
-    void* user = m_actorTemplate->GetUnk2C();
-    TextureReference resource = LoadResource(user, ResourceType_AnimMeshVertex, ResourceKey(m_path));
+    ResourceSet* resources = m_actorTemplate->GetResourceSet();
+    TextureReference resource = resources->Load(ResourceType_AnimMeshVertex, ResourceKey(m_path));
     m_resource = resource;
-    m_material.Load(user);
+    m_material.Load(resources);
     return result;
 }
 
 void AnimMeshVertexComponent_Template::Unload(bbool unk)
 {
-    m_material.Unload(m_actorTemplate->GetUnk2C());
+    m_material.Unload(m_actorTemplate->GetResourceSet());
     GraphicComponent_Template::Unload(unk);
 }
 

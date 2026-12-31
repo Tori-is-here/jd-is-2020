@@ -1275,6 +1275,7 @@ config.libs = [
             Object(Matching, "engine/MusicSequencer.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/SoundPlayer.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/SoundPlayers.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/ResourceSet.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/ResourceFactory.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/ResourceLoader.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/ResourceLoaders.cpp", cflags=cflags_engine_core),

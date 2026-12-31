@@ -9,6 +9,7 @@
 
 namespace engine {
 
+class ResourceSet;
 class Serializer;
 class Texture;
 
@@ -108,8 +109,8 @@ public:
     const Path& GetAtlasPath() const { return m_atlasPath; }
 
     // To or from the textures that something keeps loaded
-    void AddTextures(void* unk) const;
-    void RemoveTextures(void* unk) const;
+    void AddTextures(ResourceSet* resources) const;
+    void RemoveTextures(ResourceSet* resources) const;
 
     const DistanceFog& GetFog() const { return m_parameters ? m_parameters->m_fog : m_shader->GetFog(); }
     // Its own, that can be changed
@@ -163,8 +164,8 @@ public:
     SerializedMaterial();
 
     void Serialize(Serializer& serializer, u32 flags);
-    void Load(void* unk);
-    void Unload(void* unk);
+    void Load(ResourceSet* resources);
+    void Unload(ResourceSet* resources);
 
     PathPointer& GetTexturePath(u32 i) { return m_paths.m_textures[i]; }
     const PathPointer& GetTexturePath(u32 i) const { return m_paths.m_textures[i]; }

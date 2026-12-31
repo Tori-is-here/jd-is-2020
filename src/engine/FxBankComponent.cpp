@@ -44,8 +44,8 @@ bbool FxBankComponent_Template::Load(bbool unk)
     m_maxCount = GetSmaller(s_maxCount, m_maxCount);
     for (u32 i = 0; i < m_descriptors.size(); ++i)
     {
-        m_descriptors[i].m_material.Load(m_actorTemplate->GetUnk2C());
-        m_descriptors[i].m_generator.LoadTexture(m_actorTemplate->GetUnk2C());
+        m_descriptors[i].m_material.Load(m_actorTemplate->GetResourceSet());
+        m_descriptors[i].m_generator.LoadTexture(m_actorTemplate->GetResourceSet());
         FxDescriptor& descriptor = m_descriptors[i];
         m_materials[descriptor.m_name] = &descriptor.m_material;
     }
@@ -63,7 +63,7 @@ bbool FxBankComponent_Template::Load(bbool unk)
                 SerializedMaterial* material = &descriptor->m_material;
                 if (m_materials.Find(descriptor->m_name) == m_materials.GetEnd())
                 {
-                    material->AddTextures(m_actorTemplate->GetUnk2C());
+                    material->AddTextures(m_actorTemplate->GetResourceSet());
                     m_materials[descriptors[i]->m_name] = material;
                 }
             }
@@ -75,7 +75,7 @@ bbool FxBankComponent_Template::Load(bbool unk)
 void FxBankComponent_Template::Unload(bbool unk)
 {
     for (u32 i = 0; i < m_descriptors.size(); ++i)
-        m_descriptors[i].m_material.Unload(m_actorTemplate->GetUnk2C());
+        m_descriptors[i].m_material.Unload(m_actorTemplate->GetResourceSet());
     FXControllerComponent_Template* controller = m_actorTemplate->GetComponentTemplate<FXControllerComponent_Template>();
     if (controller)
         g_engine.m_feedbackFX->ReleaseDescriptors(controller->GetFeedbackNames());

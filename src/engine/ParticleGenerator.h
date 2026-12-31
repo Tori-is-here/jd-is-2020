@@ -16,6 +16,7 @@
 namespace engine {
 
 class ActorComponent;
+class ResourceSet;
 class Serializer;
 class View;
 
@@ -249,7 +250,7 @@ public:
     virtual void* Create() const;
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
 
-    void LoadTexture(void* unk);
+    void LoadTexture(ResourceSet* resources);
     const ParticleParameters& GetParameters() const { return m_parameters; }
 
 private:

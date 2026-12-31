@@ -947,7 +947,7 @@ bbool Mesh3DComponent_Template::Load(bbool unk)
 {
     bbool result = GraphicComponent_Template::Load(unk);
     for (u32 i = 0; i < m_materials.size(); ++i)
-        m_materials[i].Load(m_actorTemplate->GetUnk2C());
+        m_materials[i].Load(m_actorTemplate->GetResourceSet());
     if (!m_modelPath.IsDefault())
         m_model = m_actorTemplate->LoadTexture(7, m_modelPath);
     m_models.resize(m_modelPaths.size());
@@ -967,7 +967,7 @@ bbool Mesh3DComponent_Template::Load(bbool unk)
             m_animations[i] = m_actorTemplate->LoadTexture(9, m_animationPaths[i]);
     }
     result &= m_tree.Load(m_actorTemplate->GetPath());
-    m_set.Load(m_actorTemplate->GetUnk2C());
+    m_set.Load(m_actorTemplate->GetResourceSet());
     Animation3DTree tree;
     tree.Build(&m_tree);
     {
@@ -985,7 +985,7 @@ void Mesh3DComponent_Template::Unload(bbool unk)
     GraphicComponent_Template::Unload(unk);
     m_tree.Unload();
     for (u32 i = 0; i < m_materials.size(); ++i)
-        m_materials[i].Unload(m_actorTemplate->GetUnk2C());
+        m_materials[i].Unload(m_actorTemplate->GetResourceSet());
     if (m_model.IsValid())
     {
         m_actorTemplate->UnloadTexture(m_model);

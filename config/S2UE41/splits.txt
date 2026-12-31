@@ -2418,6 +2418,9 @@ engine/Resource.cpp:
 	.sdata2     start:0x8072F330 end:0x8072F338
 	.bss        start:0x807AA928 end:0x807AA940
 
+engine/ResourceSet.cpp:
+	.text       start:0x80328204 end:0x8032A598
+
 engine/ResourceFactory.cpp:
 	.text       start:0x8032A598 end:0x8032AD20
 

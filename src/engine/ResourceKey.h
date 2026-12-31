@@ -46,10 +46,6 @@ enum ResourceType {
     ResourceType_TextureHermesCache
 };
 
-// All types of resources have the same kind of reference
-TextureReference LoadResource(void* user, u32 type, const ResourceKey& key);
-void ReleaseResource(void* user, TextureReference x);
-
 }  // namespace engine
 
 #endif  // ENGINE_RESOURCE_KEY_H

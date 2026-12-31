@@ -193,7 +193,7 @@ void AnimLightComponent::Unk8C()
         if (!m_set.CheckAnimations(NULL))
             return;
         if (!m_set.IsLoaded())
-            m_set.Load(m_unk288, m_actor->GetResources(), m_template->GetActorTemplate()->GetUnk2C());
+            m_set.Load(m_unk288, m_actor->GetResources(), m_template->GetActorTemplate()->GetResourceSet());
         if (m_set.IsLoaded() && m_set.Link())
         {
             if (m_set.HasUnk2142AC())
@@ -1009,7 +1009,7 @@ AnimLightComponent_Template::AnimLightComponent_Template()
 bbool AnimLightComponent_Template::Load(bbool unk)
 {
     bbool result = GraphicComponent_Template::Load(unk);
-    m_set.Load(m_actorTemplate->GetUnk2C());
+    m_set.Load(m_actorTemplate->GetResourceSet());
     return result;
 }
 

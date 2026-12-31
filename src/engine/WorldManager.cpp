@@ -4,6 +4,7 @@
 #include "CameraController.h"
 #include "Engine.h"
 #include "ObjectStates.h"
+#include "ResourceSet.h"
 #include "Scene.h"
 #include "SceneLoader.h"
 #include "SubSceneActor.h"
@@ -12,8 +13,6 @@
 
 namespace engine {
 
-// These are in files that aren't written yet
-void CopyResources(ResourceSet* from, ResourceSet* to);
 void Unk2C4BEC();
 
 WorldManager::WorldManager() : m_loader(NULL)
@@ -435,7 +434,7 @@ void WorldManager::FinishActor(const SpawnInfoReference& reference)
     if (m_removedObjects.FindIndex(actor) == -1)
     {
         if (!actor->IsRemoving() && info->m_resources)
-            CopyResources(info->m_resources, actor->GetResources());
+            info->m_resources->AddChild(actor->GetResources());
 
         void* sceneObject = info->m_scene.Get();
         Scene* scene = static_cast<Scene*>(sceneObject);

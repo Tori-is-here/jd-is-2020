@@ -8,6 +8,8 @@
 
 namespace engine {
 
+class ResourceSet;
+
 // What objects have in common that were made from the same file
 class TemplateObject : public FactoryObject {
 public:
@@ -44,7 +46,7 @@ public:
         return TemplateObject::IsClassId(id);
     }
 
-    SharedTemplate() : m_unkC(1), m_users(0), m_unk2C(NULL) {}
+    SharedTemplate() : m_unkC(1), m_users(0), m_resourceSet(NULL) {}
     virtual ~SharedTemplate() {}
 
     virtual bbool IsClass(u32 id) const { return IsClassId(id); }
@@ -57,13 +59,13 @@ public:
     const Path& GetPath() const { return m_path; }
     void SetPath(const Path& x) { m_path = x; }
     void AddUser() { ++m_users; }
-    void* GetUnk2C() const { return m_unk2C; }
+    ResourceSet* GetResourceSet() const { return m_resourceSet; }
 
 protected:
     bool m_unkC;
     Path m_path;
     u32 m_users;
-    void* m_unk2C;
+    ResourceSet* m_resourceSet;
 };
 
 class TemplatePickable : public SharedTemplate {

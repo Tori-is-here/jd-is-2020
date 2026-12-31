@@ -11,7 +11,7 @@
 namespace engine {
 
 class Resource;
-struct ResourceSet;
+class ResourceSet;
 
 // All textures, sounds and other things that are loaded from files. Each one
 // is kept as long as it has users. The names are guesses

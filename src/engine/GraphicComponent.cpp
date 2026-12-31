@@ -452,13 +452,13 @@ GraphicComponent_Template::GraphicComponent_Template()
 
 bbool GraphicComponent_Template::Load(bbool unk)
 {
-    m_material.Load(m_actorTemplate->GetUnk2C());
+    m_material.Load(m_actorTemplate->GetResourceSet());
     return 1;
 }
 
 void GraphicComponent_Template::Unload(bbool unk)
 {
-    m_material.Unload(m_actorTemplate->GetUnk2C());
+    m_material.Unload(m_actorTemplate->GetResourceSet());
 }
 
 }  // namespace engine

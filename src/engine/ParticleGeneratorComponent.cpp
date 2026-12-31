@@ -188,15 +188,15 @@ ParticleGeneratorComponent_Template::ParticleGeneratorComponent_Template() :
 bbool ParticleGeneratorComponent_Template::Load(bbool unk)
 {
     bbool result = GraphicComponent_Template::Load(unk);
-    m_material.Load(m_actorTemplate->GetUnk2C());
-    m_generator.LoadTexture(m_actorTemplate->GetUnk2C());
+    m_material.Load(m_actorTemplate->GetResourceSet());
+    m_generator.LoadTexture(m_actorTemplate->GetResourceSet());
     return result;
 }
 
 void ParticleGeneratorComponent_Template::Unload(bbool unk)
 {
     GraphicComponent_Template::Unload(unk);
-    m_material.Unload(m_actorTemplate->GetUnk2C());
+    m_material.Unload(m_actorTemplate->GetResourceSet());
 }
 
 }  // namespace engine

@@ -13,6 +13,7 @@ namespace engine {
 class Pickable;
 class Serializer;
 class Material;
+class ResourceSet;
 
 // Says that the animation got to a marker
 class AnimMarkerEvent : public GameEvent {
@@ -199,7 +200,7 @@ public:
     AnimationSet_Template();
     static const char* GetTypeName();
     void Serialize(Serializer& serializer, u32 flags);
-    void Load(void* unk);
+    void Load(ResourceSet* resources);
     void Unload();
 
 private:
@@ -235,10 +236,10 @@ public:
     static const char* GetTypeName();
     void Serialize(Serializer& serializer, u32 flags);
     void SetTemplate(const AnimationSet_Template* x);
-    void SetResources(void* resources);
+    void SetResources(ResourceSet* resources);
     void Load();
     void Unload();
-    bbool Load(const String8& name, void* resources, void* unk);
+    bbool Load(const String8& name, ResourceSet* resources, ResourceSet* templateResources);
     bbool IsLoaded() const;
     void SetTime(f32 x);
     void SetPath(const Path& x);

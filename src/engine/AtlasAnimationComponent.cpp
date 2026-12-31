@@ -171,13 +171,13 @@ AtlasAnimationComponent_Template::AtlasAnimationComponent_Template() : m_width(1
 bbool AtlasAnimationComponent_Template::Load(bbool unk)
 {
     bbool result = GraphicComponent_Template::Load(unk);
-    m_atlas.Load(m_actorTemplate->GetUnk2C());
+    m_atlas.Load(m_actorTemplate->GetResourceSet());
     return result;
 }
 
 void AtlasAnimationComponent_Template::Unload(bbool unk)
 {
-    m_atlas.Unload(m_actorTemplate->GetUnk2C());
+    m_atlas.Unload(m_actorTemplate->GetResourceSet());
     GraphicComponent_Template::Unload(unk);
 }
 

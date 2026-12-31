@@ -50,6 +50,7 @@ public:
     const Path& GetFilePath() const { return m_key.m_isFile ? m_file : m_key.m_path; }
     bbool IsLoaded() const { return m_isLoaded; }
     s32 GetState() const { return m_state; }
+    bbool HasLoadingUsers() const { return m_loadingUserCount; }
 
 protected:
     ResourceKey m_key;

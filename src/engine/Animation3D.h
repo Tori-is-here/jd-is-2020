@@ -14,6 +14,7 @@ namespace engine {
 class ActorInput;
 class Animation3DTree;
 class Pickable;
+class ResourceSet;
 class Serializer;
 
 // The nodes of a model
@@ -89,7 +90,7 @@ public:
     static const char* GetTypeName();
 
     void Serialize(Serializer& serializer, u32 flags);
-    void Load(void* user);
+    void Load(ResourceSet* resources);
 
 private:
     Vector<Animation3DDescription> m_animations;

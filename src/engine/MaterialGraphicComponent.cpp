@@ -713,14 +713,14 @@ bbool MaterialGraphicComponent_Template::Load(bbool unk)
     --s_waitingTemplateCount;
     bbool result = GraphicComponent_Template::Load(unk);
     if (!m_material.GetTexturePath(0).Get().IsDefault())
-        m_material.Load(m_actorTemplate->GetUnk2C());
+        m_material.Load(m_actorTemplate->GetResourceSet());
     return result;
 }
 
 void MaterialGraphicComponent_Template::Unload(bbool unk)
 {
     if (!m_material.GetTexturePath(0).Get().IsDefault())
-        m_material.Unload(m_actorTemplate->GetUnk2C());
+        m_material.Unload(m_actorTemplate->GetResourceSet());
     GraphicComponent_Template::Unload(unk);
 }
 
