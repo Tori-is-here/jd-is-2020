@@ -37,7 +37,10 @@ public:
     void SetUnk38(s32 x);
 
     const Path& GetPath() const { return m_key.m_path; }
+    // Where it is read from
+    const Path& GetFilePath() const { return m_key.m_isFile ? m_file : m_key.m_path; }
     bbool IsLoaded() const { return m_isLoaded; }
+    s32 GetUnk38() const { return m_unk38; }
 
 protected:
     ResourceKey m_key;

@@ -1,0 +1,73 @@
+#ifndef ENGINE_STREAM_VOICE_H
+#define ENGINE_STREAM_VOICE_H
+
+#include "SoundInstance.h"
+
+namespace engine {
+
+class SoundSource;
+
+// A voice that plays a stream. The names are guesses
+class StreamVoice : public Voice {
+public:
+    StreamVoice(u32 channelCount);
+    virtual ~StreamVoice();
+    virtual void Unk0C();
+    virtual void Unk10();
+    virtual void Unk14();
+    virtual void Unk18();
+    virtual void Unk1C(bbool x);
+    virtual void SetBus(SoundBus* x);
+    virtual bool Open(void* data, const VoiceParams& params);
+    virtual void Unk28();
+    virtual bbool IsFree();
+    virtual void Unk30();
+    virtual void Start();
+    virtual void Unk38();
+    virtual void Unk3C();
+    virtual void Unk40();
+    virtual void Close();
+    virtual void Pause();
+    virtual void Resume();
+    virtual bbool IsPlaying();
+    virtual void Unk54();
+    virtual void Unk58();
+    virtual void Unk5C();
+    virtual void Unk60();
+    virtual void Unk64();
+    virtual void Unk68();
+    virtual void Unk6C();
+    virtual void SetPitch(f32 x);
+    virtual void Unk74();
+    virtual void Unk78();
+    virtual void Unk7C();
+    virtual void Unk80();
+    virtual void Unk84();
+    virtual void Unk88();
+    virtual void Unk8C();
+    virtual void Unk90();
+    virtual void Unk94();
+    virtual void Unk98();
+    virtual void Unk9C();
+    virtual void UnkA0();
+    virtual void UnkA4();
+    virtual void Allocate(u64 size);
+    virtual void Free();
+    virtual void UnkB0();
+    virtual void UnkB4();
+    virtual void UnkB8();
+    virtual void UnkBC();
+    virtual void SetSource(SoundSource* x);
+    virtual void Update();
+
+    void SetOwner(void* x) { m_owner = x; }
+
+private:
+    u32 m_unkB8[2];
+    void* m_owner;
+    u8 m_unkC4[0x2CC];
+};
+
+}  // namespace engine
+
+#endif  // ENGINE_STREAM_VOICE_H

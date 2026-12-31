@@ -4,6 +4,7 @@
 
 #include "ClipPlayerPool.h"
 #include "Engine.h"
+#include "MusicTrackPlayers.h"
 #include "MusicPosition.h"
 #include "MusicTrackData.h"
 #include "Serializer.h"

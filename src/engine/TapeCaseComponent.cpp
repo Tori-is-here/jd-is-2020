@@ -4,6 +4,7 @@
 #include "Actor.h"
 #include "ActorProviders.h"
 #include "Engine.h"
+#include "MusicTrackPlayers.h"
 #include "MusicPosition.h"
 #include "MusicTrackData.h"
 #include "Scene.h"

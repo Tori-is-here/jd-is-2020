@@ -3,6 +3,7 @@
 #include "BrickPlayer.h"
 #include "BrickProviderLibrary.h"
 #include "Engine.h"
+#include "MusicTrackPlayers.h"
 
 namespace engine {
 

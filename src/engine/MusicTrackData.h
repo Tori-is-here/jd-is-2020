@@ -9,6 +9,19 @@
 
 namespace engine {
 
+// The names of the curves are ids. The name of the class is a guess
+class FadeCurveId {
+public:
+    FadeCurveId() : m_value(0) {}
+    FadeCurveId(s32 x) : m_value(x) {}
+    FadeCurveId(const FadeCurveId& x) : m_value(x.m_value) {}
+
+    bbool operator<(const FadeCurveId& x) const { return m_value < x.m_value; }
+
+private:
+    s32 m_value;
+};
+
 // A bar of the music. The names are guesses
 struct MusicBar {
     s32 m_start;
@@ -32,12 +45,26 @@ public:
 
     MusicTrack();
 
+    // How the volume changes at the start and the end
+    struct Fade {
+        TapeBeat m_length;
+        FadeCurveId m_curve;
+    };
+
     static const char* GetTypeName();
     void Serialize(Serializer& serializer, u32 flags);
 
     // In samples
     s32 GetSample(Beat beat) const;
     s32 GetSample(TapeBeat beat) const;
+    f32 GetBeat(s32 sample) const;
+    TapeBeat GetStart() const;
+    TapeBeat GetEnd() const;
+
+    bool HasFadeIn() const { return m_hasFadeIn; }
+    bool HasFadeOut() const { return m_hasFadeOut; }
+    const Fade& GetFadeIn() const { return m_fadeIn; }
+    const Fade& GetFadeOut() const { return m_fadeOut; }
     // In seconds
     f32 GetTime(Beat beat) const;
     // From where the video starts
@@ -48,7 +75,13 @@ private:
     Vector<u32> m_beats;
     Vector<MusicBar> m_bars;
     Vector<Section> m_sections;
-    u8 m_unk24[0x2C];
+    u8 m_unk24[0xC];
+    bool m_hasFadeIn;
+    u32 m_unk34;
+    bool m_hasFadeOut;
+    u32 m_unk3C;
+    Fade m_fadeIn;
+    Fade m_fadeOut;
     Vector<u32> m_unk50;
 };
 
@@ -71,9 +104,11 @@ public:
 
     const MusicTrack& GetTrack() const { return m_track; }
     const Path& GetPath() const { return m_path; }
+    f32 GetVolume() const { return m_volume; }
+
+    MusicTrack m_track;
 
 private:
-    MusicTrack m_track;
     Path m_path;
     f32 m_volume;  // in decibels
 };

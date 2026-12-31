@@ -1,6 +1,7 @@
 #include "BrickPlayer.h"
 
 #include "Engine.h"
+#include "MusicTrackPlayers.h"
 #include "MusicPosition.h"
 #include "Sort.h"
 

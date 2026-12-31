@@ -69,7 +69,7 @@ private:
     StringId m_name;
     StringId m_bus;
     u32 m_trackCount;
-    f32 m_volume;
+    f32 m_pitch;
     MusicSequencer m_sequencer;
     u32 m_unk68;
     u32 m_unk6C;

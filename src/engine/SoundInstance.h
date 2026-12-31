@@ -48,7 +48,7 @@ public:
     virtual void Unk18() = 0;
     virtual void Unk1C(bbool x) = 0;
     virtual void SetBus(SoundBus* x) = 0;
-    virtual bbool Open(void* data, const VoiceParams& params) = 0;
+    virtual bool Open(void* data, const VoiceParams& params) = 0;
     virtual void Unk28() = 0;
     virtual bbool IsFree() = 0;
     virtual void Unk30() = 0;
@@ -63,6 +63,8 @@ public:
 
     void Unk5D64A0();
     void SetVolume(f32 decibels);
+    void SetMuted(bbool x) { m_isMuted = x; }
+    bool IsOpen() const { return m_isOpen; }
 
     // Whether it waits for others, which start at the same time
     bbool IsSynchronized() const { return m_isSynchronized != 0; }
@@ -78,10 +80,13 @@ public:
     }
 
 private:
-    u8 m_unk4[0x54];
+    u8 m_unk4[0x50];
+    bbool m_isMuted;
     bbool m_isSynchronized;
     volatile s32 m_unk5C;
-    u8 m_unk60[0x58];
+    u8 m_unk60[0x3C];
+    bool m_isOpen;
+    u8 m_unk9D[0x1B];
 };
 
 // Makes a sound louder and quieter

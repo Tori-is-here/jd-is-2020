@@ -142,6 +142,9 @@ SECTIONS
     "GetTypeName__Q26engine10MusicTrackFv" = "update__Q310homebutton3gui9ComponentFiPC10KPADStatusffPv";
     "__dt__Q26engine10Vector<Ul>Fv" = "__dt__Q26engine33Vector<PQ26engine13ObjectFactory>Fv";
     "__dt__Q26engine26Vector<Q26engine8MusicBar>Fv" = "__dt__Q26engine33Vector<PQ26engine13ObjectFactory>Fv";
+    "Unk354784__Q26engine11MusicStreamFv" = "IsClosed__Q26engine16MusicTrackStreamFv";
+    "GetReadThread__Q26engine12InputAdapterFv" = "GXGetTexObjUserData";
+    "SetThread__Q26engine19BufferedSoundReaderFPQ26engine15SoundReadThread" = "SetSilent__Q26engine13SystemAdapterFl";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

@@ -8,7 +8,7 @@ namespace engine {
 static const f32 c_sampleRate = 48000.0f;
 
 MusicSetPlayer::MusicSetPlayer(const StringId& name, u32 index, const StringId& bus, u32 trackCount)
-    : m_current(0), m_playing(-1), m_name(name), m_bus(bus), m_trackCount(trackCount), m_volume(1.0f), m_unk68(0), m_unk6C(0), m_unk70(-1000),
+    : m_current(0), m_playing(-1), m_name(name), m_bus(bus), m_trackCount(trackCount), m_pitch(1.0f), m_unk68(0), m_unk6C(0), m_unk70(-1000),
       m_unk74(0), m_unk78(-1), m_seekState(SeekState_None), m_index(index), m_unkA0(0)
 {
     m_tracks.Reserve(trackCount);
@@ -99,7 +99,7 @@ u32 MusicSetPlayer::Open(const MusicTrackData* data, const TapeBeat& tapeStart, 
     MusicTrackPlayer* track = new (MemoryId_Sound) MusicTrackPlayer(this, 2, m_bus);
     m_tracks[i] = track;
     EndTracks(tapeStart);
-    track->SetVolume(m_volume);
+    track->SetPitch(m_pitch);
     u32 fadeLength = u32(c_sampleRate * fadeTime);
     s32 first = data->GetTrack().GetSample(start);
     if (first < 0)

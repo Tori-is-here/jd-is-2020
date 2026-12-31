@@ -54,11 +54,16 @@ inline s32 AtomicGet(volatile s32* x)
     return value;
 }
 
+// Memory for the sound
+void* AllocateSound(u64 size, u32 unk);
+void FreeSound(void* x);
+
 class AtomicNumber {
 public:
     AtomicNumber(s32 x);
     ~AtomicNumber();
 
+    bbool IsSet() const { return Get() ? 1 : 0; }
     s32 Get() const { return AtomicGet(const_cast<volatile s32*>(&m_value)); }
     void Set(s32 x) { AtomicSet(&m_value, x); }
     u32 Increment() { return AtomicIncrement(reinterpret_cast<volatile u32*>(&m_value)); }
@@ -70,6 +75,13 @@ public:
 template <class T>
 class Publisher {
 public:
+    Publisher(u32 capacity, const T& x) : m_capacity(capacity), m_last(0), m_next(0), m_values(NULL)
+    {
+        m_values = static_cast<T*>(AllocateSound(capacity * sizeof(T), 0));
+        Set(x);
+    }
+    ~Publisher() { FreeSound(m_values); }
+
     void Set(const T& x)
     {
         u32 i = m_next.Increment() % m_capacity;

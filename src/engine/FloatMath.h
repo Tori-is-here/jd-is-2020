@@ -119,8 +119,10 @@ inline f32 Sqrt(f32 x)
 // The same as Sqrt, with other registers
 inline f32 SquareRoot(f32 x)
 {
-    f32 root = ReciprocalSqrt(x) * x;
-    return Select(-Abs(x), 0.0f, root);
+    f32 inverse = ReciprocalSqrt(x);
+    f32 negative = -Abs(x);
+    f32 root = x * inverse;
+    return Select(negative, 0.0f, root);
 }
 
 // The same angle from 0 to a full turn, for angles that aren't too negative

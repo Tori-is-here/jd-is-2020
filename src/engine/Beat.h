@@ -17,12 +17,13 @@ public:
         return *this;
     }
 
-    Beat operator+(const Beat& x) const { return Beat(m_value + x.m_value); }
-    Beat operator-(const Beat& x) const { return Beat(m_value - x.m_value); }
-    bool operator>(const Beat& x) const { return m_value > x.m_value; }
-    bool operator<(const Beat& x) const { return m_value < x.m_value; }
-    bool operator>=(const Beat& x) const { return m_value >= x.m_value; }
-    bool operator<=(const Beat& x) const { return m_value <= x.m_value; }
+    Beat operator+(Beat x) const { return Beat(m_value + x.m_value); }
+    Beat operator-(Beat x) const { return Beat(m_value - x.m_value); }
+    bool operator>(Beat x) const { return m_value > x.m_value; }
+    bool operator<(Beat x) const { return m_value < x.m_value; }
+    bool operator>=(Beat x) const { return m_value >= x.m_value; }
+    bool operator<=(Beat x) const { return m_value <= x.m_value; }
+    bool operator==(Beat x) const { return m_value == x.m_value; }
     f32 GetValue() const { return m_value; }
 
 private:
@@ -37,7 +38,7 @@ const f32 c_ticksPerBeat = 24.0f;
 // A beat of a tape, which has the clips that are played one after another
 class TapeBeat {
 public:
-    TapeBeat(s32 x) : m_value(x) {}
+    TapeBeat(s32 x = 0) : m_value(x) {}
     TapeBeat(const TapeBeat& x) : m_value(x.m_value) {}
 
     TapeBeat& operator=(const TapeBeat& x)

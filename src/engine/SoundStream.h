@@ -43,7 +43,8 @@ class SoundSource {
 public:
     SoundSource(u32 channelCount);
     virtual ~SoundSource();
-    virtual void Unk0C();
+    // Reads more, if it is played
+    virtual void Unk0C(bbool isPlaying);
     virtual u64 Read(void* to, u64 size);
     virtual u64 Unk14();
     virtual u64 Unk18();
@@ -72,7 +73,7 @@ public:
     virtual u32 GetSize(u32 frameCount);
     virtual u32 GetFrameCount(u32 size);
     virtual u32 GetRest(u32 frameCount, u32 size);
-    virtual void Unk0C() {}
+    virtual void Unk0C(bbool isPlaying) {}
     virtual u64 Read(void* to, u64 size);
     virtual u64 Unk14();
     virtual u64 Unk18();
@@ -112,6 +113,11 @@ public:
     // The one with this name, or NULL
     SoundPlayer* Find(StringId id);
 };
+
+// In seconds
+f32 GetSoundTime();
+// The opposite of SoundDecibels
+f32 ToDecibels(f32 volume);
 
 void CopySound(void* to, const void* from, u32 unk, u32 size);
 

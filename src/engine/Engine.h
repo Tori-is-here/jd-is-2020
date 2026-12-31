@@ -67,6 +67,7 @@ class SoundSetClipPlayer;
 class InputEvents;
 class BaseSoundInstance;
 class SoundBus;
+class SoundReadThread;
 class SoundComponent;
 struct SoundDescriptor_Template;
 class SoundManager;
@@ -413,6 +414,8 @@ class InputAdapter {
 public:
     virtual void Unk08() = 0;
     virtual bbool Init(u32 unk) = 0;
+
+    SoundReadThread* GetReadThread();
 };
 
 class FileServer : public Singleton<FileServer> {
@@ -932,32 +935,8 @@ class TapeBeat;
 // What is heard of a set of music
 struct MusicPosition;
 
-// Plays the music of songs. The names are guesses
-class MusicTrackPlayers {
-public:
-    // Returns the number of the sound
-    u32 Open(u32 set, const MusicTrackData* data, TapeBeat tapeStart, Beat start, Beat end, u32 unk,
-             Brick* brick, const String8& category, f32 unk2);
-    u32 IsReady(u32 sound);
-    void Stop(u32 sound);
-    bbool IsDone(u32 sound);
-    // The others are for all sounds of a set
-    void Reset(u32 set);
-    void Seek(u32 set, Beat beat);
-    void StartSet(u32 set);
-    void PauseSet(u32 set);
-    bbool IsSetPlaying(u32 set);
-    const MusicPosition& GetPosition(u32 set) const;
-    const MusicPosition& GetCurrentPosition() const;
-    f32 GetTime(u32 set, Beat beat) const;
-    void Remove(u32 sound);
-    // Stops the sounds of a clip
-    void RemoveClip(Brick* brick);
-    // Clips that have to know the beat of the set
-    void Add(u32 set, SoundSetClipPlayer* clip);
-    void Remove(u32 set, SoundSetClipPlayer* clip);
-};
-
+class FadeCurve;
+class FadeCurveId;
 class SoundCategories;
 class SoundInstance;
 
@@ -1018,7 +997,10 @@ public:
     SoundConfig* m_config;
     u8 m_unk9C[0x30];
     bbool m_isReady;
-    u8 m_unkD0[0x10];
+    bbool m_isMuted;
+    bbool m_hasMutedChanged;
+    u8 m_unkD8[4];
+    Map<FadeCurveId, FadeCurve*>* m_curves;
 };
 
 struct AnimationMeshData;

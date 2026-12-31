@@ -2528,6 +2528,17 @@ engine/MusicTrackData.cpp:
 	.data       start:0x80701980 end:0x807019A0
 	.sdata2     start:0x8072F458 end:0x8072F460
 
+engine/MusicTrackStream.cpp:
+	.text       start:0x80354078 end:0x80354898
+	.data       start:0x807019A0 end:0x807019E8
+
+engine/MusicTrackPlayer.cpp:
+	.text       start:0x80354898 end:0x803564CC
+	.data       start:0x807019E8 end:0x807019F8
+	.sdata      start:0x8072B608 end:0x8072B618
+	.sbss       start:0x8072CF78 end:0x8072CF80
+	.sdata2     start:0x8072F460 end:0x8072F490
+
 engine/VideoSound.cpp:
 	.text       start:0x8035C520 end:0x8035CDFC
 	.ctors      start:0x806A3C78 end:0x806A3C7C

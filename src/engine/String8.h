@@ -58,6 +58,19 @@ public:
         return memcmp(m_data, x.CStr(), m_length) == 0;
     }
 
+    bbool operator!=(const String8& x) const { return !IsSame(x); }
+    // The same as operator==, but the length is read only once
+    bbool IsSame(const String8& x) const
+    {
+        if (IsEmpty())
+            return x.IsEmpty();
+        u32 other = x.m_length;
+        u32 length = m_length;
+        if (length != other)
+            return 0;
+        return memcmp(m_data, x.CStr(), length) == 0;
+    }
+
     char operator[](u32 i) const { return m_data[i]; }
     char* GetData() { return m_data; }
     u32 GetLength() const { return m_length; }

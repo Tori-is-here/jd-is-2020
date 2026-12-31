@@ -1,6 +1,7 @@
 #include "MusicPlayable.h"
 
 #include "Engine.h"
+#include "MusicTrackPlayers.h"
 #include "MusicTrackData.h"
 
 namespace engine {

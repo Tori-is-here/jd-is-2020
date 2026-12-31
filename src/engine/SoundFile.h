@@ -16,6 +16,8 @@ extern const char c_formatPart[];      // "fmt "
 extern const char c_stereoDataPart[];  // "datS"
 extern const char c_markerPart[];      // "MARK"
 extern const char c_textPart[];        // "STRG"
+extern const char c_leftDspPart[];     // "dspL"
+extern const char c_rightDspPart[];    // "dspR"
 
 // Memory that sound can be read to
 class SoundMemory {
@@ -63,6 +65,9 @@ public:
     virtual bbool Open(const char* path);
     virtual bbool Open(const Path& path);
 
+    // What to read later
+    void SetPath(const Path& path);
+
 private:
     Path m_path;
     u64 m_position;
@@ -89,6 +94,7 @@ public:
     bbool Open(SoundReader& reader);
     u32 GetDataStart();
     u32 GetDataSize();
+    u32 GetSampleCount();
 
     const SoundFileHeader* GetFileHeader() const { return static_cast<const SoundFileHeader*>(m_header.GetData()); }
 
