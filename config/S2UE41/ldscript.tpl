@@ -196,6 +196,7 @@ SECTIONS
     "Create__Q26engine5SceneCFv" = "CreateObject<Q26engine5Scene>__6engineFv_Pv";
     "CreateObject<Q26engine5Actor>__6engineFv_Pv" = "Create__Q26engine5ActorCFv";
     "__nw__Q26engine5ActorFUlPv" = "__cl__Q36engine32Map<Ul,Q36engine4Path9Directory>6GetKeyCFRCQ26engine33Pair<Ul,Q36engine4Path9Directory>";
+    "SerializeMembers__Q26engine14SharedTemplateFRQ26engine10SerializerUl" = "SerializeMembers__Q26engine17PhysShapePolylineFRQ26engine10SerializerUl";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

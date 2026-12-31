@@ -114,6 +114,19 @@ public:
         m_min.Store(Select(Subtract(a, b), b, a));
         m_max.Store(Select(Subtract(a, b), a, b));
     }
+    // The rectangle around four points
+    void SetPoints(const Vec2& a, const Vec2& b, const Vec2& c, const Vec2& d)
+    {
+        FloatPair p = a.Load(), q = b.Load();
+        FloatPair low = Select(Subtract(q, p), p, q);
+        FloatPair high = Select(Subtract(q, p), q, p);
+        FloatPair r = c.Load();
+        low = Select(Subtract(r, low), low, r);
+        high = Select(Subtract(r, high), r, high);
+        FloatPair s = d.Load();
+        m_min.Store(Select(Subtract(s, low), low, s));
+        m_max.Store(Select(Subtract(s, high), s, high));
+    }
     Vec2 GetCenter() const { return Multiply(engine::Add(m_min.Load(), m_max.Load()), 0.5f); }
     // Swaps the sides that are in the wrong order
     void Sort()
@@ -152,11 +165,16 @@ public:
         m_max = engine::GetMax(m_max, x);
     }
 
-    // The same, but compiled in another way
-    void AddPoint(const Vec2& x)
+    // The same as Add, but compiled in another way
+    void Extend(const Vec2& x)
     {
         ExtendMin(m_min, x);
         ExtendMax(m_max, x);
+    }
+    void Extend(const Aabb& x)
+    {
+        ExtendMin(m_min, x.m_min);
+        ExtendMax(m_max, x.m_max);
     }
 
     void Grow(const Aabb& x)

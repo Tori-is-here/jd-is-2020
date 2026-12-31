@@ -9,6 +9,8 @@
 
 namespace engine {
 
+class PhysCollider;
+class PhysShapePolyline;
 class Pickable;
 class PolyLine;
 
@@ -135,13 +137,6 @@ class PolyLine : public BaseObject {
 public:
     static const u32 c_id = 0x732A7AA3;
 
-    // What uses the points
-    struct User {
-        u8 m_unk0[0x60];
-        u32 m_unk60_0 : 1;
-        u32 m_changed : 1;
-    };
-
     static bbool IsClassId(u32 id)
     {
         if (id == c_id)
@@ -173,12 +168,14 @@ public:
     // Only copies the points and what comes from them
     void CopyPoints(const PolyLine& x);
 
+    const Aabb& GetBounds() const { return m_bounds; }
+
 private:
     friend struct PolyLineConnection;
 
     u32 m_unk8;
-    User* m_user;
-    u32 m_unk10;
+    PhysCollider* m_collider;
+    PhysShapePolyline* m_shape;
     f32 m_unk14;
     PolyLineConnection m_connection;
     Pickable* m_object;  // it belongs to it

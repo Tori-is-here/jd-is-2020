@@ -1284,6 +1284,7 @@ config.libs = [
             Object(Matching, "engine/SoundSystem.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/SoundPlatform.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/SoundFileReader.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/PhysShape.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/PolyLine.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/PickableFactory.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/View.cpp", cflags=cflags_engine_core),

@@ -1,6 +1,7 @@
 #include "PolyLine.h"
 
 #include "Engine.h"
+#include "PhysShape.h"
 #include "Pickable.h"
 #include "Serializer.h"
 
@@ -92,7 +93,7 @@ void PolyLine::SerializeMembers(Serializer& serializer, u32 flags)
     serializer.EndCondition();
 }
 
-PolyLine::PolyLine() : m_unk8(0), m_user(NULL), m_unk10(0), m_unk14(0.0f), m_object(NULL), m_depth(0.0f), m_changed(1), m_isHandleRemoved(0)
+PolyLine::PolyLine() : m_unk8(0), m_collider(NULL), m_shape(NULL), m_unk14(0.0f), m_object(NULL), m_depth(0.0f), m_changed(1), m_isHandleRemoved(0)
 {
     m_connection.m_owner = this;
 }
@@ -154,12 +155,12 @@ void PolyLine::Update()
         m_points.UpdateEdges();
         if (m_object)
             m_depth = m_object->GetDepth();
-        if (m_user)
-            m_user->m_changed = 1;
+        if (m_collider)
+            m_collider->SetChanged();
         m_bounds.SetMin(m_points.GetPosition(0));
         m_bounds.SetMax(m_points.GetPosition(0));
         for (u32 i = 1; i < count; ++i)
-            m_bounds.AddPoint(m_points.GetPosition(i));
+            m_bounds.Extend(m_points.GetPosition(i));
     }
 }
 
@@ -265,8 +266,8 @@ void PolyLine::CopyPoints(const PolyLine& x)
     m_points = x.m_points;
     m_bounds = x.m_bounds;
     m_changed = x.m_changed;
-    if (m_user)
-        m_user->m_changed = 1;
+    if (m_collider)
+        m_collider->SetChanged();
 }
 
 const char* PointList::GetTypeName() { return NULL; }
