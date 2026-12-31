@@ -79,6 +79,16 @@ struct SoundData {
 
 class Texture : public Resource {
 public:
+    Texture(const Path& path);
+    virtual ~Texture() {}
+    virtual u32 GetClassId() const;
+    virtual bbool IsClass(u32 id) const;
+    virtual u32 GetType();
+    virtual void Unk20();
+    virtual bbool Load();
+    virtual void UnloadData();
+    virtual void Unk2C();
+
     void Unk2D877C();
 
     bbool NeedsUnk2D877C() const { return m_unkCE; }
@@ -103,6 +113,17 @@ private:
     u8 m_unkCE;
     u32 m_width;
     u32 m_height;
+};
+
+// One that isn't loaded, but drawn into. The name is a guess
+class BlankTexture : public Texture {
+public:
+    BlankTexture(const Path& path);
+    virtual ~BlankTexture();
+    virtual void UnloadData();
+
+private:
+    u32 m_unkD8[2];
 };
 
 struct TextureSettings {

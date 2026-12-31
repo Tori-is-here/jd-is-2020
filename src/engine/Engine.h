@@ -56,7 +56,7 @@ class Object2F8;
 class Object300;
 class EventSender;
 class Object30C;
-class Object314;
+class Resources;
 struct ResourceKey;
 class Object324;
 class WorldManager;
@@ -95,8 +95,8 @@ inline FileServer* GetFileServer() ALWAYS_INLINE;
 inline FileServer* GetFileServer() { return Singleton<FileServer>::s_instance; }
 inline GfxAdapter* GetGfx() ALWAYS_INLINE;
 inline GfxAdapter* GetGfx() { return Singleton<GfxAdapter>::s_instance; }
-inline Object314* GetUnk314() ALWAYS_INLINE;
-inline Object314* GetUnk314() { return Singleton<Object314>::s_instance; }
+inline Resources* GetResources() ALWAYS_INLINE;
+inline Resources* GetResources() { return Singleton<Resources>::s_instance; }
 inline ThreadManager* GetThreadManager() ALWAYS_INLINE;
 inline ThreadManager* GetThreadManager() { return Singleton<ThreadManager>::s_instance; }
 inline Object30C* GetUnk30C() ALWAYS_INLINE;
@@ -134,6 +134,7 @@ inline FileCache* GetFileCache() { return Singleton<FileCache>::s_instance; }
 
 // After the functions above, which set the order of the instances
 #include "EngineParts.h"
+#include "Resources.h"
 #include "ThreadManager.h"
 
 namespace engine {
@@ -575,14 +576,6 @@ public:
     bbool m_unk44;
 };
 
-class World23 {
-public:
-    World23();
-    virtual ~World23();
-
-    u8 m_unk4[0x41C];
-};
-
 class MetronomeManager;
 
 class FeedbackFXManager;
@@ -591,14 +584,45 @@ class UITextManager;
 
 class ContextIconsManager;
 
-class ObjectB4 {
+// A file that will be read from a pack
+struct PackRequest {
+    PackRequest() : m_unk0(0), m_unk8(0), m_unk10(0), m_unk30(0), m_unk38(0) {}
+
+    u32 m_unk0;
+    u64 m_unk8;
+    u64 m_unk10;
+    Path m_path;
+    u64 m_unk30;
+    u32 m_unk38;
+};
+
+struct PackRequestAllocator : Allocator<PackRequest> {
+    // Does nothing, but the game calls it
+    const PackRequestAllocator& SetMemoryId(u32) const NEVER_INLINE { return *this; }
+};
+
+// The large files that contain the other files
+class PackManager {
 public:
-    ObjectB4();
-    virtual ~ObjectB4();
+    PackManager();
+    virtual ~PackManager();
 
     void Shutdown();
+    // Sorts them by their places on the disc
+    void Sort(Vector<PackRequest*>& requests);
+    BaseFile* Open(const Path& path, u32 mode);
+    void Unk2ED230();
+    u32 GetCount()
+    {
+        ScopedLock lock(&m_mutex);
+        return m_packs.size();
+    }
 
-    u8 m_unk4[0x114];
+    u8 m_unk4[0x30];
+    Mutex m_mutex;
+    u8 m_unk4C[0x1C];
+    Vector<void*> m_packs;
+    u8 m_unk74[0xA4];
 };
 
 class ObjectB8 {
@@ -836,6 +860,10 @@ public:
     virtual void Update(f32 time) = 0;
     virtual void Init() = 0;
     virtual void Shutdown() = 0;
+    virtual void Unk34() = 0;
+    virtual void Unk38() = 0;
+    virtual void Unk3C() = 0;
+    virtual bbool Unk40() = 0;
 
     bbool IsUnk44() const { return m_unk44; }
     bbool HasUnk40() const { return m_unk40 != 0; }
@@ -917,8 +945,15 @@ public:
     void Unk23E470(bbool unk);
     void InitUnk28() { m_unk28.Init(); }
 
+    bbool Read(u32 reader, const Path& path, BaseFile* file, Resource* resource);
+
     struct Unk4 {
         ~Unk4();
+        u32 Open();
+        void Close(u32 reader);
+        // The resources whose files have been read
+        void TakeDone(u32 reader, Vector<Resource*>& resources);
+        void Wait(u32 reader);
         u8 m_unk0[0x24];
     } m_unk4;
     struct Unk28 {
@@ -1166,31 +1201,6 @@ public:
     u8 m_unk68[0x4C];
 };
 
-class Object314 {
-public:
-    // Nothing if it isn't loaded
-    TextureReference Find(const ResourceKey& key, u32 type);
-    // Loads it, or adds a user
-    Texture* Acquire(u32 type, const ResourceKey& key);
-    void Release(Texture* texture);
-    TextureReference GetReference(u32 type, const ResourceKey& key);
-    void ReleaseReference(TextureReference x);
-    void AddUser(TextureReference x);
-    void StartLoading(TextureReference x);
-    void StopLoading(TextureReference x);
-    void Init();
-    void InitUnk3BC() { m_unk3BC.Init(); }
-    void Unk3BCShutdown(bbool unk) { m_unk3BC.Shutdown(unk); }
-    void Update();
-
-    u8 m_unk0[0x3BC];
-    struct Unk3BC {
-        void Init();
-        void Shutdown(bbool unk);
-        u32 m_unk0;
-    } m_unk3BC;
-};
-
 class Object324 {
 public:
     void SetUnk4(bbool x) { m_unk4 = x; }
@@ -1248,7 +1258,7 @@ struct Engine {
     Engine();
     ~Engine();
 
-    void SetWorld54(World23* x) { m_unk54 = x; }
+    void SetLoadedResources(Resources* x) { m_loadedResources = x; }
     void SetMetronomes(MetronomeManager* x) { m_metronomes = x; }
     void SetFeedbackFX(FeedbackFXManager* x) { m_feedbackFX = x; }
     void SetBig(ObjectBig* x);
@@ -1279,7 +1289,7 @@ struct Engine {
     GestureAdapter* m_gestures;
     UserGeneratedContent* m_userContent;
     u32 m_unk50;
-    World23* m_unk54;
+    Resources* m_loadedResources;
     u32 m_unk58;
     Object30C* m_unk5C;
     SoundManager* m_sound;
@@ -1303,7 +1313,7 @@ struct Engine {
     FeedbackFXManager* m_feedbackFX;
     UITextManager* m_textManager;
     ContextIconsManager* m_contextIcons;
-    ObjectB4* m_unkB4;
+    PackManager* m_packs;
     ObjectB8* m_unkB8;
     WorldManager* m_worlds;
     u32 m_unkC0;

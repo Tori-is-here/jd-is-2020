@@ -11,19 +11,19 @@ static Vector<Resource*> s_resources;
 const TextureReference TextureReference::c_none;
 
 Resource::Resource()
-    : m_unk38(0), m_userCount(0), m_loadingUserCount(0), m_unk44(0.0f), m_isLoaded(0), m_unk4C(0), m_unk50(0)
+    : m_state(0), m_userCount(0), m_loadingUserCount(0), m_unloadTime(0.0f), m_isLoaded(0), m_previous(NULL), m_next(NULL)
 {
 }
 
 Resource::Resource(const ResourceKey& key)
     : m_key(key),
-      m_unk38(0),
+      m_state(0),
       m_userCount(0),
       m_loadingUserCount(0),
-      m_unk44(0.0f),
+      m_unloadTime(0.0f),
       m_isLoaded(0),
-      m_unk4C(0),
-      m_unk50(0)
+      m_previous(NULL),
+      m_next(NULL)
 {
     if (m_key.m_isFile)
         m_file = GetFiles()->Resolve(key.m_path, 1);
@@ -31,13 +31,13 @@ Resource::Resource(const ResourceKey& key)
 
 Resource::Resource(const Path& path)
     : m_key(path),
-      m_unk38(0),
+      m_state(0),
       m_userCount(0),
       m_loadingUserCount(0),
-      m_unk44(0.0f),
+      m_unloadTime(0.0f),
       m_isLoaded(0),
-      m_unk4C(0),
-      m_unk50(0)
+      m_previous(NULL),
+      m_next(NULL)
 {
     if (m_key.m_isFile)
         m_file = GetFiles()->Resolve(path, 1);
@@ -66,8 +66,8 @@ bbool Resource::HasNoFile() const
     return 1;
 }
 
-void Resource::ClearUnk38() { SetUnk38(0); }
+void Resource::ResetState() { SetState(0); }
 
-void Resource::SetUnk38(s32 x) { m_unk38 = x; }
+void Resource::SetState(s32 x) { m_state = x; }
 
 }  // namespace engine

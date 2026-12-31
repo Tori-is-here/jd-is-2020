@@ -221,7 +221,7 @@ bbool VideoConsumer::CreatePlane(VideoPicture* picture, s32 width, s32 height, s
         default:
             return 0;
     }
-    picture->m_textures[plane] = GetUnk314()->Acquire(0, ResourceKey());
+    picture->m_textures[plane] = GetResources()->Acquire(0, ResourceKey());
     Texture* texture = picture->m_textures[plane].Get();
     GetGfx()->CreateTextureMemory(texture, width, height, 1, textureFormat, 0, 1);
     videodecoder::ImagePlane& target = picture->m_format.m_planes[plane];
@@ -240,7 +240,7 @@ void VideoConsumer::DestroyPicture(VideoPicture* picture)
         if (texture != TextureReference::c_none.Get() && texture)
         {
             GetGfx()->DestroyTextureMemory(texture);
-            GetUnk314()->Release(texture);
+            GetResources()->Release(texture);
         }
     }
 }

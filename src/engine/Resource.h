@@ -6,6 +6,14 @@
 
 namespace engine {
 
+enum ResourceState {
+    ResourceState_None,
+    ResourceState_Busy,       // a function of the game loads it
+    ResourceState_Loading,
+    ResourceState_Unloading,
+    ResourceState_Failed
+};
+
 // Something that is loaded from a file, such as a texture or a sound. The
 // names in this file are guesses
 class Resource {
@@ -33,25 +41,30 @@ public:
     void AddLoadingUser();
     void RemoveLoadingUser();
     void Unload();
-    void ClearUnk38();
-    void SetUnk38(s32 x);
+    void ResetState();
+    void SetState(s32 x);
 
+    const ResourceKey& GetKey() const { return m_key; }
     const Path& GetPath() const { return m_key.m_path; }
     // Where it is read from
     const Path& GetFilePath() const { return m_key.m_isFile ? m_file : m_key.m_path; }
     bbool IsLoaded() const { return m_isLoaded; }
-    s32 GetUnk38() const { return m_unk38; }
+    s32 GetState() const { return m_state; }
 
 protected:
     ResourceKey m_key;
     Path m_file;
-    s32 m_unk38;
+    s32 m_state;
     s32 m_userCount;
     s32 m_loadingUserCount;
-    f32 m_unk44;
+    f32 m_unloadTime;  // when it has no users
     bbool m_isLoaded;
-    s32 m_unk4C;
-    s32 m_unk50;
+    // In the list of those whose users have changed
+    Resource* m_previous;
+    Resource* m_next;
+
+    friend class ResourceLoader;
+    friend class Resources;
 };
 
 }  // namespace engine

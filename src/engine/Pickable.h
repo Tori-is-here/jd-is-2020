@@ -1,6 +1,7 @@
 #ifndef ENGINE_PICKABLE_H
 #define ENGINE_PICKABLE_H
 
+#include "ResourceSet.h"
 #include "Aabb.h"
 #include "BaseObject.h"
 #include "Engine.h"
@@ -30,13 +31,6 @@ public:
             return 1;
         return id == BaseObject::c_id;
     }
-
-    struct ResourceSet {
-        ResourceSet();
-        ~ResourceSet();
-
-        u8 m_unk0[0x18];
-    };
 
     Pickable();
     virtual ~Pickable();

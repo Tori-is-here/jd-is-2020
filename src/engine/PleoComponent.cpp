@@ -70,7 +70,7 @@ PleoComponent::PleoComponent() : m_clock(NULL), m_isPlayWanted(0), m_scene(0), m
 void PleoComponent::Load(u32 mode)
 {
     if (!GetTemplate()->GetFilePath().IsDefault())
-        m_file = m_actor->LoadResource(ResourceType_Video, GetTemplate()->GetFilePath());
+        m_file = m_actor->LoadResource(ResourceType_PleoDashMpd, GetTemplate()->GetFilePath());
 }
 
 void PleoComponent::Unload()

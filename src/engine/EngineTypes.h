@@ -11,6 +11,7 @@ namespace engine {
 
 void* CopyMemory(void* to, const void* from, size_t size);
 void FillMemory(void* to, int value, size_t size);
+int Format(char* to, size_t size, const char* format, ...);
 
 template <class T>
 inline T Min(const T& a, const T& b) ALWAYS_INLINE;

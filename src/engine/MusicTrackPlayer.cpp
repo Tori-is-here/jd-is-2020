@@ -15,7 +15,7 @@ u32 MusicTrackPlayer::s_count;
 
 static inline TextureReference GetReference(const Path& path)
 {
-    Object314* resources = GetUnk314();
+    Resources* resources = GetResources();
     return resources->GetReference(ResourceType_MusicTrack, path);
 }
 
@@ -76,7 +76,7 @@ void MusicTrackPlayer::Open(const MusicTrackData* data, const TapeBeat tapeStart
     m_position.Set(position);
     m_file = GetReference(m_data->GetPath());
     if (m_file.IsValid())
-        GetUnk314()->StartLoading(m_file);
+        GetResources()->StartLoading(m_file);
     SetState(State_Loading);
     SetPlayState(PlayState_Waiting);
 }
@@ -136,7 +136,7 @@ void MusicTrackPlayer::Update(f32 seconds)
     case State_Loading:
     {
         SoundResource* file = reinterpret_cast<SoundResource*>(m_file.Get());
-        if (file->GetUnk38() == 4)
+        if (file->GetState() == ResourceState_Failed)
         {
             SetState(State_Ready);
             break;
@@ -221,8 +221,8 @@ void MusicTrackPlayer::Update(f32 seconds)
         m_startSample = 0;
         m_endSample = 0;
         m_offset = 0;
-        GetUnk314()->StopLoading(m_file);
-        GetUnk314()->ReleaseReference(m_file);
+        GetResources()->StopLoading(m_file);
+        GetResources()->ReleaseReference(m_file);
         m_file = TextureReference::c_none;
         SetState(State_None);
         break;

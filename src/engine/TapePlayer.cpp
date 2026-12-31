@@ -291,7 +291,7 @@ void TapePlayer::SetUnk30(Scene* scene)
     m_scene = scene;
 }
 
-void TapePlayer::SetResources(Pickable::ResourceSet* x)
+void TapePlayer::SetResources(ResourceSet* x)
 {
     for (Vector<ClipPlayer*>::Iterator i = m_clips.begin(); i != m_clips.end(); ++i)
         (*i)->SetResources(x);

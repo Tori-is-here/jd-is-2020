@@ -27,7 +27,7 @@ struct SpawnInfo {
     bbool m_flip;
     Path m_path;
     Path m_scenePath;  // if the actor holds a scene
-    Pickable::ResourceSet* m_resources;
+    ResourceSet* m_resources;
     ObjectReference m_scene;
     Actor* m_actor;
     Archive m_data;  // the actor itself, instead of a path

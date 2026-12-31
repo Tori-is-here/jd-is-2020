@@ -13,7 +13,7 @@
 namespace engine {
 
 // These are in files that aren't written yet
-void CopyResources(Pickable::ResourceSet* from, Pickable::ResourceSet* to);
+void CopyResources(ResourceSet* from, ResourceSet* to);
 void Unk2C4BEC();
 
 WorldManager::WorldManager() : m_loader(NULL)

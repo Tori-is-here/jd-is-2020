@@ -31,7 +31,7 @@ public:
     virtual void Start();
     virtual void Stop();
     virtual void SetScene(Scene* scene) { m_scene = scene; }
-    virtual void SetResources(Pickable::ResourceSet* x) { m_resources = x; }
+    virtual void SetResources(ResourceSet* x) { m_resources = x; }
     virtual bbool IsReady(f64 start, f64 length);
 
     // Whether it makes the actor with the name in the tape
@@ -56,7 +56,7 @@ private:
 
     ObjectReference m_actor;
     Scene* m_scene;
-    Pickable::ResourceSet* m_resources;
+    ResourceSet* m_resources;
 };
 
 // Makes an actor that exists as long as the player

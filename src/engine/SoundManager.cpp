@@ -596,8 +596,8 @@ void SoundManager::AddInstance(BaseSoundInstance* x)
     for (u32 i = 0; i < x->GetResourceCount(); ++i)
     {
         TextureReference resource = x->GetResource(i);
-        GetUnk314()->AddUser(resource);
-        GetUnk314()->StartLoading(resource);
+        GetResources()->AddUser(resource);
+        GetResources()->StartLoading(resource);
     }
     m_playing.Add(x);
 }
@@ -610,8 +610,8 @@ void SoundManager::RemoveInstance(BaseSoundInstance* x)
         TextureReference resource = x->GetResource(i);
         if (resource.IsValid())
         {
-            GetUnk314()->StopLoading(resource);
-            GetUnk314()->ReleaseReference(resource);
+            GetResources()->StopLoading(resource);
+            GetResources()->ReleaseReference(resource);
         }
     }
 }

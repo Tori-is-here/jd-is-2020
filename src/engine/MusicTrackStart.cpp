@@ -7,7 +7,7 @@ namespace engine {
 
 static inline TextureReference GetReference(const Path& path)
 {
-    Object314* resources = GetUnk314();
+    Resources* resources = GetResources();
     return resources->GetReference(ResourceType_MusicTrack, path);
 }
 
@@ -16,15 +16,15 @@ MusicTrackStart::MusicTrackStart(const MusicTrackData* data, const TapeBeat star
 {
     m_file = GetReference(data->GetPath());
     if (m_file.IsValid())
-        GetUnk314()->StartLoading(m_file);
+        GetResources()->StartLoading(m_file);
     m_memory = new (MemoryId_Sound) SoundMemory;
     m_memory->Allocate(SoundOutput::Get()->GetBufferSize(2, 2), c_soundMemoryKind, 1);
 }
 
 MusicTrackStart::~MusicTrackStart()
 {
-    GetUnk314()->StopLoading(m_file);
-    GetUnk314()->ReleaseReference(m_file);
+    GetResources()->StopLoading(m_file);
+    GetResources()->ReleaseReference(m_file);
     Clear();
     delete m_memory;
 }

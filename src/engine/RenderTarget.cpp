@@ -42,7 +42,7 @@ RenderTarget::RenderTarget()
 
 void RenderTarget::Load()
 {
-    m_texture = GetUnk314()->Acquire(0, ResourceKey());
+    m_texture = GetResources()->Acquire(0, ResourceKey());
 }
 
 void RenderTarget::Begin()
@@ -74,7 +74,7 @@ void RenderTarget::Unload()
     GetGfx()->ReleaseTarget(this);
     if (m_texture)
     {
-        GetUnk314()->Release(m_texture);
+        GetResources()->Release(m_texture);
         m_texture = NULL;
     }
 }

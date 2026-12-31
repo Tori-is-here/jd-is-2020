@@ -27,7 +27,7 @@ void Music::Init(Actor* actor, const MusicComponent_Template* x)
     m_template = x;
     m_treeTemplate = &x->GetTree();
     m_id = m_treeTemplate->m_music;
-    Pickable::ResourceSet* resources = actor->GetResources();
+    ResourceSet* resources = actor->GetResources();
     for (u32 i = 0; i < x->GetParts().size(); ++i)
     {
         MusicPart_Template part = x->GetParts()[i];
@@ -35,8 +35,8 @@ void Music::Init(Actor* actor, const MusicComponent_Template* x)
         if (resource.Get())
         {
             reinterpret_cast<MusicPartResource*>(resource.Get())->SetPart(part);
-            GetUnk314()->AddUser(resource);
-            GetUnk314()->StartLoading(resource);
+            GetResources()->AddUser(resource);
+            GetResources()->StartLoading(resource);
             m_parts.push_back(resource);
         }
     }
@@ -59,8 +59,8 @@ void Music::Release()
         TextureReference part = m_parts[i];
         if (part.Get())
         {
-            GetUnk314()->StopLoading(part);
-            GetUnk314()->ReleaseReference(part);
+            GetResources()->StopLoading(part);
+            GetResources()->ReleaseReference(part);
         }
     }
     m_parts.clear();

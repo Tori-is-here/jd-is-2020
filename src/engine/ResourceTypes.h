@@ -1,0 +1,213 @@
+#ifndef ENGINE_RESOURCE_TYPES_H
+#define ENGINE_RESOURCE_TYPES_H
+
+#include "Resource.h"
+
+namespace engine {
+
+// Resources whose functions aren't written yet. The names are confirmed by the
+// ids of the classes, if there is no comment
+
+// What a 3D model's animation moves
+class Skeleton3DResource : public Resource {
+public:
+    Skeleton3DResource(const Path& path);
+    virtual ~Skeleton3DResource();
+    virtual u32 GetClassId() const;
+    virtual bbool IsClass(u32 id) const;
+    virtual u32 GetType();
+    virtual bbool Load();
+    virtual void UnloadData();
+
+private:
+    void* m_data;
+    u32 m_unk58;
+    bbool m_unk5C;
+};
+
+class Animation3DResource : public Resource {
+public:
+    Animation3DResource(const Path& path);
+    virtual ~Animation3DResource();
+    virtual u32 GetClassId() const;
+    virtual bbool IsClass(u32 id) const;
+    virtual u32 GetType();
+    virtual bbool Load();
+    virtual void UnloadData();
+
+private:
+    void* m_data;
+    u32 m_unk58;
+    bbool m_unk5C;
+};
+
+class Mesh3DResource : public Resource {
+public:
+    Mesh3DResource(const Path& path);
+    virtual ~Mesh3DResource();
+    virtual u32 GetClassId() const;
+    virtual bbool IsClass(u32 id) const;
+    virtual u32 GetType();
+    virtual bbool Load();
+    virtual void UnloadData();
+
+private:
+    void* m_data;
+    u32 m_unk58;
+    bbool m_unk5C;
+};
+
+class AnimSkeletonResource : public Resource {
+public:
+    AnimSkeletonResource(const Path& path);
+    virtual ~AnimSkeletonResource();
+    virtual u32 GetClassId() const;
+    virtual bbool IsClass(u32 id) const;
+    virtual u32 GetType();
+    virtual bbool Load();
+    virtual void UnloadData();
+
+private:
+    void* m_data;
+    bbool m_unk58;
+};
+
+// The movement of a skeleton. It has no id of its own, so the name is a guess
+class AnimTrackResource : public Resource {
+public:
+    AnimTrackResource(const Path& path);
+    virtual ~AnimTrackResource();
+    virtual u32 GetType();
+    virtual bbool Load();
+    virtual void UnloadData();
+
+private:
+    bbool m_unk54;
+    void* m_data;
+};
+
+class AnimPatchBankResource : public Resource {
+public:
+    AnimPatchBankResource(const Path& path) : Resource(path), m_data(NULL), m_unk58(1) {}
+    virtual ~AnimPatchBankResource() {}
+    virtual u32 GetClassId() const { return 0x1FD77FE8; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == 0x1FD77FE8)
+            return 1;
+        return Resource::IsClass(id);
+    }
+    virtual u32 GetType() { return ResourceType_AnimPatchBank; }
+    virtual bbool Load();
+    virtual void UnloadData();
+
+private:
+    void* m_data;
+    bbool m_unk58;
+};
+
+class AnimMeshVertexResource : public Resource {
+public:
+    AnimMeshVertexResource(const Path& path) : Resource(path), m_data(NULL), m_unk58(1) {}
+    virtual ~AnimMeshVertexResource() {}
+    virtual u32 GetClassId() const { return 0xD3F1C1DF; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == 0xD3F1C1DF)
+            return 1;
+        return Resource::IsClass(id);
+    }
+    virtual u32 GetType() { return ResourceType_AnimMeshVertex; }
+    virtual bbool Load();
+    virtual void UnloadData();
+
+private:
+    void* m_data;
+    bbool m_unk58;
+};
+
+// The start of a video on the internet
+class VideoHttpResource : public Resource {
+public:
+    VideoHttpResource(const ResourceKey& key);
+    virtual ~VideoHttpResource();
+    virtual u32 GetClassId() const;
+    virtual bbool IsClass(u32 id) const;
+    virtual bbool Unk18();
+    virtual u32 GetType();
+    virtual bbool Load();
+    virtual void UnloadData();
+    virtual void Unk2C();
+
+private:
+    void* m_data;
+    u32 m_unk58_0 : 1;
+    u32 m_size : 31;
+    u32 m_unk5C;
+    u8 m_unk60;
+};
+
+// The list of the parts of a video
+class PleoDashMpdResource : public Resource {
+public:
+    PleoDashMpdResource(const ResourceKey& key);
+    virtual ~PleoDashMpdResource();
+    virtual u32 GetClassId() const;
+    virtual bbool IsClass(u32 id) const;
+    virtual u32 GetType();
+    virtual bbool Load();
+    virtual void UnloadData();
+
+private:
+    void* m_data;
+};
+
+// A picture on the internet
+class TextureHttp : public Resource {
+public:
+    TextureHttp(const ResourceKey& key);
+    virtual ~TextureHttp();
+    virtual u32 GetClassId() const;
+    virtual bbool IsClass(u32 id) const;
+    virtual u32 GetType();
+    virtual bbool Load();
+    virtual void UnloadData();
+
+private:
+    Texture* m_texture;
+};
+
+// A picture that is read by the FileCache. The real name isn't known
+class TextureF780863F : public Resource {
+public:
+    TextureF780863F(const ResourceKey& key);
+    virtual ~TextureF780863F();
+    virtual u32 GetClassId() const;
+    virtual bbool IsClass(u32 id) const;
+    virtual u32 GetType();
+    virtual bbool Load();
+    virtual void UnloadData();
+
+private:
+    Texture* m_texture;
+};
+
+// A picture that the online service has loaded
+class TextureHermesCache : public Resource {
+public:
+    TextureHermesCache(const ResourceKey& key);
+    virtual ~TextureHermesCache();
+    virtual u32 GetClassId() const;
+    virtual bbool IsClass(u32 id) const;
+    virtual u32 GetType();
+    virtual bbool Load();
+    virtual void UnloadData();
+
+private:
+    Texture* m_texture;
+    ResourceKey m_source;
+};
+
+}  // namespace engine
+
+#endif  // ENGINE_RESOURCE_TYPES_H

@@ -1,16 +1,16 @@
-#include "FileResource.h"
+#include "MoveGestureResource.h"
 
 #include "Engine.h"
 #include "File.h"
 
 namespace engine {
 
-FileResource::FileResource(const Path& path) : Resource(path), m_data(NULL), m_size(0), m_unk5C(0)
+MoveGestureResource::MoveGestureResource(const Path& path) : Resource(path), m_data(NULL), m_size(0), m_unk5C(0)
 {
     m_file = m_key.m_path;
 }
 
-FileResource::~FileResource()
+MoveGestureResource::~MoveGestureResource()
 {
     if (m_data)
         Free(m_data);
@@ -19,7 +19,7 @@ FileResource::~FileResource()
     m_unk5C = 0;
 }
 
-bbool FileResource::Load()
+bbool MoveGestureResource::Load()
 {
     if (m_isLoaded)
         return 1;

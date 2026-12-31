@@ -35,7 +35,7 @@ public:
     virtual void Start();
     virtual void Stop();
     virtual void SetScene(Scene* scene) { m_scene = scene; }
-    virtual void SetResources(Pickable::ResourceSet* x) { m_resources = x; }
+    virtual void SetResources(ResourceSet* x) { m_resources = x; }
     virtual void Open(f64 start, f64 length, u32 set);
     virtual void Prepare(const TapeBeat& tapeStart, const TapeBeat& start);
     virtual bbool IsReady(f64 start, f64 length);
@@ -79,7 +79,7 @@ private:
     ObjectReference m_actor;
     SoundHandle m_sound;
     Scene* m_scene;
-    Pickable::ResourceSet* m_resources;
+    ResourceSet* m_resources;
     SoundChannelMap* m_channels;
     bool m_isAdded;  // to the music
     Beat m_startBeat;

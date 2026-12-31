@@ -26,14 +26,24 @@ struct ResourceKey {
 };
 
 enum ResourceType {
-    ResourceType_Sound = 1,
-    ResourceType_MusicPart = 5,
-    ResourceType_MusicTrack = 6,
-    ResourceType_AnimMeshVertex = 10,
-    ResourceType_SoundStream = 11,
-    ResourceType_VideoData = 12,
-    ResourceType_File = 13,
-    ResourceType_Video = 15
+    ResourceType_Texture,
+    ResourceType_Sound,
+    ResourceType_AnimTrack,
+    ResourceType_AnimSkeleton,
+    ResourceType_AnimPatchBank,
+    ResourceType_MusicPart,
+    ResourceType_MusicTrack,
+    ResourceType_Mesh3D,
+    ResourceType_Skeleton3D,
+    ResourceType_Animation3D,
+    ResourceType_AnimMeshVertex,
+    ResourceType_SoundStream,
+    ResourceType_VideoHttp,
+    ResourceType_MoveGesture,
+    ResourceType_TextureHttp,
+    ResourceType_PleoDashMpd,
+    ResourceType_TextureF780863F,
+    ResourceType_TextureHermesCache
 };
 
 // All types of resources have the same kind of reference

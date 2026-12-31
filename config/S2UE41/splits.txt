@@ -2258,7 +2258,7 @@ engine/PickableFactory.cpp:
 	.text       start:0x802E7540 end:0x802E7A20
 	.rodata     start:0x806AA638 end:0x806AA648
 
-engine/FileResource.cpp:
+engine/MoveGestureResource.cpp:
 	.text       start:0x8030B9AC end:0x8030BC18
 	.data       start:0x80700AB0 end:0x80700AE8
 
@@ -2417,6 +2417,23 @@ engine/Resource.cpp:
 	.sbss       start:0x8072CF38 end:0x8072CF40
 	.sdata2     start:0x8072F330 end:0x8072F338
 	.bss        start:0x807AA928 end:0x807AA940
+
+engine/ResourceFactory.cpp:
+	.text       start:0x8032A598 end:0x8032AD20
+
+engine/ResourceLoader.cpp:
+	.text       start:0x8032AD20 end:0x8032C204
+	.rodata     start:0x806AAA10 end:0x806AAA48
+
+engine/ResourceLoaders.cpp:
+	.text       start:0x8032C204 end:0x8032C7B0
+	.data       start:0x80701478 end:0x807014A0
+
+engine/Resources.cpp:
+	.text       start:0x8032C7B0 end:0x8032EA1C
+	.data       start:0x807014A0 end:0x807014F8
+	.sdata      start:0x8072B5A0 end:0x8072B5A8
+	.sdata2     start:0x8072F338 end:0x8072F340
 
 engine/InputActionMap.cpp:
 	.text       start:0x8032EA1C end:0x8032F7A4

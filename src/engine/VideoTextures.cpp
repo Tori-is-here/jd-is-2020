@@ -60,7 +60,7 @@ void VideoTextures::Channel::AddCutout(Material& material, TextureLayer& layer)
 
 static inline TextureReference LoadTexture(const Path& path) 
 {
-    Object314* resources = GetUnk314();
+    Resources* resources = GetResources();
     return resources->GetReference(0, path);
 }
 

@@ -132,7 +132,7 @@ void TexturePatcherComponent::Update(f32 time)
 
 TextureReference TexturePatcherComponent::Replace(const Path& path, u32 index)
 {
-    TextureReference texture = Singleton<Object314>::s_instance->Find(ResourceKey(path), 0);
+    TextureReference texture = Singleton<Resources>::s_instance->Find(ResourceKey(path), 0);
     if (texture.Get() != TextureReference::c_none.Get())
     {
         MaterialGraphicComponent* graphic = m_actor->GetComponent<MaterialGraphicComponent>();

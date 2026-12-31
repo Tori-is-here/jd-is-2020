@@ -38,11 +38,11 @@ int ResourceVideoStream::Open()
 {
     bbool isOpen = 0;
     const VideoName& url = m_url;
-    m_resource = GetUnk314()->GetReference(
-        ResourceType_VideoData, ResourceKey(url));
+    m_resource = GetResources()->GetReference(
+        ResourceType_VideoHttp, ResourceKey(url));
     if (m_resource.IsValid())
     {
-        GetUnk314()->StartLoading(m_resource);
+        GetResources()->StartLoading(m_resource);
         VideoResource* resource = GetResource();
         while (!m_isStopped && !resource->m_isLoaded)
             Sleep(10);
@@ -56,8 +56,8 @@ void ResourceVideoStream::Close()
 {
     if (m_resource.IsValid())
     {
-        GetUnk314()->StopLoading(m_resource);
-        GetUnk314()->ReleaseReference(m_resource);
+        GetResources()->StopLoading(m_resource);
+        GetResources()->ReleaseReference(m_resource);
         m_resource.Clear();
         m_size = 0;
     }

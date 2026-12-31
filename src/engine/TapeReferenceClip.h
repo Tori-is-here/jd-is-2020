@@ -71,7 +71,7 @@ public:
     virtual void Start();
     virtual void Stop();
     virtual void SetScene(Scene* scene) { m_scene = scene; }
-    virtual void SetResources(Pickable::ResourceSet* x) { m_resources = x; }
+    virtual void SetResources(ResourceSet* x) { m_resources = x; }
     virtual void SetActor(const ObjectReference& actor);
     virtual void Open(f64 start, f64 length, u32 set);
     virtual void Prepare(const TapeBeat& tapeStart, const TapeBeat& start);
@@ -97,7 +97,7 @@ private:
     TapePlayer* m_tapePlayer;
     s32 m_length;
     Scene* m_scene;
-    Pickable::ResourceSet* m_resources;
+    ResourceSet* m_resources;
     ObjectReference m_actor;
     u32 m_unk28;
 };

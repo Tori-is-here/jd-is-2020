@@ -50,7 +50,7 @@ Engine::Engine()
     m_gestures = NULL;
     m_userContent = NULL;
     m_unk50 = 0;
-    m_unk54 = NULL;
+    m_loadedResources = NULL;
     m_unk58 = 0;
     m_unk5C = NULL;
     m_sound = NULL;
@@ -74,7 +74,7 @@ Engine::Engine()
     m_feedbackFX = NULL;
     m_textManager = NULL;
     m_contextIcons = NULL;
-    m_unkB4 = NULL;
+    m_packs = NULL;
     m_unkB8 = NULL;
     m_worlds = NULL;
     m_unkC0 = 0;
@@ -138,7 +138,7 @@ void Engine::Create()
     m_unk88 = new (MemoryId_Default) Object88;
     m_resources = new (MemoryId_Default) ResourceManager;
     m_game = NULL;
-    m_unkB4 = new (MemoryId_Default) ObjectB4;
+    m_packs = new (MemoryId_Default) PackManager;
     m_textManager = new (MemoryId_Default) UITextManager;
     m_contextIcons = new (MemoryId_Default) ContextIconsManager;
     m_worlds = new (MemoryId_Default) WorldManager;
@@ -234,8 +234,8 @@ void Engine::Unk348A60()
     Unk2C4944();
     if (m_gfx)
         m_gfx->DestroyBuffers();
-    delete m_unk54;
-    m_unk54 = NULL;
+    delete m_loadedResources;
+    m_loadedResources = NULL;
     delete m_gfx;
     m_gfx = NULL;
     delete m_soundSystem;
@@ -258,8 +258,8 @@ void Engine::Unk348A60()
     m_unkF0 = NULL;
     delete m_handles;
     m_handles = NULL;
-    delete m_unkB4;
-    m_unkB4 = NULL;
+    delete m_packs;
+    m_packs = NULL;
     delete m_installManager;
     m_installManager = NULL;
     delete m_system;

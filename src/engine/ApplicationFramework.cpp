@@ -355,7 +355,7 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
     GetFileServer()->Mount(Path("patch", 0), 0, 3, 0);
     GetFileServer()->Mount(Path("bundle", 0), 0, 1, 0);
 
-    g_engine.SetWorld54(new (MemoryId_World) World23);
+    g_engine.SetLoadedResources(new (MemoryId_World) Resources);
     if (GetConfig()->m_assertMode != -1)
     {
         Assert::s_mode = 0;
@@ -438,7 +438,7 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
         g_engine.m_kinect->Init();
     g_engine.m_unk80->Init();
     ClipPlayerPool::Get().Init();
-    GetUnk314()->Init();
+    GetResources()->Init();
     Path unused;
     SetSystemEventHandler(OnSystemEvent);
     if (g_engine.m_redeemCodes)
@@ -472,7 +472,7 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
     Unk50();
     CreateSingleton<Object2DC>();
     GetUnk2DC()->InitUnk28();
-    GetUnk314()->InitUnk3BC();
+    GetResources()->InitLoaders();
 
     u32 version = GetDataVersion();
     if (version && GetConfig()->m_dataVersion > version)
@@ -643,7 +643,7 @@ void ApplicationFramework::MainLoop()
             }
             MakeCurrent(view);
             GetWorldManager()->EndFrame();
-            GetUnk314()->Update();
+            GetResources()->Update();
             g_engine.m_resources->Update(0);
             if (GetInput())
                 GetInput()->Update(time);
@@ -691,8 +691,8 @@ void ApplicationFramework::Shutdown()
         GetFileCache()->Shutdown();
     if (GetSystem())
         GetSystem()->Unk34();
-    if (GetUnk314())
-        GetUnk314()->Unk3BCShutdown(1);
+    if (GetResources())
+        GetResources()->ShutdownLoaders(1);
     if (GetWorldManager())
         GetWorldManager()->StopLoading();
     if (g_engine.m_unk80)
@@ -721,8 +721,8 @@ void ApplicationFramework::Shutdown()
     }
     if (GetSystem())
         GetSystem()->Unk14();
-    if (g_engine.m_unkB4)
-        g_engine.m_unkB4->Shutdown();
+    if (g_engine.m_packs)
+        g_engine.m_packs->Shutdown();
     Unk58();
     g_engine.Unk34A5C0();
     OnShutdown();
@@ -747,8 +747,8 @@ void ApplicationFramework::Exit()
         GetSystem()->SetSilent(1);
     }
     Unk18();
-    if (GetUnk314())
-        GetUnk314()->Unk3BCShutdown(0);
+    if (GetResources())
+        GetResources()->ShutdownLoaders(0);
     if (GetWorldManager())
         GetWorldManager()->WaitForAll();
     Unk44();
@@ -900,10 +900,6 @@ void ApplicationFramework::Unk58()
 // The functions below belong to files that aren't decompiled yet. The game has one copy of all
 // functions with the same code
 void CaptureConfig::Init(const CommandArgs& args)
-{
-}
-
-void Object314::Init()
 {
 }
 
