@@ -427,7 +427,7 @@ void AnimLightComponent::UpdateAnimations(f32 time)
         if (track && track->m_definition->GetResource())
         {
             if (!m_unk254 || m_ignoresUnk254)
-                playing.m_animation.Update(time, m_events);
+                playing.m_animation.Update(time, &m_events);
         }
     }
     UpdateStates();

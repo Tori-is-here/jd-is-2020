@@ -22,9 +22,6 @@ public:
 
     static const char* GetClassName();
 
-    BlendTreeNodeBlend_Template();
-    virtual ~BlendTreeNodeBlend_Template();
-
     virtual u32 GetClassId() const { return c_id; }
     virtual bbool IsClass(u32 id) const
     {
@@ -33,6 +30,8 @@ public:
         return Super::IsClass(id);
     }
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
+    BlendTreeNodeBlend_Template();
+    virtual ~BlendTreeNodeBlend_Template();
     virtual void Load(Map<StringId, BlendTreeNodeTemplate<T>*>& nodes);
     virtual u32 GetMaxNodeCount();
     virtual void AddFrom(const Transition* x);
@@ -40,7 +39,7 @@ public:
     virtual void Unload();
 
     Vector<BlendTreeNodeTemplate<T>*> m_nodes;
-    s32 m_unk48;
+    bbool m_isChosenOnce;  // for the classes that choose one of the nodes
 };
 
 // Has other nodes under it
@@ -84,7 +83,7 @@ protected:
 };
 
 template <class T>
-BlendTreeNodeBlend_Template<T>::BlendTreeNodeBlend_Template() : m_unk48(0)
+BlendTreeNodeBlend_Template<T>::BlendTreeNodeBlend_Template() : m_isChosenOnce(0)
 {
 }
 
@@ -114,7 +113,7 @@ void BlendTreeNodeBlend_Template<T>::SerializeMembers(Serializer& serializer, u3
     if (serializer.BeginCondition(flags, 0xC0))
         SerializeObjects(serializer, m_nodes, NULL, flags);
     serializer.EndCondition();
-    serializer.SerializeS32(NULL, m_unk48);
+    serializer.SerializeS32(NULL, m_isChosenOnce);
 }
 
 template <class T>

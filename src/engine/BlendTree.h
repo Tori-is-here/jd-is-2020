@@ -36,15 +36,24 @@ struct BlendTreeInitContext {
     Map<StringId, BlendTreeNode<T>*>* m_nodes;
 };
 
+// What every result can do
+template <class T>
+class BlendTreeResultBase {
+public:
+    virtual ~BlendTreeResultBase() {}
+    virtual void Append(T& x, f32 weight, bbool isMain, bbool isLargest) = 0;
+    virtual void Add(const T& x) = 0;
+};
+
 // What a tree makes. The values are in the class T that is derived from this
 template <class T>
-class BlendTreeResult {
+class BlendTreeResult : public BlendTreeResultBase<T> {
 public:
     virtual ~BlendTreeResult() {}
 
     // Starts with the room that it needs. There is this much of x. The other
     // values are only taken from the main one
-    virtual void Append(T& x, f32 weight, bbool isMain)
+    virtual void Append(T& x, f32 weight, bbool isMain, bbool isLargest)
     {
         u32 count = x.m_nodes.size();
         m_nodes.Reserve(count);
@@ -59,8 +68,7 @@ public:
     }
     virtual void Free()
     {
-        VectorBase<const BlendTreeNode<T>*> empty((Allocator<const BlendTreeNode<T>*>()));
-        m_nodes.swap(empty);
+        m_nodes.Release();
     }
     virtual void Clear() { m_nodes.clear(); }
 

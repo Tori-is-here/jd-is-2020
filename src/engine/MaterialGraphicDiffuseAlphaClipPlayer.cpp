@@ -33,7 +33,3 @@ void MaterialGraphicDiffuseAlphaClipPlayer::ApplyToLayer(TextureLayer& layer, vo
 }
 
 }  // namespace engine
-
-// The constructor is inlined in ClipPlayerPool.cpp, but not in the functions that
-// the compiler adds here
-#pragma inline_depth(0)

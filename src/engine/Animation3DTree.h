@@ -29,10 +29,10 @@ public:
 
     typedef Animation3DTreeResultEntry Entry;
 
-    Animation3DTreeResult() : m_unk1C(0.0f), m_isFinished(0), m_isLooped(0) {}
+    Animation3DTreeResult() : m_position(0.0f), m_isFinished(0), m_isLooped(0) {}
 
     virtual ~Animation3DTreeResult() {}
-    virtual void Append(Animation3DTreeResult& x, f32 weight, bbool isMain);
+    virtual void Append(Animation3DTreeResult& x, f32 weight, bbool isMain, bbool isLargest);
     virtual void Add(const Animation3DTreeResult& x);
     virtual void Clear()
     {
@@ -40,11 +40,11 @@ public:
         m_entries.clear();
         m_isFinished = 0;
         m_isLooped = 0;
-        m_unk1C = 0.0f;
+        m_position = 0.0f;
     }
 
     Vector<Entry> m_entries;
-    f32 m_unk1C;
+    f32 m_position;  // from 0 to 1
     bbool m_isFinished;
     bbool m_isLooped;
 };

@@ -233,6 +233,15 @@ SECTIONS
     "Grow__Q26engine71VectorBase<PQ26engine47BlendTreeNode<Q26engine21Animation3DTreeResult>>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     "RemoveAt__Q26engine79VectorBase<PQ26engine55BlendTreeNodeTemplate<Q26engine21Animation3DTreeResult>>FUl" = "RemoveAt__Q26engine38VectorBase<PQ26engine14ActorComponent>FUl";
     "RemoveAt__Q26engine71VectorBase<PQ26engine47BlendTreeNode<Q26engine21Animation3DTreeResult>>FUl" = "RemoveAt__Q26engine38VectorBase<PQ26engine14ActorComponent>FUl";
+    "Grow__Q26engine65VectorBase<PCQ26engine40BlendTreeNode<Q26engine14AnimTreeResult>>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "SetCapacity__Q26engine44SmallVector<PQ26engine15AnimMarkerEvent,1,5>FUl" = "SetCapacity__Q26engine32SmallVector<PQ26engine4View,1,5>FUl";
+    "swap__Q26engine43VectorBase<Q36engine14AnimTreeResult5Entry>FRQ26engine43VectorBase<Q36engine14AnimTreeResult5Entry>" = "swap__Q26engine65VectorBase<PCQ26engine40BlendTreeNode<Q26engine14AnimTreeResult>>FRQ26engine65VectorBase<PCQ26engine40BlendTreeNode<Q26engine14AnimTreeResult>>";
+    "__dt__Q26engine17AnimTree_TemplateFv" = "__dt__Q26engine44SmallVector<PQ26engine15AnimMarkerEvent,1,5>Fv";
+    "Serialize__Q26engine17AnimTree_TemplateFRQ26engine10SerializerUl" = "fn_801E5D54";
+    "SerializeMembers__Q26engine23AnimTreeNodeTwoBranchesFRQ26engine10SerializerUl" = "SerializeMembers__Q26engine28AnimTreeNodeBranchTransitionFRQ26engine10SerializerUl";
+    "__dt__Q26engine32AnimTreeNodeTwoBranches_TemplateFv" = "__dt__Q26engine37AnimTreeNodeBranchTransition_TemplateFv";
+    "Serialize__Q26engine20AnimTreeNodePlayAnimFRQ26engine10SerializerUl" = "Serialize__Q26engine17EventVideoCaptureFRQ26engine10SerializerUl";
+    "Serialize__Q26engine37AnimTreeNodePlayAnimInterpolateCursorFRQ26engine10SerializerUl" = "Serialize__Q26engine13EventTeleportFRQ26engine10SerializerUl";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

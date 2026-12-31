@@ -3,9 +3,9 @@
 
 namespace engine {
 
-void Animation3DTreeResult::Append(Animation3DTreeResult& x, f32 weight, bbool isMain)
+void Animation3DTreeResult::Append(Animation3DTreeResult& x, f32 weight, bbool isMain, bbool isLargest)
 {
-    BlendTreeResult<Animation3DTreeResult>::Append(x, weight, isMain);
+    BlendTreeResult<Animation3DTreeResult>::Append(x, weight, isMain, isLargest);
     u32 count = x.m_entries.size();
     for (u32 i = 0; i < count; ++i)
     {
@@ -17,7 +17,7 @@ void Animation3DTreeResult::Append(Animation3DTreeResult& x, f32 weight, bbool i
     {
         m_isFinished = x.m_isFinished;
         m_isLooped = x.m_isLooped;
-        m_unk1C = x.m_unk1C;
+        m_position = x.m_position;
     }
 }
 

@@ -292,15 +292,19 @@ public:
 
     AnimationTrack* GetTrack() const;
     void SetTrack(s32 track, f32 position);
-    void Update(f32 time, AnimationEvents& events);
+    void Update(f32 time, AnimationEvents* events);
     void SetTime(f32 time, AnimationEvents* events);
     void Restart(f32 position);
     void GoToStart();
     bbool IsFinished() const;
+    f32 GetPosition() const;  // from 0 to 1
 
     void SetSet(AnimationSet* x) { m_set = x; }
     void SetSpeed(f32 x) { m_speed = x; }
     void SetLooped(bbool x) { m_isLooped = x; }
+    void SetControlled(bbool x) { m_isControlled = x; }
+    void SetControlledPosition(f32 x) { m_position = x; }
+    f32 GetSpeed() const { return m_speed; }
     bbool IsLooped() const { return m_isLooped; }
     s32 GetTrackIndex() const { return m_track; }
     f32 GetTime() const { return m_time; }
