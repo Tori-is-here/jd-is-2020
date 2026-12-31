@@ -21,6 +21,8 @@ public:
         return Super::IsClassId(id);
     }
 
+    static const char* GetTypeName();
+
     AnimTreeNodePlayAnim() : m_isFirst(1) {}
 
     virtual u32 GetClassId() const { return c_id; }
@@ -41,6 +43,9 @@ public:
     virtual void UpdateSpeed(f32 time, const Vector<ActorInput>& inputs);
     virtual ~AnimTreeNodePlayAnim() {}
 
+    void SetReversed(bbool x);
+    bbool IsReversed() const;
+
 protected:
     const AnimTreeNodePlayAnim_Template* GetTemplate() const;
 
@@ -60,6 +65,8 @@ public:
             return 1;
         return Super::IsClassId(id);
     }
+
+    static const char* GetTypeName();
 
     AnimTreeNodePlayAnim_Template() : m_unk78(1), m_sendsEvents(1) {}
 

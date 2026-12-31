@@ -254,6 +254,12 @@ SECTIONS
     "Serialize__Q26engine20AnimTreeNodeSequenceFRQ26engine10SerializerUl" = "Serialize__Q26engine32CameraSettingsComponent_TemplateFRQ26engine10SerializerUl";
     "Collect__Q26engine24AnimTreeNodeRandomBranchCFRCQ26engine29Vector<Q26engine10ActorInput>RQ26engine61Vector<PCQ26engine40BlendTreeNode<Q26engine14AnimTreeResult>>" = "Collect__Q26engine28AnimTreeNodeBranchTransitionCFRCQ26engine29Vector<Q26engine10ActorInput>RQ26engine61Vector<PCQ26engine40BlendTreeNode<Q26engine14AnimTreeResult>>";
     "Choose__Q26engine24AnimTreeNodeRandomBranchFRCQ26engine29Vector<Q26engine10ActorInput>l" = "onMove__Q310homebutton3gui9ComponentFff";
+    "GetTypeName__Q26engine20AnimTreeNodePlayAnimFv" = "update__Q310homebutton3gui9ComponentFiPC10KPADStatusffPv";
+    "GetTypeName__Q26engine29AnimTreeNodePlayAnim_TemplateFv" = "update__Q310homebutton3gui9ComponentFiPC10KPADStatusffPv";
+    "GetTypeName__Q26engine14InputCriterionFv" = "update__Q310homebutton3gui9ComponentFiPC10KPADStatusffPv";
+    "GetTypeName__Q26engine22InputCriterionTemplateFv" = "update__Q310homebutton3gui9ComponentFiPC10KPADStatusffPv";
+    "SetReversed__Q26engine20AnimTreeNodePlayAnimFl" = "setDrawInfo__Q310homebutton3gui11PaneManagerFPCQ36nw4hbm3lyt8DrawInfo";
+    "IsReversed__Q26engine20AnimTreeNodePlayAnimCFv" = "getDrawInfo__Q310homebutton3gui11PaneManagerFv";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

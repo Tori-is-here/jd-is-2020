@@ -104,6 +104,14 @@ bbool AnimTreeNodePlayAnim::IsValid()
     return m_animation.GetTrack() != NULL;
 }
 
+void AnimTreeNodePlayAnim::SetReversed(bbool x) { m_animation.SetReversed(x); }
+
+bbool AnimTreeNodePlayAnim::IsReversed() const { return m_animation.IsReversed(); }
+
+const char* AnimTreeNodePlayAnim::GetTypeName() { return NULL; }
+
+const char* AnimTreeNodePlayAnim_Template::GetTypeName() { return NULL; }
+
 void AnimTreeNodePlayAnim_Template::Serialize(Serializer& serializer, u32 flags)
 {
     serializer.BeginClass(sizeof(*this), 4);

@@ -306,6 +306,8 @@ public:
     void SetControlledPosition(f32 x) { m_position = x; }
     f32 GetSpeed() const { return m_speed; }
     bbool IsLooped() const { return m_isLooped; }
+    void SetReversed(bbool x) { m_isReversed = x; }
+    bbool IsReversed() const { return m_isReversed; }
     s32 GetTrackIndex() const { return m_track; }
     f32 GetTime() const { return m_time; }
 

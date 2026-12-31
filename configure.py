@@ -1340,6 +1340,7 @@ config.libs = [
             Object(Matching, "engine/AnimTreeNodePlayAnim.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/AnimTreeNodePlayAnimInterpolateCursor.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/AnimTreeNodePlayAnimProceduralSmooth.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/AnimTreeNodePlayOnOff.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/AnimTreeNodeRandomBranch.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/AnimTreeNodeSequence.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/AnimTreeResult.cpp", cflags=cflags_engine_core),

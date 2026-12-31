@@ -2326,6 +2326,11 @@ engine/AnimTreeNodePlayAnimProceduralSmooth.cpp:
 	.sdata      start:0x8072B228 end:0x8072B230
 	.sdata2     start:0x8072E770 end:0x8072E788
 
+engine/AnimTreeNodePlayOnOff.cpp:
+	.text       start:0x8022D940 end:0x802302C4
+	.data       start:0x806FF6F8 end:0x806FF778
+	.sdata2     start:0x8072E788 end:0x8072E790
+
 engine/AnimTreeNodeRandomBranch.cpp:
 	.text       start:0x802302C4 end:0x80230784
 	.data       start:0x806FF778 end:0x806FF800
