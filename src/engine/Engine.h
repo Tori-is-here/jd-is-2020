@@ -77,6 +77,7 @@ class TapePlayer;
 class MusicTrackData;
 class MusicTrackPlayers;
 class SoundPlayers;
+class SoundSystem;
 class Texture;
 class Music;
 
@@ -1113,14 +1114,6 @@ public:
     u8 m_unk0[0xC];
 };
 
-class ObjectA0 {
-public:
-    ObjectA0();
-    virtual ~ObjectA0();
-
-    u8 m_unk4[0x10];
-};
-
 class ObjectCC {
 public:
     ObjectCC();
@@ -1210,7 +1203,7 @@ struct Engine {
     Object94* m_unk94;
     GameManager* m_game;
     MetronomeManager* m_metronomes;
-    ObjectA0* m_unkA0;
+    SoundSystem* m_soundSystem;
     PickableFactory* m_actorFactory;
     FeedbackFXManager* m_feedbackFX;
     UITextManager* m_textManager;

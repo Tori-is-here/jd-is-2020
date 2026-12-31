@@ -5,8 +5,6 @@
 
 namespace engine {
 
-void SleepSound(u32 milliseconds);
-
 SoundPlayer::SoundPlayer(StringId name, u32 channelCount)
     : m_position(16, Position(0, 0.0f)), m_name(name), m_channelCount(channelCount), m_voice(channelCount), m_frame(0), m_listener(NULL),
       m_isPaused(0)

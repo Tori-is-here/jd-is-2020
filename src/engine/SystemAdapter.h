@@ -175,6 +175,18 @@ private:
 inline SystemAdapter* GetSystem() ALWAYS_INLINE;
 inline SystemAdapter* GetSystem() { return Singleton<SystemAdapter>::s_instance; }
 
+class WiiSystemAdapter : public SystemAdapter {
+public:
+    enum SoundMode {
+        SoundMode_Unknown,
+        SoundMode_Mono,
+        SoundMode_Stereo,
+        SoundMode_Surround
+    };
+
+    SoundMode GetSoundMode();
+};
+
 }  // namespace engine
 
 #endif  // ENGINE_SYSTEM_ADAPTER_H

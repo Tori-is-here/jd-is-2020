@@ -37,6 +37,8 @@ public:
     virtual void Add(Voice* x) = 0;
 };
 
+class SoundReaderFactory;
+
 class SoundOutput {
 public:
     // In bytes, for this many buffers
@@ -47,6 +49,8 @@ public:
 
     u32 m_unk0;
     SoundMixer* m_mixer;
+    u8 m_unk8[0x1C];
+    SoundReaderFactory* m_readerFactory;
 };
 
 }  // namespace engine

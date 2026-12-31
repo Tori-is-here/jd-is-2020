@@ -12,6 +12,31 @@ public:
     virtual void Process() = 0;
 };
 
+// A thread of the sound
+class SoundWorker {
+public:
+    enum Id {
+        Id_1000 = 0x1000,
+        Id_1001,
+        Id_1002
+    };
+
+    virtual ~SoundWorker();
+    virtual void Init() = 0;
+    virtual void Update() = 0;
+    virtual void Shutdown() = 0;
+
+    void Run();
+    u32 GetId() const { return m_id; }
+
+private:
+    u32 m_unk4;
+    u32 m_id;
+};
+
+// Whether the thread could be made
+bbool StartSoundWorker(SoundWorker* worker);
+
 class SoundThread {
 public:
     static SoundThread* Get();

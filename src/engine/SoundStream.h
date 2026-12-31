@@ -95,6 +95,8 @@ protected:
 
 // In seconds
 f32 GetSoundTime();
+// Waits for this long
+void SleepSound(u32 milliseconds);
 // The opposite of SoundDecibels
 f32 ToDecibels(f32 volume);
 

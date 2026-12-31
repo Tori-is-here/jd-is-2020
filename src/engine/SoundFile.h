@@ -86,6 +86,21 @@ private:
     u64 m_size;
 };
 
+// Reads from memory
+class SoundMemoryReader : public SoundReader {
+public:
+    SoundMemoryReader();
+    virtual ~SoundMemoryReader();
+    virtual u64 Read(void* to, u64 size);
+    virtual s64 Seek(s64 offset, u32 origin);
+    virtual u64 GetPosition();
+    virtual u64 GetSize();
+
+private:
+    const void* m_data;
+    u64 m_position;
+};
+
 // What a sound file starts with
 struct SoundFileHeader {
     u8 m_unk0[0x14];

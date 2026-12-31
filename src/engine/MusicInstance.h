@@ -2,6 +2,7 @@
 #define ENGINE_MUSIC_INSTANCE_H
 
 #include "Atomic.h"
+#include "BufferedSoundReader.h"
 #include "MusicTree.h"
 #include "MusicVoices.h"
 #include "SoundInstance.h"
@@ -16,7 +17,11 @@ public:
     void Unk35D908(u64 x);
 
 private:
-    u8 m_unk0[0x150];
+    u64 m_unk0[2];
+    BufferedSoundReader m_reader;
+    u32 m_unkD0;
+    u32 m_unkD4;
+    u64 m_unkD8[0xF];
 };
 
 // A music that is played. The names of the class and of most functions come from

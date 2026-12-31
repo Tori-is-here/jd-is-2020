@@ -1,6 +1,7 @@
 #include "EngineParts.h"
 
 #include "Engine.h"
+#include "SoundSystem.h"
 
 #include "Actor.h"
 #include "CameraController.h"
@@ -68,7 +69,7 @@ Engine::Engine()
     m_unk94 = NULL;
     m_game = NULL;
     m_metronomes = NULL;
-    m_unkA0 = NULL;
+    m_soundSystem = NULL;
     m_actorFactory = NULL;
     m_feedbackFX = NULL;
     m_textManager = NULL;
@@ -128,7 +129,7 @@ void Engine::Create()
     m_files = new (MemoryId_Default) FileManager;
     m_unk30 = new (MemoryId_Default) Object2E8;
     m_unk5C = new (MemoryId_Default) Object30C;
-    m_unkA0 = new (MemoryId_Default) ObjectA0;
+    m_soundSystem = new (MemoryId_Default) SoundSystem;
     m_sound = new (MemoryId_Default) SoundManager;
     m_unk90 = new (MemoryId_Default) Object90;
     m_unk94 = new (MemoryId_Default) Object94;
@@ -237,8 +238,8 @@ void Engine::Unk348A60()
     m_unk54 = NULL;
     delete m_gfx;
     m_gfx = NULL;
-    delete m_unkA0;
-    m_unkA0 = NULL;
+    delete m_soundSystem;
+    m_soundSystem = NULL;
     delete m_httpFiles;
     m_httpFiles = NULL;
     delete m_fileServer;
