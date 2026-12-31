@@ -65,6 +65,8 @@ class SoundManager;
 class LoadTask;
 class SoundSetClipPlayer;
 class InputEvents;
+class BaseSoundInstance;
+class SoundBus;
 class SoundComponent;
 struct SoundDescriptor_Template;
 class SoundManager;
@@ -995,10 +997,13 @@ public:
     // The same for when they go on
     f32 GetResumeTime() const { return m_config ? m_config->m_resumeTime : 0.0f; }
     // Called when a sound is played, and when it isn't any more
-    void AddInstance(SoundInstance* x);
+    void AddInstance(BaseSoundInstance* x);
     // Whether its categories have space for it
     bbool AddToCategories(SoundInstance* x, const ObjectReference& actor, const SoundDescriptor_Template* descriptor);
-    void RemoveInstance(SoundInstance* x);
+    void RemoveInstance(BaseSoundInstance* x);
+    // The sound or music with this handle, or NULL
+    BaseSoundInstance* FindInstance(SoundHandle handle);
+    SoundBus* GetBus(StringId name);
     // The music with this id, or NULL
     Music* GetMusic(u32 id);
     void AddMusic(Music* x);

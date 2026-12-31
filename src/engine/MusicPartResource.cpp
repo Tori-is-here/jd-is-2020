@@ -3,6 +3,12 @@
 
 namespace engine {
 
+MusicPartResource::MusicPartResource(const Path& path)
+    : Resource(path), m_memory(NULL), m_soundFile(NULL), m_sampleCount(0), m_size(0), m_blockSize(0), m_sampleRate(0), m_hasPart(0),
+      m_isBuffered(0), m_name(StringId::c_invalid)
+{
+}
+
 MusicPartResource::~MusicPartResource() { UnloadData(); }
 
 bbool MusicPartResource::Load()

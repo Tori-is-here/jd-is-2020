@@ -28,6 +28,7 @@ public:
 
     bbool operator<(SoundHandle x) const NEVER_INLINE { return m_id < x.m_id; }
 
+    u32 Get() const { return m_id; }
     bbool IsValid() const { return m_id != u32(-1); }
     void Clear() { m_id = u32(-1); }
 

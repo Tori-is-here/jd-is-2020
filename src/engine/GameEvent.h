@@ -4,6 +4,7 @@
 #include "Color.h"
 #include "Matrix44.h"
 #include "ObjectFactory.h"
+#include "SoundHandle.h"
 #include "StringId.h"
 #include "ObjectReference.h"
 #include "Vec.h"
@@ -262,6 +263,62 @@ public:
 private:
     StringId m_name;
     u32 m_value;
+};
+
+// Plays a part of a music
+class EventPlayMusic : public GameEvent {
+public:
+    static const u32 c_id = 0x8964ECD0;
+
+    EventPlayMusic() { Reset(); }
+
+    virtual bbool IsClass(u32 id) const;
+    virtual u32 GetClassId() const;
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void* Create() const;
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
+
+    void Reset();
+
+    bbool IsSet() const { return m_unk10.IsValid(); }
+    u32 GetMusic() const { return m_music; }
+    StringId GetPart() const { return m_part; }
+    f32 GetFadeInTime() const { return m_fadeInTime; }
+    f32 GetFadeOutTime() const { return m_fadeOutTime; }
+    f32 GetVolume() const { return m_volume.m_decibels; }
+    u32 GetUnk28() const { return m_unk28; }
+    bbool GetUnk2C() const { return m_unk2C; }
+    f32 GetUnk30() const { return m_unk30; }
+    StringId GetBus() const { return m_bus; }
+    f32 GetDelay() const { return m_delay; }
+
+private:
+    StringId m_unk10;
+    u32 m_music;
+    StringId m_part;
+    f32 m_fadeInTime;
+    f32 m_fadeOutTime;
+    Volume m_volume;
+    u32 m_unk28;
+    bbool m_unk2C;
+    f32 m_unk30;
+    StringId m_bus;
+    f32 m_delay;
+};
+
+class EventStopMusic : public GameEvent {
+public:
+    static const u32 c_id = 0x88670D2A;
+
+    u32 GetMusic() const { return m_music; }
+    f32 GetFadeTime() const { return m_fadeTime; }
+    bbool IsOnNext() const { return m_isOnNext; }
+
+private:
+    StringId m_unk10;
+    u32 m_music;
+    f32 m_fadeTime;
+    bbool m_isOnNext;  // stops when the next part starts
 };
 
 class EventPause : public GameEvent {

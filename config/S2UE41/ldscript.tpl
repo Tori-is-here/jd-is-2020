@@ -135,6 +135,7 @@ SECTIONS
     "__dt__Q26engine12SoundMarkersFv" = "__dt__Q26engine11SoundSourceFv";
     "__dt__Q26engine10SoundTextsFv" = "__dt__Q26engine11SoundSourceFv";
     "GetTypeName__Q26engine18MusicPart_TemplateFv" = "update__Q310homebutton3gui9ComponentFiPC10KPADStatusffPv";
+    "Print__6engineFPCce" = "__DSP_debug_printf";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

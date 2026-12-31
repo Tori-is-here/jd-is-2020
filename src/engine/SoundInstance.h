@@ -10,11 +10,11 @@
 
 namespace engine {
 
+class SoundBus;
 class SoundCategory;
 class SoundModifier;
 
-// Only MusicInstance is a name that the game has. The others in this file are
-// guesses
+// The names in this file are guesses
 
 // Sets a number that another thread reads
 inline void AtomicSet(volatile s32* x, s32 value)
@@ -29,6 +29,23 @@ inline void AtomicSet(volatile s32* x, s32 value)
         stwcx. next, 0, p
         bne retry
     }
+}
+
+// Gives the number that it had before
+inline u32 AtomicIncrement(volatile u32* x)
+{
+    register volatile u32* p = x;
+    register u32 old;
+    register u32 next;
+    asm
+    {
+    retry:
+        lwarx old, 0, p
+        addi next, old, 1
+        stwcx. next, 0, p
+        bne- retry
+    }
+    return old;
 }
 
 // Turns loudness from 0 to 1 into decibels
@@ -61,7 +78,7 @@ public:
     virtual void Unk14() = 0;
     virtual void Unk18() = 0;
     virtual void Unk1C() = 0;
-    virtual void Unk20() = 0;
+    virtual void SetBus(SoundBus* x) = 0;
     virtual bbool Open(void* data, const VoiceParams& params) = 0;
     virtual void Unk28() = 0;
     virtual bbool IsFree() = 0;
@@ -76,6 +93,7 @@ public:
     virtual bbool IsPlaying() = 0;
 
     void Unk5D64A0();
+    void SetVolume(f32 decibels);
 
     // Whether it waits for others, which start at the same time
     bbool IsSynchronized() const { return m_isSynchronized != 0; }
@@ -254,10 +272,10 @@ public:
 };
 
 // A sound that is read while it is played
-class MusicInstance : public SoundInstance {
+class StreamInstance : public SoundInstance {
 public:
-    MusicInstance(u32 count);
-    virtual ~MusicInstance();
+    StreamInstance(u32 count);
+    virtual ~StreamInstance();
     virtual void Close();
     virtual bbool IsTemporary() { return 1; }
     virtual void PauseVoice();

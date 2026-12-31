@@ -2493,8 +2493,18 @@ engine/Music.cpp:
 	.data       start:0x80701900 end:0x80701910
 	.sdata2     start:0x8072F400 end:0x8072F410
 
+engine/MusicInstance.cpp:
+	.text       start:0x8034FBB4 end:0x8034FFD4
+	.rodata     start:0x806AAB10 end:0x806AB098
+	.sdata2     start:0x8072F410 end:0x8072F418
+
+engine/MusicManager.cpp:
+	.text       start:0x8034FFD4 end:0x80351478
+	.data       start:0x80701910 end:0x80701938
+	.sdata2     start:0x8072F418 end:0x8072F428
+
 engine/MusicPartResource.cpp:
-	.text       start:0x80351510 end:0x80351CA8
+	.text       start:0x80351478 end:0x80351CA8
 	.data       start:0x80701938 end:0x80701970
 	.sdata2     start:0x8072F428 end:0x8072F430
 

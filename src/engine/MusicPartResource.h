@@ -13,6 +13,7 @@ class MusicPartResource : public Resource {
 public:
     typedef Map<f32, StringId> Markers;
 
+    MusicPartResource(const Path& path);
     virtual ~MusicPartResource();
     virtual u32 GetType() { return ResourceType_MusicPart; }
     virtual bbool Load();

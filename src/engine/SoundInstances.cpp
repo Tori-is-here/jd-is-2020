@@ -131,7 +131,7 @@ SoundHandle SoundInstances::PlayStream(Texture* resource, ObjectReference actor,
 {
     if (resource->IsLoaded())
     {
-        MusicInstance* instance;
+        StreamInstance* instance;
         if (component->GetDescriptor()->m_params.m_unk0 == 2)
             instance = MakeMusic();
         else
@@ -217,9 +217,9 @@ SoundInstance* SoundInstances::TakeVoice(u32 unk)
     return NULL;
 }
 
-MusicInstance* SoundInstances::MakeMusic()
+StreamInstance* SoundInstances::MakeMusic()
 {
-    MusicInstance* instance = new MusicInstance(2);
+    StreamInstance* instance = new StreamInstance(2);
     SoundHandle handle = SoundHandle::GetNew();
     instance->m_handle = handle;
     instance->m_state = BaseSoundInstance::State_Ready;
@@ -227,9 +227,9 @@ MusicInstance* SoundInstances::MakeMusic()
     return instance;
 }
 
-MusicInstance* SoundInstances::MakeStream()
+StreamInstance* SoundInstances::MakeStream()
 {
-    MusicInstance* instance = new MusicInstance(1);
+    StreamInstance* instance = new StreamInstance(1);
     SoundHandle handle = SoundHandle::GetNew();
     instance->m_handle = handle;
     instance->m_state = BaseSoundInstance::State_Ready;

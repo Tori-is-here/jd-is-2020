@@ -26,8 +26,8 @@ private:
     void Remove(Instances::Iterator i) NEVER_INLINE;
     void Remove(SoundInstance* x) NEVER_INLINE;
     SoundInstance* TakeVoice(u32 unk);
-    MusicInstance* MakeMusic();
-    MusicInstance* MakeStream();
+    StreamInstance* MakeMusic();
+    StreamInstance* MakeStream();
 
     u32 m_voiceCount;
     Instances m_instances;

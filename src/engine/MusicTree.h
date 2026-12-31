@@ -99,6 +99,20 @@ public:
     void Start();
 
     const MusicTree_Template* GetTree() const { return m_treeTemplate; }
+    u32 GetId() const { return m_id; }
+    void SetInput(StringId name, u32 value)
+    {
+        u32 count = m_inputs.size();
+        for (u32 i = 0; i < count; ++i)
+        {
+            ActorInput& input = m_inputs[i];
+            if (input.m_name == name)
+            {
+                input.m_uint = value;
+                break;
+            }
+        }
+    }
 
 private:
     Vector<TextureReference> m_parts;
