@@ -48,9 +48,9 @@ void SoundDescriptor_Template::SerializeMembers(Serializer& serializer, u32 flag
     DescribeValue(serializer, MiddleMode_Shuffle);
     DescribeValue(serializer, MiddleMode_Random);
     serializer.EndEnum();
-    serializer.BeginEnum(NULL, reinterpret_cast<u32&>(m_unk40));
-    DescribeValue(serializer, 0);
-    DescribeValue(serializer, 1);
+    serializer.BeginEnum(NULL, reinterpret_cast<u32&>(m_stopMode));
+    DescribeValue(serializer, StopMode_PlayEnd);
+    DescribeValue(serializer, StopMode_FadeOut);
     serializer.EndEnum();
     SerializeMember(serializer, m_params, flags);
     serializer.SerializeU32(NULL, m_unkBC);
@@ -60,7 +60,7 @@ void SoundDescriptor_Template::SerializeMembers(Serializer& serializer, u32 flag
 
 SoundDescriptor_Template::SoundDescriptor_Template()
     : m_middleMode(MiddleMode_First),
-      m_unk40(0),
+      m_stopMode(StopMode_PlayEnd),
       m_isStream(0),
       m_unkAC(StringId::c_invalid),
       m_unkB0(-1),

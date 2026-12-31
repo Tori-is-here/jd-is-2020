@@ -4,7 +4,7 @@
 
 namespace engine {
 
-NamedSoundBus::NamedSoundBus(const SoundBus_Template* x) : m_template(x), m_flags(0)
+NamedSoundBus::NamedSoundBus(const SoundBus_Template* x) : m_template(x), m_outputs(0)
 {
     SetVolume(x->m_volume.m_decibels, 0.0f);
     switch (x->m_filterType)

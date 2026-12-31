@@ -977,6 +977,11 @@ public:
     // Whether its categories have space for it
     bbool AddToCategories(SoundInstance* x, const ObjectReference& actor, const SoundDescriptor_Template* descriptor);
     void RemoveInstance(BaseSoundInstance* x);
+    // The music doesn't wait to play it any more
+    void RemoveSound(BaseSoundInstance* x);
+    // Plays it with the music. These return whether it was possible
+    bbool StartWithTrack(SoundHandle sound, u32 mode, u32 unk);
+    bbool StartWithMusic(SoundHandle sound, u32 music, f32 unk, u32 unk2);
     // The sound or music with this handle, or NULL
     BaseSoundInstance* FindInstance(SoundHandle handle);
     SoundBus* GetBus(StringId name);
@@ -994,8 +999,10 @@ public:
     SoundConfig_Template* m_config;
     u8 m_unk9C[0x30];
     bbool m_isReady;
-    bbool m_isMuted;
-    bbool m_hasMutedChanged;
+    u32 GetOutputs() const { return m_outputs; }
+
+    u32 m_outputs;  // for all sounds
+    bbool m_haveOutputsChanged;
     u8 m_unkD8[4];
     FadeCurves* m_curves;
 };

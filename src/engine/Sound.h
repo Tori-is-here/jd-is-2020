@@ -22,6 +22,8 @@ public:
     virtual bbool Load();
     virtual void UnloadData();
 
+    SoundFile* GetFile() const { return m_soundFile; }
+
 private:
     SoundFile* m_soundFile;
     u32 m_channelCount;

@@ -45,11 +45,13 @@ public:
     explicit NamedSoundBus(const SoundBus_Template* x);
     virtual ~NamedSoundBus();
 
-    bbool IsMuted() const { return m_flags & 1; }
+    u32 GetOutputs() const { return m_outputs; }
+    // Whether it is heard at the television
+    u32 GetMainOutput() const { return m_outputs & SoundOutputs_Main; }
 
 private:
     const SoundBus_Template* m_template;
-    u32 m_flags;
+    u32 m_outputs;
 };
 
 }  // namespace engine

@@ -43,6 +43,7 @@ public:
     bbool IsPlaying(const SoundHandle& sound) const;
     const SoundDescriptor_Template* GetDescriptor() const;
     u32 GetResourceCount() const;
+    SoundSequence* GetSequence() { return &m_sequence; }
 
 private:
     const SoundComponent_Template* GetTemplate() const

@@ -5,6 +5,7 @@
 #include "ObjectReference.h"
 #include "SmallVector.h"
 #include "SoundDescriptor.h"
+#include "SoundFilter.h"
 #include "SoundHandle.h"
 #include "TextureReference.h"
 #include "Vec.h"
@@ -23,6 +24,15 @@ public:
     static SoundDecibels* Get();
 
     f32 GetDecibels(f32 x);
+};
+
+// Where a sound is heard: at the television, or at the speakers of controllers
+enum SoundOutputs {
+    SoundOutputs_Main = 1,
+    SoundOutputs_Controller1 = 4,
+    SoundOutputs_Controller2 = 8,
+    SoundOutputs_Controller3 = 0x10,
+    SoundOutputs_Controller4 = 0x20
 };
 
 // How a voice plays its sound
@@ -60,14 +70,20 @@ public:
     virtual void Pause() = 0;
     virtual void Resume() = 0;
     virtual bbool IsPlaying() = 0;
+    // From -1 for the left to 1 for the right
+    virtual void SetPan(f32 x) = 0;
 
     void Unk5D64A0();
     void SetVolume(f32 decibels);
-    void SetMuted(bbool x) { m_isMuted = x; }
+    void SetPitch(f32 x);
+    void SetFilter(const SoundFilter& x);
+    // Bits of SoundOutputs
+    void SetOutputs(u32 x) { m_outputs = x; }
+    bbool HasOutput(u32 x) const { return (m_outputs & x) != 0; }
     bool IsOpen() const { return m_isOpen; }
 
     // Whether it waits for others, which start at the same time
-    bbool IsSynchronized() const { return m_isSynchronized != 0; }
+    bbool IsSynchronized() const { return m_isSynchronized ? 1 : 0; }
     void Synchronize(s32 x)
     {
         m_isSynchronized = 1;
@@ -81,7 +97,7 @@ public:
 
 private:
     u8 m_unk4[0x50];
-    bbool m_isMuted;
+    u32 m_outputs;
     bbool m_isSynchronized;
     volatile s32 m_unk5C;
     u8 m_unk60[0x3C];
@@ -151,6 +167,7 @@ public:
     f32 GetPauseFade();
     // The same while it starts or stops
     f32 GetFade();
+    bbool IsFading() const { return m_fadeTime > 0.0f; }
 
     f32 m_volume;
     f32 m_unk8;
@@ -190,7 +207,7 @@ public:
     virtual void Synchronize(s32 x) { GetVoice()->Synchronize(x); }
     virtual void StopSynchronizing() { GetVoice()->StopSynchronizing(); }
     virtual bbool IsSynchronized() { return GetFirstVoice()->IsSynchronized(); }
-    virtual void Unk5C() { AtomicSet(&m_unkE8, 1); }
+    virtual void Unk5C() { m_isChanged.Set(1); }
     virtual bbool Open(void* data, const VoiceParams& params) = 0;
     virtual void Unk6C();
     // Whether another sound can be played with it
@@ -198,12 +215,23 @@ public:
     virtual bbool IsActive();
     virtual void Unk78() = 0;
 
-    void Init(ObjectReference actor, SoundComponent* component, u32 unk);
+    void Init(ObjectReference actor, SoundComponent* component, u32 outputs);
     const SoundDescriptor_Template* GetDescriptor() const;
     void SetResource(const TextureReference& x);
+    void DeleteModifiers();
+    SoundFilter GetFilter();
+    // Changes the voice, if something is new or it is forced
+    void UpdateVoice(bbool isForced);
+    void StopWaiting();
+    f32 GetModifiedPan();
+    f32 GetModifiedPitch();
+    void UpdateVolume();
+    // Otherwise the music starts it
+    bbool StartsWithoutTrack();
+    bbool StartsWithoutMusic();
 
     TextureReference m_resource;
-    u32 m_unk4C;
+    ObjectReference m_actor;
     Vec3 m_position;
     Vec3 m_unk5C;
     u8 m_unk68[0xC];
@@ -216,17 +244,17 @@ public:
     bbool m_unkA4;
     u32 m_unkA8;
     SoundSequence* m_sequence;
-    u32 m_unkB0;
-    s32 m_unkB4;
-    s32 m_unkB8;
-    u32 m_unkBC;
+    u32 m_outputs;
+    u32 m_unkB4;
+    u32 m_unkB8;
+    bbool m_unkBC;
     u32 m_unkC0;
     bbool m_isSequence;
-    bbool m_unkC8;
-    u32 m_unkCC;
+    bbool m_isLast;  // only the last files are left
+    SoundDescriptor_Template::StopMode m_stopMode;
     SmallVector<SoundModifier*, 1, 5> m_modifiers;
-    u32 m_unkE4;
-    volatile s32 m_unkE8;
+    u32 m_ownOutputs;  // used instead of the others if it is not 0
+    AtomicNumber m_isChanged;
 };
 
 // A sound with a voice. They are used again

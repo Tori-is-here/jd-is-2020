@@ -74,6 +74,12 @@ struct SoundDescriptor_Template {
         MiddleMode_Random
     };
 
+    // How a sequence stops
+    enum StopMode {
+        StopMode_PlayEnd,  // after its last files
+        StopMode_FadeOut
+    };
+
     static const char* GetTypeName() { return GetName(); }
     static const char* GetName() NEVER_INLINE;
 
@@ -94,7 +100,7 @@ struct SoundDescriptor_Template {
     Vector<Path> m_middleFiles;
     Vector<Path> m_lastFiles;
     MiddleMode m_middleMode;
-    u32 m_unk40;  // an enumeration
+    StopMode m_stopMode;
     StringId m_name;
     Volume m_volume;
     StringId m_category;
@@ -123,6 +129,7 @@ public:
     ~SoundSequence();
 
     void SetComponent(SoundComponent* x) { m_component = x; }
+    SoundComponent* GetComponent() const { return m_component; }
     u32 GetNext();
     // The middle files end after the current one
     void SkipMiddle();

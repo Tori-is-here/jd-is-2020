@@ -128,7 +128,6 @@ SECTIONS
     "__cl__Q36engine53Map<Q26engine11SoundHandle,PQ26engine13SoundInstance>6GetKeyCFRCQ26engine54Pair<Q26engine11SoundHandle,PQ26engine13SoundInstance>" = "__cl__Q36engine32Map<Ul,Q36engine4Path9Directory>6GetKeyCFRCQ26engine33Pair<Ul,Q36engine4Path9Directory>";
     "__mm__Q36engine53Map<Q26engine11SoundHandle,PQ26engine13SoundInstance>8IteratorFv" = "__mm__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorFv";
     "__ml__Q36engine53Map<Q26engine11SoundHandle,PQ26engine13SoundInstance>8IteratorCFv" = "__ml__Q36engine32Map<Ul,Q36engine4Path9Directory>8IteratorCFv";
-    "SetResource__Q26engine13SoundInstanceFRCQ26engine16TextureReference" = "SetLabel__Q26engine10TapePlayerFRCQ26engine8StringId";
     "__ct__Q26engine12SoundMarkersFPCvUl" = "__ct__Q212videodecoder13ConsumerQueryFiPCv";
     "__ct__Q26engine10SoundTextsFPCvUl" = "__ct__Q212videodecoder13ConsumerQueryFiPCv";
     "__dt__Q26engine12SoundMarkersFv" = "__dt__Q26engine11SoundSourceFv";
@@ -169,6 +168,8 @@ SECTIONS
     "SerializeMembers__Q36engine20SoundConfig_Template8MusicSetFRQ26engine10SerializerUl" = "SerializeMembers__Q36engine26FeedbackFXManager_Template5AliasFRQ26engine10SerializerUl";
     "Destroy<Q26engine11EventBusMix>__6engineFPQ26engine11EventBusMix_v" = "Destroy<Q26engine59BlendTreeTransitionTemplate<Q26engine19AnimationTreeResult>>__6engineFPQ26engine59BlendTreeTransitionTemplate<Q26engine19AnimationTreeResult>_v";
     "__ct__Q26engine40VectorData<Q26engine17SoundBus_Template>Fv" = "__ct__Q26engine16TextureReferenceFv";
+    "SetLabel__Q26engine10TapePlayerFRCQ26engine8StringId" = "SetResource__Q26engine13SoundInstanceFRCQ26engine16TextureReference";
+    "SetCapacity__Q26engine42SmallVector<PQ26engine13SoundModifier,1,5>FUl" = "SetCapacity__Q26engine32SmallVector<PQ26engine4View,1,5>FUl";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

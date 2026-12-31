@@ -49,6 +49,10 @@ public:
 
     InputEvents();
 
+    // The bits are controllers whose speakers play a sound
+    void StartSpeakers(u32 controllers);
+    void StopSpeakers(u32 controllers);
+
     virtual ~InputEvents();
     virtual bbool Unk0C() { return 0; }
     virtual u32 GetControllerCount() { return 0; }

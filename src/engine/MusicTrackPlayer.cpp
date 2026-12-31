@@ -173,12 +173,12 @@ void MusicTrackPlayer::Update(f32 seconds)
             m_voice.Pause();
             m_stream.SetListener(NULL);
             m_voice.SetOwner(this);
-            bbool isMuted = 1;
+            u32 outputs = 1;
             SoundBus* bus = GetSound()->GetBus(m_busName);
             if (bus)
-                isMuted = static_cast<NamedSoundBus*>(bus)->IsMuted();
-            isMuted |= GetSound()->m_isMuted;
-            m_voice.SetMuted(isMuted);
+                outputs = static_cast<NamedSoundBus*>(bus)->GetMainOutput();
+            outputs |= GetSound()->m_outputs;
+            m_voice.SetOutputs(outputs);
             isChanged = 1;
             isFirst = 1;
         }
@@ -242,15 +242,15 @@ void MusicTrackPlayer::Update(f32 seconds)
             m_stream.SetListener(NULL);
         }
     }
-    if (GetSound()->m_hasMutedChanged)
+    if (GetSound()->m_haveOutputsChanged)
     {
         isFirst = 1;
-        bbool isMuted = 1;
+        u32 outputs = 1;
         SoundBus* bus = GetSound()->GetBus(m_busName);
         if (bus)
-            isMuted = static_cast<NamedSoundBus*>(bus)->IsMuted();
-        isMuted |= GetSound()->m_isMuted;
-        m_voice.SetMuted(isMuted);
+            outputs = static_cast<NamedSoundBus*>(bus)->GetMainOutput();
+        outputs |= GetSound()->m_outputs;
+        m_voice.SetOutputs(outputs);
     }
     if (isChanged || isFirst)
     {

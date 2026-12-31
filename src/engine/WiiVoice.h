@@ -29,6 +29,7 @@ public:
     virtual void Pause();
     virtual void Resume();
     virtual bbool IsPlaying();
+    virtual void SetPan(f32 x);
 
 private:
     u32 m_unkB4;

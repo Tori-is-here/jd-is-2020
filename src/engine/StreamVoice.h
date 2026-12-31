@@ -10,7 +10,7 @@ namespace engine {
 // The names in this file are guesses
 
 // The functions of SourceVoice. In the game it has several other bases. From
-// Unk54 to UnkA4 are their tables of functions
+// SetPan to UnkA4 are their tables of functions
 class SourceVoiceBase : public Voice {
 public:
     virtual ~SourceVoiceBase();
@@ -32,7 +32,7 @@ public:
     virtual void Pause();
     virtual void Resume();
     virtual bbool IsPlaying();
-    virtual void Unk54();
+    virtual void SetPan(f32 x);
     virtual void Unk58();
     virtual void Unk5C();
     virtual void Unk60();

@@ -12,6 +12,13 @@ public:
     virtual void Process() = 0;
 };
 
+// The thread waits while this exists
+class SoundLock {
+public:
+    SoundLock();
+    ~SoundLock();
+};
+
 // A thread of the sound
 class SoundWorker {
 public:

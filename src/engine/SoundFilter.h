@@ -17,9 +17,16 @@ public:
 
     SoundFilter();
     SoundFilter(Type type, f32 frequency, f32 quality);
+    SoundFilter(const SoundFilter& x);
+
+    SoundFilter& operator=(const SoundFilter& x);
+
+    // Whether less of the sound passes
+    bbool operator<(const SoundFilter& x) const;
 
 private:
-    u8 m_unk0[0x18];
+    Type m_type;
+    u8 m_unk4[0x14];
 };
 
 }  // namespace engine

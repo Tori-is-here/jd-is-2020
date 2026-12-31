@@ -10,6 +10,21 @@ namespace engine {
 // Where a value is, or -1. The place where the last one was found is tried first
 s32 FindValue(u32 x, const u32* data, u32 size, u32& last);
 
+// New elements of an array. Pointers don't get a value
+template <class T>
+inline void ConstructElements(T* data, u32 first, u32 last)
+{
+    T* p = data + first;
+    T* end = data + last;
+    for (; p < end; ++p)
+        new (p) T;
+}
+
+template <class T>
+inline void ConstructElements(T** data, u32 first, u32 last)
+{
+}
+
 // An array of simple values. Up to N of them are kept inside of the array itself
 template <class T, u32 N, u32 Id>
 class SmallVector {
@@ -145,7 +160,7 @@ public:
         {
             if (size > m_capacity)
                 Reserve(size);
-            Fill(m_data, m_size, size);
+            ConstructElements(m_data, m_size, size);
             m_size = size;
         }
         else if (size < m_size)
@@ -173,13 +188,6 @@ public:
     bbool Contains(const T& x) { return u32(Find(x)) != u32(-1); }
 
     void SetCapacity(u32 capacity);
-    static void Fill(T* data, u32 first, u32 last)
-    {
-        T* p = data + first;
-        T* end = data + last;
-        for (; p < end; ++p)
-            new (p) T;
-    }
 
 private:
     T* m_data;

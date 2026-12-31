@@ -26,11 +26,11 @@ void SoundPlayer::Open(SoundStream* stream, StringId busName)
         m_bus = busName;
         SoundBus* bus = GetSound()->GetBus(m_bus);
         m_voice.SetBus(bus);
-        bbool isMuted = 1;
+        u32 outputs = 1;
         if (bus)
-            isMuted = static_cast<NamedSoundBus*>(bus)->IsMuted();
-        isMuted |= GetSound()->m_isMuted;
-        m_voice.SetMuted(isMuted);
+            outputs = static_cast<NamedSoundBus*>(bus)->GetMainOutput();
+        outputs |= GetSound()->m_outputs;
+        m_voice.SetOutputs(outputs);
         SoundOutput::Get()->m_mixer->Add(&m_voice);
         if (m_listener)
             m_voice.SetOwner(this);
@@ -65,15 +65,15 @@ void SoundPlayer::Update(f32 seconds)
     if (!m_listener)
         m_voice.Update();
     bbool isChanged = 0;
-    if (GetSound()->m_hasMutedChanged)
+    if (GetSound()->m_haveOutputsChanged)
     {
         isChanged = 1;
-        bbool isMuted = 1;
+        u32 outputs = 1;
         SoundBus* bus = GetSound()->GetBus(m_bus);
         if (bus)
-            isMuted = static_cast<NamedSoundBus*>(bus)->IsMuted();
-        isMuted |= GetSound()->m_isMuted;
-        m_voice.SetMuted(isMuted);
+            outputs = static_cast<NamedSoundBus*>(bus)->GetMainOutput();
+        outputs |= GetSound()->m_outputs;
+        m_voice.SetOutputs(outputs);
     }
     m_voice.Unk1C(isChanged);
 }

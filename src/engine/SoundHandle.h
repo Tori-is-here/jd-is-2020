@@ -22,7 +22,6 @@ public:
         return *this;
     }
 
-
     // One that wasn't used before
     static SoundHandle GetNew();
 
@@ -33,6 +32,8 @@ public:
     void Clear() { m_id = u32(-1); }
 
 private:
+    static u32 s_next;
+
     u32 m_id;
 };
 
