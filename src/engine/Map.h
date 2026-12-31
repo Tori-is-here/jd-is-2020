@@ -292,6 +292,31 @@ public:
         return InsertResult(i, false);
     }
 
+    // The same as Insert, but without a function of its own
+    InsertResult InsertInPlace(const Value& x)
+    {
+        Node* parent = static_cast<Node*>(&this->m_header);
+        bbool less;
+        Node* node = GetTop();
+        less = 1;
+        while (node)
+        {
+            parent = node;
+            less = IsLess(GetKey()(x), node);
+            node = static_cast<Node*>(less ? node->m_left : node->m_right);
+        }
+        Iterator i(parent);
+        if (less)
+        {
+            if (i == GetBegin())
+                return InsertResult(Iterator(InsertNode(parent, parent, x)), true);
+            --i;
+        }
+        if (IsLess(GetKey()(*i), GetKey()(x)))
+            return InsertResult(Iterator(InsertNode(node, parent, x)), true);
+        return InsertResult(i, false);
+    }
+
     // The same as Insert, but compiled in another way
     InsertResult InsertNew(const Value& x)
     {

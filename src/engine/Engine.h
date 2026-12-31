@@ -1065,6 +1065,7 @@ public:
     void Release(Texture* texture);
     TextureReference GetReference(u32 type, const ResourceKey& key);
     void ReleaseReference(TextureReference x);
+    void AddUser(TextureReference x);
     void StartLoading(TextureReference x);
     void StopLoading(TextureReference x);
     void Init();

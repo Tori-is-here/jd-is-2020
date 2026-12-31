@@ -78,6 +78,7 @@ public:
     // Whether the scene is going to remove it
     bbool IsInRemovals() const { return m_unk8_13; }
     void SetInRemovals(bbool x) { m_unk8_13 = x; }
+    Path& GetTemplatePath() { return m_templatePath; }
     const Path& GetTemplatePath() const { return m_templatePath; }
     void SetTemplatePath(const Path& x) { m_templatePath = x; }
     // Whether it is going to be deleted in the background

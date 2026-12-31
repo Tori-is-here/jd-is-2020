@@ -67,6 +67,8 @@ public:
     virtual ActorComponent* CreateComponent() const { return new (MemoryId_Template) MusicComponent; }
     virtual u32 GetComponentId() const { return MusicComponent::c_id; }
 
+    const Vector<ActorInput::Description>& GetInputs() const { return m_inputs; }
+    const Vector<MusicPart_Template>& GetParts() const { return m_parts.m_parts; }
     const MusicTree_Template& GetTree() const { return m_tree; }
 
 private:

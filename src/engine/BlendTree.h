@@ -29,6 +29,7 @@ struct BlendTreeInitContext {
         m_inBlock = inBlock;
         m_inputs = &inputs;
     }
+    explicit BlendTreeInitContext(Vector<ActorInput>& inputs) : m_inputs(&inputs), m_inBlock(0) {}
 
     Vector<ActorInput>* m_inputs;
     bbool m_inBlock;  // the nodes aren't allocated one by one
@@ -599,12 +600,16 @@ void BlendTree<T>::Init(BlendTreeInitContext<T>& context, const BlendTreeTemplat
     m_template = x;
     m_inBlock = context.m_inBlock;
     InitNodes(context, m_nodes, m_transitions, m_map, m_default, x->m_nodes, x->m_transitions);
-    u32 count = m_branches.size();
-    for (u32 i = 0; i < count; ++i)
+    u32 i = 0;
+    u32 count = u32(m_branches.size());
+    if (count)
     {
-        Branch& branch = m_branches[i];
-        const typename BlendTreeTemplate<T>::Branch& branchTemplate = x->m_branches[i];
-        InitNodes(context, branch.m_nodes, branch.m_transitions, branch.m_map, branch.m_default, branchTemplate.m_nodes, branchTemplate.m_transitions);
+        for (; i < count; ++i)
+        {
+            Branch& branch = m_branches[i];
+            const typename BlendTreeTemplate<T>::Branch& branchTemplate = x->m_branches[i];
+            InitNodes(context, branch.m_nodes, branch.m_transitions, branch.m_map, branch.m_default, branchTemplate.m_nodes, branchTemplate.m_transitions);
+        }
     }
 }
 

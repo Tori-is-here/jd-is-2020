@@ -27,6 +27,7 @@ struct ResourceKey {
 
 enum ResourceType {
     ResourceType_Sound = 1,
+    ResourceType_MusicPart = 5,
     ResourceType_AnimMeshVertex = 10,
     ResourceType_SoundStream = 11,
     ResourceType_VideoData = 12,
