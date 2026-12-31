@@ -133,6 +133,17 @@ private:
     bbool m_start;
 };
 
+// Sets the speed of the metronome
+class EventMetronomeSetBPM : public GameEvent {
+public:
+    static const u32 c_id = 0x444B5170;
+
+    u32 GetBeatsPerMinute() const { return m_beatsPerMinute; }
+
+private:
+    u32 m_beatsPerMinute;
+};
+
 // Removes the particles of something
 class EventUnk42BB4EF3 : public GameEvent {
 public:

@@ -7,6 +7,7 @@
 #include "GameLog.h"
 #include "GfxAdapter.h"
 #include "Memory.h"
+#include "MetronomeManager.h"
 #include "UITextManager.h"
 #include "VideoManager.h"
 #include "WorldManager.h"
@@ -360,7 +361,7 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
         Assert::s_mode = 0;
         Assert::AddMode(GetConfig()->m_assertMode);
     }
-    g_engine.SetScheduler(new (MemoryId_Default) Scheduler);
+    g_engine.SetMetronomes(new (MemoryId_Default) MetronomeManager);
     GetInstallManager()->Init();
     if (!GetConfig()->m_remote)
         SetRoot(GetConfig()->m_root);
@@ -559,21 +560,21 @@ void ApplicationFramework::UpdateOnline(f32 time)
         g_engine.m_mic->Update();
 }
 
-void ApplicationFramework::UpdateScheduler(f32 time)
+void ApplicationFramework::UpdateMetronomes(f32 time)
 {
     if (!g_engine.m_game->IsPaused())
     {
         if (g_engine.m_game->GetUnk14())
         {
-            bbool stopped = g_engine.m_scheduler->IsStopped(0);
+            bbool stopped = g_engine.m_metronomes->IsStopped(0);
             if (stopped)
-                g_engine.m_scheduler->Start(0);
-            g_engine.m_scheduler->Update(0, g_engine.m_frameTime);
+                g_engine.m_metronomes->Start(0);
+            g_engine.m_metronomes->Update(0, g_engine.m_frameTime);
             if (stopped)
-                g_engine.m_scheduler->Stop(0);
+                g_engine.m_metronomes->Stop(0);
         }
         else
-            g_engine.m_scheduler->Update(0, time);
+            g_engine.m_metronomes->Update(0, time);
     }
 }
 
@@ -630,7 +631,7 @@ void ApplicationFramework::MainLoop()
                 g_engine.m_userContent->Update();
             UpdateGame(time, time);
             Update(time);
-            UpdateScheduler(g_engine.m_frameTime);
+            UpdateMetronomes(g_engine.m_frameTime);
             g_engine.m_game->ClearUnk14();
             UpdateUnk30C();
 

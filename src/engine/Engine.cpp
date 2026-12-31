@@ -9,6 +9,7 @@
 #include "FileCache.h"
 #include "GfxAdapter.h"
 #include "HandleTable.h"
+#include "MetronomeManager.h"
 #include "ObjectStates.h"
 #include "TaskManager.h"
 #include "UITextManager.h"
@@ -66,7 +67,7 @@ Engine::Engine()
     m_unk90 = NULL;
     m_unk94 = NULL;
     m_game = NULL;
-    m_scheduler = NULL;
+    m_metronomes = NULL;
     m_unkA0 = NULL;
     m_actorFactory = NULL;
     m_feedbackFX = NULL;
@@ -172,8 +173,8 @@ void Engine::Unk348A60()
     m_unkC = NULL;
     delete m_unk4;
     m_unk4 = NULL;
-    delete m_scheduler;
-    m_scheduler = NULL;
+    delete m_metronomes;
+    m_metronomes = NULL;
     delete m_game;
     m_game = NULL;
     delete m_unk80;

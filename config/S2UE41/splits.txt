@@ -2479,6 +2479,15 @@ engine/SoundCategories.cpp:
 	.text       start:0x8034D03C end:0x8034DD04
 	.sdata2     start:0x8072F3D0 end:0x8072F3D8
 
+engine/Metronome.cpp:
+	.text       start:0x8034DD04 end:0x8034E2C4
+	.data       start:0x807018B0 end:0x807018D0
+	.sdata2     start:0x8072F3D8 end:0x8072F400
+
+engine/MetronomeManager.cpp:
+	.text       start:0x8034E2C4 end:0x8034E668
+	.data       start:0x807018D0 end:0x80701900
+
 engine/VideoSound.cpp:
 	.text       start:0x8035C520 end:0x8035CDFC
 	.ctors      start:0x806A3C78 end:0x806A3C7C

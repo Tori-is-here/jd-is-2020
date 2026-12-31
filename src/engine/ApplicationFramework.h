@@ -43,7 +43,7 @@ public:
     void UpdateGame(f32 time, f32 gameTime);
     void UpdateUnk30C();
     void UpdateOnline(f32 time);
-    void UpdateScheduler(f32 time);
+    void UpdateMetronomes(f32 time);
     void Shutdown();
 
     String8 GetVersion() const;

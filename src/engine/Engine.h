@@ -526,17 +526,7 @@ public:
     u8 m_unk4[0x41C];
 };
 
-class Scheduler {
-public:
-    Scheduler();
-    ~Scheduler();
-    bbool IsStopped(u32 i) const;
-    void Start(u32 i);
-    void Stop(u32 i);
-    void Update(u32 i, f32 time);
-
-    u8 m_unk0[0xF0];
-};
+class MetronomeManager;
 
 class FeedbackFXManager;
 
@@ -1169,7 +1159,7 @@ struct Engine {
     ~Engine();
 
     void SetWorld54(World23* x) { m_unk54 = x; }
-    void SetScheduler(Scheduler* x) { m_scheduler = x; }
+    void SetMetronomes(MetronomeManager* x) { m_metronomes = x; }
     void SetFeedbackFX(FeedbackFXManager* x) { m_feedbackFX = x; }
     void SetBig(ObjectBig* x);
     void Create();
@@ -1217,7 +1207,7 @@ struct Engine {
     Object90* m_unk90;
     Object94* m_unk94;
     GameManager* m_game;
-    Scheduler* m_scheduler;
+    MetronomeManager* m_metronomes;
     ObjectA0* m_unkA0;
     PickableFactory* m_actorFactory;
     FeedbackFXManager* m_feedbackFX;
