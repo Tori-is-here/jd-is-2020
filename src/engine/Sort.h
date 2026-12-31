@@ -80,9 +80,8 @@ void SortHeap(I first, I last, C isLess)
 {
     while (GetDistance(first, last) > 1)
     {
-        typename I::Value& back = *(last - 1);
-        typename I::Value value = back;
-        back = *first;
+        typename I::Value value = *(last - 1);
+        *(last - 1) = *first;
         AdjustHeap(first, 0, GetDistance(first, last) - 1, value, isLess);
         --last;
     }
@@ -104,12 +103,12 @@ inline const T& GetMedian(const T& a, const T& b, const T& c, C isLess)
         return isLess(a, c) ? a : (isLess(b, c) ? c : b);
 }
 
-template <class T>
-inline void Swap(T& a, T& b)
+template <class I>
+inline void Swap(I a, I b)
 {
-    T x = a;
-    a = b;
-    b = x;
+    typename I::Value x = *a;
+    *a = *b;
+    *b = x;
 }
 
 template <class I, class T, class C>
@@ -123,10 +122,11 @@ I Partition(I first, I last, const T& pivot, C isLess)
         while (isLess(pivot, *last))
             --last;
         if (first >= last)
-            return first;
-        Swap(*first, *last);
+            break;
+        Swap(first, last);
         ++first;
     }
+    return first;
 }
 
 template <class I, class C>
@@ -224,7 +224,8 @@ void Sort(I first, I last, C isLess)
 {
     if (first != last)
     {
-        QuickSort(first, last, u32(2.0f * GetLog2(GetDistance(first, last))), isLess);
+        f32 levels = GetLog2(GetDistance(first, last));
+        QuickSort(first, last, u32(2.0f * levels), isLess);
         FinishSort(first, last, isLess);
     }
 }

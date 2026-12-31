@@ -2398,6 +2398,16 @@ engine/SoundDescriptor.cpp:
 	.text       start:0x80365CF4 end:0x80368694
 	.sdata2     start:0x8072F550 end:0x8072F558
 
+engine/InputDevices.cpp:
+	.text       start:0x8037388C end:0x803754F0
+	.data       start:0x80702088 end:0x807020B8
+	.sdata      start:0x8072B688 end:0x8072B690
+
+engine/InputDevice.cpp:
+	.text       start:0x803754F0 end:0x80377C74
+	.sdata      start:0x8072B690 end:0x8072B6A0
+	.sdata2     start:0x8072F5E0 end:0x8072F5F8
+
 engine/Variant.cpp:
 	.text       start:0x80377C74 end:0x803781DC
 	.rodata     start:0x806AB108 end:0x806AB110

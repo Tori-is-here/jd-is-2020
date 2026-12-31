@@ -105,7 +105,7 @@ void ObjectMemory::SetVector(Vector<T>& x, u32 count)
     {
         if (count)
         {
-            Align(4);
+            Align(__alignof__(T));
             x.SetStatic(m_data + m_position, count);
             m_position += count * sizeof(T);
         }
@@ -273,7 +273,7 @@ inline void SerializeVector(Serializer& serializer, Vector<T>& x, u32 flags)
             serializer.WriteCount(NULL, count);
             if (count)
             {
-                serializer.m_size.Add(count * sizeof(T), 4);
+                serializer.m_size.Add(count * sizeof(T), __alignof__(T));
                 for (u32 i = 0; i < count; ++i)
                 {
                     if (serializer.BeginItem(NULL, i))
@@ -314,7 +314,7 @@ inline void SerializeNumbers(Serializer& serializer, Vector<T>& x)
     {
         u32 count = u32(x.size());
         serializer.WriteCount(NULL, count);
-        serializer.m_size.Add(count * sizeof(T), 4);
+        serializer.m_size.Add(count * sizeof(T), __alignof__(T));
         for (u32 i = 0; i < count; ++i)
         {
             if (serializer.BeginItem(NULL, i))

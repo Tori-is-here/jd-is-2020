@@ -12,6 +12,8 @@ class Variant {
 public:
     enum Type { Type_None, Type_S32, Type_U32, Type_U64, Type_F32, Type_String };
 
+    static const char* GetTypeName() NEVER_INLINE { return NULL; }
+
     Variant();
     Variant(const Variant& x);
     virtual ~Variant() {}

@@ -87,6 +87,8 @@ struct IteratorBase {
     IteratorBase() {}
     IteratorBase(T* p) : m_p(p) {}
 
+    bool operator>=(const IteratorBase& x) const { return m_p >= x.m_p; }
+
     T* m_p;
 };
 
@@ -105,7 +107,6 @@ public:
         bool operator==(const Iterator& x) const { return this->m_p == x.m_p; }
         bool operator!=(const Iterator& x) const { return this->m_p != x.m_p; }
         bool operator<(const Iterator& x) const { return this->m_p < x.m_p; }
-        bool operator>=(const Iterator& x) const { return this->m_p >= x.m_p; }
         s32 operator-(const Iterator& x) const { return this->m_p - x.m_p; }
         Iterator& operator+=(s32 x)
         {
