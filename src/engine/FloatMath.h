@@ -126,6 +126,16 @@ inline f32 SquareRoot(f32 x)
 }
 
 // The same angle from 0 to a full turn, for angles that aren't too negative
+// What is left after whole lengths
+inline f32 Modulo(f32 x, f32 length)
+{
+    s32 count = s32(x / length);
+    count = x >= 0.0f ? count : count - 1;
+    f32 rest = x - length * f32(count);
+    bbool isOutside = rest <= 0.0f || rest >= length;
+    return isOutside ? 0.0f : rest;
+}
+
 inline f32 Wrap(f32 x)
 {
     f32 turns = x * 0.15915494f;

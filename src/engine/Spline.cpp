@@ -226,17 +226,6 @@ bbool Spline::GetValue(f32 time, Vec2& value) const
     return result;
 }
 
-static inline f32 Modulo(f32 x, f32 y)
-{
-    s32 quotient = s32(x / y);
-    s32 count = x >= 0.0f ? quotient : quotient - 1;
-    f32 result = x - y * f32(count);
-    bbool outside = result <= 0.0f || result >= y;
-    if (outside)
-        result = 0.0f;
-    return result;
-}
-
 static inline s32 Clamp(s32 x, s32 low, s32 high)
 {
     if (x < low)

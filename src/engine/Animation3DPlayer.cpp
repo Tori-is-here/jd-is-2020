@@ -150,7 +150,7 @@ void Animation3DPlayer::UpdateTree(f32 time)
         {
             m_blendTime = 1.0f / m_blendSpeed;
             m_lastWeight = -1.0f;
-            m_tree->SetUnkD0(1);
+            m_tree->EndTransition(1);
         }
     }
     UpdateTracks(&m_tree->GetResult());

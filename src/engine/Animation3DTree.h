@@ -8,6 +8,8 @@ namespace engine {
 
 // An animation of the result of a tree
 struct Animation3DTreeResultEntry {
+    Animation3DTreeResultEntry() : m_track(NULL), m_time(0.0f), m_weight(1.0f), m_isMoved(0), m_last(NULL) {}
+
     Animation3DTrack* m_track;
     f32 m_time;
     f32 m_weight;
@@ -27,45 +29,35 @@ public:
 
     typedef Animation3DTreeResultEntry Entry;
 
-    Animation3DTreeResult() : m_unk1C(0.0f), m_isFinished(0), m_unk24(0) {}
+    Animation3DTreeResult() : m_unk1C(0.0f), m_isFinished(0), m_isLooped(0) {}
 
     virtual ~Animation3DTreeResult() {}
-    virtual void Append(const Animation3DTreeResult& x);
+    virtual void Append(Animation3DTreeResult& x, f32 weight, bbool isMain);
     virtual void Add(const Animation3DTreeResult& x);
     virtual void Clear()
     {
         BlendTreeResult<Animation3DTreeResult>::Clear();
         m_entries.clear();
         m_isFinished = 0;
-        m_unk24 = 0;
+        m_isLooped = 0;
         m_unk1C = 0.0f;
     }
 
     Vector<Entry> m_entries;
     f32 m_unk1C;
     bbool m_isFinished;
-    u32 m_unk24;
-};
-
-class Animation3DTree_Template : public BlendTreeTemplate<Animation3DTreeResult> {
-public:
-    Animation3DTree_Template();
-
-    static const char* GetTypeName();
-
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetClassId() const;
-    virtual void Serialize(Serializer& serializer, u32 flags);
-    virtual void* Create() const;
-    virtual void SerializeMembers(Serializer& serializer, u32 flags);
+    bbool m_isLooped;
 };
 
 class Animation3DTree : public BlendTree<Animation3DTreeResult> {
 public:
-    Animation3DTree() : m_unkD0(0) {}
+    typedef BlendTree<Animation3DTreeResult> Super;
+
+    Animation3DTree() : m_endsTransition(0) {}
     virtual ~Animation3DTree() {}
 
-    void SetUnkD0(bbool x) { m_unkD0 = x; }
+    // At the next update
+    void EndTransition(bbool x) { m_endsTransition = x; }
     // The same as GetBlend, but 0 if there is none
     u32 GetBlendFrames() const
     {
@@ -80,7 +72,39 @@ public:
     virtual void UpdateTransition(f32 time, const Vector<ActorInput>& inputs, Transition*& transition, Transition*& old, Vector<Transition>& transitions, Node* node, u32& blend, Animation3DTreeResult& result);
 
 private:
-    u32 m_unkD0;
+    bbool m_endsTransition;
+};
+
+class Animation3DTree_Template : public BlendTreeTemplate<Animation3DTreeResult> {
+public:
+    typedef BlendTreeTemplate<Animation3DTreeResult> Super;
+
+    static const u32 c_id = 0x297C5EC3;
+
+    static bbool IsClassId(u32 id)
+    {
+        if (id == c_id)
+            return 1;
+        return id == Super::c_id;
+    }
+
+    Animation3DTree_Template();
+
+    static const char* GetTypeName();
+
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const { return IsClassId(id); }
+    virtual void Serialize(Serializer& serializer, u32 flags)
+    {
+        serializer.BeginClass(sizeof(*this), 4);
+        if (serializer.BeginItem(NULL, 0))
+        {
+            SerializeMembers(serializer, flags);
+            serializer.EndObject();
+        }
+    }
+    virtual void* Create() const { return NewObject<Animation3DTree_Template>(); }
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
 };
 
 }  // namespace engine

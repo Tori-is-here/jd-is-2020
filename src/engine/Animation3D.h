@@ -261,6 +261,19 @@ public:
     void UpdateStates(Vector<Animation3D::TrackState>& states);
     void Free();
 
+    bbool HasSet() const { return m_set != NULL; }
+    void SetSet(Animation3DSet* x) { m_set = x; }
+    f32 GetSpeed() const { return m_speed; }
+    void SetSpeed(f32 x) { m_speed = x; }
+    f32 GetTime() const { return m_time; }
+    // If something else moves it
+    f32 GetControlledPosition() const { return m_position; }
+    void SetControlledPosition(f32 x) { m_position = x; }
+    void SetControlled(bbool x) { m_isControlled = x; }
+    bbool IsLooped() const { return m_isLooped; }
+    bbool GetUnk20() const { return m_unk20; }
+    const Vector<Animation3D::TrackState>* GetLastStates() const { return &m_last; }
+
 private:
     Animation3DSet* m_set;
     s32 m_track;

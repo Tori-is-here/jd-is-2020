@@ -9,16 +9,6 @@ namespace engine {
 // The nearest whole number
 static inline f32 Round(f32 x) { return f32(floor(x + 0.5f)); }
 
-// What is left after whole lengths
-static inline f32 Modulo(f32 x, f32 length)
-{
-    s32 count = s32(x / length);
-    count = x >= 0.0f ? count : count - 1;
-    f32 rest = x - length * f32(count);
-    bbool isOutside = rest <= 0.0f || rest >= length;
-    return isOutside ? 0.0f : rest;
-}
-
 PlayedAnimation3D::PlayedAnimation3D(Animation3DSet* set)
     : m_set(set), m_track(-1), m_speed(1.0f), m_time(0.0f), m_position(0.0f), m_isControlled(0), m_isLooped(0), m_isReversed(0), m_unk20(0)
 {

@@ -910,7 +910,7 @@ bbool Mesh3DComponent::GetFullNodeMatrix(s32 node, Matrix44& result) const
 }
 
 bbool Mesh3DComponent::IsNodeFinished() { return m_tree && m_tree->IsNodeFinished(); }
-bbool Mesh3DComponent::Unk14() { return m_tree && m_tree->Unk68(); }
+bbool Mesh3DComponent::Unk14() { return m_tree && m_tree->IsNodeLooped(); }
 u32 Mesh3DComponent::GetNodeCount() { return m_tree ? m_tree->GetNodeCount() : 0; }
 
 void Mesh3DComponent_Template::Serialize(Serializer& serializer, u32 flags)

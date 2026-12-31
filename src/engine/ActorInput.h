@@ -86,6 +86,7 @@ public:
     InputFunction();
 
     bbool IsUsed() const { return m_input.IsValid(); }
+    const StringId& GetInput() const { return m_input; }
     f32 Get(const Vector<ActorInput>& inputs, f32 value, f32 time) const;
 
     void Serialize(Serializer& serializer, u32 flags);

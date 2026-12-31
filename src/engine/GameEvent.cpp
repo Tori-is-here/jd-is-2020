@@ -172,7 +172,7 @@ void EventPlayMusic::Reset()
     m_delay = 0.0f;
 }
 
-__declspec(weak) void EventBusMix::Serialize(Serializer& serializer, u32 flags)
+void EventBusMix::Serialize(Serializer& serializer, u32 flags)
 {
     serializer.BeginClass(sizeof(*this), 4);
     if (serializer.BeginItem(NULL, 0))

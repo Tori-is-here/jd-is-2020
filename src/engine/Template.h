@@ -20,9 +20,9 @@ public:
     TemplateObject() : m_inBlock(0), m_unk8(0) {}
     virtual ~TemplateObject() {}
 
-    virtual bbool IsClass(u32 id) const { return IsClassId(id); }
     virtual u32 GetClassId() const { return c_id; }
-    virtual void SerializeMembers(Serializer& serializer, u32 flags) {}
+    virtual bbool IsClass(u32 id) const { return id == c_id; }
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
     // Its parts aren't allocated one by one
     virtual void SetInBlock() { m_inBlock = 1; }
 
@@ -49,8 +49,13 @@ public:
     SharedTemplate() : m_unkC(1), m_users(0), m_resourceSet(NULL) {}
     virtual ~SharedTemplate() {}
 
-    virtual bbool IsClass(u32 id) const { return IsClassId(id); }
     virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return TemplateObject::IsClass(id);
+    }
     virtual void Serialize(Serializer& serializer, u32 flags);
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
     virtual bbool Load(bbool unk) { return 1; }
@@ -82,8 +87,13 @@ public:
     TemplatePickable();
     virtual ~TemplatePickable() {}
 
-    virtual bbool IsClass(u32 id) const { return IsClassId(id); }
     virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return SharedTemplate::IsClass(id);
+    }
     virtual void Serialize(Serializer& serializer, u32 flags);
     virtual void* Create() const;
     virtual void SerializeMembers(Serializer& serializer, u32 flags);

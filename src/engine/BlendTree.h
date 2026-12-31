@@ -42,8 +42,9 @@ class BlendTreeResult {
 public:
     virtual ~BlendTreeResult() {}
 
-    // Starts with the room that it needs
-    virtual void Append(const T& x)
+    // Starts with the room that it needs. There is this much of x. The other
+    // values are only taken from the main one
+    virtual void Append(T& x, f32 weight, bbool isMain)
     {
         u32 count = x.m_nodes.size();
         m_nodes.Reserve(count);
@@ -74,26 +75,34 @@ public:
 
     static const u32 c_id = 0x61D64AC7;
 
+    static bbool IsClassId(u32 id)
+    {
+        if (id == c_id)
+            return 1;
+        return TemplateObject::IsClassId(id);
+    }
+
+    static const char* GetClassName();
     static const char* GetTypeName();
     static const char* MakeTypeName();
 
+    BlendTreeNodeTemplate() : m_unk10(-1) {}
     virtual ~BlendTreeNodeTemplate() {}
 
-    virtual bbool IsClass(u32 id) const { return id == c_id; }
     virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return TemplateObject::IsClass(id);
+    }
     // Puts itself into the map
-    virtual void Load(Map<StringId, BlendTreeNodeTemplate*>& nodes)
-    {
-        if (m_name.IsValid())
-            nodes[m_name] = this;
-    }
+    virtual void Load(Map<StringId, BlendTreeNodeTemplate*>& nodes);
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
     virtual BlendTreeNode<T>* CreateNode() const = 0;
-    virtual void Unload()
-    {
-        m_from.SetCapacity(0);
-        m_to.SetCapacity(0);
-    }
-    virtual void* Unk30() { return NULL; }
+    virtual void Unload();
+    // How many nodes it can have under it
+    virtual u32 GetMaxNodeCount() { return 0; }
     virtual void AddFrom(const Transition* x) { m_from.Add(x); }
     virtual void AddTo(const Transition* x) { m_to.Add(x); }
 
@@ -111,32 +120,32 @@ class BlendTreeNode : public FactoryObject {
 public:
     static const u32 c_id = 0xF7DC9A49;
 
+    static bbool IsClassId(u32 id) { return id == c_id; }
+
+    static const char* GetClassName();
     static const char* GetTypeName();
     static const char* MakeTypeName();
 
-    virtual bbool IsClass(u32 id) const { return id == c_id; }
+    BlendTreeNode() : m_template(NULL) {}
+
     virtual u32 GetClassId() const { return c_id; }
-    virtual void SerializeMembers(Serializer& serializer, u32 flags) {}
+    virtual bbool IsClass(u32 id) const { return id == c_id; }
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
     // Makes the nodes under it
-    virtual void Build(const BlendTreeNodeTemplate<T>* x) {}
-    virtual void Init(BlendTreeInitContext<T>& context, const BlendTreeNodeTemplate<T>* x)
-    {
-        m_template = x;
-        const StringId& name = x->GetName();
-        if (name.IsValid())
-            (*context.m_nodes)[name] = this;
-    }
+    virtual void Build(const BlendTreeNodeTemplate<T>* x);
+    virtual void Init(BlendTreeInitContext<T>& context, const BlendTreeNodeTemplate<T>* x);
     // Instead of the destructor, if it wasn't allocated by itself
     virtual void DestroyInBlock() {}
     virtual void Start(typename T::Context& context) {}
     // Finds the nodes that are used now
     virtual void Collect(const Vector<ActorInput>& inputs, Vector<const BlendTreeNode*>& nodes) const { nodes.push_back(this); }
-    virtual void MakeResult(f32 time, const Vector<ActorInput>& inputs, T& result) { result.m_nodes.push_back(this); }
+    virtual void MakeResult(f32 time, const Vector<ActorInput>& inputs, T& result);
     virtual void Begin(const Vector<ActorInput>& inputs) {}
     virtual void Unk3C() {}
     virtual bbool IsValid() { return 1; }
 
     const StringId& GetName() const;
+    const BlendTreeNodeTemplate<T>* GetTemplate() const { return m_template; }
 
     const BlendTreeNodeTemplate<T>* m_template;
 };
@@ -160,8 +169,13 @@ public:
     BlendTreeTransitionTemplate() : m_node(NULL), m_blend(0), m_blendBack(4), m_index(-1) {}
     virtual ~BlendTreeTransitionTemplate();
 
-    virtual bbool IsClass(u32 id) const { return IsClassId(id); }
     virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const
+    {
+        if (id == c_id)
+            return 1;
+        return SharedTemplate::IsClass(id);
+    }
     virtual void Serialize(Serializer& serializer, u32 flags)
     {
         serializer.BeginClass(sizeof(*this), 4);
@@ -337,7 +351,7 @@ public:
     u32 GetNodeCount() const { return m_nodes.size(); }
     bbool IsChanging() const { return m_transition != NULL; }
     bbool IsNodeFinished() const { return m_nodeResult.m_isFinished; }
-    u32 Unk68() const { return m_nodeResult.m_unk24; }
+    bbool IsNodeLooped() const { return m_nodeResult.m_isLooped; }
     // Over how many frames the picture should change, or -1
     u32 GetBlend() const { return m_blend; }
     bbool HasNode(StringId name) { return FindNode(name) != NULL; }
@@ -425,6 +439,11 @@ StringId BlendTree<T>::s_noName;
 
 // ---------------------------------------------------------------------------
 // BlendTreeTemplate
+
+template <class T>
+BlendTreeTemplate<T>::BlendTreeTemplate() : m_oldFactory(NULL), m_factory(NULL)
+{
+}
 
 template <class T>
 BlendTreeTemplate<T>::~BlendTreeTemplate()
@@ -1100,6 +1119,54 @@ template <class T>
 u32 BlendTreeTransition<T>::GetBlendBack() const { return m_template->m_blendBack; }
 
 template <class T>
+void BlendTreeNode<T>::SerializeMembers(Serializer& serializer, u32 flags)
+{
+    serializer.Unk1C(GetClassName());
+}
+
+template <class T>
+void BlendTreeNode<T>::Build(const BlendTreeNodeTemplate<T>* x)
+{
+    m_template = x;
+}
+
+template <class T>
+void BlendTreeNode<T>::Init(BlendTreeInitContext<T>& context, const BlendTreeNodeTemplate<T>* x)
+{
+    m_template = x;
+    const StringId& name = x->GetName();
+    if (name.IsValid())
+        (*context.m_nodes)[name] = this;
+}
+
+template <class T>
+void BlendTreeNode<T>::MakeResult(f32 time, const Vector<ActorInput>& inputs, T& result)
+{
+    result.m_nodes.push_back(this);
+}
+
+template <class T>
+void BlendTreeNodeTemplate<T>::SerializeMembers(Serializer& serializer, u32 flags)
+{
+    serializer.Unk1C(GetClassName());
+    serializer.SerializeId(NULL, m_name);
+}
+
+template <class T>
+void BlendTreeNodeTemplate<T>::Load(Map<StringId, BlendTreeNodeTemplate*>& nodes)
+{
+    if (m_name.IsValid())
+        nodes[m_name] = this;
+}
+
+template <class T>
+void BlendTreeNodeTemplate<T>::Unload()
+{
+    m_from.SetCapacity(0);
+    m_to.SetCapacity(0);
+}
+
+template <class T>
 const StringId& BlendTreeNode<T>::GetName() const { return m_template->GetName(); }
 
 // ---------------------------------------------------------------------------
@@ -1132,6 +1199,19 @@ BLEND_TREE_NAME(BlendTreeTemplate<T>)
 BLEND_TREE_NAME(BlendTreeTemplate<T>::Branch)
 BLEND_TREE_NAME(BlendTreeTransition<T>)
 BLEND_TREE_NAME(BlendTreeTransitionTemplate<T>)
+
+template <class T>
+const char* BlendTreeNode<T>::GetClassName()
+{
+    return NULL;
+}
+
+template <class T>
+const char* BlendTreeNodeTemplate<T>::GetClassName()
+{
+    return NULL;
+}
+
 BLEND_TREE_TYPE_NAME(BlendTree<T>::Branch)
 BLEND_TREE_TYPE_NAME(BlendTreeTemplate<T>::Branch)
 BLEND_TREE_TYPE_NAME(BlendTreeTransition<T>)

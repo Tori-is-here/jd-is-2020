@@ -2269,6 +2269,28 @@ engine/Skeleton3DResource.cpp:
 	.text       start:0x8021F8B4 end:0x80221D08
 	.data       start:0x806FEFB0 end:0x806FEFF0
 
+engine/Animation3DTree.cpp:
+	.text       start:0x80221D08 end:0x80222160
+	.data       start:0x806FEFF0 end:0x806FF048
+
+engine/Animation3DTreeNodePlayAnim.cpp:
+	.text       start:0x80222160 end:0x80223658
+	.rodata     start:0x806AA388 end:0x806AA3A0
+	.data       start:0x806FF048 end:0x806FF150
+	.sdata      start:0x8072B200 end:0x8072B210
+	.sbss       start:0x8072CE58 end:0x8072CE60
+	.sdata2     start:0x8072E710 end:0x8072E720
+	.bss        start:0x807A4978 end:0x807A49A8
+
+engine/Animation3DTreeNodeSequence.cpp:
+	.text       start:0x80223658 end:0x80225074
+	.data       start:0x806FF150 end:0x806FF250
+	.sdata2     start:0x8072E720 end:0x8072E738
+
+engine/Animation3DTreeResult.cpp:
+	.text       start:0x80225074 end:0x80225374
+	.data       start:0x806FF250 end:0x806FF270
+
 engine/WiiAnimation3DPlayer.cpp:
 	.text       start:0x8024CF80 end:0x8024E5AC
 	.sbss       start:0x8072CE80 end:0x8072CE88

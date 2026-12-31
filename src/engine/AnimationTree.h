@@ -24,10 +24,10 @@ public:
         bbool m_sendsEvents;
     };
 
-    AnimationTreeResult() : m_unk1C(0.0f), m_isFinished(0), m_unk24(0) {}
+    AnimationTreeResult() : m_unk1C(0.0f), m_isFinished(0), m_isLooped(0) {}
 
     virtual ~AnimationTreeResult() {}
-    virtual void Append(const AnimationTreeResult& x);
+    virtual void Append(AnimationTreeResult& x, f32 weight, bbool isMain);
     virtual void Add(const AnimationTreeResult& x);
     virtual void Free();
     virtual void Clear()
@@ -35,7 +35,7 @@ public:
         BlendTreeResult<AnimationTreeResult>::Clear();
         m_entries.clear();
         m_isFinished = 0;
-        m_unk24 = 0;
+        m_isLooped = 0;
         m_unk1C = 0.0f;
     }
 
@@ -45,7 +45,7 @@ public:
     Vector<Entry> m_entries;
     f32 m_unk1C;
     bbool m_isFinished;
-    u32 m_unk24;
+    bbool m_isLooped;
 };
 
 class AnimationTree_Template : public BlendTreeTemplate<AnimationTreeResult> {
