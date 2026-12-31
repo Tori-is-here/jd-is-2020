@@ -1,7 +1,7 @@
 #include "FileCache.h"
 
 #include "SystemAdapter.h"
-#include "ThreadFactory.h"
+#include "ThreadManager.h"
 
 #include <algorithm>
 
@@ -27,7 +27,7 @@ FileCache::~FileCache()
         m_start.Set();
         m_thread->Join(NULL);
         m_thread->Terminate();
-        Singleton<ThreadFactory>::s_instance->Destroy(m_thread);
+        Singleton<ThreadManager>::s_instance->Destroy(m_thread);
     }
     m_start.Shutdown();
 }
@@ -36,7 +36,7 @@ void FileCache::Init()
 {
     for (s32 i = 0; i < Id_Count; ++i)
         InitCache(i);
-    m_thread = Singleton<ThreadFactory>::s_instance->Create(ScanAll, this, &g_threadInfo[53]);
+    m_thread = Singleton<ThreadManager>::s_instance->Create(ScanAll, this, &g_threadInfo[53]);
 }
 
 void FileCache::Shutdown() { m_stop = true; }

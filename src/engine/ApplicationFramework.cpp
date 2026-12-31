@@ -48,7 +48,7 @@ void Unk347624();
 void Unk2455E0();
 void Unk2456D0();
 void Unk245708();
-void Unk34A678();
+void Unk34A678(f32 framesPerSecond);
 void Unk2C4854();
 void Unk24D434();
 void Unk24D46C();
@@ -361,7 +361,7 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
         Assert::AddMode(GetConfig()->m_assertMode);
     }
     g_engine.SetScheduler(new (MemoryId_Default) Scheduler);
-    GetUnk2D8()->Init();
+    GetInstallManager()->Init();
     if (!GetConfig()->m_remote)
         SetRoot(GetConfig()->m_root);
     if (GetFiles()->HasUnk4C())
@@ -409,7 +409,7 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
         g_engine.m_unkB8->Unk10(1, 4, 0, 4, 1);
     g_engine.SetBig(new (MemoryId_Game) ObjectBig);
     f32 framesPerSecond = GetConfig()->m_framesPerSecond ? GetConfig()->m_framesPerSecond : GetGfx()->GetFramesPerSecond();
-    Unk34A678();
+    Unk34A678(framesPerSecond);
     SetTitle(GetConfig()->m_title);
 
     for (u32 i = 0; i < 2; ++i)
@@ -433,15 +433,15 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
     GetRemoteView()->GetCamera()->SetPosition(Vec3(0.0f, 0.0f, 360.0f / slope));
     GetSystem()->AddView(View::s_remote);
 
-    if (g_engine.m_unk40)
-        g_engine.m_unk40->Init();
+    if (g_engine.m_kinect)
+        g_engine.m_kinect->Init();
     g_engine.m_unk80->Init();
     ClipPlayerPool::Get().Init();
     GetUnk314()->Init();
     Path unused;
     SetSystemEventHandler(OnSystemEvent);
-    if (g_engine.m_unkE8)
-        g_engine.m_unkE8->Init();
+    if (g_engine.m_redeemCodes)
+        g_engine.m_redeemCodes->Init();
     GetWorldManager()->Init();
     Unk2C4854();
     GetSound()->Init();
@@ -493,12 +493,12 @@ bbool ApplicationFramework::Init(const String8& platform, const String8& command
     if (!Unk28())
         return 0;
     Unk24D434();
-    if (g_engine.m_unk44)
-        g_engine.m_unk44->Init();
-    if (g_engine.m_unk48)
-        g_engine.m_unk48->Init();
-    if (g_engine.m_unk4C)
-        g_engine.m_unk4C->Init();
+    if (g_engine.m_videoFeed)
+        g_engine.m_videoFeed->Init();
+    if (g_engine.m_gestures)
+        g_engine.m_gestures->Init();
+    if (g_engine.m_userContent)
+        g_engine.m_userContent->Init();
     g_engine.m_unkF4->Init();
     return 1;
 }
@@ -527,12 +527,12 @@ void ApplicationFramework::UpdateSystemTime()
 
 void ApplicationFramework::UpdateServices()
 {
-    g_engine.m_services->GetUnk2C()->Update();
-    g_engine.m_services->GetUnk28()->Update();
-    g_engine.m_services->GetUnk4()->Update();
-    g_engine.m_services->GetUnk30()->Update();
-    g_engine.m_services->GetUnkC()->Update();
-    g_engine.m_services->GetUnk10()->Update();
+    g_engine.m_online->GetUnk2C()->Update();
+    g_engine.m_online->GetUnk28()->Update();
+    g_engine.m_online->GetUnk4()->Update();
+    g_engine.m_online->GetUnk30()->Update();
+    g_engine.m_online->GetUnkC()->Update();
+    g_engine.m_online->GetUnk10()->Update();
     if (g_engine.m_unkB8)
         g_engine.m_unkB8->Update();
 }
@@ -555,8 +555,8 @@ void ApplicationFramework::UpdateUnk30C()
 void ApplicationFramework::UpdateOnline(f32 time)
 {
     Unk36BE64();
-    if (g_engine.m_online)
-        g_engine.m_online->Update();
+    if (g_engine.m_mic)
+        g_engine.m_mic->Update();
 }
 
 void ApplicationFramework::UpdateScheduler(f32 time)
@@ -589,7 +589,7 @@ void ApplicationFramework::MainLoop()
     {
         UpdateAutoSave();
         Unk23CD54();
-        GetThreadFactory()->Update();
+        GetThreadManager()->Update();
         GetSystem()->Unk1C(0);
         bbool active = GetSystem()->Unk20();
         if (s_quit)
@@ -610,24 +610,24 @@ void ApplicationFramework::MainLoop()
             if (!GetSystem()->Unk6161F4())
                 GetUnkD870()->Update(time);
             GetUnk2F4()->Update();
-            GetUnk2D8()->Update();
+            GetInstallManager()->Update();
             GetUnk2E4()->Update(time);
             GetUnk2E0()->Update(time);
             UpdateSystemTime();
             UpdateServices();
-            if (g_engine.m_unk40)
+            if (g_engine.m_kinect)
             {
                 bbool unk = 1;
                 if (g_unkD530)
                     unk = g_unkD530->GetUnk10() == 2;
-                g_engine.m_unk40->Update(unk);
+                g_engine.m_kinect->Update(unk);
             }
-            if (g_engine.m_unk44)
-                g_engine.m_unk44->Update();
-            if (g_engine.m_unk48)
-                g_engine.m_unk48->Update();
-            if (g_engine.m_unk4C)
-                g_engine.m_unk4C->Update();
+            if (g_engine.m_videoFeed)
+                g_engine.m_videoFeed->Update();
+            if (g_engine.m_gestures)
+                g_engine.m_gestures->Update();
+            if (g_engine.m_userContent)
+                g_engine.m_userContent->Update();
             UpdateGame(time, time);
             Update(time);
             UpdateScheduler(g_engine.m_frameTime);
@@ -655,8 +655,8 @@ void ApplicationFramework::MainLoop()
                 g_engine.m_save->Update();
             if (g_engine.m_unkE4)
                 g_engine.m_unkE4->Update(time);
-            if (g_engine.m_unkE8)
-                g_engine.m_unkE8->Update(time);
+            if (g_engine.m_redeemCodes)
+                g_engine.m_redeemCodes->Update(time);
             GetGfx()->Unk294();
             if (GetInputEvents())
                 GetInputEvents()->SendEvents();
@@ -706,12 +706,12 @@ void ApplicationFramework::Shutdown()
     }
     if (g_engine.m_camera)
         g_engine.m_camera->Shutdown();
-    if (g_engine.m_online)
-        g_engine.m_online->Unk34();
+    if (g_engine.m_mic)
+        g_engine.m_mic->Unk34();
     if (GetInput())
         GetInput()->Shutdown();
-    if (g_engine.m_unkE8)
-        g_engine.m_unkE8->Shutdown();
+    if (g_engine.m_redeemCodes)
+        g_engine.m_redeemCodes->Shutdown();
     Unk245708();
     if (GetGfx())
     {
@@ -769,22 +769,22 @@ void ApplicationFramework::Exit()
     }
     if (GetInput())
         GetInput()->Shutdown();
-    if (g_engine.m_unkE8)
-        g_engine.m_unkE8->Shutdown();
+    if (g_engine.m_redeemCodes)
+        g_engine.m_redeemCodes->Shutdown();
     if (GetGfx())
         GetGfx()->m_worlds.Shutdown();
-    if (g_engine.m_unk4C)
-        g_engine.m_unk4C->Shutdown();
-    if (g_engine.m_unk40)
-        g_engine.m_unk40->Shutdown();
-    if (g_engine.m_unk44)
-        g_engine.m_unk44->Shutdown();
-    if (g_engine.m_unk48)
-        g_engine.m_unk48->Shutdown();
+    if (g_engine.m_userContent)
+        g_engine.m_userContent->Shutdown();
+    if (g_engine.m_kinect)
+        g_engine.m_kinect->Shutdown();
+    if (g_engine.m_videoFeed)
+        g_engine.m_videoFeed->Shutdown();
+    if (g_engine.m_gestures)
+        g_engine.m_gestures->Shutdown();
     if (g_engine.m_camera)
         g_engine.m_camera->Shutdown();
-    if (g_engine.m_online)
-        g_engine.m_online->Unk30();
+    if (g_engine.m_mic)
+        g_engine.m_mic->Unk30();
     if (GetFileServer())
     {
         GetFileServer()->Unmount(Path("bundle", 0));
@@ -860,7 +860,7 @@ void ApplicationFramework::RegisterFileTypes()
 
 void ApplicationFramework::CreateUnk3C()
 {
-    g_engine.m_unk3C = new (MemoryId_Default) Object3C;
+    g_engine.m_trc = new (MemoryId_Default) TRCManagerAdapter;
 }
 
 void ApplicationFramework::UpdateAutoSave()
@@ -906,7 +906,7 @@ void Object314::Init()
 {
 }
 
-void Object48::Update()
+void GestureAdapter::Update()
 {
 }
 

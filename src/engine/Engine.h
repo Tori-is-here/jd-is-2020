@@ -5,6 +5,8 @@
 #include "CameraFeed.h"
 #include "Color.h"
 #include "CommandArgs.h"
+#include "FileListLoader.h"
+#include "GameEvent.h"
 #include "ObjectFactory.h"
 #include "ObjectReference.h"
 #include "Path.h"
@@ -17,7 +19,6 @@
 #include "InputEvents.h"
 #include "Tree.h"
 #include "Thread.h"
-#include "ThreadFactory.h"
 #include "Vec.h"
 
 #include <revolution/os.h>
@@ -39,7 +40,8 @@ class GfxAdapter;
 class InputAdapter;
 class InputManager;
 class FileCache;
-class Object2D8;
+class ThreadManager;
+class InstallManager;
 class Object2DC;
 class Object2E0;
 class Object2E4;
@@ -58,6 +60,8 @@ struct ResourceKey;
 class Object324;
 class WorldManager;
 class SpawnInfoReference;
+class HandleTable;
+class SoundManager;
 class LoadTask;
 class SoundSetClipPlayer;
 class InputEvents;
@@ -87,8 +91,8 @@ inline GfxAdapter* GetGfx() ALWAYS_INLINE;
 inline GfxAdapter* GetGfx() { return Singleton<GfxAdapter>::s_instance; }
 inline Object314* GetUnk314() ALWAYS_INLINE;
 inline Object314* GetUnk314() { return Singleton<Object314>::s_instance; }
-inline ThreadFactory* GetThreadFactory() ALWAYS_INLINE;
-inline ThreadFactory* GetThreadFactory() { return Singleton<ThreadFactory>::s_instance; }
+inline ThreadManager* GetThreadManager() ALWAYS_INLINE;
+inline ThreadManager* GetThreadManager() { return Singleton<ThreadManager>::s_instance; }
 inline Object30C* GetUnk30C() ALWAYS_INLINE;
 inline Object30C* GetUnk30C() { return Singleton<Object30C>::s_instance; }
 inline SoundManager* GetSound() ALWAYS_INLINE;
@@ -115,10 +119,18 @@ inline Object2E0* GetUnk2E0() ALWAYS_INLINE;
 inline Object2E0* GetUnk2E0() { return Singleton<Object2E0>::s_instance; }
 inline Object2DC* GetUnk2DC() ALWAYS_INLINE;
 inline Object2DC* GetUnk2DC() { return Singleton<Object2DC>::s_instance; }
-inline Object2D8* GetUnk2D8() ALWAYS_INLINE;
-inline Object2D8* GetUnk2D8() { return Singleton<Object2D8>::s_instance; }
+inline InstallManager* GetInstallManager() ALWAYS_INLINE;
+inline InstallManager* GetInstallManager() { return Singleton<InstallManager>::s_instance; }
 inline FileCache* GetFileCache() ALWAYS_INLINE;
 inline FileCache* GetFileCache() { return Singleton<FileCache>::s_instance; }
+
+}  // namespace engine
+
+// After the functions above, which set the order of the instances
+#include "EngineParts.h"
+#include "ThreadManager.h"
+
+namespace engine {
 
 template <class T>
 void CreateSingleton()
@@ -139,43 +151,88 @@ struct CaptureConfig {
     f32 GetFrameTime() const { f32 framesPerSecond = m_framesPerSecond;
         return 1.0f / framesPerSecond; }
 
+    CaptureConfig();
+
     bool m_enabled;
     f32 m_framesPerSecond;
+    Path m_path;
+    u8 m_unk20[0x10];
+    bbool m_unk30;
+    u8 m_unk34[8];
 };
 
 struct Config {
+    struct NamedPath {
+        Path m_path;
+        u32 m_unk18;
+    };
+    struct PathSet {
+        Path m_unk0;
+        Path m_unk18;
+        Path m_unk30;
+    };
+
+    Config()
+        : m_width(0x430), m_height(0x25B), m_fullscreen(0), m_unkC(0), m_unk10(0), m_unk2C(0), m_unk30(0.0f),
+          m_unk34(0.0f), m_unk38(10.0f), m_unk3C(1), m_unk70(0), m_unk74(0), m_unk78(1), m_dataVersion(0),
+          m_noWarnings(0), m_unkC0(0), m_unkC4(0), m_waitVbl(1), m_unkCC(0), m_unkD0(0), m_trc(1), m_unkD8(0),
+          m_save(1), m_rewards(1), m_logos(1), m_unkE8(0), m_unkEC(0), m_editor(1), m_assertMode(-1),
+          m_noGraphics(0), m_unkFC(0), m_remote(0), m_unk104(0), m_silent(0), m_root(""), m_map(""),
+          m_language(-1), m_reopenLastScene(0), m_simulateCrash(0), m_port(1001), m_disableUndo(0),
+          m_disableAutoFocus(0), m_disableScheduler(0), m_disableStats(0), m_shadersFolder(""),
+          m_framesPerSecond(0.0f), m_scheduler(0), m_noSound(0), m_unk15C(0), m_noDamage(0), m_unk164(0),
+          m_unk168(1), m_unk16C(1), m_hiddenAtBoot(0), m_soundFree(1), m_inputFocus(0), m_unk17C(0),
+          m_unk180(0), m_unk184(""), m_unk190(""), m_unk19C(""), m_unk1A8(0), m_onlineSession(""),
+          m_onlineMode(0), m_onlineDebug(0), m_unk1C0(0), m_unk1C4(0), m_unk1C8(""), m_unk1D4(0),
+          m_enableDS(0), m_unk1E8(-1)
+    {
+        m_unk14 = 0.1f;
+        m_unk18 = 0.2f;
+        m_unk1C = 0.4f;
+    }
+    ~Config() {}
+
     u32 m_width;
     u32 m_height;
     u32 m_fullscreen;
     s32 m_unkC;
     s32 m_unk10;
-    u8 m_unk14[0x18];
+    f32 m_unk14;
+    f32 m_unk18;
+    f32 m_unk1C;
+    String8 m_unk20;
     u32 m_unk2C;
-    u8 m_unk30[0x34];
+    f32 m_unk30;
+    f32 m_unk34;
+    f32 m_unk38;
+    bbool m_unk3C;
+    Path m_unk40;
+    String8 m_unk58;
     String8 m_title;
-    u8 m_unk70[0xC];
+    u32 m_unk70;
+    u32 m_unk74;
+    bbool m_unk78;
     u32 m_dataVersion;
     bbool m_noWarnings;
     CaptureConfig m_capture;
-    u8 m_unk8C[0x28];
-    bbool m_unkB4;
-    u8 m_unkB8[0xC];
+    u32 m_unkC0;
     u32 m_unkC4;
     bbool m_waitVbl;
     bbool m_unkCC;
-    u8 m_unkD0[4];
+    u32 m_unkD0;
     bbool m_trc;
-    u8 m_unkD8[4];
+    u32 m_unkD8;
     bbool m_save;
     bbool m_rewards;
     bbool m_logos;
-    u8 m_unkE8[8];
+    u32 m_unkE8;
+    u32 m_unkEC;
     bbool m_editor;
     u32 m_assertMode;
     bbool m_noGraphics;
-    u8 m_unkFC[4];
+    u32 m_unkFC;
     bbool m_remote;
-    u8 m_unk104[4];
+    u32 m_unk104;
     bbool m_silent;
     String8 m_root;
     String8 m_map;
@@ -191,20 +248,34 @@ struct Config {
     f32 m_framesPerSecond;
     bbool m_scheduler;
     bbool m_noSound;
-    u8 m_unk15C[4];
+    u32 m_unk15C;
     bbool m_noDamage;
-    u8 m_unk164[0xC];
+    u32 m_unk164;
+    bbool m_unk168;
+    bool m_unk16C;
     bbool m_hiddenAtBoot;
     bbool m_soundFree;
     bbool m_inputFocus;
-    u8 m_unk17C[0x30];
+    u32 m_unk17C;
+    u32 m_unk180;
+    String8 m_unk184;
+    String8 m_unk190;
+    String8 m_unk19C;
+    u32 m_unk1A8;
     String8 m_onlineSession;
     u32 m_onlineMode;
     u32 m_onlineDebug;
-    u8 m_unk1C0[0x18];
+    u32 m_unk1C0;
+    u32 m_unk1C4;
+    String8 m_unk1C8;
+    u32 m_unk1D4;
     bbool m_enableDS;
     String8 m_filterPlatform;  // the scenes leave out what isn't for this one
-    u8 m_unk1E8[0x38];
+    s32 m_unk1E8;
+    u32 m_unk1EC;
+    Vector<NamedPath> m_unk1F0;
+    Vector<PathSet> m_unk1FC;
+    Path m_unk208;
     String8 m_gameLog;
     String8 m_appPath;
 };
@@ -295,6 +366,11 @@ public:
         m_pixelHeight = 1.0f / (height == targetHeight ? height : targetHeight);
     }
     bbool Unk2E3038();
+    static View* Create(const char* name, bbool unk, u32 list, bbool unk2);
+    static void DeleteAll();
+    void Init();
+    void SetMain();
+    void SetRemote();
     void Update();
     void MakeCurrent();
 
@@ -337,9 +413,9 @@ public:
     virtual bbool Init(u32 unk) = 0;
 };
 
-class FileServer {
+class FileServer : public Singleton<FileServer> {
 public:
-    virtual void Unk08() = 0;
+    virtual ~FileServer() {}
     virtual void Init() = 0;
     virtual bbool Mount(const Path& path, u32 unk1, u32 unk2, u32 unk3) = 0;
     virtual void Unmount(const Path& path) = 0;
@@ -409,6 +485,9 @@ class SharedTemplate;
 
 class ResourceManager : public Mutex {
 public:
+    ResourceManager();
+    ~ResourceManager();
+
     void EnableUnk1() { m_unk18_1 = 1; }
     void EnableUnk0() { m_unk18_0 = 1; }
     void SetUnk44(bbool x) { m_unk44 = x; }
@@ -442,13 +521,15 @@ public:
 class World23 {
 public:
     World23();
+    virtual ~World23();
 
-    u8 m_unk0[0x420];
+    u8 m_unk4[0x41C];
 };
 
 class Scheduler {
 public:
     Scheduler();
+    ~Scheduler();
     bbool IsStopped(u32 i) const;
     void Start(u32 i);
     void Stop(u32 i);
@@ -465,14 +546,20 @@ class ContextIconsManager;
 
 class ObjectB4 {
 public:
+    ObjectB4();
+    virtual ~ObjectB4();
+
     void Shutdown();
+
+    u8 m_unk4[0x114];
 };
 
 class ObjectB8 {
 public:
-    virtual void Unk08() = 0;
+    virtual ~ObjectB8();
     virtual void Update() = 0;
     virtual void Unk10(u32 unk1, u32 unk2, u32 unk3, u32 unk4, u32 unk5) = 0;
+    virtual void Shutdown() = 0;
 };
 
 class ObjectBig {
@@ -482,109 +569,39 @@ public:
     u8 m_unk0[0x5C0];
 };
 
-class Localisation {
+// Something that is updated in every frame
+class Updatable {
 public:
+    virtual ~Updatable();
+    virtual void Update() = 0;
+};
+
+class Localisation : public Updatable {
+public:
+    Localisation();
+    virtual ~Localisation();
+    virtual void Update();
+
     void SetLanguage(s32 language, bbool unk);
+
+    u8 m_unk4[0xA4];
 };
 
-class OnlineManager {
+class TRCManagerAdapter {
 public:
-    virtual void Unk08() = 0;
-    virtual void Unk0C() = 0;
-    virtual void Update() = 0;
-    virtual void Unk14() = 0;
-    virtual void Unk18() = 0;
-    virtual void Unk1C() = 0;
-    virtual void Unk20() = 0;
-    virtual void Unk24() = 0;
-    virtual void Unk28() = 0;
-    virtual void Unk2C() = 0;
-    virtual void Unk30() = 0;
-    virtual void Unk34() = 0;
+    TRCManagerAdapter();
+    virtual ~TRCManagerAdapter();
+
+    u8 m_unk4[0x174];
 };
 
-class SaveManager {
+// What players made themselves, such as videos
+class UserGeneratedContent {
 public:
-    virtual ~SaveManager();
-    virtual void Init()
-    {
-        m_entries.resize(1);
-        m_unk24 = 1;
-    }
-    virtual void Unk10() = 0;
-    virtual void Unk14() = 0;
-    virtual void Unk18() = 0;
-    virtual void Unk1C() = 0;
-    virtual void Unk20() = 0;
-    virtual void Unk24() = 0;
-    virtual void Unk28() = 0;
-    virtual void Unk2C() = 0;
-    virtual void Unk30() = 0;
-    virtual void Unk34() = 0;
-    virtual void Update() = 0;
-
-    void SetUnk28(bbool x) { m_unk28 = x; }
-
-private:
-    struct Entry {
-        Entry();
-
-        u32 m_unk0;
-        u32 m_unk4;
-        String8 m_name;
-        String8 m_value;
-        u32 m_unk20;
-        u32 m_unk24;
-        u32 m_unk28;
-    };
-
-    Vector<Entry> m_entries;
-    u8 m_unk10[0x14];
-    bbool m_unk24;
-    bbool m_unk28;
-};
-
-// The strings' constructor is called here, not inlined
-#pragma push
-#pragma dont_inline on
-inline SaveManager::Entry::Entry() : m_unk0(0), m_unk4(0), m_unk20(0), m_unk24(0), m_unk28(0) {}
-#pragma pop
-
-class Object3C {
-public:
-    Object3C();
-
-    u8 m_unk0[0x178];
-};
-
-class Object40 {
-public:
-    virtual void Unk08() = 0;
-    virtual void Init() = 0;
-    virtual void Unk10() = 0;
-    virtual void Shutdown() = 0;
-    virtual void Update(bbool unk) = 0;
-};
-
-class Object44 {
-public:
-    virtual void Unk08() = 0;
+    virtual ~UserGeneratedContent();
     virtual void Init() = 0;
     virtual void Shutdown() = 0;
     virtual void Update() = 0;
-};
-
-class Object48 {
-public:
-    void Init();
-    void Shutdown();
-    void Update();
-};
-
-class ObjectF4 {
-public:
-    void Init();
-    Path Unk241AA4(const Path& path);
 };
 
 class Pickable;
@@ -593,7 +610,7 @@ class ObjectStates;
 
 class GameManager80 {
 public:
-    virtual void Unk08() = 0;
+    virtual ~GameManager80();
     virtual void Unk0C() = 0;
     virtual void Init() = 0;
     virtual void Shutdown() = 0;
@@ -625,6 +642,7 @@ public:
 
 class GameManager : public InputListener {
 public:
+    virtual ~GameManager();
     virtual void Unk1C() = 0;
     virtual void Unk20() = 0;
     virtual void Unk24() = 0;
@@ -702,29 +720,9 @@ public:
     virtual void Update() = 0;
 };
 
-class Services {
-public:
-    Service24* GetUnk2C() { return m_unk2C; }
-    Service24* GetUnk28() { return m_unk28; }
-    Service34* GetUnk4() { return m_unk4; }
-    Service28* GetUnk30() { return m_unk30; }
-    ServiceC* GetUnkC() { return m_unkC; }
-    Service18* GetUnk10();
-
-    u8 m_unk0[4];
-    Service34* m_unk4;
-    u8 m_unk8[4];
-    ServiceC* m_unkC;
-    Service18* m_unk10;
-    u8 m_unk14[0x14];
-    Service24* m_unk28;
-    Service24* m_unk2C;
-    Service28* m_unk30;
-};
-
 class ObjectE4 {
 public:
-    virtual void Unk08() = 0;
+    virtual ~ObjectE4();
     virtual void Unk0C() = 0;
     virtual void Unk10() = 0;
     virtual void Unk14() = 0;
@@ -738,11 +736,39 @@ public:
     virtual void Unk34() = 0;
     virtual void Unk38() = 0;
     virtual void Update(f32 time) = 0;
+    virtual void Unk40() = 0;
+    virtual void Unk44() = 0;
+    virtual void Unk48() = 0;
+    virtual void Unk4C() = 0;
+    virtual void Unk50() = 0;
+    virtual void Unk54() = 0;
+    virtual void Unk58() = 0;
+    virtual void Unk5C() = 0;
+    virtual void Unk60() = 0;
+    virtual void Unk64() = 0;
+    virtual void Unk68() = 0;
+    virtual void Unk6C() = 0;
+    virtual void Unk70() = 0;
+    virtual void Unk74() = 0;
+    virtual void Unk78() = 0;
+    virtual void Unk7C() = 0;
+    virtual void Unk80() = 0;
+    virtual void Unk84() = 0;
+    virtual void Unk88() = 0;
+    virtual void Unk8C() = 0;
+    virtual void Unk90() = 0;
+    virtual void Unk94() = 0;
+    virtual void Unk98() = 0;
+    virtual void Unk9C() = 0;
+    virtual void UnkA0() = 0;
+    virtual void UnkA4() = 0;
+    virtual void UnkA8() = 0;
+    virtual void Shutdown() = 0;
 };
 
-class ObjectE8 {
+class RedeemCodeAdapter {
 public:
-    virtual void Unk08() = 0;
+    virtual ~RedeemCodeAdapter();
     virtual void Init() = 0;
     virtual void Update(f32 time) = 0;
     virtual void Unk14() = 0;
@@ -855,10 +881,15 @@ public:
     } m_unk28;
 };
 
-class Object2D8 {
+class InstallManager {
 public:
+    InstallManager();
+    virtual ~InstallManager();
+
     void Init();
     void Update();
+
+    u8 m_unk4[8];
 };
 
 class Object2E0 {
@@ -871,44 +902,34 @@ public:
     void Update(f32 time);
 };
 
-class Object2E8 {
-public:
-    void Unk2F80D8();
-    void Shutdown(bbool unk);
-};
-
 class Path;
 class TextureAtlas;
 
 class Object2EC {
 public:
+    Object2EC();
+    virtual ~Object2EC();
+
     void Init();
     TextureAtlas* GetAtlas(const Path& path);
+
+    u8 m_unk4[0x28];
 };
 
 class Object2F4 {
 public:
+    Object2F4();
+    virtual ~Object2F4();
+
     void Init();
     void Update();
+
+    u8 m_unk4[0x84];
 };
 
 class Object2F8 {
 public:
     void Shutdown();
-};
-
-class Object300 {
-public:
-    // Finds the files that belong to names
-    class Paths {
-    public:
-        Path& Find(const String8& name);
-    };
-
-    void Init();
-
-    u8 m_unk0[4];
-    Paths m_paths;
 };
 
 // Most names are guesses
@@ -954,6 +975,11 @@ public:
 
 class SoundManager {
 public:
+    SoundManager();
+    virtual ~SoundManager();
+
+    void StopAll();
+    void Shutdown();
     void Init();
     void Update();
     void SetVolume(f32 decibels);
@@ -976,7 +1002,7 @@ public:
     void AddMusic(Music* x);
     void RemoveMusic(Music* x);
 
-    u8 m_unk0[0xC];
+    u8 m_unk4[8];
     ObjectFactory m_modifierFactory;
     u8 m_unk0C[0x80 - sizeof(ObjectFactory)];
     SoundCategories* m_categories;
@@ -984,6 +1010,7 @@ public:
     SoundPlayers* m_players;
     u8 m_unk98[0x34];
     bbool m_isReady;
+    u8 m_unkD0[0x10];
 };
 
 struct AnimationMeshData;
@@ -1004,6 +1031,9 @@ public:
         AnimationMeshData* m_data;
     };
 
+    Object30C();
+    virtual ~Object30C();
+
     void Update();
     void Unk1F9048();
     void Unk1F9478(bbool unk);
@@ -1018,8 +1048,9 @@ public:
                        bbool unk2);
     void AddAnimation(const ObjectReference& actor, AnimationMeshData* data) { m_animations.Add(Animation(actor, data)); }
 
-    u8 m_unk0[0x50];
+    u8 m_unk4[0x4C];
     SmallVector<Animation, 1, 5> m_animations;
+    u8 m_unk68[0x4C];
 };
 
 class Object314 {
@@ -1054,64 +1085,172 @@ public:
     bbool m_unk4;
 };
 
+// Parts of the engine whose classes aren't known yet
+
+class Unk4 {
+public:
+    virtual ~Unk4();
+};
+
+class Object90 {
+public:
+    Object90();
+    ~Object90();
+
+    u8 m_unk0[0xC];
+};
+
+class Object94 {
+public:
+    Object94();
+    ~Object94();
+
+    u8 m_unk0[0xC];
+};
+
+class ObjectA0 {
+public:
+    ObjectA0();
+    virtual ~ObjectA0();
+
+    u8 m_unk4[0x10];
+};
+
+class ObjectCC {
+public:
+    ObjectCC();
+    virtual ~ObjectCC();
+
+    u8 m_unk4[0x28];
+};
+
+class HTTPFileServiceProvider {
+public:
+    virtual ~HTTPFileServiceProvider();
+};
+
+class SoundAdapter {
+public:
+    virtual ~SoundAdapter();
+    virtual void Unk0C() = 0;
+    virtual void Unk10() = 0;
+    virtual void Unk14() = 0;
+    virtual void Unk18() = 0;
+    virtual void Unk1C() = 0;
+    virtual void Unk20() = 0;
+    virtual void Shutdown() = 0;
+    virtual void Stop() = 0;
+};
+
+// Makes everything that a scene can hold
+struct PickableFactory {
+    PickableFactory();
+    ~PickableFactory() {}
+
+    ObjectFactory m_factory;
+};
+
 // Everything the engine's parts share
 struct Engine {
+    Engine();
+    ~Engine();
+
     void SetWorld54(World23* x) { m_unk54 = x; }
     void SetScheduler(Scheduler* x) { m_scheduler = x; }
     void SetFeedbackFX(FeedbackFXManager* x) { m_feedbackFX = x; }
     void SetBig(ObjectBig* x);
+    void Create();
     void Update();
     void Init();
     void Unk34A5C0();
     void Unk348A60();
 
-    u8 m_unk0[0x24];
-    OnlineManager* m_online;
+    HandleTable* m_handles;
+    Unk4* m_unk4;
+    GfxAdapter* m_gfx;
+    Unk4* m_unkC;
+    Unk4* m_unk10;
+    Unk4* m_unk14;
+    Unk4* m_unk18;
+    SystemAdapter* m_system;
+    SoundAdapter* m_soundAdapter;
+    MicAdapter* m_mic;
     CameraFeed* m_camera;
-    u8 m_unk2C[0xC];
-    SaveManager* m_save;
-    Object3C* m_unk3C;
-    Object40* m_unk40;
-    Object44* m_unk44;
-    Object48* m_unk48;
-    Object44* m_unk4C;
-    u8 m_unk50[4];
+    FileServer* m_fileServer;
+    Object2E8* m_unk30;
+    ThreadManager* m_threads;
+    SavegameAdapter* m_save;
+    TRCManagerAdapter* m_trc;
+    KinectAdapter* m_kinect;
+    VideoFeedAdapter* m_videoFeed;
+    GestureAdapter* m_gestures;
+    UserGeneratedContent* m_userContent;
+    u32 m_unk50;
     World23* m_unk54;
-    u8 m_unk58[0xC];
-    EventSender* m_events;
-    u8 m_unk68[0x14];
+    u32 m_unk58;
+    Object30C* m_unk5C;
+    SoundManager* m_sound;
+    EventManager* m_events;
+    Object68* m_unk68;
+    FileManager* m_files;
+    u32 m_unk70;
+    u32 m_unk74;
+    u32 m_unk78;
     Config* m_config;
     GameManager80* m_unk80;
     ObjectStates* m_states;
-    u8 m_unk88[4];
+    Object88* m_unk88;
     ResourceManager* m_resources;
-    u8 m_unk90[8];
+    Object90* m_unk90;
+    Object94* m_unk94;
     GameManager* m_game;
     Scheduler* m_scheduler;
-    u8 m_unkA0[4];
-    ObjectFactory* m_actorFactory;
+    ObjectA0* m_unkA0;
+    PickableFactory* m_actorFactory;
     FeedbackFXManager* m_feedbackFX;
     UITextManager* m_textManager;
     ContextIconsManager* m_contextIcons;
     ObjectB4* m_unkB4;
     ObjectB8* m_unkB8;
-    u8 m_unkBC[0x14];
+    WorldManager* m_worlds;
+    u32 m_unkC0;
+    Object300* m_unkC4;
+    Object2EC* m_unkC8;
+    ObjectCC* m_unkCC;
     Localisation* m_localisation;
-    u8 m_unkD4[0xC];
-    Services* m_services;
+    Object2F4* m_unkD4;
+    InstallManager* m_installManager;
+    HTTPFileServiceProvider* m_httpFiles;
+    OnlineAdapter* m_online;
     ObjectE4* m_unkE4;
-    ObjectE8* m_unkE8;
-    u8 m_unkEC[8];
+    RedeemCodeAdapter* m_redeemCodes;
+    FileCache* m_fileCache;
+    ObjectF0* m_unkF0;
     ObjectF4* m_unkF4;
     f32 m_time;
-    u8 m_unkFC[0xC];
+    f32 m_framesPerSecond;
+    f32 m_unk100;
+    f32 m_unk104;  // 1 / m_framesPerSecond
     f32 m_frameTime;
     bbool m_initialized;
     u32 m_frame;
     SystemTime m_systemTime;
+    u8 m_unk11C[4];
+    u32 m_unk120;
+    u32 m_unk124;
+    u32 m_unk128;
+    Vector<Updatable*> m_updated;
 };
 
 extern Engine g_engine;
+
+inline bbool SavegameAdapter::IsEnabled()
+{
+    bbool isEnabled = 0;
+    if (m_unk4C && g_engine.m_config->m_save && m_unk24)
+        isEnabled = 1;
+    return isEnabled;
+}
 
 extern Object870* g_unkD870;
 

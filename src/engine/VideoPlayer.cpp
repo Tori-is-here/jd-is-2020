@@ -75,7 +75,7 @@ void VideoPlayer::Init(VideoClock* clock, const VideoInfo& info)
         m_info.m_path = info.m_path.WithExtension(GetPlatformName(GetPlatform()) + String8(".webm"));
         if (GetConfig()->m_capture.m_enabled)
         {
-            if (GetConfig()->m_unkB4)
+            if (GetConfig()->m_capture.m_unk30)
                 m_info.m_path = info.m_path.WithExtension(".hd.webm");
             else
                 m_info.m_path = Path("", 0);
@@ -139,7 +139,7 @@ void VideoPlayer::Stop()
 void VideoPlayer::Close()
 {
     // The decoder can't close the video while its thread is suspended
-    Vector<Thread*> threads = GetThreadFactory()->GetThreads();
+    Vector<Thread*> threads = GetThreadManager()->GetThreads();
     for (Vector<Thread*>::Iterator i = threads.begin(); i != threads.end(); ++i)
     {
         Thread* thread = *i;

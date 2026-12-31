@@ -49,7 +49,7 @@ SECTIONS
 	"Grow__Q26engine31VectorBase<PQ26engine8Playable>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
 	"Serialize__Q26engine18EventBrickProviderFRQ26engine10SerializerUl" = "Serialize__Q26engine32CameraSettingsComponent_TemplateFRQ26engine10SerializerUl";
     "Grow__Q26engine28VectorBase<PQ26engine5Brick>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
-	"GetLength__Q26engine4TapeCFv" = "GetUnk30__Q26engine8ServicesFv";
+	"GetLength__Q26engine4TapeCFv" = "GetUnk30__Q26engine13OnlineAdapterFv";
     "__dt__Q26engine81Pair<Q26engine15ObjectReference,Q26engine37Vector<Q36engine12TapeRegistry5Entry>>Fv" = "__dt__Q26engine21BezierCurveFloatMultiFv";
     "__cl__Q36engine80Map<Q26engine15ObjectReference,Q26engine37Vector<Q36engine12TapeRegistry5Entry>>6GetKeyCFRCQ26engine81Pair<Q26engine15ObjectReference,Q26engine37Vector<Q36engine12TapeRegistry5Entry>>" = "__cl__Q36engine32Map<Ul,Q36engine4Path9Directory>6GetKeyCFRCQ26engine33Pair<Ul,Q36engine4Path9Directory>";
     "IsLess__Q26engine80Map<Q26engine15ObjectReference,Q26engine37Vector<Q36engine12TapeRegistry5Entry>>CFRCQ26engine15ObjectReferencePCQ26engine107TreeValueNode<Q26engine81Pair<Q26engine15ObjectReference,Q26engine37Vector<Q36engine12TapeRegistry5Entry>>>" = "IsLess__Q26engine32Map<Ul,Q36engine4Path9Directory>CFRCUlPCQ26engine59TreeValueNode<Q26engine33Pair<Ul,Q36engine4Path9Directory>>";
@@ -120,6 +120,9 @@ SECTIONS
     "Serialize__Q26engine19InputActionC806D517FRQ26engine10SerializerUl" = "Serialize__Q26engine29FixedCameraComponent_TemplateFRQ26engine10SerializerUl";
     "Serialize__Q26engine19InputAction7C26B061FRQ26engine10SerializerUl" = "Serialize__Q26engine29FixedCameraComponent_TemplateFRQ26engine10SerializerUl";
     "Delete__Q26engine11TaskManagerFPQ26engine4Task" = "DestroyPlayer__Q26engine9AlphaClipFPQ26engine10ClipPlayer";
+    "__ct__Q26engine34Vector<Q36engine6Config9NamedPath>Fv" = "Init__Q26engine42VectorBase<Q36engine13ObjectFactory5Entry>Fv";
+    "__ct__Q26engine32Vector<Q36engine6Config7PathSet>Fv" = "Init__Q26engine42VectorBase<Q36engine13ObjectFactory5Entry>Fv";
+    "Grow__Q26engine32VectorBase<PQ26engine9Updatable>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

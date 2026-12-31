@@ -1,7 +1,7 @@
 #include "ShaderManager.h"
 
 #include "GfxAdapter.h"
-#include "ThreadFactory.h"
+#include "ThreadManager.h"
 
 namespace engine {
 
@@ -43,7 +43,7 @@ static inline void ClearMap(ShaderMap*& map)
             map->clear();
         else
         {
-            Singleton<ThreadFactory>::s_instance->Create(DeleteMap, map, &s_deleteThread);
+            Singleton<ThreadManager>::s_instance->Create(DeleteMap, map, &s_deleteThread);
             map = new (MemoryId_Shader) ShaderMap;
         }
     }

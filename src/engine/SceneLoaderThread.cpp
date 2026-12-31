@@ -1,7 +1,7 @@
 #include "SceneLoader.h"
 
 #include "Engine.h"
-#include "ThreadFactory.h"
+#include "ThreadManager.h"
 #include "WorldManager.h"
 
 namespace engine {
@@ -26,7 +26,7 @@ SceneLoader::~SceneLoader()
     m_mutex.Shutdown();
 }
 
-void SceneLoader::Start() { m_thread = GetThreadFactory()->Create(Main, this, &g_threadInfo[4]); }
+void SceneLoader::Start() { m_thread = GetThreadManager()->Create(Main, this, &g_threadInfo[4]); }
 
 void SceneLoader::WaitForAll()
 {

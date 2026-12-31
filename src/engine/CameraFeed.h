@@ -17,7 +17,7 @@ public:
 // class's name is a guess
 class CameraFeed {
 public:
-    virtual void Unk08() = 0;
+    virtual ~CameraFeed();
     virtual void Init() = 0;
     virtual void Shutdown() = 0;
     virtual void Update() = 0;

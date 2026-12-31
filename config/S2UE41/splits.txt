@@ -2450,6 +2450,16 @@ engine/TaskManager.cpp:
 	.text       start:0x80347370 end:0x80347488
 	.sbss       start:0x8072CF58 end:0x8072CF60
 
+engine/Engine.cpp:
+	.text       start:0x80347488 end:0x8034A7CC
+	.ctors      start:0x806A3C74 end:0x806A3C78
+	.rodata     start:0x806AAAE8 end:0x806AAB10
+	.data       start:0x80701678 end:0x807017C8
+	.sdata      start:0x8072B5B8 end:0x8072B5D8
+	.sbss       start:0x8072CF60 end:0x8072CF78
+	.sdata2     start:0x8072F378 end:0x8072F3A0
+	.bss        start:0x807AAB00 end:0x807AAC48
+
 engine/VideoSound.cpp:
 	.text       start:0x8035C520 end:0x8035CDFC
 	.ctors      start:0x806A3C78 end:0x806A3C7C

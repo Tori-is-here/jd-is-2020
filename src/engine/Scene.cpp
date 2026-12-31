@@ -51,7 +51,7 @@ void Scene::SerializeMembers(Serializer& serializer, u32 flags)
     serializer.EndCondition();
     SerializePointers(serializer, m_frises, flags);
     SerializePointers(serializer, m_metaFriezes, flags);
-    SerializeObjects(serializer, m_actors, g_engine.m_actorFactory, flags);
+    SerializeObjects(serializer, m_actors, &g_engine.m_actorFactory->m_factory, flags);
     SerializeVector(serializer, m_links, flags);
     SerializeMember(serializer, m_configs, flags);
 

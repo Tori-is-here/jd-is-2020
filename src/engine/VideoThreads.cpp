@@ -1,6 +1,6 @@
 #include "Engine.h"
 #include "Memory.h"
-#include "ThreadFactory.h"
+#include "ThreadManager.h"
 #include "VideoSystem.h"
 
 // One of the video decoder's threads
@@ -54,14 +54,14 @@ engine::bbool Thread::Start(ThreadFunction function, void* arg, const ThreadPara
     m_info.m_unk64 = 0;
     m_info.m_detached = params.m_isDetached;
     m_info.m_unk68 = params.m_unk8;
-    m_thread = engine::Singleton<engine::ThreadFactory>::s_instance->Create(Main, this, &m_info);
+    m_thread = engine::Singleton<engine::ThreadManager>::s_instance->Create(Main, this, &m_info);
     return 1;
 }
 
 void Thread::Terminate()
 {
     m_thread->Terminate();
-    engine::Singleton<engine::ThreadFactory>::s_instance->Destroy(m_thread);
+    engine::Singleton<engine::ThreadManager>::s_instance->Destroy(m_thread);
     m_thread = NULL;
 }
 
