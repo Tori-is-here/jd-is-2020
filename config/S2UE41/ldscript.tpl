@@ -214,6 +214,10 @@ SECTIONS
     "clear__Q26engine48VectorBase<Q36engine11EventSender12ListenerList>Fv" = "clear__Q26engine39VectorBase<Q36engine10Skeleton3D5Group>Fv";
     "__dt__Q26engine48VectorBase<Q36engine11EventSender12ListenerList>Fv" = "__dt__Q26engine39VectorBase<Q36engine10Skeleton3D5Group>Fv";
     "Grow__Q26engine48VectorBase<Q36engine11EventSender12ListenerList>FUlUll" = "Grow__Q26engine39VectorBase<Q36engine10Skeleton3D5Group>FUlUll";
+    "__vc__Q26engine34VectorBase<Q26engine11EventBusMix>FUl" = "__vc__Q26engine45VectorBase<Q26engine22Animation3DDescription>FUl";
+    "Grow__Q26engine40VectorBase<PQ26engine16Animation3DTrack>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "Grow__Q26engine39VectorBase<Q26engine16TextureReference>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "swap__Q26engine46VectorBase<Q36engine11Animation3D10TrackState>FRQ26engine46VectorBase<Q36engine11Animation3D10TrackState>" = "swap__Q26engine70VectorBase<PCQ26engine45BlendTreeNode<Q26engine19AnimationTreeResult>>FRQ26engine70VectorBase<PCQ26engine45BlendTreeNode<Q26engine19AnimationTreeResult>>";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

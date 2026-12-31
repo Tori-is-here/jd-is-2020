@@ -2246,6 +2246,21 @@ engine/Animation3DResource.cpp:
 	.data       start:0x806FEF70 end:0x806FEFB0
 	.sdata2     start:0x8072E6A8 end:0x8072E6B8
 
+engine/Animation3DDescription.cpp:
+	.text       start:0x8021BFF8 end:0x8021C414
+	.sdata2     start:0x8072E6B8 end:0x8072E6C8
+
+engine/Animation3DList.cpp:
+	.text       start:0x8021C414 end:0x8021C4F4
+
+engine/PlayedAnimation3D.cpp:
+	.text       start:0x8021D4C8 end:0x8021DF34
+	.sdata2     start:0x8072E6F0 end:0x8072E708
+
+engine/Animation3DSet.cpp:
+	.text       start:0x8021DF34 end:0x8021F8B4
+	.sdata2     start:0x8072E708 end:0x8072E710
+
 engine/Skeleton3DResource.cpp:
 	.text       start:0x8021F8B4 end:0x80221D08
 	.data       start:0x806FEFB0 end:0x806FEFF0

@@ -24,7 +24,7 @@ public:
     };
 
     struct Entry {
-        PlayedAnimation3D* m_animation;
+        Animation3DTrack* m_animation;
         f32 m_unk4;
         f32 m_weight;
         u32 m_unkC;

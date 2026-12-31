@@ -151,28 +151,46 @@ private:
     NativeData* m_native;
 };
 
-
 // An animation that can be found by its name
 class Animation3DDescription {
 public:
-    Animation3DDescription();
+    static const char* GetTypeName() { return GetName(); }
+    static const char* GetName() NEVER_INLINE { return NULL; }
 
-private:
+    Animation3DDescription()
+        : m_speed(1.0f), m_unk20(1.0f), m_isLooped(0), m_isReversed(0), m_unk2C(0), m_unk30(0), m_unk34(1), m_start(0.0f), m_end(0.0f)
+    {
+    }
+
+    void Serialize(Serializer& serializer, u32 flags);
+    void SerializeMembers(Serializer& serializer, u32 flags);
+    // Returns whether the file is there. The text isn't used
+    bbool Load(String8& missing);
+    Animation3D* GetAnimation() const;
+    f32 GetFrameRate() const;
+    bbool IsControlled() const { return m_unk2C || m_unk30; }
+
     Path m_path;
     StringId m_name;
-    f32 m_unk1C;
+    f32 m_speed;
     f32 m_unk20;
-    bbool m_unk24;
-    u32 m_unk28;
-    u32 m_unk2C;
-    u32 m_unk30;
+    bbool m_isLooped;
+    bbool m_isReversed;
+    bbool m_unk2C;
+    bbool m_unk30;
     bbool m_unk34;
     TextureReference m_animation;
-    f32 m_unk3C;
-    f32 m_unk40;
+    f32 m_start;  // in seconds
+    f32 m_end;
 };
 
-class PlayedAnimation3D;
+// An animation that an actor can play
+struct Animation3DTrack {
+    Animation3DTrack() : m_definition(NULL), m_unk4(0.0f) {}
+
+    Animation3DDescription* m_definition;
+    f32 m_unk4;
+};
 
 // The animations that the file of an actor lists
 class Animation3DSet_Template {
@@ -182,9 +200,10 @@ public:
     static const char* GetTypeName();
 
     void Serialize(Serializer& serializer, u32 flags);
+    void SerializeMembers(Serializer& serializer, u32 flags);
     void Load(ResourceSet* resources);
+    bbool IsLoaded() const { return m_isLoaded; }
 
-private:
     Vector<Animation3DDescription> m_animations;
     bbool m_isLoaded;
 };
@@ -198,15 +217,54 @@ public:
     static const char* GetTypeName();
 
     void Serialize(Serializer& serializer, u32 flags);
+    void SerializeMembers(Serializer& serializer, u32 flags);
     void Init(const Animation3DSet_Template* x);
+    void Clear();
     void AddOwn();
+    void AddTrack(Animation3DTrack* x);
     bbool UpdateLoaded();
     bbool IsLoaded() const;
+    // NULL if there is none
+    Animation3DTrack* GetTrack(s32 i) const;
+    // -1 if there is none
+    s32 FindTrack(const StringId& name) const;
 
 private:
-    const Animation3DSet_Template* m_template;
+    Animation3DSet_Template* m_template;
     Vector<Animation3DDescription> m_own;
-    Vector<PlayedAnimation3D*> m_played;
+    Vector<Animation3DTrack*> m_tracks;
+};
+
+// An animation that is running
+class PlayedAnimation3D {
+public:
+    explicit PlayedAnimation3D(Animation3DSet* set);
+
+    void SetTrack(s32 track);
+    Animation3DTrack* GetTrack() const;
+    bbool IsFinished() const;
+    void GoToStart();
+    // The end, if it is played backwards
+    f32 GetStart() const;
+    void Update(f32 time);
+    void SetTime(f32 time);
+    // From 0 to 1
+    f32 GetPosition() const;
+    void UpdateStates(Vector<Animation3D::TrackState>& states);
+    void Free();
+
+private:
+    Animation3DSet* m_set;
+    s32 m_track;
+    f32 m_speed;
+    f32 m_time;
+    f32 m_position;       // if something else moves it
+    bbool m_isControlled;
+    bbool m_isLooped;
+    bbool m_isReversed;
+    bbool m_unk20;
+    Vector<Animation3D::TrackState> m_states;
+    Vector<Animation3D::TrackState> m_last;  // from the frame before
 };
 
 // The files of animations
