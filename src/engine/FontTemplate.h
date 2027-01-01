@@ -127,6 +127,8 @@ public:
 
     const Info& GetInfo() const { return m_info; }
     const Common& GetCommon() const { return m_common; }
+    u32 GetTextureCount() const { return m_textures.size(); }
+    Texture* GetTexture(u32 i) const { return m_textures[i].Get(); }
 
 private:
     Info m_info;

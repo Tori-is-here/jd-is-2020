@@ -106,6 +106,14 @@ public:
         return Color(a, r, g, b);
     }
     bbool operator==(const ColorInteger& x) const { return m_value == x.m_value; }
+    void SetAlpha(f32 x) { SetLowestByte(s32(Min(255.0f, Max(256.0f * x, 0.0f))) & 0xFF); }
+    void SetLowestByte(u32 x) { m_value = (m_value & ~0xFF) | x; }
+    // Of a number whose alpha value is in the highest byte
+    void SetHighestByte(u32 x)
+    {
+        m_value &= 0xFFFFFF;
+        m_value |= x << 24;
+    }
 
     // The alpha value is in the highest byte of the archive's number
     void Serialize(Archive& archive);

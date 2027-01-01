@@ -696,6 +696,8 @@ struct Vec3 {
 
 inline Vec3 operator*(const Vec3& a, f32 b) { return Vec3(a.m_x * b, a.m_y * b, a.m_z * b); }
 inline Vec3 operator*(f32 a, const Vec3& b) { return Vec3(a * b.m_x, a * b.m_y, a * b.m_z); }
+inline Vec3 operator*(const Vec3& a, const Vec3& b) { return Vec3(a.m_x * b.m_x, a.m_y * b.m_y, a.m_z * b.m_z); }
+inline Vec3 operator/(const Vec3& a, const Vec3& b) { return Vec3(a.m_x / b.m_x, a.m_y / b.m_y, a.m_z / b.m_z); }
 inline bool IsNearlyEqual(const Vec3& a, const Vec3& b, f32 tolerance = 0.00002f)
 {
     return AbsSingle(a.m_x - b.m_x) <= tolerance && AbsSingle(a.m_y - b.m_y) <= tolerance && AbsSingle(a.m_z - b.m_z) <= tolerance;

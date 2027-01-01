@@ -417,7 +417,8 @@ public:
     virtual void ClearView(View* view);
     // From the screen to the world
     virtual void Unproject2D(const Vec2& position, f32 depth, Vec2& result, bbool unk) {}
-    virtual void Unk24() {}
+    // From the world to the screen
+    virtual void Project2D(const Vec3& position, Vec3& result) {}
     virtual void Unk28() {}
     virtual CameraMatrices* GetMatrices() { return NULL; }
     virtual void SetViewport(u32 width, u32 height) {}
@@ -459,15 +460,16 @@ public:
     virtual void Unk84(bbool x) {}
     virtual void SetAlphaReference(f32 reference, f32 unk) {}
     virtual void SetStencil(bbool enabled, u32 function, u32 unk1, u32 unk2, u32 unk3, u32 reference, u32 mask, u32 writeMask) {}
-    virtual void Unk90() {}
+    // Nothing is drawn outside of it. NULL if there is no limit
+    virtual void SetClipRectangle(const ScreenArea* area) {}
     virtual void LockTexture(Texture* texture, LockedTexture& locked, u32 level) {}
     virtual void UnlockTexture(Texture* texture) {}
     virtual void SetClipPlane(bbool enabled, f32 x, f32 y, f32 z, f32 w) {}
     virtual void DestroyTextureMemory(Texture* texture) {}
     virtual void UnkA4() {}
-    virtual void UnkA8() {}
+    virtual void SetTransform(u32 type, const Matrix44& matrix) {}
     virtual void SetScissor(const ScreenArea& area) {}
-    virtual void UnkB0() {}
+    virtual void GetViewport(Viewport& viewport) {}
     virtual bbool UnkB4(const Material* material) { return 0; }
     virtual bbool UnkB8() { return 0; }
     virtual void CreateTextureMemory(Texture* texture, u32 width, u32 height, u32 levels, u32 format, u32 unk1, u32 unk2) {}
@@ -478,7 +480,7 @@ public:
     virtual bbool UnkCC() { return 0; }
     virtual bbool SetImage(const void* data, const ImageSize& size, Texture* texture, bbool isPng, u32 dataSize, u32 unk1, u32 unk2) { return 0; }
     virtual bbool UnkD4() { return 0; }
-    virtual void UnkD8() {}
+    virtual void SetTexture(u32 index, Texture* texture, bbool unk) {}
     virtual void UnkDC() {}
     virtual f32 UnkE0() { return 0.0f; }
     virtual f32 UnkE4() { return 0.0f; }
@@ -566,9 +568,13 @@ public:
     virtual void LockIndexMemory(IndexBuffer* buffer, u16*& data) {}
     virtual void UnlockIndexMemory(IndexBuffer* buffer) {}
     virtual void SetVertexBuffer(VertexBuffer* buffer) {}
-    virtual void Unk238() {}
+    virtual void DrawPrimitives(u32 type, u32 first, u32 count) {}
     virtual void Unk23C() {}
-    virtual void Unk240() {}
+    // The progress is how much of each character is shown in the other color
+    virtual void SetFontShader(bbool unk, bbool hasOutline, const Vec4& parameters, const Color& outlineColor, bbool hasProgress,
+                               const Color& progressColor)
+    {
+    }
     virtual void Unk244() {}
     virtual const Matrix44& GetViewMatrix() { return *static_cast<const Matrix44*>(NULL); }
     virtual void DrawPostProcess(PostProcessParameters& parameters) {}
@@ -621,6 +627,8 @@ public:
     f32 GetFramesPerSecond() const { return m_framesPerSecond; }
     u32 GetWidth() const { return m_width; }
     u32 GetHeight() const { return m_height; }
+    u32 GetScreenWidth() const { return m_screenWidth; }
+    u32 GetScreenHeight() const { return m_screenHeight; }
     void SetBackground(const Color& x) { m_background = x; }
     bbool GetUnk464() const { return m_unk464; }
     void SetAlphaState(bbool enabled, bbool writesDepth)

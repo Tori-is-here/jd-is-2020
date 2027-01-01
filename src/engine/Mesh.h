@@ -288,6 +288,16 @@ public:
 
     bbool IsVisible(const View* view) const;
     void SetBounds(const Aabb& bounds, f32 depth);
+    void ClearBounds() { m_bounds.SetEmpty(); }
+    void AddBounds(const Aabb& bounds, f32 depth)
+    {
+        if (!m_bounds.IsValid())
+            SetBounds(bounds, depth);
+        else
+            m_bounds.Add(bounds);
+    }
+    const Aabb& GetBounds() const { return m_bounds; }
+    f32 GetDepth() const { return m_depth; }
 
 private:
     Aabb m_bounds;
