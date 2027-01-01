@@ -58,6 +58,9 @@ class Allocator {
 public:
     // It has no constructors, so copying it copies the byte that an empty class still has
     Allocator& operator=(const Allocator& x) { return *this; }
+    Allocator& GetSelf() { return GetBase(); }
+    Allocator& GetBase() { return *this; }
+    const Allocator& GetSelf() const { return *this; }
     // The same, for the constructor of VectorPointer
     Allocator& Assign(const Allocator& x) ALWAYS_INLINE { return *this; }
 

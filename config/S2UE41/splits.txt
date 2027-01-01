@@ -2350,6 +2350,12 @@ engine/ActorInput.cpp:
 	.sdata      start:0x8072B230 end:0x8072B238
 	.sdata2     start:0x8072E7D0 end:0x8072E7F0
 
+engine/MusicTree.cpp:
+	.text       start:0x802324D4 end:0x80237750
+	.rodata     start:0x806AA3A0 end:0x806AA3A8
+	.data       start:0x806FF8A0 end:0x806FF958
+	.bss        start:0x807A49D8 end:0x807A4CD8
+
 engine/WiiAnimation3DPlayer.cpp:
 	.text       start:0x8024CF80 end:0x8024E5AC
 	.sbss       start:0x8072CE80 end:0x8072CE88

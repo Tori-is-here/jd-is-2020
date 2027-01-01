@@ -15,6 +15,20 @@
 namespace engine {
 
 template <class T>
+class BlendTreeTemplate;
+template <class T>
+class BlendTreeNode;
+template <class T>
+class BlendTreeResult;
+template <class T>
+class BlendTreeBlock;
+template <class T>
+class BlendTreeTransition;
+template <class T>
+class BlendTreeBranch;
+template <class T>
+class BlendTree;
+template <class T>
 class BlendTree;
 template <class T>
 class BlendTreeNode;
@@ -300,6 +314,35 @@ private:
 
 // Mixes what its nodes make. One of them is the current one, and there can be
 // another one while it changes
+// A tree in the tree
+template <class T>
+class BlendTreeBranch {
+public:
+    typedef BlendTreeNode<T> Node;
+    typedef BlendTreeTransition<T> Transition;
+    typedef Vector<const Node*> UsedNodes;
+
+    BlendTreeBranch() : m_old(NULL), m_transition(NULL), m_default(NULL), m_isStarted(0), m_blend(0) {}
+
+    static const char* GetTypeName();
+    static const char* MakeTypeName();
+    static const char* GetName();
+
+    void Serialize(Serializer& serializer, u32 flags);
+    void SerializeMembers(Serializer& serializer, u32 flags);
+
+    Vector<Node*> m_nodes;
+    Vector<Transition> m_transitions;
+    Map<StringId, Node*> m_map;
+    UsedNodes m_used;
+    Transition* m_old;
+    Transition* m_transition;
+    Transition* m_default;
+    bbool m_isStarted;
+    u32 m_blend;
+    T m_result;
+};
+
 template <class T>
 class BlendTree : public FactoryObject {
 public:
@@ -311,28 +354,7 @@ public:
 
     static const u32 c_id = 0x3B47A4C6;
 
-    class Branch {
-    public:
-        Branch() : m_old(NULL), m_transition(NULL), m_default(NULL), m_isStarted(0), m_blend(0) {}
-
-        static const char* GetTypeName();
-        static const char* MakeTypeName();
-        static const char* GetName();
-
-        void Serialize(Serializer& serializer, u32 flags);
-        void SerializeMembers(Serializer& serializer, u32 flags);
-
-        Vector<Node*> m_nodes;
-        Vector<Transition> m_transitions;
-        Map<StringId, Node*> m_map;
-        UsedNodes m_used;
-        Transition* m_old;
-        Transition* m_transition;
-        Transition* m_default;
-        bbool m_isStarted;
-        u32 m_blend;
-        T m_result;
-    };
+    typedef BlendTreeBranch<T> Branch;
 
     static const char* GetName();
 
@@ -341,11 +363,10 @@ public:
 
     virtual bbool IsClass(u32 id) const { return id == c_id; }
     virtual u32 GetClassId() const { return c_id; }
-    virtual void* Create() const { return new (MemoryId_Serializer) BlendTree; }
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
+    virtual void* Create() const { return new (MemoryId_Serializer) BlendTree; }
     virtual void Update(f32 time, const Vector<ActorInput>& inputs);
     virtual bbool IsValid();
-    virtual void UpdateTransition(f32 time, const Vector<ActorInput>& inputs, Transition*& transition, Transition*& old, Vector<Transition>& transitions, Node* node, u32& blend, T& result);
 
     // Makes the nodes that the template describes
     void Build(const BlendTreeTemplate<T>* x);
@@ -367,15 +388,29 @@ public:
     void SetSkipTransition(bbool x) { m_skipTransition = x; }
 
 protected:
+    friend class BlendTreeBlock<T>;
+
     static StringId s_noName;
 
     Node* FindNode(const StringId& name);
+    Node* FindNodeInline(const StringId& name)
+    {
+        if (name.IsValid())
+        {
+            const StringId* key = &name;
+            typename Map<StringId, Node*>::Iterator node = m_map.Find(*key);
+            if (node != m_map.GetEnd())
+                return node->m_second;
+        }
+        return NULL;
+    }
     void DestroyInBlock();
     void BuildNodes(Vector<Node*>& nodes, Vector<Transition>& transitions, const Vector<NodeTemplate*>& nodeTemplates, const Vector<TransitionTemplate>& transitionTemplates);
     void InitNodes(BlendTreeInitContext<T>& context, Vector<Node*>& nodes, Vector<Transition>& transitions, Map<StringId, Node*>& map, Transition*& defaultTransition, const Vector<NodeTemplate*>& nodeTemplates, const Vector<TransitionTemplate>& transitionTemplates);
     void StartNodes(typename T::Context& context, Vector<Node*>& nodes, Vector<Transition>& transitions);
     void DestroyNodesInBlock(Vector<Node*>& nodes, Vector<Transition>& transitions);
     bbool AreValid(Vector<Node*>& nodes, Vector<Transition>& transitions);
+    virtual void UpdateTransition(f32 time, const Vector<ActorInput>& inputs, Transition*& transition, Transition*& old, Vector<Transition>& transitions, Node* node, u32& blend, T& result);
     void SetTransition(const TransitionTemplate* x, Transition*& transition, Vector<Transition>& transitions, Node* node);
     // Does nothing if the node is already the current one, except when it should start again
     void ChangeNode(Node* node, const Vector<ActorInput>& inputs)
@@ -874,13 +909,7 @@ void BlendTree<T>::ChooseTransition(f32 time, const Vector<ActorInput>& inputs, 
 template <class T>
 BlendTreeNode<T>* BlendTree<T>::FindNode(const StringId& name)
 {
-    if (name.Get() != StringId::s_invalid)
-    {
-        typename Map<StringId, Node*>::Iterator node = m_map.Find(name);
-        if (node != m_map.GetEnd())
-            return node->m_second;
-    }
-    return NULL;
+    return FindNodeInline(name);
 }
 
 template <class T>
@@ -1016,7 +1045,7 @@ template <class T>
 const T& BlendTree<T>::GetResult() const { return m_result; }
 
 template <class T>
-void BlendTree<T>::Branch::Serialize(Serializer& serializer, u32 flags)
+void BlendTreeBranch<T>::Serialize(Serializer& serializer, u32 flags)
 {
     serializer.BeginClass(sizeof(*this), 4);
     if (serializer.BeginItem(NULL, 0))
@@ -1027,7 +1056,7 @@ void BlendTree<T>::Branch::Serialize(Serializer& serializer, u32 flags)
 }
 
 template <class T>
-void BlendTree<T>::Branch::SerializeMembers(Serializer& serializer, u32 flags)
+void BlendTreeBranch<T>::SerializeMembers(Serializer& serializer, u32 flags)
 {
     serializer.Unk1C(GetName());
     SerializeObjects(serializer, m_nodes, NULL, flags);
@@ -1202,7 +1231,7 @@ const StringId& BlendTreeNode<T>::GetName() const { return m_template->GetName()
     }
 
 BLEND_TREE_NAME(BlendTree<T>)
-BLEND_TREE_NAME(BlendTree<T>::Branch)
+BLEND_TREE_NAME(BlendTreeBranch<T>)
 BLEND_TREE_NAME(BlendTreeTemplate<T>)
 BLEND_TREE_NAME(BlendTreeTemplate<T>::Branch)
 BLEND_TREE_NAME(BlendTreeTransition<T>)
@@ -1220,7 +1249,7 @@ const char* BlendTreeNodeTemplate<T>::GetClassName()
     return NULL;
 }
 
-BLEND_TREE_TYPE_NAME(BlendTree<T>::Branch)
+BLEND_TREE_TYPE_NAME(BlendTreeBranch<T>)
 BLEND_TREE_TYPE_NAME(BlendTreeTemplate<T>::Branch)
 BLEND_TREE_TYPE_NAME(BlendTreeTransition<T>)
 BLEND_TREE_TYPE_NAME(BlendTreeTransitionTemplate<T>)

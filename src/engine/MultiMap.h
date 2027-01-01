@@ -46,7 +46,7 @@ public:
         Node* next = static_cast<Node*>(TreeRoot::GetNext(node));
         TreeRoot::Remove(node, this->m_header.m_parent, this->m_header.m_left, this->m_header.m_right);
         Destroy(node);
-        this->m_allocator.Deallocate(node);
+        this->DeallocateNode(node);
         --this->m_count;
         return next;
     }
@@ -106,13 +106,13 @@ private:
 
     static Node* InitNode(void* p, const Value& x) { return new (p) Node(x); }
     static Node* ConstructNode(void* p, const Value& x) { return InitNode(p, x); }
-    Node* CreateNode(const Value& x) { return ConstructNode(Allocate(), x); }
+    Node* CreateNode(const Value& x) { return ConstructNode(AllocateNode(), x); }
 
-    Node* Allocate()
+    Node* AllocateNode()
     {
         if (this->IsStatic())
-            return this->m_allocator.GetNodes() + this->GetCount();
-        return this->m_allocator.Allocate(1, this, this->m_allocator.Get().GetMemoryId(108));
+            return this->GetNodes() + this->GetCount();
+        return this->Allocate(1, this, this->GetSelf().GetMemoryId(108));
     }
 
     Node* InsertAt(Node* node, Node* parent, const Value& x)

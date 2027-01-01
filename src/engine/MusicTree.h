@@ -50,39 +50,68 @@ class MusicTreeResult : public BlendTreeResult<MusicTreeResult> {
 public:
     struct Context;
 
-    MusicTreeResult() : m_unk10(0), m_unk18(0), m_unk1C(1) {}
+    MusicTreeResult() : m_unk10(0), m_unk18(0), m_isFinished(1) {}
 
     virtual ~MusicTreeResult() {}
-    virtual void Append(const MusicTreeResult& x);
+    virtual void Append(MusicTreeResult& x, f32 weight, bbool isMain, bbool isLargest)
+    {
+        m_unk10 = x.m_unk10;
+        m_part = x.m_part;
+        m_unk18 = x.m_unk18;
+    }
 
     u32 m_unk10;
     StringId m_part;
     u32 m_unk18;
-    bbool m_unk1C;
+    bbool m_isFinished;
 };
 
 // Chooses the part that is played next
+class MusicTree : public BlendTree<MusicTreeResult> {
+public:
+    typedef BlendTree<MusicTreeResult> Super;
+
+    MusicTree() {}
+    virtual ~MusicTree() {}
+
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
+    // The parts don't change slowly
+    virtual void UpdateTransition(f32 time, const Vector<ActorInput>& inputs, Transition*& transition, Transition*& old, Vector<Transition>& transitions, Node* node, u32& blend, MusicTreeResult& result) {}
+};
+
 class MusicTree_Template : public BlendTreeTemplate<MusicTreeResult> {
 public:
+    typedef BlendTreeTemplate<MusicTreeResult> Super;
+
+    static const u32 c_id = 0x351957B6;
+
+    static bbool IsClassId(u32 id)
+    {
+        if (id == c_id)
+            return 1;
+        return id == Super::c_id;
+    }
+
     MusicTree_Template();
 
     static const char* GetTypeName();
 
-    virtual bbool IsClass(u32 id) const;
-    virtual u32 GetClassId() const;
-    virtual void Serialize(Serializer& serializer, u32 flags);
-    virtual void* Create() const;
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const { return IsClassId(id); }
+    virtual void Serialize(Serializer& serializer, u32 flags)
+    {
+        serializer.BeginClass(sizeof(*this), 4);
+        if (serializer.BeginItem(NULL, 0))
+        {
+            SerializeMembers(serializer, flags);
+            serializer.EndObject();
+        }
+    }
+    virtual void* Create() const { return NewObject<MusicTree_Template>(); }
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
 
     u32 m_music;  // the id of the music that it belongs to
-};
-
-class MusicTree : public BlendTree<MusicTreeResult> {
-public:
-    MusicTree() {}
-    virtual ~MusicTree();
-
-    virtual void SerializeMembers(Serializer& serializer, u32 flags);
 };
 
 // The music that a tree makes. The sound manager keeps it, also when there is

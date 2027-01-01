@@ -1343,6 +1343,7 @@ config.libs = [
             Object(Matching, "engine/AnimTreeNodePlayOnOff.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/AnimTreeNodeRandomBranch.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/AnimTreeNodeSequence.cpp", cflags=cflags_engine_core),
+            Object(Matching, "engine/MusicTree.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/AnimTreeResult.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/ActorInput.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/WiiAnimation3DPlayer.cpp", cflags=cflags_engine_core),

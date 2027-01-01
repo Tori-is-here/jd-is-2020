@@ -698,7 +698,9 @@ public:
     ObjectFactory m_eventFactory;
     ObjectFactory m_treeTemplateFactory;
     ObjectFactory m_treeFactory;
-    u8 m_unkC4[0x150 - 0x90 - sizeof(ObjectFactory)];
+    ObjectFactory m_musicTreeTemplateFactory;
+    ObjectFactory m_musicTreeFactory;
+    u8 m_unk124[0x30];
     ObjectFactory m_componentTemplateFactory;
     u8 m_unk154[0xF0 - sizeof(ObjectFactory)];
     ObjectFactory m_tree3DTemplateFactory;

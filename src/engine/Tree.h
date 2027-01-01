@@ -57,37 +57,25 @@ struct TreeNodes {
     TreeNodes() : m_nodes(NULL) {}
 
     T*& GetNodes() { return m_nodes; }
+    void DeallocateNode(T*& node) ALWAYS_INLINE
+    {
+        T* p = node;
+        Free(p);
+    }
 
     T* m_nodes;
 };
 
 template <class T>
-class TreeAllocator : public Allocator<T>, public TreeNodes<T> {
-public:
-    TreeAllocator() {}
-    TreeAllocator(const TreeAllocator& x) : Allocator<T>(x) {}
-
-    Allocator<T>& Get() { return GetBase(); }
-    const Allocator<T>& Get() const { return *this; }
-    Allocator<T>& GetBase() { return *this; }
-
-    void Deallocate(T*& node) ALWAYS_INLINE
-    {
-        T* p = node;
-        Free(p);
-    }
-};
-
-template <class T>
-class TreeBase : public TreeRoot {
+class TreeBase : public TreeRoot, public Allocator<TreeValueNode<T> >, public TreeNodes<TreeValueNode<T> > {
 protected:
     typedef TreeValueNode<T> Node;
 
 public:
     TreeBase() { Reset(); }
-    TreeBase(const TreeBase& x) : TreeRoot(x), m_allocator(x.m_allocator)
+    TreeBase(const TreeBase& x) : TreeRoot(x), Allocator<Node>(x)
     {
-        m_allocator.Get() = x.m_allocator.Get();
+        this->GetSelf() = x.GetSelf();
         Reset();
         *this = x;
     }
@@ -101,7 +89,7 @@ public:
     {
         if (&x == this)
             return *this;
-        m_allocator.Get() = x.m_allocator.Get();
+        this->GetSelf() = x.GetSelf();
         clear();
         if (x.GetCount() == 0)
             Reset();
@@ -115,13 +103,13 @@ public:
         return *this;
     }
 
-    bbool IsStatic() const { return m_allocator.m_nodes != NULL; }
+    bbool IsStatic() const { return this->m_nodes != NULL; }
     // Uses memory that isn't the tree's own
     void SetStatic(void* nodes)
     {
-        if (!m_allocator.GetNodes())
+        if (!this->GetNodes())
             clear();
-        m_allocator.GetNodes() = static_cast<Node*>(nodes);
+        this->GetNodes() = static_cast<Node*>(nodes);
     }
     void clear()
     {
@@ -137,7 +125,7 @@ private:
     // The node, and everything under it
     Node* CopyNodes(const Node* x, TreeNode* parent)
     {
-        Node* top = m_allocator.Allocate(1, this, m_allocator.Get().GetMemoryId(108));
+        Node* top = this->Allocate(1, this, this->GetSelf().GetMemoryId(108));
         Construct(top, *x);
         top->m_parent = parent;
         if (x->m_right)
@@ -146,7 +134,7 @@ private:
         x = static_cast<const Node*>(x->m_left);
         while (x)
         {
-            Node* node = m_allocator.Allocate(1, this, m_allocator.Get().GetMemoryId(108));
+            Node* node = this->Allocate(1, this, this->GetSelf().GetMemoryId(108));
             Construct(node, *x);
             parent->m_left = node;
             node->m_parent = parent;
@@ -166,14 +154,11 @@ private:
             TreeNode* right = node->m_right;
             Node* old = static_cast<Node*>(node);
             Destroy(old);
-            m_allocator.Deallocate(old);
+            this->DeallocateNode(old);
             old = NULL;
             DeleteNodes(right);
         }
     }
-
-protected:
-    TreeAllocator<Node> m_allocator;
 };
 
 template <class T>

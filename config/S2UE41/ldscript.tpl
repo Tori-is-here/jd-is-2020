@@ -260,6 +260,21 @@ SECTIONS
     "GetTypeName__Q26engine22InputCriterionTemplateFv" = "update__Q310homebutton3gui9ComponentFiPC10KPADStatusffPv";
     "SetReversed__Q26engine20AnimTreeNodePlayAnimFl" = "setDrawInfo__Q310homebutton3gui11PaneManagerFPCQ36nw4hbm3lyt8DrawInfo";
     "IsReversed__Q26engine20AnimTreeNodePlayAnimCFv" = "getDrawInfo__Q310homebutton3gui11PaneManagerFv";
+    "swap__Q26engine66VectorBase<PCQ26engine41BlendTreeNode<Q26engine15MusicTreeResult>>FRQ26engine66VectorBase<PCQ26engine41BlendTreeNode<Q26engine15MusicTreeResult>>" = "swap__Q26engine65VectorBase<PCQ26engine40BlendTreeNode<Q26engine14AnimTreeResult>>FRQ26engine65VectorBase<PCQ26engine40BlendTreeNode<Q26engine14AnimTreeResult>>";
+    "Grow__Q26engine66VectorBase<PCQ26engine41BlendTreeNode<Q26engine15MusicTreeResult>>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "RemoveAt__Q26engine65VectorBase<PQ26engine41BlendTreeNode<Q26engine15MusicTreeResult>>FUl" = "RemoveAt__Q26engine38VectorBase<PQ26engine14ActorComponent>FUl";
+    "Grow__Q26engine65VectorBase<PQ26engine41BlendTreeNode<Q26engine15MusicTreeResult>>FUlUll" = "Grow__Q26engine35VectorBase<PQ26engine11PendingRead>FUlUll";
+    "__dt__Q26engine62Vector<PCQ26engine41BlendTreeNode<Q26engine15MusicTreeResult>>Fv" = "__dt__Q26engine33Vector<PQ26engine13ObjectFactory>Fv";
+    "__dt__Q26engine61Vector<PQ26engine41BlendTreeNode<Q26engine15MusicTreeResult>>Fv" = "__dt__Q26engine33Vector<PQ26engine13ObjectFactory>Fv";
+    "GetLastNode__Q26engine99TreeBase<Q26engine78Pair<Q26engine8StringId,PQ26engine41BlendTreeNode<Q26engine15MusicTreeResult>>>Fv" = "GetEntries__Q26engine17AutoEventListenerFv";
+    "__ct__Q26engine62Vector<PCQ26engine41BlendTreeNode<Q26engine15MusicTreeResult>>FRCQ26engine62Vector<PCQ26engine41BlendTreeNode<Q26engine15MusicTreeResult>>" = "__ct__Q26engine60Vector<PQ26engine40BlendTreeNode<Q26engine14AnimTreeResult>>FRCQ26engine60Vector<PQ26engine40BlendTreeNode<Q26engine14AnimTreeResult>>";
+    "__ct__Q26engine127TreeNodes<Q26engine104TreeValueNode<Q26engine78Pair<Q26engine8StringId,PQ26engine41BlendTreeNode<Q26engine15MusicTreeResult>>>>Fv" = "__ct__Q26engine16TextureReferenceFv";
+    "__vc__Q26engine70VectorBase<Q26engine47BlendTreeTransition<Q26engine15MusicTreeResult>>FUl" = "__vc__Q26engine69VectorBase<Q26engine46BlendTreeTransition<Q26engine14AnimTreeResult>>FUl";
+    "Clear__Q26engine43BlendTreeResult<Q26engine15MusicTreeResult>Fv" = "Clear__Q26engine42BlendTreeResult<Q26engine14AnimTreeResult>Fv";
+    "Free__Q26engine43BlendTreeResult<Q26engine15MusicTreeResult>Fv" = "Free__Q26engine42BlendTreeResult<Q26engine14AnimTreeResult>Fv";
+    "GetClassId__Q26engine37BlendTree<Q26engine15MusicTreeResult>CFv" = "GetClassId__Q26engine36BlendTree<Q26engine14AnimTreeResult>CFv";
+    "IsClass__Q26engine37BlendTree<Q26engine15MusicTreeResult>CFUl" = "IsClass__Q26engine36BlendTree<Q26engine14AnimTreeResult>CFUl";
+    "__dt__Q26engine43BlendTreeResult<Q26engine15MusicTreeResult>Fv" = "__dt__Q26engine21BezierCurveFloatMultiFv";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }
