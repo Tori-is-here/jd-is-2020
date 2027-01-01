@@ -410,10 +410,10 @@ void Frise::Update(f32 time)
             Vec4 unk;
             SetVec4(unk, m_unkA0, m_unk12C, config->m_wave.m_unk0, m_unk1A4);
             MaterialParameters& parameters = material.GetParameters();
-            parameters.m_unk14[0] = unk.m_x;
-            parameters.m_unk14[1] = unk.m_y;
-            parameters.m_unk14[2] = unk.m_z;
-            parameters.m_unk14[3] = unk.m_w;
+            parameters.m_values.m_vectors[0].m_x = unk.m_x;
+            parameters.m_values.m_vectors[0].m_y = unk.m_y;
+            parameters.m_values.m_vectors[0].m_z = unk.m_z;
+            parameters.m_values.m_vectors[0].m_w = unk.m_w;
         }
         else
             Unk294890(config->m_wave);

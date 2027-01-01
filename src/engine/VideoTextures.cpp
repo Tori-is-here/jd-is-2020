@@ -48,7 +48,7 @@ void VideoTextures::Zoom(TextureLayer& layer, const Vec2& position, f32 aspect, 
 void VideoTextures::Channel::AddCutout(Material& material, TextureLayer& layer)
 {
     material.SetTexture(6, s_cutoutMask);
-    material.GetParameters().m_unk138 = 10;
+    material.GetParameters().m_unk134.m_unk4 = 10;
     layer.m_isUsed = 1;
     layer.m_transforms.resize(3);
     layer.m_unk4 = 3;

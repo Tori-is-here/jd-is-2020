@@ -89,7 +89,7 @@ public:
     void SetReadOnly() { SetFlag(Flag_Writable, 0); }
     void SetWritable() { SetFlag(Flag_Writable, 1); }
 
-    bbool operator==(const Path& x) const { return m_directory == x.m_directory && strcmp(m_name.CStr(), x.m_name.CStr()) == 0; }
+    bool operator==(const Path& x) const { return m_directory == x.m_directory && strcmp(m_name.CStr(), x.m_name.CStr()) == 0; }
 
     bbool IsEmpty() const { return m_directory == NULL && m_name.IsEmpty(); }
     bbool IsDefault() const { return IsEmpty() && m_flags == 0; }

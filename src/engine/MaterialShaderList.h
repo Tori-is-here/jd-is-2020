@@ -1,15 +1,17 @@
 #ifndef ENGINE_MATERIAL_SHADER_LIST_H
 #define ENGINE_MATERIAL_SHADER_LIST_H
 
-#include "FriseConfig.h"
+#include "FileListLoader.h"
+#include "GFXMaterialShader_Template.h"
+#include "SmallVector.h"
 
 namespace engine {
 
 // The shaders that are in use, by their files
-class MaterialShaderList {
+class MaterialShaderList : public FileListLoader {
 public:
     MaterialShaderList();
-    ~MaterialShaderList();
+    virtual ~MaterialShaderList();
 
     static MaterialShaderList& GetInstance()
     {
@@ -19,9 +21,18 @@ public:
 
     GFXMaterialShader_Template* Load(Path& path);
     void Unload(GFXMaterialShader_Template* shader);
+    // Nothing counts the materials
+    void OnUsed(GFXMaterialShader_Template* shader) {}
+    void OnReleased(GFXMaterialShader_Template* shader) {}
 
 private:
-    u8 m_unk0[0x30];
+    // Nothing uses them
+    struct Shaders {
+        SmallVector<GFXMaterialShader_Template*, 1, 5> m_unk0;
+        Vector<u32> m_unk14;
+    };
+
+    Shaders m_shaders;
 };
 
 }  // namespace engine

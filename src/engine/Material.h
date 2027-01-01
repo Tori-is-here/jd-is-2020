@@ -1,7 +1,8 @@
 #ifndef ENGINE_MATERIAL_H
 #define ENGINE_MATERIAL_H
 
-#include "Color.h"
+#include "GFXMaterialShader_Template.h"
+#include "MaterialTextures.h"
 #include "Path.h"
 #include "TextureReference.h"
 #include "Vec.h"
@@ -11,86 +12,19 @@ namespace engine {
 
 class ResourceSet;
 class Serializer;
-class GFXMaterialShader_Template;
 class Texture;
 
-// Fog that depends on the distance from the camera
-struct DistanceFog {
-    enum Mode {
-        Mode_Linear,
-        Mode_Exponential,
-        Mode_ExponentialSquared,
-        Mode_Constant
-    };
-
-    f32 m_near;
-    f32 m_far;
-    f32 m_density;
-    u32 m_unkC;
-    u32 m_mode;
-};
-
-class MaterialShader {
-public:
-    const DistanceFog& GetFog() const { return m_fog; }
-
-private:
-    u8 m_unk0[0x44];
-    DistanceFog m_fog;
-};
-
-// Where a part of a texture is on the surface
-struct TextureTransform {
-    TextureTransform() : m_position(0.0f, 0.0f), m_movesX(0), m_movesY(0), m_angle(0.0f), m_rotationCenter(0.5f, 0.5f), m_rotates(0), m_scale(1.0f, 1.0f), m_center(0.5f, 0.5f) {}
-    TextureTransform(const TextureTransform& x)
-    {
-        m_position.m_x = x.m_position.m_x;
-        m_position.m_y = x.m_position.m_y;
-        m_movesX = x.m_movesX;
-        m_movesY = x.m_movesY;
-        m_angle = x.m_angle;
-        m_rotationCenter.m_x = x.m_rotationCenter.m_x;
-        m_rotationCenter.m_y = x.m_rotationCenter.m_y;
-        m_rotates = x.m_rotates;
-        m_scale.m_x = x.m_scale.m_x;
-        m_scale.m_y = x.m_scale.m_y;
-        m_center.m_x = x.m_center.m_x;
-        m_center.m_y = x.m_center.m_y;
-    }
-
-    Vec2 m_position;
-    // Whether they are speeds
-    bbool m_movesX;
-    bbool m_movesY;
-    f32 m_angle;
-    Vec2 m_rotationCenter;
-    bbool m_rotates;
-    Vec2 m_scale;
-    Vec2 m_center;
-};
-
-// One of the textures of a material
-struct TextureLayer {
-    bbool m_isUsed;
+// Two numbers of the serialized form
+struct MaterialPair {
+    u32 m_unk0;
     u32 m_unk4;
-    u32 m_unk8;
-    u32 m_unkC;
-    Vector<TextureTransform> m_transforms;
-    Color m_color;
-    u32 m_unk2C;
-    bbool m_isUsedByDefault;
 };
 
 // What a material has instead of the values of its shader
 struct MaterialParameters {
-    static const u32 c_layerCount = 4;
-
-    DistanceFog m_fog;
-    f32 m_unk14[4];
-    u8 m_unk24[0x40];
-    TextureLayer m_layers[c_layerCount];
-    u32 m_unk134;
-    u32 m_unk138;
+    MaterialShaderParameters m_values;
+    TextureLayer m_layers[MaterialValues::c_layerCount];
+    MaterialPair m_unk134;
     u32 m_unk13C;
 };
 
@@ -101,6 +35,8 @@ struct TextureMovement {
         Flag_AngularSpeed = 2,
         Flag_Scale = 4
     };
+
+    TextureMovement();
 
     void SetSpeed(const Vec2& x)
     {
@@ -119,37 +55,47 @@ struct TextureMovement {
         m_scale = x;
     }
 
+    // Without what changes by itself
+    bool operator==(const TextureMovement& x) const
+    {
+        return m_unkC == x.m_unkC && m_flags == x.m_flags && m_speed == x.m_speed && m_angularSpeed == x.m_angularSpeed && m_unk24 == x.m_unk24 && m_scale == x.m_scale;
+    }
+
+    u32 m_frame;  // of the last change
+    Vec2 m_position;
+    Vec2 m_unkC;
     u32 m_flags;
     Vec2 m_speed;
     f32 m_angularSpeed;
-    u8 m_unk10[4];
+    f32 m_unk24;
     Vec2 m_scale;
-    u8 m_unk1C[0x14];
 };
 
 // How the graphics code draws the surface of something
 class Material {
 public:
-    static const u32 c_textureCount = 8;
+    static const u32 c_textureCount = c_materialTextureCount;
+    static const u32 c_movementCount = 2;
 
     Material();
     Material(const Material& x);
     ~Material();
 
     Material& operator=(const Material& x);
+    bbool operator==(const Material& x) const;
 
-    const TextureReference& GetTexture(u32 i) const { return m_textures[i]; }
-    void SetTexture(u32 i, const TextureReference& x);
+    const TextureReference& GetTexture(u32 i) const { return m_textures.Get(i); }
+    void SetTexture(u32 i, const TextureReference& x) { m_textures.Set(i, x); }
+    void SetTextures(const MaterialTextures& x);
     u32 GetAtlasTexture() const { return m_atlasTexture; }
     const Path& GetAtlasPath() const { return m_atlasPath; }
 
-    // To or from the textures that something keeps loaded
-    void AddTextures(ResourceSet* resources) const;
-    void RemoveTextures(ResourceSet* resources) const;
+    void AddTextures(ResourceSet* resources) const { m_textures.AddTo(resources); }
+    void RemoveTextures(ResourceSet* resources) const { m_textures.RemoveFrom(resources); }
 
     // The default one for NULL
     void SetShader(GFXMaterialShader_Template* shader);
-    const DistanceFog& GetFog() const { return m_parameters ? m_parameters->m_fog : m_shader->GetFog(); }
+    const MaterialShaderParameters& GetShaderParameters() const { return m_parameters ? m_parameters->m_values : m_shader->m_parameters; }
     // Its own, that can be changed
     MaterialParameters& GetParameters()
     {
@@ -177,25 +123,36 @@ public:
         m_waveSpeed = speed;
     }
 
-private:
+protected:
+    static const u32 c_useShader = 0xFFFFFFFF;
+
     // If it doesn't have any
     void CreateParameters();
+    void DeleteParameters()
+    {
+        delete m_parameters;
+        m_parameters = NULL;
+    }
+    void ReleaseShader();
+    void UpdateShader();
+    bbool GetUnkB4() const { return m_unkB4 == c_useShader ? m_shader->m_unkBC : m_unkB4 != 0; }
+    u32 GetUnkB8() const { return m_unkB8 == c_useShader ? m_shader->m_unkC0 : m_unkB8; }
 
-    TextureReference m_textures[c_textureCount];
-    u32 m_unk20;
-    MaterialShader* m_shader;
+    MaterialTextures m_textures;
+    GFXMaterialShader_Template* m_shader;
     MaterialParameters* m_parameters;  // if they aren't the shader's
-    u8 m_unk2C[0x14];
-    TextureMovement m_movements[2];
-    u8 m_unkA0[4];
+    TextureMovement m_movements[c_movementCount];
+    ShaderParameters<1, 1, 1> m_unk8C;
     u32 m_unkA4;
     u32 m_unkA8;
     u32 m_unkAC;
-    u8 m_unkB0[0xC];
+    s32 m_unkB0;
+    u32 m_unkB4;  // if it isn't the shader's
+    u32 m_unkB8;  // if it isn't the shader's
     bbool m_hasWave;  // of the points, see ShapeDetail
     Vec3 m_waveSize;
     f32 m_waveSpeed;
-    u8 m_unkD0[4];
+    u32 m_unkD0;
     u32 m_atlasTexture;  // the kind of the one that gives the shapes
     Path m_atlasPath;
 };
@@ -210,18 +167,15 @@ public:
     void Serialize(Serializer& serializer, u32 flags);
     void Load(ResourceSet* resources);
     void Unload(ResourceSet* resources);
-    bbool IsLoaded() const;
+    bbool IsLoaded() const { return m_textures.IsLoaded(); }
 
     PathPointer& GetTexturePath(u32 i) { return m_paths.m_textures[i]; }
     const PathPointer& GetTexturePath(u32 i) const { return m_paths.m_textures[i]; }
 
 private:
-    struct Paths {
-        PathPointer m_textures[c_textureCount];
-        PathPointer m_unk20;
-    };
+    void SerializeMembers(Serializer& serializer, u32 flags);
 
-    Paths m_paths;
+    MaterialTexturePaths m_paths;
     Path m_shaderPath;
 };
 

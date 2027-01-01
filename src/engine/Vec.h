@@ -43,7 +43,7 @@ struct Vec2 {
         return *this;
     }
 
-    bbool operator==(const Vec2& x) const { return m_x == x.m_x && m_y == x.m_y; }
+    bool operator==(const Vec2& x) const { return m_x == x.m_x && m_y == x.m_y; }
     bbool operator!=(const Vec2& x) const { return m_x != x.m_x || m_y != x.m_y; }
 
     FloatPair Load() const
@@ -629,7 +629,7 @@ struct Vec3 {
     Vec3 operator+(const Vec3& x) const { return Vec3(m_x + x.m_x, m_y + x.m_y, m_z + x.m_z); }
     Vec3 operator-(const Vec3& x) const { return Vec3(m_x - x.m_x, m_y - x.m_y, m_z - x.m_z); }
     Vec3 operator-() const { return Vec3(-m_x, -m_y, -m_z); }
-    bbool operator==(const Vec3& x) const { return m_x == x.m_x && m_y == x.m_y && m_z == x.m_z; }
+    bool operator==(const Vec3& x) const { return m_x == x.m_x && m_y == x.m_y && m_z == x.m_z; }
     // The same as !=, but compiled in another way
     bbool Differs(const Vec3& x) const { return m_x != x.m_x || m_y != x.m_y || m_z != x.m_z; }
     bbool operator!=(const Vec3& x) const

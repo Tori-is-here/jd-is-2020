@@ -23,6 +23,8 @@ public:
         return *this;
     }
 
+    bbool operator==(const TextureReference& x) const { return m_texture == x.m_texture; }
+
     Texture* Get() const { return m_texture; }
     void Clear() { m_texture = NULL; }
     bbool IsValid() const { return m_texture != NULL; }

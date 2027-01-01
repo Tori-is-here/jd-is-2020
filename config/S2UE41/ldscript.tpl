@@ -291,6 +291,7 @@ SECTIONS
     "__vt__Q26engine47BlendTreeResultBase<Q26engine15MusicTreeResult>" = "__vt__Q26engine46BlendTreeResultBase<Q26engine14AnimTreeResult>";
     "GetTypeName__Q26engine26ParticleGenerator_TemplateFv" = "update__Q310homebutton3gui9ComponentFiPC10KPADStatusffPv";
     "GetTypeName__Q26engine18SerializedMaterialFv" = "update__Q310homebutton3gui9ComponentFiPC10KPADStatusffPv";
+    "SetCapacity__Q26engine55SmallVector<PQ26engine26GFXMaterialShader_Template,1,5>FUl" = "SetCapacity__Q26engine32SmallVector<PQ26engine4View,1,5>FUl";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }

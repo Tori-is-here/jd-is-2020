@@ -279,11 +279,6 @@ private:
     void SortCollision(TextureCollision& x);
 };
 
-class GFXMaterialShader_Template : public TemplateObject {
-public:
-    static const u32 c_id = 0xE6A935E1;
-};
-
 }  // namespace engine
 
 #endif  // ENGINE_FRISE_CONFIG_H

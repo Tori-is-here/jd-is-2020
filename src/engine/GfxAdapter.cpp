@@ -1259,26 +1259,26 @@ static inline f32 Invert(const f32& x) { return 1.0f / x; }
 
 static inline f32 GetFogAmount(const Material& material, const f32& distance)
 {
-    f32 near = material.GetFog().m_near;
-    f32 far = material.GetFog().m_far;
+    f32 near = material.GetShaderParameters().m_floats[MaterialValues::Float_FogNear];
+    f32 far = material.GetShaderParameters().m_floats[MaterialValues::Float_FogFar];
     f32 position = distance;
-    s32 mode = material.GetFog().m_mode;
+    s32 mode = material.GetShaderParameters().m_integers[MaterialValues::Integer_FogMode];
     position -= near;
     f32 range = far - near;
     f32 amount = 1.0f - (range - position) / range;
     switch (mode)
     {
-    case DistanceFog::Mode_Exponential:
-    case DistanceFog::Mode_ExponentialSquared:
+    case MaterialValues::FogMode_Exponential:
+    case MaterialValues::FogMode_ExponentialSquared:
     {
-        f32 x = Invert(amount) * material.GetFog().m_density;
-        if (mode == DistanceFog::Mode_ExponentialSquared)
+        f32 x = Invert(amount) * material.GetShaderParameters().m_floats[MaterialValues::Float_FogDensity];
+        if (mode == MaterialValues::FogMode_ExponentialSquared)
             x *= x;
         amount = exp(-x);
         break;
     }
-    case DistanceFog::Mode_Constant:
-        amount = material.GetFog().m_density;
+    case MaterialValues::FogMode_Constant:
+        amount = material.GetShaderParameters().m_floats[MaterialValues::Float_FogDensity];
         break;
     }
     return amount;
