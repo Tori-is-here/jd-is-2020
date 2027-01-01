@@ -1323,6 +1323,7 @@ config.libs = [
             Object(NonMatching, "engine/FriseEdges.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FriseEdgesFit.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FriseFill.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/FriseSides.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FxBankComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/GraphicComponent.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/AnimationTask.cpp", cflags=cflags_engine_core),

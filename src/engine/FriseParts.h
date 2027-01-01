@@ -157,6 +157,7 @@ struct FriseEdge {
     {
         m_startLow = m_startHigh = m_endLow = m_endHigh = Vec2::c_zero;
     }
+    FriseEdge(const FriseEdge& x) { *this = x; }
 
     Vec2 m_position;
     Vec2 m_vector;     // to the next edge
@@ -218,12 +219,59 @@ struct FillTransform {
 
 // Edges after each other with the same texture
 struct FriseEdgeRun {
+    FriseEdgeRun() : m_first(0), m_count(0), m_texture(-1), m_side(0), m_unk10(1.0f) {}
+
     u32 m_first;
     u32 m_count;
     s32 m_texture;
-    u8 m_unkC[8];
+    u32 m_side;
+    f32 m_unk10;
 };
 typedef Vector<FriseEdgeRun> FriseEdgeRuns;
+
+// For friezes that look different at each side of a shape
+enum { FriseSide_Count = 4 };
+
+struct FriseSideRange {
+    FriseSideRange(f32 from, f32 to, u32 side) : m_from(from), m_to(to), m_side(side) {}
+
+    f32 m_from;
+    f32 m_to;
+    u32 m_side;
+};
+
+struct FriseBendTexture {
+    FriseBendTexture(const Vec2& corner0, const Vec2& corner1, const Vec2& corner2, const Vec2& corner3, const Vec2& repeat)
+    {
+        m_corner0 = corner0;
+        m_corner1 = corner1;
+        m_corner2 = corner2;
+        m_corner3 = corner3;
+        m_repeat = repeat;
+    }
+
+    Vec2 m_corner0;
+    Vec2 m_corner1;
+    Vec2 m_corner2;
+    Vec2 m_corner3;
+    Vec2 m_repeat;  // how far each bend moves in the picture, and where the next one is
+};
+
+struct FriseSideTexture {
+    FriseSideTexture(f32 start, f32 end, f32 direction,
+        const Vec2& left0, const Vec2& left1, const Vec2& left2, const Vec2& left3, const Vec2& leftRepeat,
+        const Vec2& right0, const Vec2& right1, const Vec2& right2, const Vec2& right3, const Vec2& rightRepeat)
+        : m_start(start), m_end(end), m_direction(direction), m_left(left0, left1, left2, left3, leftRepeat),
+          m_right(right0, right1, right2, right3, rightRepeat)
+    {
+    }
+
+    f32 m_start;
+    f32 m_end;
+    f32 m_direction;
+    FriseBendTexture m_left;
+    FriseBendTexture m_right;
+};
 
 // Edges after each other that are in one collision line
 struct FriseCollisionRun {

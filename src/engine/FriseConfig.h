@@ -52,7 +52,8 @@ public:
 
     bbool HasFluid() const { return m_kind == Kind_Fluid || m_kind == Kind_Unk7; }
 
-    u8 m_unk48[0x24];
+    u8 m_unk48[0x18];
+    Vector<s32> m_sideTextures;  // -1 for the first texture
     Vector<Texture> m_textures;
     StringId m_unk78;
     Path m_path;
@@ -72,7 +73,7 @@ public:
     f32 m_unkF0;
     u8 m_unkF4[0xC];
     f32 m_unk100;
-    u8 m_unk104[4];
+    f32 m_unk104;
     bbool m_unk108;
     bbool m_unk10C;
     u8 m_unk110[0x10];
@@ -116,28 +117,9 @@ public:
     PrimitiveParameters m_parameters;
 };
 
-// The shaders that are in use, by their files
 class GFXMaterialShader_Template : public TemplateObject {
 public:
     static const u32 c_id = 0xE6A935E1;
-};
-
-class MaterialShaderList {
-public:
-    MaterialShaderList();
-    ~MaterialShaderList();
-
-    static MaterialShaderList& GetInstance()
-    {
-        static MaterialShaderList s_instance;
-        return s_instance;
-    }
-
-    GFXMaterialShader_Template* Load(Path& path);
-    void Unload(GFXMaterialShader_Template* shader);
-
-private:
-    u8 m_unk0[0x30];
 };
 
 }  // namespace engine

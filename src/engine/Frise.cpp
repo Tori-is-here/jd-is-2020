@@ -1,6 +1,7 @@
 #pragma inline_depth(7)
 #pragma inline_max_size(450)
 #include "Frise.h"
+#include "MaterialShaderList.h"
 
 #include "Actor.h"
 #include "Engine.h"
@@ -185,7 +186,7 @@ void Frise::SerializeMembers(Serializer& serializer, u32 flags)
         serializer.SerializeF32(NULL, m_unk138);
         serializer.SerializeS32(NULL, m_unk13C);
         serializer.SerializeS32(NULL, m_unkC0);
-        serializer.BeginEnum(NULL, m_mode);
+        serializer.BeginEnum(NULL, reinterpret_cast<u32&>(m_mode));
         if (serializer.m_flags & Serializer::Flag_Unk2)
             serializer.DescribeEnumValue(Mode_Unk4, NULL);
         if (serializer.m_flags & Serializer::Flag_Unk2)

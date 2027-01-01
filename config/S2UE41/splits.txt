@@ -2418,6 +2418,15 @@ engine/FriseEdgesFit.cpp:
 engine/FriseFill.cpp:
 	.text       start:0x8027D388 end:0x8027E3FC
 
+engine/FriseSides.cpp:
+	.text       start:0x8027E3FC end:0x802811F0
+	.ctors      start:0x806A3C0C end:0x806A3C10
+	.data       start:0x806FFFB8 end:0x806FFFF8
+	.sdata      start:0x8072B340 end:0x8072B350
+	.sbss       start:0x8072CE88 end:0x8072CE90
+	.sdata2     start:0x8072EAC8 end:0x8072EB28
+	.bss        start:0x807A5D78 end:0x807A60B8
+
 engine/Mesh3DResource.cpp:
 	.text       start:0x802B7704 end:0x802BCB00
 	.data       start:0x80700158 end:0x80700198

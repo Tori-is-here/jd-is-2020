@@ -238,6 +238,18 @@ private:
     bbool Unk27E7E0(FriseEdges& edges, const FriseConfig* config, u32 index, u32 previous);
     bbool Unk2888D0(FriseEdges& edges, const FriseConfig* config, u32 index, u32 previous);
     bbool Unk280670(const FriseEdges& edges, u32 index, u32 previous, u32 before) const;
+    void UpdateSides() const;
+    u32 GetSide(const Vec2& direction) const;
+    u32 FindFirstSide(const FriseEdges& edges) const;
+    FriseEdge MakeCorner(FriseEdges& edges, const FriseConfig* config, u32 index, u32 previousIndex) const;
+    bbool MakeSideRuns(const FriseEdges& edges, FriseEdgeRuns& runs);
+    void AddSides(const FriseEdges& edges, const FriseEdgeRuns& runs, FriseSideTexture* textures);
+    void AddBend(const FriseConfig* config, Vector<u16>& indices, const FriseEdge& edge, const FriseEdge& previous, FriseBendTexture& texture, u32 high, u32 low, f32 position, bbool isLeft);
+    void AddQuad(Vector<u16>& indices, const u16& first, const u16& second, bbool isLeft);
+    void MakeSideLines(const FriseEdges& edges, const FriseEdgeRuns& runs, const FriseCollisionRuns& lines);
+    bbool Unk29B6CC(FriseEdges& edges, FriseEdgeRuns& runs);
+    f32 Unk29B348();
+    void Unk296C28(const FriseConfig* config, const FriseEdges& edges, const FriseEdgeRun& run, Vector<u16>& indices, u32 startHigh, u32 startLow, u32 endHigh, u32 endLow, u16& firstHigh, u16& firstLow, const Vec2& highPosition, const Vec2& lowPosition, f32 direction);
     bbool Unk28A96C(const FriseEdges& edges, u32 index, u32 previous, u32 before) const;
     bbool Unk28F4D8(const FriseEdges& edges, const FriseConfig* config, u32 index, u32 previous, u32 before) const;
     bbool IsSolid(const FriseConfig* config, const FriseEdge& edge, s32 texture) const;
@@ -286,7 +298,7 @@ private:
     u32 m_unk134;
     f32 m_unk138;
     bbool m_unk13C;
-    u32 m_mode;
+    Mode m_mode;
     bbool m_unk144;
     bbool m_unk148;
     Path m_unk14C;
