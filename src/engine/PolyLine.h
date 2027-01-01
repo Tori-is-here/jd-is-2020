@@ -74,6 +74,7 @@ public:
     u32 GetEdgeCount() const { return m_points.size() == 0 ? 0 : m_points.size() - 1; }
 
     Vector<Point>& GetPoints() { return m_points; }
+    const Vector<Point>& GetPoints() const { return m_points; }
     bbool& GetLoop() { return m_isLoop; }
     bbool IsLoop() const { return m_isLoop; }
 

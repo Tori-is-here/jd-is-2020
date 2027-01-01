@@ -186,6 +186,45 @@ inline Vec2 SubtractEach(const Vec2& a, const Vec2& b)
     }
     return y;
 }
+inline Vec2 SubtractPairs(const Vec2& a, const Vec2& b)
+{
+    register const f32* from = &a.m_x;
+    register const f32* with = &b.m_x;
+    register FloatPair result, x, y;
+    asm
+    {
+        psq_l x, 0(from), 0, 0
+        psq_l y, 0(with), 0, 0
+        ps_sub result, x, y
+    }
+    return result;
+}
+inline Vec2 AddPairs(const Vec2& a, const Vec2& b)
+{
+    register const f32* from = &a.m_x;
+    register const f32* with = &b.m_x;
+    register FloatPair result, x, y;
+    asm
+    {
+        psq_l x, 0(from), 0, 0
+        psq_l y, 0(with), 0, 0
+        ps_add result, x, y
+    }
+    return result;
+}
+inline Vec2 AddEach(const Vec2& a, const Vec2& b)
+{
+    register const f32* from = &a.m_x;
+    register const f32* with = &b.m_x;
+    register FloatPair x, y;
+    asm
+    {
+        psq_l x, 0(from), 0, 0
+        psq_l y, 0(with), 0, 0
+        ps_add y, x, y
+    }
+    return y;
+}
 inline Vec2 operator*(const Vec2& a, f32 b) { return Multiply(a.Load(), b); }
 inline Vec2 operator*(f32 a, const Vec2& b) { return Multiply(b.Load(), a); }
 // The same as the operator, but compiled in another way
@@ -356,6 +395,28 @@ inline Vec2 Rotate(const Vec2& x, const Vec2& direction)
         ps_madds1 result, normal, a, sum
     }
     return result;
+}
+
+// x after a rotation around the center
+inline Vec2 RotateAround(const Vec2& x, const Vec2& center, const Vec2& direction)
+{
+    Vec2 offset = x - center;
+    register const f32* from = &offset.m_x;
+    register const f32* by = &direction.m_x;
+    register const f32* origin = &center.m_x;
+    register FloatPair a, d, normal, swapped, sum, o;
+    asm
+    {
+        psq_l a, 0(from), 0, 0
+        psq_l d, 0(by), 0, 0
+        psq_l o, 0(origin), 0, 0
+        ps_neg normal, d
+        ps_merge10 swapped, a, a
+        ps_merge11 normal, normal, d
+        ps_madd sum, swapped, normal, o
+        ps_madds0 sum, a, d, sum
+    }
+    return sum;
 }
 
 // x turned by 90 degrees to the left

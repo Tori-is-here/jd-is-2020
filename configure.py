@@ -1320,6 +1320,7 @@ config.libs = [
             Object(NonMatching, "engine/FogBoxComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/Frise.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FriseBuild.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/FriseEdges.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FxBankComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/GraphicComponent.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/AnimationTask.cpp", cflags=cflags_engine_core),

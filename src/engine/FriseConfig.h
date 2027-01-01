@@ -59,7 +59,7 @@ public:
     SharedTemplate* m_unkCC;
     u8 m_unkD0[4];
     bbool m_unkD4;
-    u8 m_unkD8[4];
+    f32 m_origin;  // of the line in the picture, 0 at its low side and 1 at its high side
     f32 m_unkDC;
     f32 m_unkE0;
     f32 m_unkE4;
@@ -71,10 +71,14 @@ public:
     u8 m_unk104[4];
     bbool m_unk108;
     bbool m_unk10C;
-    u8 m_unk110[0x14];
+    u8 m_unk110[0x10];
+    f32 m_unk120;
     Vec2 m_unk124;
     u32 m_kind;
-    u8 m_unk130[0x20];
+    f32 m_unk130;
+    f32 m_unk134;
+    f32 m_unk138;
+    u8 m_unk13C[0x14];
     f32 m_collisionHeight;
     bbool m_isSolid;
     Vec2 m_unk158;

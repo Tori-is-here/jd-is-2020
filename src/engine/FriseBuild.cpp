@@ -198,7 +198,7 @@ s32 Frise::FindTexture(const FriseConfig* config) const
     return -1;
 }
 
-void Frise::SetUpBuilder(const FriseConfig* config)
+void Frise::SetUpBuilder(FriseConfig* config)
 {
     m_builder->m_unk1C.m_x = LimitBelow(AbsSingle(m_builder->m_unk1C.m_x), 0.01f);
     m_builder->m_unk1C.m_y = LimitBelow(AbsSingle(m_builder->m_unk1C.m_y), 0.01f);
@@ -209,7 +209,7 @@ void Frise::SetUpBuilder(const FriseConfig* config)
         m_builder->m_unk10 = 0.0f;
         m_builder->m_unk14 = 0.0f;
         m_builder->m_unk18 = 0.0f;
-        if (0.0f == config->m_unk1A4)
+        if (!config->m_unk1A4)
             m_unk1A4 = 0.0f;
     }
 }
@@ -1031,14 +1031,14 @@ void Frise::AddFirstPoints(const FriseConfig* config, const FriseEdges& edges, F
             Vec2 offset = config->m_unk158;
             if (line.m_side)
                 offset.m_y = 1.0f - offset.m_y;
-            points.Add(edge.m_unk5C - edge.m_direction * offset.m_x * edge.m_startSize + edge.m_normal * offset.m_y * edge.m_startSize);
+            points.Add(edge.m_startLow - edge.m_direction * offset.m_x * edge.m_startSize + edge.m_normal * offset.m_y * edge.m_startSize);
         }
         if (FLT_MAX != config->m_unk160.m_x)
         {
             Vec2 offset = config->m_unk160;
             if (line.m_side)
                 offset.m_y = 1.0f - offset.m_y;
-            points.Add(edge.m_unk5C - edge.m_direction * offset.m_x * edge.m_startSize + edge.m_normal * offset.m_y * edge.m_startSize);
+            points.Add(edge.m_startLow - edge.m_direction * offset.m_x * edge.m_startSize + edge.m_normal * offset.m_y * edge.m_startSize);
         }
         points.Add(GetStart(edge, height));
     }
@@ -1063,14 +1063,14 @@ void Frise::AddLastPoints(const FriseConfig* config, FrisePoints& points, const 
             Vec2 offset = config->m_unk160;
             if (line.m_side)
                 offset.m_y = 1.0f - offset.m_y;
-            points.Add(edge.m_unk6C + edge.m_direction * offset.m_x * edge.m_endSize + edge.m_normal * offset.m_y * edge.m_endSize);
+            points.Add(edge.m_endLow + edge.m_direction * offset.m_x * edge.m_endSize + edge.m_normal * offset.m_y * edge.m_endSize);
         }
         if (FLT_MAX != config->m_unk158.m_x)
         {
             Vec2 offset = config->m_unk158;
             if (line.m_side)
                 offset.m_y = 1.0f - offset.m_y;
-            points.Add(edge.m_unk6C + edge.m_direction * offset.m_x * edge.m_endSize + edge.m_normal * offset.m_y * edge.m_endSize);
+            points.Add(edge.m_endLow + edge.m_direction * offset.m_x * edge.m_endSize + edge.m_normal * offset.m_y * edge.m_endSize);
         }
         return;
     }

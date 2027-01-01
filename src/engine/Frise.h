@@ -105,7 +105,7 @@ private:
     // graphics objects are made later
     void Build(bbool isLoading);
     void StartBuild(FriseConfig* config, s32 textureCount, bbool isLoading);
-    void SetUpBuilder(const FriseConfig* config);
+    void SetUpBuilder(FriseConfig* config);
     void MakeLine(FriseConfig* config);
     // The first texture of the line itself, or -1
     s32 FindTexture(const FriseConfig* config) const;
@@ -169,11 +169,64 @@ private:
     void SetLastMaterial(const FriseCollisionRun& run, PointList& line) const;
     void FillLine(const FriseConfig* config, FrisePoints& points, FriseMaterialRanges& ranges, const FriseCollisionRun& run);
 
+    // Shorter edges than this are left out, if they don't have to be there
+    f32 GetShortLength(const FriseConfig* config) const;
+    f32 GetShortBendLength(const FriseConfig* config) const;  // next to a bend with its own picture
+    void MakeEdges(FriseEdges& edges);
+    void RemoveEdge(FriseEdges& edges, u32 index, u32 previous, u32 before) const;
+    void SetEdgeStart(FriseEdge& edge, const Vec2& position) const;
+    // Returns whether it has a length
+    bbool SetEdgeVector(FriseEdge& edge, const Vec2& vector) const;
+    bbool HasOneEdge() const { return m_builder->m_edgeCount <= 1; }
+    void FinishEdges(const FriseConfig* config, FriseEdges& edges);
+    void SetCorners(FriseConfig* config, FriseEdge& edge) const;
+    bbool FindLowCorner(FriseEdge& edge, const FriseEdge& previous) const;
+    bbool FindHighCorner(FriseEdge& edge, const FriseEdge& previous) const;
+    bbool BendEdge(FriseConfig* config, FriseEdge& edge, FriseEdge& previous, f32 length, f32& cos) const;
+    bbool CutEdges(FriseEdge& edge, FriseEdge& previous, const f32& cos) const;
+    void GoBack(u32& index, u32& previous, const u32* list) const;
+    bbool SplitEdge(FriseEdges& edges, const FriseConfig* config, u32 index, u32 previous);
+    bbool FindEdgeBefore(const FriseEdges& edges, u32 index, u32& before) const;
+    bbool IsBend(const FriseEdges& edges, const FriseConfig* config, u32 index, u32 previous) const;
+    bbool AverageScale(FriseEdge& edge, FriseEdge& previous) const;
+    void ConnectEdges(const FriseConfig* config, FriseEdges& edges);
+    void ConnectEdge(FriseEdge& edge, FriseEdge& previous, FriseEdge* before, bbool isClosed) const;
+    f32 GetMinimum(const FriseEdges& edges, const FriseConfig* config, u32 index, u32 previous, f32 length, f32 bendLength) const;
+    void UpdateLength(FriseEdge& edge) const;
+    bbool IsTooShort(const FriseEdges& edges, const FriseEdge& edge, const FriseEdge& next, s32 previous, f32 length) const;
+    void JoinEdge(FriseEdges& edges, u32 index, u32 next) const;
+    bbool FindNext(const FriseEdges& edges, u32& index) const;
+    bbool FindPrevious(const FriseEdges& edges, s32& index) const;
+    // For points that are all at the same place nearly
+    void MakeRing(FriseEdges& edges);
+
     bbool IsHole(const FriseEdge& edge) const;
     bbool Unk27BF78(const FriseEdge& edge) const;
     Vec2 GetStart(const FriseEdge& edge, f32 height) const;
     Vec2 GetEnd(const FriseEdge& edge, f32 height) const;
     Vec2 GetCorner(const FriseEdge& edge, f32 height) const;
+    bbool Unk27BFA8(const FriseEdgeRun& run, const FriseEdges& edges) const;
+    void CopySizes(FriseEdge& edge, FriseEdge& first, FriseEdge& last) const;
+    // From the low to the high corner
+    Vec2 GetStartSide(const FriseEdge& edge) const;
+    Vec2 GetEndSide(const FriseEdge& edge) const;
+    bbool HasSameSize(const FriseEdge& edge, const FriseEdge& next) const;
+    u32 CountEdges(const FriseEdges& edges) const;
+    u32 CountCutEdges(const FriseEdges& edges) const;
+    bbool HasSameScale(const FriseEdge& edge, const FriseEdge& previous) const;
+    void GetStartCorners(const FriseConfig* config, const FriseEdge& edge, Vec2& low, Vec2& high) const;
+    void GetEndCorners(const FriseConfig* config, const FriseEdge& edge, Vec2& low, Vec2& high, u32 point) const;
+    u32 GetNext(u32 index) const;
+    u32 GetPrevious(u32 index) const;
+    void InsertEdge(FriseEdges& edges, const FriseEdge& edge, u32 index);
+    u32 FindPreviousInLoop(const FriseEdges& edges, u32 index) const;
+
+    // For the kinds of friezes
+    bbool Unk27E7E0(FriseEdges& edges, const FriseConfig* config, u32 index, u32 previous);
+    bbool Unk2888D0(FriseEdges& edges, const FriseConfig* config, u32 index, u32 previous);
+    bbool Unk280670(const FriseEdges& edges, u32 index, u32 previous, u32 before) const;
+    bbool Unk28A96C(const FriseEdges& edges, u32 index, u32 previous, u32 before) const;
+    bbool Unk28F4D8(const FriseEdges& edges, const FriseConfig* config, u32 index, u32 previous, u32 before) const;
     bbool IsSolid(const FriseConfig* config, const FriseEdge& edge, s32 texture) const;
     f32 GetCollisionHeight(const FriseConfig* config, const FriseEdgeRun& run, const FriseCollisionRun& line) const;
     const Path* GetCollisionMaterial(const FriseConfig* config, s32 texture) const;

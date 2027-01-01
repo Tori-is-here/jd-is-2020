@@ -141,32 +141,48 @@ struct FriseBuilder {
     bbool m_isLoading;
 };
 
-// A piece of the line while a frieze is made
+// A piece of the line while a frieze is made. It has a low and a high side, and
+// both are as far apart as the picture is high
 struct FriseEdge {
     enum Flag {
         Flag_Hole = 1,  // nothing is there
         Flag_Unk2 = 2
     };
 
-    u8 m_unk0[0x10];
-    Vec2 m_direction;
+    FriseEdge()
+        : m_position(Vec2::c_zero), m_vector(Vec2::c_zero), m_direction(Vec2::c_zero), m_normal(Vec2::c_zero),
+          m_high(Vec2::c_zero), m_low(Vec2::c_zero), m_bend(Vec2::c_zero), m_angle(0.0f), m_length(0.0f), m_from(0.0f),
+          m_unk44(0.0f), m_flags(0), m_scale(1.0f), m_pointScale(1.0f), m_startSize(1.0f), m_endSize(1.0f), m_to(1.0f),
+          m_point(0), m_unk84_0(0), m_isCut(0), m_isUsed(1)
+    {
+        m_startLow = m_startHigh = m_endLow = m_endHigh = Vec2::c_zero;
+    }
+
+    Vec2 m_position;
+    Vec2 m_vector;     // to the next edge
+    Vec2 m_direction;  // the same with a length of 1
     Vec2 m_normal;
-    Vec2 m_unk20;
-    Vec2 m_unk28;
-    u8 m_unk30[8];
-    f32 m_angle;  // to the previous edge
-    u8 m_unk3C[0xC];
+    Vec2 m_high;  // where it meets the previous edge
+    Vec2 m_low;
+    Vec2 m_bend;    // the direction from there, in the middle of both normals
+    f32 m_angle;    // to the previous edge
+    f32 m_length;   // without the parts in the bends
+    f32 m_from;     // where the bend at the start ends, from 0 to 1
+    f32 m_unk44;
     u32 m_flags;
-    u8 m_unk4C[8];
+    f32 m_scale;
+    f32 m_pointScale;
     f32 m_startSize;
     f32 m_endSize;
-    Vec2 m_unk5C;
-    Vec2 m_unk64;
-    Vec2 m_unk6C;
-    Vec2 m_unk74;
-    u8 m_unk7C[4];
+    Vec2 m_startLow;
+    Vec2 m_startHigh;
+    Vec2 m_endLow;
+    Vec2 m_endHigh;
+    f32 m_to;  // where the bend at the end starts
     u32 m_point;
-    u8 m_unk84[8];
+    u32 m_unk84_0 : 1;
+    u32 m_isCut : 1;  // there is only a bend left
+    bbool m_isUsed;
 };
 typedef Vector<FriseEdge> FriseEdges;
 
