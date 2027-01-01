@@ -17,6 +17,7 @@ public:
     FxDescriptor();
 
     void Serialize(Serializer& serializer, u32 flags);
+    void SerializeMembers(Serializer& serializer, u32 flags);
 
     StringId m_name;
     ParticleGenerator_Template m_generator;

@@ -3,6 +3,7 @@
 
 #include "Engine.h"
 #include "FogBox.h"
+#include "LightList.h"
 #include "Matrix44.h"
 #include "Mesh.h"
 #include "RenderTarget.h"
@@ -49,7 +50,7 @@ struct ClipArea {
 struct RenderItem {
     Primitive* m_primitive;
     f32 m_depth;
-    u32 m_order;
+    s32 m_order;
 };
 
 struct Unk1ACResult {
@@ -69,8 +70,18 @@ struct Unk1ACResult {
 // Something to draw for each depth
 class RenderList {
 public:
+    RenderList();
+
     void Sort();
     void Clear();
+    void Add(Primitive* primitive, f32 depth, u32 order)
+    {
+        RenderItem& item = m_items.push_back();
+        item.m_depth = depth;
+        item.m_order = order;
+        item.m_primitive = primitive;
+    }
+    void AddFlags(u32 flags) { m_flags |= flags; }
 
     u32 GetSize() const { return m_items.size(); }
     bbool IsEmpty() const { return !m_items.size(); }
@@ -93,6 +104,15 @@ public:
     RenderList& GetPostProcesses() { return m_postProcesses; }
     RenderList& GetLayer(u32 i) { return m_layers[i]; }
     bbool IsEmpty() const;
+    void Clear()
+    {
+        m_transparent.Clear();
+        m_opaque.Clear();
+        m_unk20.Clear();
+        m_postProcesses.Clear();
+        for (u32 i = 0; i < c_layerCount; ++i)
+            m_layers[i].Clear();
+    }
 
     RenderList m_transparent;
     RenderList m_opaque;
@@ -103,6 +123,8 @@ public:
 
 class WorldList {
 public:
+    static const u32 c_noWorld = -1;
+
     WorldList() {}
 
     u32 GetActive();
@@ -112,6 +134,11 @@ public:
     void AddMesh(void* views, Primitive* primitive, f32 depth, const ObjectReference& object, RenderWorld* world);
     void Unk2AFC4C(void* views, Primitive* primitive, f32 depth, const ObjectReference& object, RenderWorld* world);
     void Shutdown();
+    // The same for one view
+    void AddToLayer(View* view, Primitive* primitive, f32 depth, const ObjectReference& object, u32 order);
+    void AddMesh(View* view, Primitive* primitive, f32 depth, const ObjectReference& object, RenderWorld* world);
+    void Unk2AFC4C(View* view, Primitive* primitive, f32 depth, const ObjectReference& object, RenderWorld* world);
+    void AddPostProcess(View* view, PostProcessParameters* parameters, f32 depth, const ObjectReference& object, RenderWorld* world);
 
     RenderWorld* Get(u32 i) { return m_worlds[i]; }
 
@@ -273,18 +300,6 @@ private:
     SmallVector<FogBox, 1, 5> m_boxes;
     SmallVector<View*, 1, 5> m_views;
     Vector<u32> m_unk104;
-};
-
-class RenderQueue {
-public:
-    RenderQueue();
-    ~RenderQueue() {}
-
-private:
-    u32 m_unk0;
-    u32 m_unk4;
-    Vector<u32> m_unk8;
-    Vector<u32> m_unk14;
 };
 
 struct ScreenRectangle {
@@ -663,7 +678,7 @@ public:
     u32 m_unk308;
     Color m_unk30C;
     FogBoxes m_fogBoxes;
-    RenderQueue m_unk42C;
+    LightList m_lights;
     u32 m_unk44C;
     u32 m_unk450;
     IndexBuffer* m_quadIndices;

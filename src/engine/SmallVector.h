@@ -182,6 +182,19 @@ public:
         m_data[m_size++] = x;
     }
 
+    // The same, with the capacity to start with
+    void Add(const T& x, u32 minCapacity)
+    {
+        if (m_size == m_capacity)
+        {
+            u32 capacity = minCapacity;
+            if (m_capacity * 2 > minCapacity)
+                capacity = m_capacity * 2;
+            Reserve(capacity);
+        }
+        m_data[m_size++] = x;
+    }
+
     // For values of 4 bytes
     s32 Find(const T& x)
     {

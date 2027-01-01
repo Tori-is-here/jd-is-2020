@@ -2535,6 +2535,34 @@ engine/FriseConfig.cpp:
 	.sdata      start:0x8072B3C8 end:0x8072B450
 	.sdata2     start:0x8072EE58 end:0x8072EEC0
 
+engine/Frustum.cpp:
+	.text       start:0x802AC134 end:0x802AC6EC
+	.sdata2     start:0x8072EEC0 end:0x8072EED0
+
+engine/FxDescriptor.cpp:
+	.text       start:0x802AC6EC end:0x802AD0E0
+	.sdata2     start:0x8072EED0 end:0x8072EED8
+
+engine/RenderPass.cpp:
+	.text       start:0x802AD0E0 end:0x802AD190
+	.data       start:0x807000E0 end:0x80700100
+
+engine/SerializedVec4.cpp:
+	.text       start:0x802AD190 end:0x802AD2CC
+
+engine/RenderList.cpp:
+	.text       start:0x802AD2CC end:0x802B0274
+	.sdata      start:0x8072B450 end:0x8072B460
+	.sbss       start:0x8072CEB8 end:0x8072CEC0
+
+engine/LightList.cpp:
+	.text       start:0x802B0274 end:0x802B09C8
+	.sdata2     start:0x8072EED8 end:0x8072EEE8
+
+engine/MaskResolver.cpp:
+	.text       start:0x802B09C8 end:0x802B09D8
+	.data       start:0x80700100 end:0x80700110
+
 engine/Mesh3DResource.cpp:
 	.text       start:0x802B7704 end:0x802BCB00
 	.data       start:0x80700158 end:0x80700198

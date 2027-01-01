@@ -291,9 +291,18 @@ class Writer;
 
 // The planes around the space that a camera sees
 struct Frustum {
+    enum {
+        Plane_Left,
+        Plane_Right,
+        Plane_Top,
+        Plane_Bottom,
+        Plane_Near
+    };
     static const s32 c_planeCount = 5;
 
-    Plane m_planes[c_planeCount];  // left, right, top, bottom and near
+    void Set(const Vec3& position, const Vec3& direction, const Vec3& up, f32 fieldOfView, f32 aspectRatio, f32 nearDistance);
+
+    Plane m_planes[c_planeCount];
 };
 
 class Camera {

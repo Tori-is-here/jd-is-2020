@@ -242,6 +242,9 @@ public:
         m_size = 0;
     }
 
+    // The same for elements that need no destructor
+    void RemoveAll() { m_size = 0; }
+
     // Uses memory that isn't the vector's own
     void SetStatic(void* data, u32 count)
     {
