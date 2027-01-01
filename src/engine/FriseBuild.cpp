@@ -11,7 +11,7 @@ namespace engine {
 void Frise::StartBuild(FriseConfig* config, s32 textureCount, bbool isLoading)
 {
     m_geometry.Clear();
-    Unk284354();
+    DestroyFluid();
     Unk293FD4();
     Unk290CC0();
     Unk294A5C();
@@ -222,8 +222,8 @@ void Frise::UpdateBounds(const Vec2Triple& transform)
     if (m_fluid)
     {
         bounds.Add(m_fluid->m_bounds);
-        if (m_fluid->m_object)
-            m_fluid->m_object->AddToBounds(m_fluid->m_bounds);
+        if (m_fluid->m_surface.m_object)
+            m_fluid->m_surface.m_object->AddToBounds(m_fluid->m_bounds);
     }
     if (m_overlayMesh)
         bounds.Add(m_overlayMesh->m_bounds);

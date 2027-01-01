@@ -126,7 +126,8 @@ private:
     void Unk26FBA0(bbool unk);
     void FinishBuild();
     void DestroyCollision();
-    void Unk284354();
+    void DestroyFluid();
+    void CreateFluid();
     void Unk290CC0();
     void Unk293E74();
     void Unk293FD4();
@@ -232,7 +233,7 @@ private:
     f32 GetFillHeight(const FriseConfig* config, const FriseEdgeRun& run) const;
     void MakeFillBorder(FriseEdges& edges);
     void GetColors(const FriseConfig::Texture& texture, u32& high, u32& low) const;
-    void AddStillQuad(Vector<u16>& indices, const Vec2* positions, const Vec2* texturePositions, const u32* colors, bbool unk1, bbool unk2);
+    void AddStillQuad(Vector<u16>& indices, const Vec2* positions, const Vec2* texturePositions, const u32* colors, bbool isFirst, const f32* depths);
     void Unk2985FC(const FriseConfig* config, FrisePoints& points, const FriseEdges& edges, const FriseEdgeRun* previous, const FriseEdgeRun& run, bbool unk, f32 previousHeight, f32 height, f32 unk2) const;
 
     // For the kinds of friezes
@@ -266,6 +267,23 @@ private:
     void Unk29ADDC(const FriseConfig* config, const FriseEdges& edges, FriseEdgeRun& run);
     void Unk28FB64(const FriseConfig::Texture& texture, u32& startHigh, u32& startLow, u32& endHigh, u32& endLow, bbool unk) const;
     void Unk292E14(const FriseConfig* config, const FriseEdges& edges, const FriseEdgeRun& run, Vector<u16>& indices, u32 startHigh, u32 startLow, u32 endHigh, u32 endLow, u16& firstHigh, u16& firstLow, const Vec2& highPosition, const Vec2& lowPosition, f32 direction);
+
+    // For those with a picture at each end
+    f32 GetEndLength(f32 scale) const;
+    void ShortenEnds(FriseEdges& edges, f32 start, f32 end);
+    bbool MakeRun(const FriseEdges& edges, FriseEdgeRuns& runs);
+    void AddWithEnds(f32 scale, const FriseEdges& edges, const FriseEdgeRuns& runs, const Vec2& start, const Vec2& end);
+    void GetQuarters(Vec2& start, Vec2& end) const;
+    void GetHalves(Vec2& start, Vec2& end) const;
+    void GetStartQuad(const FriseConfig* config, const FriseEdge& edge, Vec2* positions, f32 height, bbool isOnly, f32 length, f32* depths) const;
+    void GetEndQuad(const FriseConfig* config, const FriseEdge& edge, Vec2* positions, f32 height, bbool isOnly, f32 length, f32* depths) const;
+    void GetStartColors(u32* colors, u32 low, u32 high, u32 endLow, u32 endHigh) const;
+    void GetEndColors(u32* colors, u32 low, u32 high, u32 endLow, u32 endHigh) const;
+    void AddMovingQuad(const FriseConfig::Wave& wave, Vector<u16>& indices, const Vec2* positions, const Vec2* texturePositions, const u32* colors, bbool isFirst, bbool isStartMoving, bbool isEndMoving, const f32* depths);
+    // The last vertex from index on that moves, or -1
+    u32 FindMovingVertex(u32 index) const;
+    void CopyWave(SerializedVertexDetail& vertex, const SerializedVertexDetail& from) const;
+    void Unk29B434(const FriseConfig* config, const FriseEdges& edges, FriseEdgeRun& run);
 
     bbool Unk28A96C(const FriseEdges& edges, u32 index, u32 previous, u32 before) const;
     bbool Unk28F4D8(const FriseEdges& edges, const FriseConfig* config, u32 index, u32 previous, u32 before) const;

@@ -2,6 +2,7 @@
 #define ENGINE_FRISE_PARTS_H
 
 #include "Aabb.h"
+#include "FluidConfig.h"
 #include "Mesh.h"
 #include "ObjectReference.h"
 #include "Path.h"
@@ -352,6 +353,7 @@ public:
     static const char* GetTypeName();
     void Serialize(Serializer& serializer, u32 flags);
 
+    void Unk802A1600(Pickable* object);
     void Unk802A2730();
     void AddObject(ObjectReference object);
     void RemoveObject(ObjectReference object);
@@ -362,6 +364,7 @@ public:
     void Unk802A5558(f32 time);
     void Unk802A602C(const u32* unk);
     void Unk802A61AC();
+    void Unk802A6264();
 
     u32 m_unk0;
     Vector<u32> m_unk4;
@@ -370,19 +373,19 @@ public:
     SmallVector<s32, 1, 5> m_unk4C;
     u32 m_unk60;
     f32 m_unk64;
-    Vector<u32> m_unk68;
+    Vector<FluidPartConfig> m_parts;
     SmallVector<s32, 1, 5> m_unk74[3];
     Pickable* m_object;  // it is as large as the fluid
     s32 m_unkB4;
     Vector<u32> m_unkB8;
 };
 
-class FriseFluid : public FluidSurface {
-public:
+struct FriseFluid {
     static const char* GetTypeName() { return MakeTypeName<FriseFluid>(); }
     void Serialize(Serializer& serializer, u32 flags);
     void SerializeMembers(Serializer& serializer, u32 flags);
 
+    FluidSurface m_surface;
     Aabb m_localBounds;
     Aabb m_bounds;
 };

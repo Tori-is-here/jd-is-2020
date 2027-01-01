@@ -106,7 +106,7 @@ void FriseFluid::Serialize(Serializer& serializer, u32 flags)
 
 void FriseFluid::SerializeMembers(Serializer& serializer, u32 flags)
 {
-    SerializeMember(serializer, static_cast<FluidSurface&>(*this), flags);
+    SerializeMember(serializer, m_surface, flags);
     SerializeMember(serializer, m_bounds, flags);
     SerializeMember(serializer, m_localBounds, flags);
 }
@@ -231,7 +231,7 @@ void Frise::Unk26CF04()
     Unk294A5C();
     DestroyCollision();
     Unk26E194();
-    Unk284354();
+    DestroyFluid();
     Unk293FD4();
 }
 
@@ -289,7 +289,7 @@ void Frise::Load(u32 mode)
             Unk26FBA0(0);
     }
     if (m_fluid)
-        m_fluid->Unk802A2730();
+        m_fluid->m_surface.Unk802A2730();
     else if (!m_movingMesh && !m_stillMesh)
     {
         m_unk194 = 1;
@@ -385,10 +385,10 @@ void Frise::Update(f32 time)
             switch (config->m_kind)
             {
             case FriseConfig::Kind_Fluid:
-                m_fluid->Unk802A5558(time);
+                m_fluid->m_surface.Unk802A5558(time);
                 break;
             case FriseConfig::Kind_Unk7:
-                m_fluid->Unk802A2C54(time);
+                m_fluid->m_surface.Unk802A2C54(time);
                 break;
             }
         }
@@ -418,7 +418,7 @@ void Frise::Update(f32 time)
             Unk294890(config->m_wave.m_unk0);
     }
     if (m_fluid)
-        m_fluid->Unk802A61AC();
+        m_fluid->m_surface.Unk802A61AC();
 }
 
 void Frise::UpdateColor(f32 time)
@@ -512,26 +512,26 @@ void Frise::OnEvent(GameEvent* event)
             if (move->IsStart())
             {
                 if (Actor* actor = static_cast<Actor*>(move->GetObject().Get()))
-                    m_fluid->Unk802A1908(move->GetObject(), Vec2::c_zero, actor->GetRadius(), 1.0f, move->GetUnk1C(), 0, 0);
+                    m_fluid->m_surface.Unk802A1908(move->GetObject(), Vec2::c_zero, actor->GetRadius(), 1.0f, move->GetUnk1C(), 0, 0);
             }
             else
-                m_fluid->Unk802A1BE8(move->GetObject(), Vec2::c_zero, 0);
+                m_fluid->m_surface.Unk802A1BE8(move->GetObject(), Vec2::c_zero, 0);
         }
         else if (EventPushFluid* push = DynamicCast<EventPushFluid>(event, EventPushFluid::c_id))
         {
             if (push->IsStart())
-                m_fluid->Unk802A1908(push->GetObject(), push->GetPosition(), push->GetUnk20(), push->GetUnk24(), push->GetUnk28(), push->GetUnk2C(), push->GetUnk30());
+                m_fluid->m_surface.Unk802A1908(push->GetObject(), push->GetPosition(), push->GetUnk20(), push->GetUnk24(), push->GetUnk28(), push->GetUnk2C(), push->GetUnk30());
             else
-                m_fluid->Unk802A1BE8(push->GetObject(), push->GetPosition(), push->GetUnk30());
+                m_fluid->m_surface.Unk802A1BE8(push->GetObject(), push->GetPosition(), push->GetUnk30());
         }
         else if (EventHitFluid* hit = DynamicCast<EventHitFluid>(event, EventHitFluid::c_id))
-            m_fluid->Unk802A1DDC(hit->GetPosition(), hit->GetUnk20(), hit->GetUnk18(), hit->GetUnk1C(), 1.0f);
+            m_fluid->m_surface.Unk802A1DDC(hit->GetPosition(), hit->GetUnk20(), hit->GetUnk18(), hit->GetUnk1C(), 1.0f);
         else if (EventEnterFluid* enter = DynamicCast<EventEnterFluid>(event, EventEnterFluid::c_id))
         {
             if (enter->IsEntering())
-                m_fluid->AddObject(enter->GetObject());
+                m_fluid->m_surface.AddObject(enter->GetObject());
             else
-                m_fluid->RemoveObject(enter->GetObject());
+                m_fluid->m_surface.RemoveObject(enter->GetObject());
         }
     }
 }
@@ -610,10 +610,10 @@ void Frise::Start(bbool unk)
             resources->AddChild(config->m_unkC8->GetResourceSet());
         if (config->m_unkCC)
             resources->AddChild(config->m_unkCC->GetResourceSet());
-        u32 count = config->m_unk284.size();
+        u32 count = config->m_fluidParts.size();
         for (u32 i = 0; i < count; ++i)
         {
-            FriseConfig::Unk284& x = config->m_unk284[i];
+            FluidPartConfig& x = config->m_fluidParts[i];
             if (x.m_unk44)
                 resources->AddChild(x.m_unk44->GetResourceSet());
             if (x.m_unk48)
@@ -627,7 +627,7 @@ void Frise::Start(bbool unk)
         }
     }
     if (m_fluid && config)
-        m_fluid->Unk802A602C(&config->m_unk26C);
+        m_fluid->m_surface.Unk802A602C(&config->m_unk26C);
 }
 
 void Frise::Unk26F6E0()
@@ -724,10 +724,10 @@ void Frise::UpdateFluid(const Vec2Triple& transform)
     FriseFluid* fluid = m_fluid;
     if (!fluid)
         return;
-    u32 count = fluid->m_layers.size();
+    u32 count = fluid->m_surface.m_layers.size();
     for (u32 i = 0; i < count; ++i)
     {
-        FluidLayer& layer = fluid->m_layers[i];
+        FluidLayer& layer = fluid->m_surface.m_layers[i];
         layer.m_transform = transform;
         layer.m_scale = m_scale.m_y;
         FluidSide* side = layer.m_side;

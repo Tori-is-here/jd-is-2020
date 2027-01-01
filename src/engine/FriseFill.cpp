@@ -177,7 +177,7 @@ void Frise::MakeFillBorder(FriseEdges& edges)
         transform.Apply(texturePositions[2], positions[2] + m_unk124, m_unk11C);
         positions[3] = next.m_high;
         transform.Apply(texturePositions[3], positions[3] + m_unk124, m_unk11C);
-        AddStillQuad(indices, positions, texturePositions, colors, 1, 0);
+        AddStillQuad(indices, positions, texturePositions, colors, 1, NULL);
     }
     if (m_builder->m_edgeCount)
     {
@@ -200,7 +200,7 @@ void Frise::MakeFillBorder(FriseEdges& edges)
         transform.Apply(texturePositions[1], positions[1] + m_unk124, m_unk11C);
         transform.Apply(texturePositions[2], positions[2] + m_unk124, m_unk11C);
         transform.Apply(texturePositions[3], positions[3] + m_unk124, m_unk11C);
-        AddStillQuad(indices, positions, texturePositions, colors, 1, 0);
+        AddStillQuad(indices, positions, texturePositions, colors, 1, NULL);
     }
     FriseEdge* previous = NULL;
     if (m_points.IsLoop())

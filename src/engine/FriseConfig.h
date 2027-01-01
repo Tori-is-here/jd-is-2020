@@ -3,6 +3,7 @@
 
 #include "Mesh.h"
 #include "Template.h"
+#include "FluidConfig.h"
 #include "Texture.h"
 
 namespace engine {
@@ -61,11 +62,13 @@ public:
         f32 m_angle;
     };
 
-    struct Unk284 {
-        u8 m_unk0[0x44];
-        SharedTemplate* m_unk44;
-        SharedTemplate* m_unk48;
-        u8 m_unk4C[0x20];
+    // For the depth of a fluid
+    struct FluidDepth {
+        bbool m_isUsed;
+        f32 m_unk4;
+        f32 m_unk8;
+        f32 m_unkC;
+        f32 m_unk10;
     };
 
     bbool HasFluid() const { return m_kind == Kind_Fluid || m_kind == Kind_Unk7; }
@@ -102,7 +105,9 @@ public:
     f32 m_unk130;
     f32 m_unk134;
     f32 m_unk138;
-    u8 m_unk13C[0x14];
+    u8 m_unk13C[8];
+    bbool m_areEndsInLine;  // the pictures of the ends are beside the one of the line
+    u8 m_unk148[8];
     f32 m_collisionHeight;
     bbool m_isSolid;
     Vec2 m_unk158;
@@ -121,10 +126,14 @@ public:
     s32 m_unk198;
     f32 m_fillDepth;
     Wave m_wave;
-    u8 m_unk1CC[0xA0];
+    u8 m_unk1CC[0x60];
+    FluidDepth m_front;
+    FluidDepth m_back;
+    f32 m_unk254;
+    u8 m_unk258[0x14];
     u32 m_unk26C;
     u8 m_unk270[0x14];
-    Vector<Unk284> m_unk284;
+    Vector<FluidPartConfig> m_fluidParts;
     s32 m_unk290;
     u8 m_unk294[0xC];
     PrimitiveParameters m_parameters;
