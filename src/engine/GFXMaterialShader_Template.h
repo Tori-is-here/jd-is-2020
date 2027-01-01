@@ -1,7 +1,9 @@
 #ifndef ENGINE_GFX_MATERIAL_SHADER_TEMPLATE_H
 #define ENGINE_GFX_MATERIAL_SHADER_TEMPLATE_H
 
+#include "Aabb.h"
 #include "Color.h"
+#include "Matrix44.h"
 #include "ShaderParameters.h"
 #include "Template.h"
 #include "Vec.h"
@@ -28,6 +30,12 @@ struct TextureTransform {
         m_center.m_y = x.m_center.m_y;
     }
 
+    static const char* GetTypeName() { return NULL; }
+
+    void Serialize(Serializer& serializer, u32 flags);
+    void SerializeMembers(Serializer& serializer, u32 flags);
+    void GetMatrix(Matrix44& result, f32 time);
+
     Vec2 m_position;
     // Whether they are speeds
     bbool m_movesX;
@@ -43,10 +51,17 @@ struct TextureTransform {
 struct TextureLayer {
     TextureLayer() : m_isUsed(0), m_unk4(0), m_unk8(0), m_unkC(1), m_color(1.0f, 1.0f, 1.0f, 1.0f), m_unk2C(5), m_isUsedByDefault(0) {}
 
+    static const char* GetTypeName() { return NULL; }
+
+    void Serialize(Serializer& serializer, u32 flags);
+    void SerializeMembers(Serializer& serializer, u32 flags);
+    // All transforms, one after the other
+    void GetMatrix(Matrix44& result, f32 time) const;
+
     bbool m_isUsed;
     u32 m_unk4;
     u32 m_unk8;
-    u32 m_unkC;
+    s32 m_unkC;
     Vector<TextureTransform> m_transforms;
     Color m_color;
     u32 m_unk2C;
@@ -77,6 +92,28 @@ struct MaterialValues {
 };
 typedef ShaderParameters<MaterialValues::c_floatCount, MaterialValues::c_integerCount, MaterialValues::c_vectorCount> MaterialShaderParameters;
 
+// It is only loaded and saved in this version of the game
+struct MaterialShaderUnk34 {
+    MaterialShaderUnk34();
+
+    static const char* GetTypeName() { return NULL; }
+
+    void Serialize(Serializer& serializer, u32 flags);
+    void SerializeMembers(Serializer& serializer, u32 flags);
+
+    f32 m_unk0;
+    f32 m_unk4;
+    f32 m_unk8;
+    f32 m_unkC;
+    f32 m_unk10;
+    s32 m_unk14;
+    s32 m_unk18;
+    s32 m_unk1C;
+    ColorInteger m_color;
+    Aabb m_bounds;
+    f32 m_unk34;
+};
+
 // How the graphics code draws a kind of surface
 class GFXMaterialShader_Template : public SharedTemplate {
 public:
@@ -84,24 +121,37 @@ public:
     // For materials without a shader
     static GFXMaterialShader_Template s_default;
 
+    static bbool IsClassId(u32 id)
+    {
+        if (id == c_id)
+            return 1;
+        return SharedTemplate::IsClassId(id);
+    }
+
     GFXMaterialShader_Template();
     virtual ~GFXMaterialShader_Template();
+
+    virtual u32 GetClassId() const { return c_id; }
+    virtual bbool IsClass(u32 id) const { return IsClassId(id); }
+    virtual void* Create() const { return NewObject<GFXMaterialShader_Template>(); }
+    virtual void Serialize(Serializer& serializer, u32 flags);
+    virtual void SerializeMembers(Serializer& serializer, u32 flags);
 
     const TextureLayer& GetLayer(s32 i) const { return m_layers[i]; }
 
     u32 m_unk30;
-    Vector<u32> m_unk34;
+    Vector<MaterialShaderUnk34> m_unk34;
     u32 m_unk40;
     MaterialShaderParameters m_parameters;
     u32 m_unkA8;
     u32 m_unkAC;
-    u32 m_unkB0;
-    u32 m_unkB4;
-    u32 m_unkB8;
+    s32 m_unkB0;
+    s32 m_unkB4;
+    s32 m_unkB8;
     bbool m_unkBC;
     u32 m_unkC0;
-    u32 m_unkC4;
-    u32 m_unkC8;
+    s32 m_unkC4;
+    s32 m_unkC8;
     u32 m_unkCC;
     u32 m_unkD0;
     u32 m_unkD4;
