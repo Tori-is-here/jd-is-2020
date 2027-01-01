@@ -328,6 +328,44 @@ inline void SerializeNumbers(Serializer& serializer, Vector<T>& x)
     }
 }
 
+inline void SerializeNumbers(Serializer& serializer, Vector<u16>& x)
+{
+    serializer.DescribeArray(NULL, 1, "ushort", 0, 0);
+    if (serializer.m_reading)
+    {
+        u32 count;
+        if (serializer.ReadCount(NULL, count))
+        {
+            serializer.m_memory.SetVector(x, count);
+            for (u32 i = 0; i < count; ++i)
+            {
+                if (serializer.BeginItem(NULL, i))
+                {
+                    serializer.SerializeU16("VAL", x[i]);
+                    serializer.EndObject();
+                }
+            }
+        }
+    }
+    else
+    {
+        u32 count = u32(x.size());
+        serializer.WriteCount(NULL, count);
+        if (count)
+        {
+            serializer.m_size.Add(count * sizeof(u16), 2);
+            for (u32 i = 0; i < count; ++i)
+            {
+                if (serializer.BeginItem(NULL, i))
+                {
+                    serializer.SerializeU16("VAL", x[i]);
+                    serializer.EndObject();
+                }
+            }
+        }
+    }
+}
+
 inline void SerializeNumbers(Serializer& serializer, Vector<u32>& x)
 {
     serializer.DescribeArray(NULL, 1, "uint", 0, 0);

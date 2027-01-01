@@ -19,6 +19,46 @@
 
 namespace engine {
 
+void FriseIndices::Serialize(Serializer& serializer, u32 flags)
+{
+    serializer.Unk14(NULL, 0);
+    serializer.BeginClass(sizeof(*this), 4);
+    if (serializer.BeginItem(NULL, 0))
+    {
+        SerializeMembers(serializer, flags);
+        serializer.EndObject();
+    }
+    serializer.Unk18(NULL, 0);
+}
+
+void FriseIndices::SerializeMembers(Serializer& serializer, u32 flags)
+{
+    SerializeNumbers(serializer, m_indices);
+    serializer.SerializeU32(NULL, m_material);
+}
+
+void FriseGeometry::Serialize(Serializer& serializer, u32 flags)
+{
+    serializer.Unk14(NULL, 0);
+    serializer.BeginClass(sizeof(*this), 4);
+    if (serializer.BeginItem(NULL, 0))
+    {
+        SerializeMembers(serializer, flags);
+        serializer.EndObject();
+    }
+    serializer.Unk18(NULL, 0);
+}
+
+void FriseGeometry::SerializeMembers(Serializer& serializer, u32 flags)
+{
+    SerializeVector(serializer, m_movingIndices, flags);
+    SerializeVector(serializer, m_movingVertices, flags);
+    SerializeVector(serializer, m_stillIndices, flags);
+    SerializeVector(serializer, m_stillVertices, flags);
+    SerializeMember(serializer, m_overlayIndices, flags);
+    SerializeVector(serializer, m_overlayVertices, flags);
+}
+
 void FriseCollision::Serialize(Serializer& serializer, u32 flags)
 {
     serializer.Unk14(NULL, 0);
@@ -300,14 +340,14 @@ void Frise::Load(u32 mode)
 
 void Frise::CheckTransform()
 {
-    if (Abs(m_unk184 - m_position.m_z) > 0.00001f)
+    if (Abs(m_unk184 - GetDepth()) > 0.00001f)
     {
         OnDepthChanged(m_unk184);
         UpdateShape();
         return;
     }
     Vec2Triple transform(GetPosition2(), m_angle, m_scale, m_flip);
-    if (IsNearlyEqual(transform.m_position, m_unk16C.m_position, 0.00001f))
+    if (IsNearlyEqual(m_unk16C.m_position, transform.m_position, 0.00001f))
     {
         Vec2 last = m_unk16C.m_axes.GetScale();
         Vec2 scale = transform.m_axes.GetScale();
@@ -562,6 +602,106 @@ void Frise::ResetParameters()
     m_drawnParameters.m_area = GetFlatBounds();
 }
 
+void Frise::DrawParts(void* views)
+{
+    if (m_isRemoving)
+        return;
+    if (m_stillMesh)
+    {
+        m_stillMesh->m_mesh.SetParameters(m_drawnParameters);
+        GetGfx()->m_worlds.AddMesh(views, &m_stillMesh->m_mesh, GetDepth(), GetHandle(), m_scene->GetRenderWorld());
+    }
+    if (m_movingMesh)
+    {
+        m_movingMesh->m_mesh.SetParameters(m_drawnParameters);
+        GetGfx()->m_worlds.AddMesh(views, &m_movingMesh->m_mesh, 0.0001f + GetDepth(), GetHandle(), m_scene->GetRenderWorld());
+    }
+    if (m_overlayMesh)
+    {
+        m_overlayMesh->m_mesh.SetParameters(m_drawnParameters);
+        GetGfx()->m_worlds.AddMesh(views, &m_overlayMesh->m_mesh, GetDepth(), GetHandle(), m_scene->GetRenderWorld());
+    }
+    if (m_fluid)
+    {
+        FluidSurface& surface = m_fluid->m_surface;
+        Vector<FluidLayer>& layers = surface.m_layers;
+        f32 lowest = m_position.m_z;
+        f32 highest = m_position.m_z;
+        u32 count = layers.size();
+        for (u32 i = 0; i < count; ++i)
+        {
+            FluidLayer& layer = layers[i];
+            f32 depth;
+            if (!layer.m_config.m_unk8)
+            {
+                FluidSide* side = layer.m_side;
+                Vec3 offset = layer.m_config.m_depth * side->m_unk248;
+                depth = side->m_depth + offset.m_z;
+            }
+            else
+                depth = layer.m_side->m_depth + layer.m_config.m_unk1C + layer.m_side->m_height * (layer.m_config.m_depth * layer.m_config.m_unk10);
+            if (lowest > depth)
+                lowest = depth;
+            if (highest < depth)
+                highest = depth;
+        }
+        Vector<FluidPrimitive>& primitives = m_fluid->m_surface.m_primitives;
+        primitives.clear();
+        for (u32 i = 0; i < count; ++i)
+        {
+            FluidLayer& layer = layers[i];
+            Vector<View*>& list = *static_cast<Vector<View*>*>(views);
+            bbool isVisible = 0;
+            for (Vector<View*>::Iterator j = list.begin(); j != list.end(); ++j)
+            {
+                const Frustum& frustum = (*j)->GetCamera()->GetFrustum();
+                if (frustum.IsVisible(layer.m_side->m_bounds, lowest) || frustum.IsVisible(layer.m_side->m_bounds, highest))
+                {
+                    isVisible = 1;
+                    break;
+                }
+            }
+            if (!isVisible)
+                continue;
+            s32 texture = layer.m_config.m_unk8;
+            f32 depth;
+            if (!texture)
+            {
+                FluidSide* side = layer.m_side;
+                Vec3 offset = layer.m_config.m_depth * side->m_unk248;
+                depth = side->m_depth + offset.m_z;
+            }
+            else
+                depth = layer.m_side->m_depth + layer.m_config.m_depth;
+            FluidPrimitive* primitive = NULL;
+            Vector<FluidPrimitive>::Iterator end = primitives.end();
+            for (Vector<FluidPrimitive>::Iterator j = primitives.begin(); j != end; ++j)
+            {
+                if (texture == j->m_texture && AbsSingle(depth - j->m_depth) < 1e-5f)
+                    primitive = &*j;
+            }
+            if (!primitive)
+            {
+                FluidPrimitive& added = primitives.push_new();
+                added.m_texture = texture;
+                added.m_depth = depth;
+                added.SetParameters(m_drawnParameters);
+                added.m_bounds = layer.m_side->m_bounds;
+                added.SetMaterial(layer.m_side->m_material);
+                added.SetBlendMode(2);
+                primitive = &primitives.back();
+            }
+            else
+                primitive->m_bounds.Add(layer.m_side->m_bounds);
+            FluidPatch& patch = primitive->m_patches.push_new();
+            layer.m_side->MakePatch(layer.m_config, layer.m_parts, layer.m_transform, patch, layer.m_scale);
+            patch.m_material = &layer.m_side->m_material;
+        }
+        for (Vector<FluidPrimitive>::Iterator i = primitives.begin(); i != primitives.end(); ++i)
+            GetGfx()->m_worlds.AddMesh(views, &*i, i->m_depth, GetHandle(), m_scene->GetRenderWorld());
+    }
+}
+
 void Frise::OnDepthChanged(f32 from)
 {
     Vector<PolyLine*>* lines = m_collision ? &m_collision->m_lines : NULL;
@@ -750,6 +890,16 @@ void Frise::UpdateFluid(const Vec2Triple& transform)
     MoveBounds(m_fluid->m_localBounds, m_fluid->m_bounds, transform);
 }
 
+void Frise::GetTransform(Matrix44& transform)
+{
+    transform.SetRotationZ(m_angle);
+    transform.SetPosition(m_position);
+    Vec3 scale(m_scale.m_x, m_scale.m_y, 0.5f * (m_scale.m_x + m_scale.m_y));
+    if (m_flip)
+        scale.m_x = m_scale.m_x * -1.0f;
+    transform.Scale(scale);
+}
+
 void Frise::MoveCollision(const Vec2Triple& transform)
 {
     if (!m_collision)
@@ -897,14 +1047,11 @@ void Frise::Resume()
     }
 }
 
-void Frise::GetTransform(Matrix44& transform)
-{
-    transform.SetRotationZ(m_angle);
-    transform.SetPosition(m_position);
-    Vec3 scale(m_scale.m_x, m_scale.m_y, 0.5f * (m_scale.m_x + m_scale.m_y));
-    if (m_flip)
-        scale.m_x = m_scale.m_x * -1.0f;
-    transform.Scale(scale);
-}
+#pragma inline_depth(8)
+#pragma inline_max_size(600)
+inline void Frise::OnMoved(const Vec3& from) { UpdateShape(); }
+
+#pragma inline_depth(7)
+#pragma inline_max_size(450)
 
 }  // namespace engine

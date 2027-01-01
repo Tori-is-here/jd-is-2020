@@ -54,6 +54,11 @@ public:
     virtual void Draw(const RenderContext& context, GfxAdapter& gfx) = 0;
 
     void AddMaterial(const Material& material, u32 unk);
+    void SetMaterial(const Material& material)
+    {
+        m_flags = 0;
+        AddMaterial(material, m_parameters.m_unk10);
+    }
 
     s32 GetUnk4() const { return m_unk4; }
     u32 GetFlags() const { return m_flags; }
@@ -62,7 +67,7 @@ public:
     void SetParameters(const PrimitiveParameters& x)
     {
         m_parameters = x;
-        SetBlendMode(x.m_unk10);
+        SetBlendMode(m_parameters.m_unk10);
     }
     void SetColor(const Color& x) { m_parameters.m_color = x; }
     void SetArea(const Aabb& x)

@@ -371,7 +371,7 @@ void FluidSide::MakePatch(const FluidLayerConfig& config, const Vector<FluidPart
     }
 
     s32 pointCount = count + 1;
-    Vec4* vectors = patch.m_points;
+    FluidVector* vectors = patch.m_points;
     s32 vectorCount = 0;
     s32 rest = pointCount % 2;
     if (rest)
@@ -385,7 +385,7 @@ void FluidSide::MakePatch(const FluidLayerConfig& config, const Vector<FluidPart
     }
     if (rest)
     {
-        Vec4& vector = vectors[vectorCount];
+        FluidVector& vector = vectors[vectorCount];
         vector.m_x = s_points[pointCount].m_x;
         vector.m_y = s_points[pointCount].m_y;
         vector.m_z = 0.0f;
@@ -400,8 +400,8 @@ void FluidSide::MakePatch(const FluidLayerConfig& config, const Vector<FluidPart
     patch.m_lastPoint = f32(count);
     for (u32 i = 0; i < 4; ++i)
     {
-        patch.m_texturePositions[i].m_x = positions[i].m_x;
-        patch.m_texturePositions[i].m_y = positions[i].m_y;
+        patch.GetTexturePositions()[i].m_x = positions[i].m_x;
+        patch.GetTexturePositions()[i].m_y = positions[i].m_y;
     }
 }
 

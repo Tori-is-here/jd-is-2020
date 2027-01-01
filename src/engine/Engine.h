@@ -301,6 +301,18 @@ struct Frustum {
     static const s32 c_planeCount = 5;
 
     void Set(const Vec3& position, const Vec3& direction, const Vec3& up, f32 fieldOfView, f32 aspectRatio, f32 nearDistance);
+    // Whether a part of the box may be inside
+    bbool IsVisible(const Box& box) const
+    {
+        const Plane* plane = m_planes;
+        for (s32 i = 0; i < c_planeCount; ++i, ++plane)
+        {
+            if (Dot(plane->GetNearest(box), plane->GetNormal()) > plane->GetDistance())
+                return 0;
+        }
+        return 1;
+    }
+    bbool IsVisible(const Aabb& box, f32 depth) const { return IsVisible(Box(box, depth)); }
 
     Plane m_planes[c_planeCount];
 };
@@ -321,6 +333,7 @@ public:
     f32 GetFar() const { return m_far; }
     f32 GetFieldOfView() const { return m_fieldOfView; }
     f32 GetAspectRatio() const { return m_aspectRatio; }
+    const Frustum& GetFrustum() const { return m_frustum; }
 
     // Whether a part of the box may be in the picture
     bbool IsVisible(const Box& box) const

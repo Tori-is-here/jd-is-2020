@@ -48,7 +48,7 @@ public:
 struct FriseIndices {
     FriseIndices() {}
 
-    static const char* GetTypeName();
+    static const char* GetTypeName() { return MakeTypeName<FriseIndices>(); }
     void Serialize(Serializer& serializer, u32 flags);
     void SerializeMembers(Serializer& serializer, u32 flags);
 
@@ -522,14 +522,30 @@ struct FluidLine {
 
 struct FluidLayerConfig;
 
+// Four numbers for the graphics chip
+struct FluidVector {
+    FluidVector() : m_x(0.0f), m_y(0.0f), m_z(0.0f), m_w(0.0f) {}
+
+    f32 m_x, m_y, m_z, m_w;
+};
+
 // What is drawn of a layer
 struct FluidPatch {
     static const u32 c_maxPoints = 132;
 
+    FluidPatch()
+        : m_material(NULL), m_pointCount(0), m_vectorCount(0), m_startScale(1.0f), m_endScale(1.0f), m_lastPoint(0.0f)
+    {
+        m_matrix.SetIdentity();
+    }
+
+    Vec2* GetTexturePositions() { return reinterpret_cast<Vec2*>(&m_startTexturePositions); }
+
     const Material* m_material;
-    Vec4 m_points[c_maxPoints / 2];  // two in each
+    FluidVector m_points[c_maxPoints / 2];  // two in each
     Color m_colors[12];
-    Vec2 m_texturePositions[4];
+    FluidVector m_startTexturePositions;  // two in each
+    FluidVector m_endTexturePositions;
     s32 m_pointCount;
     s32 m_vectorCount;
     Matrix44 m_matrix;
@@ -541,13 +557,15 @@ struct FluidPatch {
 // Draws patches of a grid that the graphics adapter has
 class FluidPrimitive : public Primitive {
 public:
+    FluidPrimitive() : Primitive(0) {}
+
     virtual void Draw(const RenderContext& context, GfxAdapter& gfx);
 
     Vector<FluidPatch> m_patches;
-    u32 m_texture;
+    s32 m_texture;
     f32 m_depth;
-    Aabb m_localArea;
-    Aabb m_area;
+    Color m_unk44;
+    Aabb m_bounds;
 };
 
 // Makes waves of its own
@@ -753,7 +771,7 @@ public:
     SmallVector<FluidWaveMaker*, 1, 5> m_waveMakers[3];  // for each wave
     Pickable* m_object;  // it is as large as the fluid
     s32 m_unkB4;
-    Vector<u32> m_unkB8;
+    Vector<FluidPrimitive> m_primitives;  // one for each texture and depth
 };
 
 struct FriseFluid {

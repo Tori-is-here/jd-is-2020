@@ -51,7 +51,7 @@ public:
     virtual void OnEvent(GameEvent* event);
     virtual void Unk60();
     virtual void Unk64();
-    virtual void OnMoved(const Vec3& from) { UpdateShape(); }
+    virtual void OnMoved(const Vec3& from);
     virtual void OnDepthChanged(f32 from);
     virtual void OnTurned(f32 from) { UpdateShape(); }
     virtual void OnScaleChanged(const Vec2& from) { UpdateShape(); }
