@@ -70,6 +70,10 @@ public:
     void Clear();
 
     Color GetColor() const { return m_drawnParameters.m_color; }
+    const PointList& GetPoints() const { return m_points; }
+    PointList& GetOutline() { return m_unk208; }
+    FriseConfig* GetConfig() const { return reinterpret_cast<FriseConfig*>(m_template); }
+    void MoveLine(const Vec2Triple& transform);
     const Vector<PolyLine*>* GetLines() const { return m_collision ? &m_collision->m_lines : NULL; }
 
 private:
@@ -83,7 +87,6 @@ private:
     };
 
     void Unk26CF04();
-    FriseConfig* GetConfig() const { return reinterpret_cast<FriseConfig*>(m_template); }
 
     // If it isn't where its shape was made
     void CheckTransform();
@@ -96,7 +99,6 @@ private:
     void EnableCollision();
     void DisableCollision();
     void MoveCollision(const Vec2Triple& transform);
-    void MoveLine(const Vec2Triple& transform);
     void MoveBounds(const Aabb& local, Aabb& bounds, const Vec2Triple& transform) const;
     void UpdateColliders();
     void AddLine(FriseConfig* config);

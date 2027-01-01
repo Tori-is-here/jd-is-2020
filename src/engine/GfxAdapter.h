@@ -14,6 +14,7 @@
 
 namespace engine {
 
+struct FluidPatch;
 class GfxAdapter;
 class MaskResolver;
 class PostProcessParameters;
@@ -421,7 +422,7 @@ public:
     virtual void UnkA8() {}
     virtual void SetScissor(const ScreenArea& area) {}
     virtual void UnkB0() {}
-    virtual bbool UnkB4() { return 0; }
+    virtual bbool UnkB4(const Material* material) { return 0; }
     virtual bbool UnkB8() { return 0; }
     virtual void CreateTextureMemory(Texture* texture, u32 width, u32 height, u32 levels, u32 format, u32 unk1, u32 unk2) {}
     virtual void UnkC0() {}
@@ -500,7 +501,7 @@ public:
     virtual void Unk1E0() {}
     virtual void Unk1E4() {}
     virtual void Unk1E8() {}
-    virtual void Unk1EC() {}
+    virtual void DrawFluid(const Vector<FluidPatch>& patches, u32 texture) {}
     virtual void Unk1F0() {}
     virtual void Unk1F4() {}
     virtual void DrawTextures(const TextureReference* textures, u32 count) {}
@@ -513,12 +514,12 @@ public:
     virtual void LockVertexMemory(VertexBuffer* buffer, void*& data, u32 offset, u32 size, u32 mode) {}
     virtual void UnlockVertexMemory(VertexBuffer* buffer) {}
     virtual void FlushVertexMemory(VertexBuffer* buffer, u32 offset, u32 size) {}
-    virtual void Unk220() {}
+    virtual void SetIndexBuffer(IndexBuffer* buffer) {}
     virtual void CreateIndexMemory(IndexBuffer* buffer) {}
     virtual void DestroyIndexMemory(IndexBuffer* buffer) {}
     virtual void LockIndexMemory(IndexBuffer* buffer, u16*& data) {}
     virtual void UnlockIndexMemory(IndexBuffer* buffer) {}
-    virtual void Unk234() {}
+    virtual void SetVertexBuffer(VertexBuffer* buffer) {}
     virtual void Unk238() {}
     virtual void Unk23C() {}
     virtual void Unk240() {}
@@ -641,7 +642,7 @@ public:
     void SetClearColor(const Color& color, f32 depth);
     void SetFrontLightColor(const Color& color, f32 depth);
     void SetBackLightColor(const Color& color, f32 depth);
-    void SetParameters(const PrimitiveParameters* x);
+    void SetParameters(const PrimitiveParameters* x, const RenderContext& context);
     void ApplyFog(const Material& material);
     void Unk1DF270(const Material& material);
     void Unk1DF280(const Material& material);

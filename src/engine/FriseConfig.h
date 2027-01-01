@@ -136,7 +136,23 @@ public:
     s32 m_unk198;
     f32 m_fillDepth;
     Wave m_wave;
-    u8 m_unk1CC[0x44];
+    u8 m_unk1CC[4];
+    f32 m_waveDamping;  // what is left of the speed
+    f32 m_waveStep;     // from the speed to the height
+    f32 m_waveReturn;   // to the height at rest
+    f32 m_startDamping;
+    f32 m_endDamping;
+    f32 m_dampedLength;  // at the start and the end
+    f32 m_restHeight;
+    f32 m_waveSpread;  // to the points beside it
+    f32 m_highestWave;
+    f32 m_lowestWave;
+    f32 m_waveStrength;
+    f32 m_waveDistance;  // between two points
+    u32 m_wavePointsPerLine;
+    f32 m_enterStrength;
+    f32 m_leaveStrength;
+    f32 m_waveReach;
     u32 m_unk210;
     u32 m_unk214;
     f32 m_unk218;
@@ -146,11 +162,12 @@ public:
     FluidDepth m_front;
     FluidDepth m_back;
     f32 m_unk254;
-    u8 m_unk258[0xC];
+    f32 m_waveWidth;
+    u32 m_waveCount;  // the heights of these are added
+    f32 m_maxWave;  // that one object can make
     u32 m_unk264;  // number of collision lines of a fluid
-    u8 m_unk268[4];
-    u32 m_unk26C;
-    u8 m_unk270[0x14];
+    f32 m_waveBlend;  // what is left of the shown height, or 0 to show the waves as they are
+    Path m_objectPath;
     Vector<FluidPartConfig> m_fluidParts;
     s32 m_unk290;
     f32 m_overlayScale;  // for the pictures over the surface

@@ -10,6 +10,13 @@ template <class T, u32 N>
 class FixedArray {
 public:
     FixedArray() : m_size(0) {}
+    FixedArray& operator=(const FixedArray& x)
+    {
+        m_size = x.m_size;
+        for (u32 i = 0; i < m_size; ++i)
+            m_items[i] = x.m_items[i];
+        return *this;
+    }
 
     u32 GetSize() const { return m_size; }
     T& operator[](u32 i) { return m_items[i]; }

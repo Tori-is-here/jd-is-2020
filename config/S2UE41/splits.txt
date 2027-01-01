@@ -2519,6 +2519,16 @@ engine/FriseLengths.cpp:
 	.sdata      start:0x8072B390 end:0x8072B398
 	.sdata2     start:0x8072EDB8 end:0x8072EDE0
 
+engine/FluidSurface.cpp:
+	.text       start:0x8029BCD4 end:0x802A6B90
+	.ctors      start:0x806A3C24 end:0x806A3C28
+	.rodata     start:0x806AA5D0 end:0x806AA5F0
+	.data       start:0x80700060 end:0x807000B0
+	.sdata      start:0x8072B398 end:0x8072B3C8
+	.sbss       start:0x8072CEB0 end:0x8072CEB8
+	.sdata2     start:0x8072EDE0 end:0x8072EE58
+	.bss        start:0x807A7198 end:0x807A75B8
+
 engine/Mesh3DResource.cpp:
 	.text       start:0x802B7704 end:0x802BCB00
 	.data       start:0x80700158 end:0x80700198

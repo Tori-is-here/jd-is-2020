@@ -72,6 +72,16 @@ struct Vec2Triple {
             m_axes.m_xAxis = m_axes.m_xAxis * -1.0f;
     }
 
+    void Reset()
+    {
+        m_axes.m_xAxis.m_x = 1.0f;
+        m_axes.m_xAxis.m_y = 0.0f;
+        m_axes.m_yAxis.m_x = 0.0f;
+        m_axes.m_yAxis.m_y = 1.0f;
+        m_position.m_x = 0.0f;
+        m_position.m_y = 0.0f;
+    }
+
     Vec2 Transform(const Vec2& x) const { return m_position + CombineAxes(m_axes.m_xAxis, m_axes.m_yAxis, x); }
 
     Vec2Pair m_axes;

@@ -1249,7 +1249,7 @@ void GfxAdapter::SetBackLightColor(const Color& color, f32 depth)
     }
 }
 
-void GfxAdapter::SetParameters(const PrimitiveParameters* x)
+void GfxAdapter::SetParameters(const PrimitiveParameters* x, const RenderContext& context)
 {
     m_parameters = x;
     ApplyParameters(x->m_color);

@@ -6,7 +6,7 @@ void Frise::DestroyFluid()
 {
     if (m_fluid)
     {
-        m_fluid->m_surface.Unk802A6264();
+        m_fluid->m_surface.Clear();
         delete m_fluid;
         m_fluid = NULL;
     }
@@ -16,9 +16,9 @@ void Frise::CreateFluid()
 {
     FriseConfig* config = GetConfig();
     m_fluid = new (MemoryId_Frise) FriseFluid;
-    m_fluid->m_surface.Unk802A1600(this);
+    m_fluid->m_surface.SetFrise(this);
     m_fluid->m_surface.m_unk60 = config->m_isSolid;
-    m_fluid->m_surface.m_parts = config->m_fluidParts;
+    m_fluid->m_surface.SetParts(config->m_fluidParts);
     m_fluid->m_surface.m_unk64 = config->m_unk254;
     if (config->m_front.m_isUsed)
     {
@@ -163,7 +163,7 @@ void Frise::AddFluid(const FriseEdges& edges, const FriseEdgeRuns& runs)
                 Straighten(side.m_corners[2], side.m_corners[3], edges[side.m_outline.m_index].m_direction);
             side.m_texturePositions[2].m_x = position;
             side.m_texturePositions[3].m_x = position;
-            side.Unk802A11A0(config, flags);
+            side.UpdateShape(config, flags);
             sides.push_back(side);
         }
         if (HasFluid(edge))
@@ -209,21 +209,21 @@ void Frise::AddFluid(const FriseEdges& edges, const FriseEdgeRuns& runs)
         }
         side.m_texturePositions[2].m_x = position;
         side.m_texturePositions[3].m_x = position;
-        side.Unk802A11A0(config, flags);
+        side.UpdateShape(config, flags);
         sides.push_back(side);
     }
     SetFluidColors(texture, sides);
-    m_fluid->m_surface.Unk802A57E8(config->m_unk210, config->m_unk214, config->m_front.m_isUsed || config->m_back.m_isUsed);
+    m_fluid->m_surface.MakeLayers(config->m_unk210, config->m_unk214, config->m_front.m_isUsed || config->m_back.m_isUsed);
     f32 depth = 0.0f;
     if (config->m_front.m_isUsed)
         depth += config->m_front.m_unk8;
     if (config->m_back.m_isUsed)
         depth += config->m_back.m_unk8;
     if (config->m_front.m_isUsed)
-        m_fluid->m_surface.Unk802A5BEC(-1, config->m_front.m_unk8, depth, config->m_front.m_unkC, config->m_front.m_unk10, config->m_front.m_unk4);
+        m_fluid->m_surface.AddLayers(-1, config->m_front.m_unk8, depth, config->m_front.m_unkC, config->m_front.m_unk10, config->m_front.m_unk4);
     if (config->m_back.m_isUsed)
-        m_fluid->m_surface.Unk802A5BEC(1, config->m_back.m_unk8, depth, config->m_back.m_unkC, config->m_back.m_unk10, config->m_back.m_unk4);
-    m_fluid->m_surface.Unk802A5DE8(m_fluid->m_localBounds);
+        m_fluid->m_surface.AddLayers(1, config->m_back.m_unk8, depth, config->m_back.m_unkC, config->m_back.m_unk10, config->m_back.m_unk4);
+    m_fluid->m_surface.UpdateBounds(m_fluid->m_localBounds);
 }
 
 static inline bbool IsNear(const f32& a, const f32& b, f32 tolerance) { return AbsSingle(a - b) <= tolerance; }
@@ -380,7 +380,7 @@ void Frise::Unk286A10()
     FriseConfig* config = GetConfig();
     const Material& material = config->m_textures[FindTexture(config)].m_material;
     FluidSurface& surface = m_fluid->m_surface;
-    surface.Unk802A1600(this);
+    surface.SetFrise(this);
     u32 count = surface.m_sides.size();
     for (u32 i = 0; i < count; ++i)
     {

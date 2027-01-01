@@ -184,6 +184,10 @@ public:
     }
     void ChangeLoop(bbool isLoop) { m_points.ChangeLoop(isLoop); }
     void SetMaterial(const StringId& material) { m_points.SetMaterial(material); }
+    void SetMaterial(const StringId& material, u32 index)
+    {
+        m_points.SetMaterial(material, index);
+    }
     // With its collider and shape
     void Destroy();
     void SetPosition(const Vec2& position, u32 index)

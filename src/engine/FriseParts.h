@@ -18,6 +18,7 @@
 
 namespace engine {
 
+class Frise;
 class FriseConfig;
 class Serializer;
 
@@ -487,14 +488,96 @@ struct FluidLine {
         m_unk28 = Vec2::c_zero;
     }
 
+    static const char* GetTypeName() { return NULL; }
+    void Serialize(Serializer& serializer, u32 flags)
+    {
+        serializer.BeginClass(sizeof(*this), 4);
+        if (serializer.BeginItem(NULL, 0))
+        {
+            SerializeMembers(serializer, flags);
+            serializer.EndObject();
+        }
+    }
+    void SerializeMembers(Serializer& serializer, u32 flags)
+    {
+        serializer.SerializeS32(NULL, m_index);
+        serializer.SerializeS32(NULL, m_first);
+        serializer.SerializeS32(NULL, m_last);
+        serializer.SerializeVec2(NULL, m_unk10);
+        serializer.SerializeVec2(NULL, m_unk18);
+        serializer.SerializeVec2(NULL, m_unk20);
+        serializer.SerializeS32(NULL, m_unkC);
+        serializer.SerializeVec2(NULL, m_unk28);
+    }
+
     s32 m_index;
-    u32 m_first;
-    u32 m_last;
-    u32 m_unkC;
+    s32 m_first;
+    s32 m_last;
+    s32 m_unkC;
     Vec2 m_unk10;
     Vec2 m_unk18;
     Vec2 m_unk20;
     Vec2 m_unk28;
+};
+
+struct FluidLayerConfig;
+
+// What is drawn of a layer
+struct FluidPatch {
+    static const u32 c_maxPoints = 132;
+
+    const Material* m_material;
+    Vec4 m_points[c_maxPoints / 2];  // two in each
+    Color m_colors[12];
+    Vec2 m_texturePositions[4];
+    s32 m_pointCount;
+    s32 m_vectorCount;
+    Matrix44 m_matrix;
+    f32 m_startScale;
+    f32 m_endScale;
+    f32 m_lastPoint;
+};
+
+// Draws patches of a grid that the graphics adapter has
+class FluidPrimitive : public Primitive {
+public:
+    virtual void Draw(const RenderContext& context, GfxAdapter& gfx);
+
+    Vector<FluidPatch> m_patches;
+    u32 m_texture;
+    f32 m_depth;
+    Aabb m_localArea;
+    Aabb m_area;
+};
+
+// Makes waves of its own
+class FluidWaveMaker {
+public:
+    // The position is along its direction
+    virtual f32 GetHeight(f32 position, bbool& replaces, f32& weight, u32& unk1, u32& unk2) = 0;
+    virtual void Unk0C() = 0;
+    virtual void Unk10() = 0;
+    virtual void Unk14() = 0;
+    virtual void Unk18() = 0;
+    virtual ~FluidWaveMaker();
+
+    u32 m_unk4[4];
+    s32 m_referenceCount;
+    u32 m_unk18;
+    Vec2 m_direction;
+};
+
+// An object in a fluid that makes waves where it moves
+struct FluidMover {
+    FluidMover() : m_position(Vec2::c_zero), m_strength(0.0f), m_direction(0.0f), m_radius(1.0f), m_scale(1.0f), m_unk1C(0) {}
+
+    ObjectReference m_object;
+    Vec2 m_position;
+    f32 m_strength;
+    f32 m_direction;
+    f32 m_radius;
+    f32 m_scale;
+    u32 m_unk1C;  // whether it is asked for its position
 };
 
 // A part of a fluid without a gap. It has four corners: low and high at its
@@ -517,8 +600,17 @@ struct FluidSide {
         m_lines.resize(2);
     }
 
-    void Unk802A11A0(FriseConfig* config, u32 flags);
-    void AddPoints(PointList& points, u32 unk, u32 line);
+    static const char* GetTypeName();
+    void Serialize(Serializer& serializer, u32 flags);
+    void SerializeMembers(Serializer& serializer, u32 flags);
+
+    void UpdateShape(FriseConfig* config, u32 flags);
+    void AddPoints(PointList& points, u32 flags, u32 line);
+    void MakePatch(const FluidLayerConfig& config, const Vector<FluidPartConfig>& parts, const Vec2Triple& transform, FluidPatch& patch, f32 scale);
+
+    // The heights that are shown
+    SmallVector<Vec2, 1, 5>& GetWave(u32 i) { return m_unk25C ? m_unk1C4[i] : m_unk17C[i]; }
+    SmallVector<Vec2, 1, 5>& GetMovingWave(u32 i) { return m_unk17C[i]; }
 
     FixedArray<Vec2, 4> m_corners;
     FixedArray<Vec2, 4> m_texturePositions;
@@ -529,8 +621,8 @@ struct FluidSide {
     f32 m_depth;
     SmallVector<Vec2, 1, 5> m_unk17C[3];
     SmallVector<Vec2, 1, 5> m_unk1C4[3];
-    SmallVector<char, 1, 5> m_unk20C;
-    SmallVector<char, 1, 5> m_unk220;
+    SmallVector<u8, 1, 5> m_unk20C;
+    SmallVector<u8, 1, 5> m_unk220;
     u32 m_unk234;
     f32 m_unk238;
     f32 m_length;
@@ -545,53 +637,120 @@ struct FluidSide {
     Aabb m_bounds;
 };
 
+// How a layer differs from the side itself
+struct FluidLayerConfig {
+    FluidLayerConfig()
+        : m_unk0(1.0f), m_depth(0.0f), m_unk8(0), m_unkC(0), m_unk10(1.0f), m_unk14(1.0f), m_unk18(1.0f), m_unk1C(0.0f)
+    {
+    }
+
+    static const char* GetTypeName() { return NULL; }
+    void Serialize(Serializer& serializer, u32 flags)
+    {
+        serializer.BeginClass(sizeof(*this), 4);
+        if (serializer.BeginItem(NULL, 0))
+        {
+            SerializeMembers(serializer, flags);
+            serializer.EndObject();
+        }
+    }
+    void SerializeMembers(Serializer& serializer, u32 flags)
+    {
+        serializer.SerializeF32(NULL, m_unk0);
+        serializer.SerializeF32(NULL, m_depth);
+        serializer.SerializeS32(NULL, m_unk8);
+        serializer.SerializeS32(NULL, m_unkC);
+        serializer.SerializeF32(NULL, m_unk10);
+        serializer.SerializeF32(NULL, m_unk14);
+        serializer.SerializeF32(NULL, m_unk18);
+        serializer.SerializeF32(NULL, m_unk1C);
+    }
+
+    f32 m_unk0;
+    f32 m_depth;
+    s32 m_unk8;
+    s32 m_unkC;
+    f32 m_unk10;
+    f32 m_unk14;
+    f32 m_unk18;
+    f32 m_unk1C;
+};
+
 // A side as it is drawn
 struct FluidLayer {
+    FluidLayer() : m_side(NULL), m_index(0), m_scale(1.0f) { m_transform.Reset(); }
+
+    static const char* GetTypeName();
+    void Serialize(Serializer& serializer, u32 flags);
+    void SerializeMembers(Serializer& serializer, u32 flags);
+
     FluidSide* m_side;
     u32 m_index;  // of the side
-    u8 m_unk8[4];
-    f32 m_depth;
-    s32 m_unk10;
-    u8 m_unk14[0x14];
+    FluidLayerConfig m_config;
     Vec2Triple m_transform;
     f32 m_scale;
-    u8 m_unk44[0xC];
+    Vector<FluidPartConfig> m_parts;
 };
 
 // A surface that moves when something touches it
 class FluidSurface {
 public:
-    FluidSurface() : m_unk0(0), m_unk60(0), m_unk64(1.0f), m_object(NULL), m_unkB4(1) { m_unk0 = 0; }
+    FluidSurface() : m_unk60(0), m_unk64(1.0f), m_object(NULL), m_unkB4(1) { m_frise.Clear(); }
     ~FluidSurface();
 
     static const char* GetTypeName();
     void Serialize(Serializer& serializer, u32 flags);
+    void SerializeMembers(Serializer& serializer, u32 flags);
 
-    void Unk802A1600(Pickable* object);
-    void Unk802A2730();
+    void SetParts(const Vector<FluidPartConfig>& x) { m_parts = x; }
+    void SetFrise(Pickable* object);
+    void ResetHeights();
     void AddObject(ObjectReference object);
     void RemoveObject(ObjectReference object);
-    void Unk802A1908(ObjectReference object, const Vec2& position, f32 radius, f32 unk1, f32 unk2, u32 unk3, u32 unk4);
-    void Unk802A1BE8(ObjectReference object, const Vec2& position, u32 unk);
-    void Unk802A1DDC(const Vec2& position, u32 unk1, f32 unk2, f32 unk3, f32 unk4);
-    void Unk802A2C54(f32 time);
-    void Unk802A5558(f32 time);
-    void Unk802A57E8(u32 unk1, u32 unk2, bbool unk3);
-    void Unk802A5BEC(s32 direction, f32 unk1, f32 unk2, f32 unk3, f32 unk4, f32 unk5);
-    void Unk802A5DE8(Aabb& bounds);
-    void Unk802A602C(const u32* unk);
-    void Unk802A61AC();
-    void Unk802A6264();
+    void AddMover(ObjectReference object, const Vec2& position, f32 radius, f32 unk1, f32 unk2, u32 unk3, u32 unk4);
+    void RemoveMover(ObjectReference object, const Vec2& position, u32 unk);
+    void Hit(const Vec2& position, u32 unk1, f32 unk2, f32 unk3, f32 unk4);
+    void Update(f32 time);
+    void UpdateSimple(f32 time);
+    void MakeLayers(u32 after, u32 before, bbool unk);
+    void AddLayers(s32 direction, f32 unk1, f32 unk2, f32 unk3, f32 unk4, f32 unk5);
+    void UpdateBounds(Aabb& bounds);
+    void SpawnObject(const Path& path);
+    void AttachObject();
+    void Clear();
 
-    u32 m_unk0;
+    Frise* GetFrise() const { return static_cast<Frise*>(m_frise.GetValid()); }
+    void ReleaseWaveMakers();
+    void SetHeight(u32 part, f32 x)
+    {
+        if (part < m_parts.size())
+            m_parts[part].m_unk50 = x;
+    }
+    void SpreadWave(Frise* frise, FriseConfig* config, s32 side, s32 start, s32 first, s32 last, s32 step, bbool isRandom, s32 width, f32 force);
+    void MakeWave(Vec2& position, f32& strength, bbool isRandom, u32& side, u32& point, f32 force, f32 radius, f32 unk, f32 direction);
+    void ApplyWaveMakers(Frise* frise, FriseConfig* config);
+    void MakeWaves(FriseConfig* config);
+    void UpdateMovers();
+    void DampEnds(FriseConfig* config);
+    void MoveWaves(Frise* frise, FriseConfig* config);
+    void MoveLines(Frise* frise, FriseConfig* config, const Vec2Triple& transform);
+    f32 GetLineHeight(FriseConfig* config, FluidSide& side, u32 index, u32 line, s32 point, u32& material);
+    u8 GetPart(const FluidSide* side, u32 index, s32 point) const;
+    void MoveSimpleLines(Frise* frise, FriseConfig* config, const Vec2Triple& transform);
+    void MoveOutline(Frise* frise, FriseConfig* config, const Vec2Triple& transform);
+    void MoveTextures(f32 time);
+    void SendEvent(u32 side, u32 point, s32 kind);
+    void BlendWaves(FriseConfig* config);
+
+    ObjectReference m_frise;
     Vector<FluidSide> m_sides;
     Vector<FluidLayer> m_layers;
-    SmallVector<u32, 8, 5> m_unk1C;
-    SmallVector<s32, 1, 5> m_unk4C;
-    u32 m_unk60;
+    SmallVector<FluidMover, 1, 5> m_movers;
+    SmallVector<ObjectReference, 1, 5> m_unk4C;
+    s32 m_unk60;
     f32 m_unk64;
     Vector<FluidPartConfig> m_parts;
-    SmallVector<s32, 1, 5> m_unk74[3];
+    SmallVector<FluidWaveMaker*, 1, 5> m_waveMakers[3];  // for each wave
     Pickable* m_object;  // it is as large as the fluid
     s32 m_unkB4;
     Vector<u32> m_unkB8;

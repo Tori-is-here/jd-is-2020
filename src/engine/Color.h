@@ -96,6 +96,14 @@ public:
     }
 
     u32 GetValue() const { return m_value; }
+    Color GetColor() const
+    {
+        f32 a = f32(u8(m_value)) * 0.003921569f;
+        f32 r = f32(u8(m_value >> 24)) * 0.003921569f;
+        f32 g = f32(u8(m_value >> 16)) * 0.003921569f;
+        f32 b = f32(u8(m_value >> 8)) * 0.003921569f;
+        return Color(a, r, g, b);
+    }
     bbool operator==(const ColorInteger& x) const { return m_value == x.m_value; }
 
     // The alpha value is in the highest byte of the archive's number

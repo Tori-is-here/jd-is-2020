@@ -225,6 +225,12 @@ inline Vec2 AddEach(const Vec2& a, const Vec2& b)
     }
     return y;
 }
+inline FloatPair MultiplyAdd(register FloatPair a, register f32 b, register FloatPair c)
+{
+    register FloatPair result;
+    asm { ps_madds0 result, a, b, c }
+    return result;
+}
 inline Vec2 operator*(const Vec2& a, f32 b) { return Multiply(a.Load(), b); }
 inline Vec2 operator*(f32 a, const Vec2& b) { return Multiply(b.Load(), a); }
 // The same as the operator, but compiled in another way
@@ -417,6 +423,14 @@ inline Vec2 RotateAround(const Vec2& x, const Vec2& center, const Vec2& directio
         ps_madds0 sum, a, d, sum
     }
     return sum;
+}
+
+// From a to b. Uses less instructions than the operators
+inline Vec2 MixPairs(const Vec2& a, const Vec2& b, f32 position)
+{
+    FloatPair to = b.Load();
+    FloatPair from = a.Load();
+    return MultiplyAdd(Subtract(to, from), position, from);
 }
 
 // The same with the cosine and sine of the angle
