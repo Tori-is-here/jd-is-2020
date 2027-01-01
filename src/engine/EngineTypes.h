@@ -70,7 +70,8 @@ enum MemoryId {
     MemoryId_Sequence = 87,
     MemoryId_VideoOther = 89,
     MemoryId_SpawnInfo = 92,
-    MemoryId_Material = 97
+    MemoryId_Material = 97,
+    MemoryId_HashMap = 101
 };
 
 void* Allocate(size_t size);

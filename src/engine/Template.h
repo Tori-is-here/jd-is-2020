@@ -66,6 +66,12 @@ public:
     void AddUser() { ++m_users; }
     ResourceSet* GetResourceSet() const { return m_resourceSet; }
 
+    TextureReference LoadTexture(u32 unk, const Path& path);
+    void UnloadTexture(const TextureReference& x);
+    // Makes the resource set, unless the object is only loaded again
+    void MakeResourceSet(bbool isReload);
+    void RemoveResourceSet(bbool isReload);
+
 protected:
     bool m_unkC;
     Path m_path;
@@ -99,9 +105,6 @@ public:
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
     virtual bbool Load(bbool unk);
     virtual void Unload(bbool unk);
-
-    TextureReference LoadTexture(u32 unk, const Path& path);
-    void UnloadTexture(const TextureReference& x);
 
 private:
     Vector<String8> m_tags;

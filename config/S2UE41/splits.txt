@@ -2412,6 +2412,13 @@ engine/FogBoxes.cpp:
 	.sdata      start:0x8072B260 end:0x8072B268
 	.sdata2     start:0x8072E900 end:0x8072E918
 
+engine/FontTemplate.cpp:
+	.text       start:0x80250FC4 end:0x802546F0
+	.rodata     start:0x806AA560 end:0x806AA578
+	.data       start:0x806FFE80 end:0x806FFEB0
+	.sdata2     start:0x8072E918 end:0x8072E938
+	.bss        start:0x807A4E58 end:0x807A5258
+
 engine/Frise.cpp:
 	.text       start:0x802661D4 end:0x80272990
 

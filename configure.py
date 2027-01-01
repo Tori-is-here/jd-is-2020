@@ -1394,6 +1394,7 @@ config.libs = [
             Object(NonMatching, "engine/QuadList.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/Camera.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FogBoxes.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/FontTemplate.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/Mesh3DResource.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/ModelData.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/PleoDashAdaptationSet.cpp", cflags=cflags_engine_core),
