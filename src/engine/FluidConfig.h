@@ -1,6 +1,7 @@
 #ifndef ENGINE_FLUID_CONFIG_H
 #define ENGINE_FLUID_CONFIG_H
 
+#include "Color.h"
 #include "Path.h"
 
 namespace engine {
@@ -10,10 +11,7 @@ class SharedTemplate;
 // How a part of a fluid is drawn
 struct FluidPartConfig {
     f32 m_unk0;
-    f32 m_unk4;
-    f32 m_unk8;
-    f32 m_unkC;
-    f32 m_unk10;
+    Color m_color;
     Path m_unk14;
     Path m_unk2C;
     SharedTemplate* m_unk44;

@@ -2446,8 +2446,8 @@ engine/FriseHalves.cpp:
 	.sdata2     start:0x8072EB80 end:0x8072EB90
 
 engine/FriseFluid.cpp:
-	.text       start:0x80284354 end:0x802849C0
-	.sdata2     start:0x8072EB90 end:0x8072EB94
+	.text       start:0x80284354 end:0x8028783C
+	.sdata2     start:0x8072EB90 end:0x8072EBB8
 
 engine/Mesh3DResource.cpp:
 	.text       start:0x802B7704 end:0x802BCB00

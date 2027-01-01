@@ -11,6 +11,7 @@ namespace engine {
 
 class ResourceSet;
 class Serializer;
+class GFXMaterialShader_Template;
 class Texture;
 
 // Fog that depends on the distance from the camera
@@ -113,6 +114,8 @@ public:
     void AddTextures(ResourceSet* resources) const;
     void RemoveTextures(ResourceSet* resources) const;
 
+    // The default one for NULL
+    void SetShader(GFXMaterialShader_Template* shader);
     const DistanceFog& GetFog() const { return m_parameters ? m_parameters->m_fog : m_shader->GetFog(); }
     // Its own, that can be changed
     MaterialParameters& GetParameters()

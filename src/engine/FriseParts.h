@@ -2,7 +2,9 @@
 #define ENGINE_FRISE_PARTS_H
 
 #include "Aabb.h"
+#include "FixedArray.h"
 #include "FluidConfig.h"
+#include "Material.h"
 #include "Mesh.h"
 #include "ObjectReference.h"
 #include "Path.h"
@@ -16,6 +18,7 @@
 
 namespace engine {
 
+class FriseConfig;
 class Serializer;
 
 // The names are left out of this version, but each class still has a buffer
@@ -320,14 +323,70 @@ typedef Vector<FriseMaterialRange> FriseMaterialRanges;
 
 typedef SmallVector<Vec2, 1, 5> FrisePoints;
 
-// One side of a fluid, between two corners
+// Something that belongs to a side of a fluid, and the points that were made for it
+struct FluidLine {
+    FluidLine() : m_index(-1), m_first(0), m_last(0), m_unkC(0)
+    {
+        m_unk10 = Vec2::c_zero;
+        m_unk18 = Vec2::c_zero;
+        m_unk20 = Vec2::c_zero;
+        m_unk28 = Vec2::c_zero;
+    }
+
+    s32 m_index;
+    u32 m_first;
+    u32 m_last;
+    u32 m_unkC;
+    Vec2 m_unk10;
+    Vec2 m_unk18;
+    Vec2 m_unk20;
+    Vec2 m_unk28;
+};
+
+// A part of a fluid without a gap. It has four corners: low and high at its
+// start, and the same at its end
 struct FluidSide {
-    Vec2 m_corners[3];
-    u8 m_unk18[0x23C - 0x18];
+    enum Flag {
+        Flag_Unk1 = 1,
+        Flag_Unk2 = 2,
+        Flag_Solid = 4
+    };
+
+    FluidSide()
+        : m_unk16C(Vec2::c_zero), m_unk174(8), m_depth(0.0f), m_unk234(0x80), m_unk238(0.0f), m_length(0.0f), m_height(0.0f),
+          m_angle(0.0f), m_unk248(Vec3::c_zero), m_unk254(Vec2::c_zero), m_unk25C(0)
+    {
+        m_corners.SetSize(4);
+        m_texturePositions.SetSize(4);
+        m_colors.SetSize(12);
+        m_localBounds.SetEmpty();
+        m_lines.resize(2);
+    }
+
+    void Unk802A11A0(const FriseConfig* config, u32 flags);
+    void AddPoints(PointList& points, u32 unk, u32 line);
+
+    FixedArray<Vec2, 4> m_corners;
+    FixedArray<Vec2, 4> m_texturePositions;
+    FixedArray<ColorInteger, 12> m_colors;  // four for each part
+    Material m_material;
+    Vec2 m_unk16C;
+    u32 m_unk174;
+    f32 m_depth;
+    SmallVector<Vec2, 1, 5> m_unk17C[3];
+    SmallVector<Vec2, 1, 5> m_unk1C4[3];
+    SmallVector<char, 1, 5> m_unk20C;
+    SmallVector<char, 1, 5> m_unk220;
+    u32 m_unk234;
+    f32 m_unk238;
     f32 m_length;
     f32 m_height;
     f32 m_angle;
-    u8 m_unk248[0x29C - 0x248];
+    Vec3 m_unk248;
+    Vec2 m_unk254;
+    u32 m_unk25C;
+    Vector<FluidLine> m_lines;  // the collision lines of its high and low side
+    FluidLine m_outline;        // its index is that of the first edge
     Aabb m_localBounds;
     Aabb m_bounds;
 };
@@ -335,7 +394,8 @@ struct FluidSide {
 // A side as it is drawn
 struct FluidLayer {
     FluidSide* m_side;
-    u8 m_unk4[8];
+    u32 m_index;  // of the side
+    u8 m_unk8[4];
     f32 m_depth;
     s32 m_unk10;
     u8 m_unk14[0x14];
@@ -362,12 +422,15 @@ public:
     void Unk802A1DDC(const Vec2& position, u32 unk1, f32 unk2, f32 unk3, f32 unk4);
     void Unk802A2C54(f32 time);
     void Unk802A5558(f32 time);
+    void Unk802A57E8(u32 unk1, u32 unk2, bbool unk3);
+    void Unk802A5BEC(s32 direction, f32 unk1, f32 unk2, f32 unk3, f32 unk4, f32 unk5);
+    void Unk802A5DE8(Aabb& bounds);
     void Unk802A602C(const u32* unk);
     void Unk802A61AC();
     void Unk802A6264();
 
     u32 m_unk0;
-    Vector<u32> m_unk4;
+    Vector<FluidSide> m_sides;
     Vector<FluidLayer> m_layers;
     SmallVector<u32, 8, 5> m_unk1C;
     SmallVector<s32, 1, 5> m_unk4C;

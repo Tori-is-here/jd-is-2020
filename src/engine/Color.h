@@ -96,6 +96,7 @@ public:
     }
 
     u32 GetValue() const { return m_value; }
+    bbool operator==(const ColorInteger& x) const { return m_value == x.m_value; }
 
     // The alpha value is in the highest byte of the archive's number
     void Serialize(Archive& archive);

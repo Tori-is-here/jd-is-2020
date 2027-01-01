@@ -4,6 +4,7 @@
 #include "Mesh.h"
 #include "Template.h"
 #include "FluidConfig.h"
+#include "Material.h"
 #include "Texture.h"
 
 namespace engine {
@@ -35,13 +36,13 @@ public:
         bbool m_unk2C;
         Vec2 m_unk30;
         Vec2 m_unk38;
-        u8 m_unk40[0x24];
+        Vec2 m_unk40;
+        u8 m_unk48[0x1C];
         f32 m_fillHeight;
         u8 m_unk68;
         u8 m_unk69;
         u8 m_unk6A[2];
-        engine::Texture* m_texture;
-        u8 m_unk70[0xEC];
+        Material m_material;
         Path* m_path;
         u8 m_unk160[0x38];
         SharedTemplate* m_shader;
@@ -126,11 +127,19 @@ public:
     s32 m_unk198;
     f32 m_fillDepth;
     Wave m_wave;
-    u8 m_unk1CC[0x60];
+    u8 m_unk1CC[0x44];
+    u32 m_unk210;
+    u32 m_unk214;
+    f32 m_unk218;
+    f32 m_unk21C;
+    f32 m_unk220;
+    Vec2 m_unk224;
     FluidDepth m_front;
     FluidDepth m_back;
     f32 m_unk254;
-    u8 m_unk258[0x14];
+    u8 m_unk258[0xC];
+    u32 m_unk264;  // number of collision lines of a fluid
+    u8 m_unk268[4];
     u32 m_unk26C;
     u8 m_unk270[0x14];
     Vector<FluidPartConfig> m_fluidParts;

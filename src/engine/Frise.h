@@ -285,6 +285,35 @@ private:
     void CopyWave(SerializedVertexDetail& vertex, const SerializedVertexDetail& from) const;
     void Unk29B434(const FriseConfig* config, const FriseEdges& edges, FriseEdgeRun& run);
 
+    // For those that are a fluid
+    bbool MakeFluidRuns(const FriseEdges& edges, FriseEdgeRuns& runs);
+    bbool HasFluid(const FriseEdge& edge) const { return edge.m_isCut ? 0 : !Unk27BF78(edge); }
+    bbool HasFluidBefore(const FriseEdges& edges, u32 index) const
+    {
+        u32 previous;
+        if (index)
+            previous = index - 1;
+        else if (m_points.IsLoop())
+            previous = (index + m_builder->m_edgeCount - 1) % m_builder->m_edgeCount;
+        else
+            return 0;
+        return HasFluid(edges[previous]);
+    }
+    s32 FindFluid(const FriseEdges& edges) const
+    {
+        for (u32 i = 0; i < m_builder->m_edgeCount; ++i)
+        {
+            if (HasFluid(edges[i]))
+                return i;
+        }
+        return -1;
+    }
+    f32 GetPictureLength(const FriseEdge& edge, const FriseEdgeRun& run) const { return m_builder->m_unkC * (edge.m_unk44 * run.m_unk10); }
+    void AddFluid(const FriseEdges& edges, const FriseEdgeRuns& runs);
+    void SetFluidColors(const FriseConfig::Texture& texture, Vector<FluidSide>& sides) const;
+    void AddFluidLines(FriseConfig* config, u32 line);
+    void AddFluidOutline(const FriseEdges& edges);
+
     bbool Unk28A96C(const FriseEdges& edges, u32 index, u32 previous, u32 before) const;
     bbool Unk28F4D8(const FriseEdges& edges, const FriseConfig* config, u32 index, u32 previous, u32 before) const;
     bbool IsSolid(const FriseConfig* config, const FriseEdge& edge, s32 texture) const;

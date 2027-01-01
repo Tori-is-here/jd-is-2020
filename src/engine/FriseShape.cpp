@@ -317,7 +317,7 @@ void Frise::FindShape(const FriseConfig::Texture& texture, const TextureShape*& 
 {
     if (texture.GetPath().IsDefault())
         return;
-    Texture* resource = texture.m_texture;
+    Texture* resource = texture.m_material.GetTexture(0).Get();
     TextureAtlas* atlas = NULL;
     if (resource)
     {
