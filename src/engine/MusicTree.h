@@ -45,25 +45,30 @@ public:
     Vector<MusicPart_Template> m_parts;
 };
 
+struct MusicTreePart {
+    MusicTreePart() : m_unk0(0) {}
+
+    u32 m_unk0;
+    StringId m_part;
+};
+
 // The part that a tree has chosen. The names are guesses
 class MusicTreeResult : public BlendTreeResult<MusicTreeResult> {
 public:
     struct Context;
 
-    MusicTreeResult() : m_unk10(0), m_unk18(0), m_isFinished(1) {}
+    MusicTreeResult() : m_isFinished(0), m_isKept(1) {}
 
     virtual ~MusicTreeResult() {}
     virtual void Append(MusicTreeResult& x, f32 weight, bbool isMain, bbool isLargest)
     {
-        m_unk10 = x.m_unk10;
         m_part = x.m_part;
-        m_unk18 = x.m_unk18;
+        m_isFinished = x.m_isFinished;
     }
 
-    u32 m_unk10;
-    StringId m_part;
-    u32 m_unk18;
+    MusicTreePart m_part;
     bbool m_isFinished;
+    bbool m_isKept;  // 0 if the node has played for the last time
 };
 
 // Chooses the part that is played next

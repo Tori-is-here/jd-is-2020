@@ -275,6 +275,20 @@ SECTIONS
     "GetClassId__Q26engine37BlendTree<Q26engine15MusicTreeResult>CFv" = "GetClassId__Q26engine36BlendTree<Q26engine14AnimTreeResult>CFv";
     "IsClass__Q26engine37BlendTree<Q26engine15MusicTreeResult>CFUl" = "IsClass__Q26engine36BlendTree<Q26engine14AnimTreeResult>CFUl";
     "__dt__Q26engine43BlendTreeResult<Q26engine15MusicTreeResult>Fv" = "__dt__Q26engine21BezierCurveFloatMultiFv";
+    "RemoveAt__Q26engine73VectorBase<PQ26engine49BlendTreeNodeTemplate<Q26engine15MusicTreeResult>>FUl" = "RemoveAt__Q26engine38VectorBase<PQ26engine14ActorComponent>FUl";
+    "Serialize__Q26engine14MusicTreeBlockFRQ26engine10SerializerUl" = "Serialize__Q26engine17EventVideoCaptureFRQ26engine10SerializerUl";
+    "Serialize__Q26engine20MusicTreeBlockRandomFRQ26engine10SerializerUl" = "Serialize__Q26engine32AFXPostProcessComponent_TemplateFRQ26engine10SerializerUl";
+    "Serialize__Q26engine22MusicTreeBlockSequenceFRQ26engine10SerializerUl" = "Serialize__Q26engine13EventTeleportFRQ26engine10SerializerUl";
+    "Serialize__Q26engine13MusicTreeNodeFRQ26engine10SerializerUl" = "Serialize__Q26engine26Camera3DComponent_TemplateFRQ26engine10SerializerUl";
+    "Serialize__Q26engine28MusicTreeNodeBlocks_TemplateFRQ26engine10SerializerUl" = "Serialize__Q26engine28AnimTreeNodeBranchTransitionFRQ26engine10SerializerUl";
+    "Serialize__Q26engine19MusicTreeNodeRandomFRQ26engine10SerializerUl" = "fn_801E5D54";
+    "Serialize__Q26engine30MusicTreeNodeSequence_TemplateFRQ26engine10SerializerUl" = "Serialize__Q26engine13ActorTemplateFRQ26engine10SerializerUl";
+    "GetClassId__Q26engine49BlendTreeNodeTemplate<Q26engine15MusicTreeResult>CFv" = "GetClassId__Q26engine48BlendTreeNodeTemplate<Q26engine14AnimTreeResult>CFv";
+    "GetClassId__Q26engine41BlendTreeNode<Q26engine15MusicTreeResult>CFv" = "GetClassId__Q26engine40BlendTreeNode<Q26engine14AnimTreeResult>CFv";
+    "Serialize__Q26engine22MusicTreeNodePlayMusicFRQ26engine10SerializerUl" = "Serialize__Q26engine26Camera3DComponent_TemplateFRQ26engine10SerializerUl";
+    "Serialize__Q26engine31MusicTreeNodePlayMusic_TemplateFRQ26engine10SerializerUl" = "Serialize__Q26engine28AnimTreeNodeBranchTransitionFRQ26engine10SerializerUl";
+    "Serialize__Q26engine21MusicTreeNodeSequenceFRQ26engine10SerializerUl" = "Serialize__Q26engine32AFXPostProcessComponent_TemplateFRQ26engine10SerializerUl";
+    "__vt__Q26engine47BlendTreeResultBase<Q26engine15MusicTreeResult>" = "__vt__Q26engine46BlendTreeResultBase<Q26engine14AnimTreeResult>";
     __ArenaLo = (_db_stack_addr + 0xf) & ~0xf;
     __ArenaHi = $ARENAHI;
 }
