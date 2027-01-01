@@ -76,7 +76,7 @@ bbool Frise::MakeRun(const FriseEdges& edges, FriseEdgeRuns& runs)
 
 // start and end are where the pictures of the ends are in the texture, from
 // left to right. They are as wide as scale
-void Frise::AddWithEnds(f32 scale, const FriseEdges& edges, const FriseEdgeRuns& runs, const Vec2& start, const Vec2& end)
+void Frise::AddWithEnds(f32 scale, const FriseEdges& edges, FriseEdgeRuns& runs, const Vec2& start, const Vec2& end)
 {
     FriseConfig* config = GetConfig();
     u32 startLow, startHigh, endHigh, endLow;

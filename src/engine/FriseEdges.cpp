@@ -2,12 +2,12 @@
 
 namespace engine {
 
-f32 Frise::GetShortLength(const FriseConfig* config) const
+f32 Frise::GetShortLength(FriseConfig* config) const
 {
     return config->m_unk130 * (m_builder->m_unk1C.m_y * m_builder->m_unk8);
 }
 
-f32 Frise::GetShortBendLength(const FriseConfig* config) const
+f32 Frise::GetShortBendLength(FriseConfig* config) const
 {
     return config->m_unk134 * (m_builder->m_unk1C.m_y * m_builder->m_unk8);
 }
@@ -82,7 +82,7 @@ void Frise::RemoveEdge(FriseEdges& edges, u32 index, u32 previous, u32 before) c
     SetEdgeVector(last, AddEach(edge.m_position, edge.m_vector) - last.m_position);
 }
 
-void Frise::SetEdgeStart(FriseEdge& edge, const Vec2& position) const
+void Frise::SetEdgeStart(FriseEdge& edge, Vec2& position) const
 {
     edge.m_position = position;
     SetEdgeVector(edge, AddEach(edge.m_position, edge.m_vector) - position);
@@ -97,7 +97,7 @@ bbool Frise::SetEdgeVector(FriseEdge& edge, const Vec2& vector) const
     return edge.m_direction != Vec2::c_zero;
 }
 
-void Frise::FinishEdges(const FriseConfig* config, FriseEdges& edges)
+void Frise::FinishEdges(FriseConfig* config, FriseEdges& edges)
 {
     u32 used = 0;
     for (u32 i = 0, to = 0; i < m_builder->m_edgeCount; ++to, ++i)
@@ -287,7 +287,7 @@ void Frise::GoBack(u32& index, u32& previous, const u32* list) const
     previous = list[index];
 }
 
-bbool Frise::SplitEdge(FriseEdges& edges, const FriseConfig* config, u32 index, u32 previous)
+bbool Frise::SplitEdge(FriseEdges& edges, FriseConfig* config, u32 index, u32 previous)
 {
     if (0.0f == edges[index].m_angle || Unk27BF78(edges[index]) || Unk27BF78(edges[previous]))
         return 0;
@@ -321,7 +321,7 @@ inline bbool Frise::FindEdgeBefore(const FriseEdges& edges, u32 index, u32& befo
     return 0;
 }
 
-bbool Frise::IsBend(const FriseEdges& edges, const FriseConfig* config, u32 index, u32 previous) const
+bbool Frise::IsBend(const FriseEdges& edges, FriseConfig* config, u32 index, u32 previous) const
 {
     switch (config->m_kind)
     {
@@ -357,7 +357,7 @@ bbool Frise::AverageScale(FriseEdge& edge, FriseEdge& previous) const
     return 1;
 }
 
-void Frise::ConnectEdges(const FriseConfig* config, FriseEdges& edges)
+void Frise::ConnectEdges(FriseConfig* config, FriseEdges& edges)
 {
     u32 count = m_builder->m_edgeCount;
     if (count <= 1)
@@ -553,7 +553,7 @@ void Frise::ConnectEdge(FriseEdge& edge, FriseEdge& previous, FriseEdge* before,
     }
 }
 
-f32 Frise::GetMinimum(const FriseEdges& edges, const FriseConfig* config, u32 index, u32 previous, f32 length, f32 bendLength) const
+f32 Frise::GetMinimum(const FriseEdges& edges, FriseConfig* config, u32 index, u32 previous, f32 length, f32 bendLength) const
 {
     f32 result = length;
     if (IsBend(edges, config, index, previous))
@@ -651,7 +651,7 @@ bbool Frise::FindPrevious(const FriseEdges& edges, s32& index) const
 
 void Frise::MakeRing(FriseEdges& edges)
 {
-    const FriseConfig* config = GetConfig();
+    FriseConfig* config = GetConfig();
     if (!config)
         return;
     m_builder->m_edgeCount = 4;
@@ -784,7 +784,7 @@ bbool Frise::HasSameScale(const FriseEdge& edge, const FriseEdge& previous) cons
     return IsNearTo(edge.m_scale, edge.m_scale, 0.00001f);
 }
 
-void Frise::GetStartCorners(const FriseConfig* config, const FriseEdge& edge, Vec2& low, Vec2& high) const
+void Frise::GetStartCorners(FriseConfig* config, const FriseEdge& edge, Vec2& low, Vec2& high) const
 {
     const PointList::Point& point = m_points.GetPoints()[edge.m_point];
     const Vec2& normal = GetNormal(point.m_direction);
@@ -794,7 +794,7 @@ void Frise::GetStartCorners(const FriseConfig* config, const FriseEdge& edge, Ve
     high = low + height;
 }
 
-void Frise::GetEndCorners(const FriseConfig* config, const FriseEdge& edge, Vec2& low, Vec2& high, u32 point) const
+void Frise::GetEndCorners(FriseConfig* config, const FriseEdge& edge, Vec2& low, Vec2& high, u32 point) const
 {
     const PointList::Point& start = m_points.GetPoints()[edge.m_point];
     const PointList::Point& end = m_points.GetPoints()[point];

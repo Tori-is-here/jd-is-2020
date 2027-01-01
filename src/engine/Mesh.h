@@ -180,6 +180,14 @@ struct MeshKey {
     u16 m_type;
 };
 
+// What is added to the vertices, which have the number of one of these
+struct MeshWaves {
+    struct Offset {
+        f32 m_x, m_y;
+    };
+    Offset m_offsets[8];
+};
+
 class Mesh : public Primitive {
 public:
     struct VertexFormat {
@@ -221,6 +229,7 @@ public:
     u32 GetPartCount() const { return m_parts.GetSize(); }
     MeshPart& GetPart(u32 i) { return m_parts[i]; }
     Material& GetMaterial(u32 i) { return m_materials[i]; }
+    Material& GetPartMaterial(u32 part) { return m_materials[m_parts[part].m_unk0]; }
     const Material& GetMaterial(u32 i) const { return m_materials[i]; }
     u32 GetMaterialCount() const { return m_materials.GetSize(); }
     // NULL if there are none
@@ -241,6 +250,16 @@ public:
         Primitive::AddMaterial(material, m_parameters.m_unk10);
         return index;
     }
+    void CreateWaves() { m_waves = new (MemoryId_Mesh, 0x10) MeshWaves; }
+    void DestroyWaves()
+    {
+        if (!m_waves)
+            return;
+        if (m_waves)
+            FreeAligned(m_waves);
+        m_waves = NULL;
+    }
+    void SetWaves(const MeshWaves& x) { *m_waves = x; }
     void SetTransform(const Matrix44& x) { m_transform = x; }
     Matrix44& GetTransform() { return m_transform; }
 
@@ -249,7 +268,7 @@ private:
     ShortVector<Material> m_materials;
     u32 m_currentBuffer;
     void* m_buffers;
-    void* m_unk48;
+    MeshWaves* m_waves;  // or NULL
     Matrix44 m_transform;
     Vec4 m_unk8C;
     Vec3 m_unk9C;

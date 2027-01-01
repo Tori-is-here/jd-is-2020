@@ -109,7 +109,7 @@ void Frise::Unk2887F8(FriseEdges& edges, FriseEdgeRuns& runs)
 }
 
 // The same as in FriseSides.cpp
-bbool Frise::Unk2888D0(FriseEdges& edges, const FriseConfig* config, u32 index, u32 previousIndex)
+bbool Frise::Unk2888D0(FriseEdges& edges, FriseConfig* config, u32 index, u32 previousIndex)
 {
     if (m_mode != Mode_Unk4)
         return 0;
@@ -191,7 +191,7 @@ inline u32 Frise::FindFirstFullSide(const FriseEdges& edges, f32 length) const
 
 bbool Frise::MakeFullSideRuns(const FriseEdges& edges, FriseEdgeRuns& runs)
 {
-    const FriseConfig* config = GetConfig();
+    FriseConfig* config = GetConfig();
     runs.Reserve(m_builder->m_edgeCount);
     FriseEdgeRun run;
     run.m_count = m_builder->m_edgeCount;
@@ -270,7 +270,7 @@ bbool Frise::MakeFullSideRuns(const FriseEdges& edges, FriseEdgeRuns& runs)
 }
 
 // If the ends have a texture of their own
-inline bbool Frise::HasOwnEnds(const FriseConfig* config) const
+inline bbool Frise::HasOwnEnds(FriseConfig* config) const
 {
     bbool result = 0;
     bbool canHaveEnds = config->m_unk290 != -1 && !m_points.IsLoop();
@@ -286,7 +286,7 @@ inline bbool Frise::HasOwnEnds(const FriseConfig* config) const
 // pictures at both ends
 void Frise::AddFullSides(const FriseEdges& edges, const FriseEdgeRuns& runs)
 {
-    const FriseConfig* config = GetConfig();
+    FriseConfig* config = GetConfig();
     FriseFullSideTexture* textures = m_builder->m_unk34_3 ? s_flippedSideTextures : s_sideTextures;
     bbool hasEnds = HasOwnEnds(config);
     u16 firstHigh = 0, firstLow = 0;
@@ -382,7 +382,7 @@ void Frise::AddFullSides(const FriseEdges& edges, const FriseEdgeRuns& runs)
 }
 
 // The quad that fills the space between two edges
-void Frise::AddFullBend(const FriseConfig* config, Vector<u16>& indices, const FriseEdge& edge, const FriseEdge& previous, const Vec2* texturePositions, u32 high, u32 low, bbool isLeft)
+void Frise::AddFullBend(FriseConfig* config, Vector<u16>& indices, const FriseEdge& edge, const FriseEdge& previous, Vec2* texturePositions, u32 high, u32 low, bbool isLeft)
 {
     Vector<SerializedVertex>& vertices = m_geometry.m_stillVertices;
     u32 size = vertices.size();
@@ -456,7 +456,7 @@ void Frise::Unk28A208(FriseEdges& edges, FriseEdgeRuns& runs, FriseCollisionRuns
 
 void Frise::MakeFullSideLines(const FriseEdges& edges, const FriseEdgeRuns& runs, const FriseCollisionRuns& lines)
 {
-    const FriseConfig* config = GetConfig();
+    FriseConfig* config = GetConfig();
     if (!config)
         return;
     FrisePoints points;
@@ -484,7 +484,7 @@ void Frise::MakeFullSideLines(const FriseEdges& edges, const FriseEdgeRuns& runs
                 const FriseEdge& edge = edges[firstRun.m_first];
                 const FriseEdge& previous = edges[(firstRun.m_first + m_builder->m_edgeCount - 1) % m_builder->m_edgeCount];
                 Vec2 between = GetPointBetween(config->m_textures[firstRun.m_texture], line, edge, previous, height, previousHeight);
-                Unk298010(points, previous, edge, 1, between, line.m_previousHeight, height, config->m_unk178);
+                Unk298010(points, previous, edge, 1, &between, line.m_previousHeight, height, config->m_unk178);
             }
             else
             {
@@ -506,7 +506,7 @@ void Frise::MakeFullSideLines(const FriseEdges& edges, const FriseEdgeRuns& runs
                     const FriseEdge& edge = edges[run.m_first];
                     const FriseEdge& previous = edges[(run.m_first + m_builder->m_edgeCount - 1) % m_builder->m_edgeCount];
                     Vec2 between = GetPointBetween(config->m_textures[run.m_texture], line, edge, previous, height, previousHeight);
-                    Unk298010(points, previous, edge, 0, between, previousHeight, height, config->m_unk178);
+                    Unk298010(points, previous, edge, 0, &between, previousHeight, height, config->m_unk178);
                 }
                 else
                 {
@@ -532,7 +532,7 @@ void Frise::MakeFullSideLines(const FriseEdges& edges, const FriseEdgeRuns& runs
                 const FriseEdge& edge = edges[nextRun.m_first];
                 const FriseEdge& previous = edges[(m_builder->m_edgeCount + nextRun.m_first - 1) % m_builder->m_edgeCount];
                 Vec2 between = GetPointBetween(config->m_textures[nextRun.m_texture], line, edge, previous, height, previousHeight);
-                Unk298010(points, previous, edge, -1, between, height, line.m_nextHeight, config->m_unk178);
+                Unk298010(points, previous, edge, -1, &between, height, line.m_nextHeight, config->m_unk178);
             }
             else
             {

@@ -91,7 +91,7 @@ void Frise::Unk27E454(FriseEdges& edges, FriseEdgeRuns& runs)
 inline f32 GetLarger(const f32& a, const f32& b) { return Max(a, b); }
 
 // An edge that is put between two others where they meet
-FriseEdge Frise::MakeCorner(FriseEdges& edges, const FriseConfig* config, u32 index, u32 previousIndex) const
+FriseEdge Frise::MakeCorner(FriseEdges& edges, FriseConfig* config, u32 index, u32 previousIndex) const
 {
     FriseEdge& edge = edges[index];
     FriseEdge& previous = edges[previousIndex];
@@ -130,7 +130,7 @@ FriseEdge Frise::MakeCorner(FriseEdges& edges, const FriseConfig* config, u32 in
 }
 
 // If the sides before and after an edge are opposite, adds one between them
-bbool Frise::Unk27E7E0(FriseEdges& edges, const FriseConfig* config, u32 index, u32 previousIndex)
+bbool Frise::Unk27E7E0(FriseEdges& edges, FriseConfig* config, u32 index, u32 previousIndex)
 {
     if (m_mode != Mode_Unk4)
         return 0;
@@ -205,7 +205,7 @@ inline u32 Frise::FindFirstSide(const FriseEdges& edges) const
 
 bbool Frise::MakeSideRuns(const FriseEdges& edges, FriseEdgeRuns& runs)
 {
-    const FriseConfig* config = GetConfig();
+    FriseConfig* config = GetConfig();
     if (!config)
         return 0;
     runs.Reserve(m_builder->m_edgeCount);
@@ -269,9 +269,9 @@ bbool Frise::MakeSideRuns(const FriseEdges& edges, FriseEdgeRuns& runs)
 }
 
 // Makes the triangles of all runs, and those of the bends between them
-void Frise::AddSides(const FriseEdges& edges, const FriseEdgeRuns& runs, FriseSideTexture* textures)
+void Frise::AddSides(const FriseEdges& edges, FriseEdgeRuns& runs, FriseSideTexture* textures)
 {
-    const FriseConfig* config = GetConfig();
+    FriseConfig* config = GetConfig();
     u32 count;
     u16 firstHigh = 0, firstLow = 0;
     textures[0].m_right.m_repeat.m_y = 0.0f;
@@ -287,7 +287,7 @@ void Frise::AddSides(const FriseEdges& edges, const FriseEdgeRuns& runs, FriseSi
     bbool isAfterEnd = 0;
     if (config->m_unk290 != -1)
     {
-        const FriseConfig::Texture& texture = config->m_textures[config->m_unk290];
+        FriseConfig::Texture& texture = config->m_textures[config->m_unk290];
         if (!texture.GetPath().IsDefault())
         {
             hasEnd = 1;
@@ -348,7 +348,7 @@ void Frise::AddSides(const FriseEdges& edges, const FriseEdgeRuns& runs, FriseSi
 
 #pragma inline_depth(9)
 // The quad that fills the space between two edges
-void Frise::AddBend(const FriseConfig* config, Vector<u16>& indices, const FriseEdge& edge, const FriseEdge& previous, FriseBendTexture& texture, u32 high, u32 low, f32 position, bbool isLeft)
+void Frise::AddBend(FriseConfig* config, Vector<u16>& indices, const FriseEdge& edge, const FriseEdge& previous, FriseBendTexture& texture, u32 high, u32 low, f32 position, bbool isLeft)
 {
     Vector<SerializedVertex>& vertices = m_geometry.m_stillVertices;
     u32 size = vertices.size();
@@ -435,7 +435,7 @@ void Frise::Unk27FE98(FriseEdges& edges, FriseEdgeRuns& runs, FriseCollisionRuns
 
 void Frise::MakeSideLines(const FriseEdges& edges, const FriseEdgeRuns& runs, const FriseCollisionRuns& lines)
 {
-    const FriseConfig* config = GetConfig();
+    FriseConfig* config = GetConfig();
     if (!config)
         return;
     FrisePoints points;

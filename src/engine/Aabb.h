@@ -195,6 +195,20 @@ public:
         ExtendMax(m_max, x);
     }
 
+    // Moves all sides out
+    void Extend(const Vec2& size)
+    {
+        FloatPair amount = size.Load();
+        FloatPair min = m_min.Load();
+        FloatPair max = m_max.Load();
+        FloatPair low = Subtract(min, amount);
+        FloatPair right = Select(Subtract(low, max), low, max);
+        FloatPair left = Select(Subtract(low, min), min, low);
+        FloatPair high = engine::Add(right, amount);
+        m_min.Store(Select(Subtract(high, left), left, high));
+        m_max.Store(Select(Subtract(high, right), high, right));
+    }
+
     // The same as Add, but compiled in another way
     void AddPoint(const Vec2& x)
     {

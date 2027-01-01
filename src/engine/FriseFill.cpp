@@ -10,7 +10,7 @@ static f32 s_lineDistance = 0.01f;
 
 void Frise::Unk27D388(FriseEdges& edges, FriseEdgeRuns& runs)
 {
-    const FriseConfig* config = GetConfig();
+    FriseConfig* config = GetConfig();
     if (!config || config->m_unk198 == -1)
         return;
     if (!runs.size())
@@ -21,7 +21,7 @@ void Frise::Unk27D388(FriseEdges& edges, FriseEdgeRuns& runs)
 }
 
 // Leaves out the points that are on a straight line
-void Frise::SimplifyOutline(const FriseConfig* config, FrisePoints& points, FrisePoints& result) const
+void Frise::SimplifyOutline(FriseConfig* config, FrisePoints& points, FrisePoints& result) const
 {
     Vec2 last(Vec2::c_infinity), secondLast(Negate(Vec2::c_infinity.Load()));
     u32 count = 0, size = points.GetSize();
@@ -49,7 +49,7 @@ void Frise::SimplifyOutline(const FriseConfig* config, FrisePoints& points, Fris
     }
 }
 
-void Frise::MakeFill(const FriseConfig* config, FrisePoints& points, Vector<u16>& indices)
+void Frise::MakeFill(FriseConfig* config, FrisePoints& points, Vector<u16>& indices)
 {
     FrisePoints outline;
     SimplifyOutline(config, points, outline);
@@ -84,7 +84,7 @@ void Frise::MakeFill(const FriseConfig* config, FrisePoints& points, Vector<u16>
     ::operator delete(triangles);
 }
 
-void Frise::FindOutline(const FriseConfig* config, FrisePoints& points, const FriseEdges& edges, const FriseEdgeRuns& runs) const
+void Frise::FindOutline(FriseConfig* config, FrisePoints& points, const FriseEdges& edges, const FriseEdgeRuns& runs) const
 {
     if (config->m_isFillSmooth)
     {
@@ -125,7 +125,7 @@ void Frise::FindOutline(const FriseConfig* config, FrisePoints& points, const Fr
         }
         else
         {
-            Unk298AC0(config, points, edges, *previous, run, 0, height, previousHeight);
+            Unk298AC0(config, points, edges, previous, run, 0, height, previousHeight);
             Unk297C28(config, points, edges, run, 0, 0, 0, height);
         }
         previousHeight = height;
@@ -133,7 +133,7 @@ void Frise::FindOutline(const FriseConfig* config, FrisePoints& points, const Fr
     }
 }
 
-f32 Frise::GetFillHeight(const FriseConfig* config, const FriseEdgeRun& run) const
+f32 Frise::GetFillHeight(FriseConfig* config, const FriseEdgeRun& run) const
 {
     if (m_builder->m_unk34_7)
         return 0.0f;

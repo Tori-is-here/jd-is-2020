@@ -85,6 +85,8 @@ inline f32 Clamp(f32 x, const f32& low, const f32& high) { return Min(Max(x, low
 
 // x, or low if it is larger
 inline f32 LimitBelow(f32 x, const f32& low) { return Max(x, low); }
+// x, or high if it is smaller
+inline f32 LimitAbove(f32 x, const f32& high) { return Min(x, high); }
 
 inline f32 ToDegrees(Angle x)
 {

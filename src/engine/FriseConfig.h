@@ -36,8 +36,12 @@ public:
         bbool m_unk2C;
         Vec2 m_unk30;
         Vec2 m_unk38;
-        Vec2 m_unk40;
-        u8 m_unk48[0x1C];
+        Vec2 m_speed;  // of the picture on the surface
+        f32 m_angularSpeed;
+        bbool m_hasSecondLayer;  // the same for the second texture
+        Vec2 m_secondScale;
+        Vec2 m_secondSpeed;
+        f32 m_secondAngularSpeed;
         f32 m_fillHeight;
         u8 m_unk68;
         u8 m_unk69;
@@ -74,7 +78,8 @@ public:
 
     bbool HasFluid() const { return m_kind == Kind_Fluid || m_kind == Kind_Unk7; }
 
-    u8 m_unk48[0x18];
+    Vector<s32> m_directionTextures;  // for each 22.5 degrees
+    u8 m_unk54[0xC];
     Vector<s32> m_sideTextures;  // -1 for the first texture
     Vector<Texture> m_textures;
     StringId m_unk78;
@@ -93,13 +98,16 @@ public:
     f32 m_unkE8;
     f32 m_unkEC;
     f32 m_unkF0;
-    u8 m_unkF4[0xC];
+    f32 m_jointGap;
+    f32 m_jointScale;
+    bbool m_areJointsTurned;
     f32 m_unk100;
     f32 m_unk104;
     bbool m_unk108;
     bbool m_unk10C;
     bbool m_unk110;
-    u8 m_unk114[0xC];
+    f32 m_jointAngle;  // how sharp a bend is that starts a new run
+    Vec2 m_endScale;
     f32 m_unk120;
     Vec2 m_unk124;
     u32 m_kind;
@@ -108,7 +116,8 @@ public:
     f32 m_unk138;
     u8 m_unk13C[8];
     bbool m_areEndsInLine;  // the pictures of the ends are beside the one of the line
-    u8 m_unk148[8];
+    bbool m_areBendsSmooth;
+    f32 m_cornerSmoothness;
     f32 m_collisionHeight;
     bbool m_isSolid;
     Vec2 m_unk158;
@@ -144,7 +153,9 @@ public:
     u8 m_unk270[0x14];
     Vector<FluidPartConfig> m_fluidParts;
     s32 m_unk290;
-    u8 m_unk294[0xC];
+    f32 m_overlayScale;  // for the pictures over the surface
+    f32 m_overlayDensity;
+    u8 m_unk29C[4];
     PrimitiveParameters m_parameters;
 };
 

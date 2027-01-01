@@ -94,7 +94,7 @@ void Frise::AddFluid(const FriseEdges& edges, const FriseEdgeRuns& runs)
     s32 first = FindFluid(edges);
     if (first == -1)
         return;
-    const FriseConfig::Texture& texture = config->m_textures[runs[0].m_texture];
+    FriseConfig::Texture& texture = config->m_textures[runs[0].m_texture];
     f32 high, low;
     f32 start = 0.0f;
     if (m_builder->m_unk34_1)
@@ -118,7 +118,7 @@ void Frise::AddFluid(const FriseEdges& edges, const FriseEdgeRuns& runs)
     side.m_material = material;
     if (m_shader)
         side.m_material.SetShader(m_shader);
-    side.m_unk16C = texture.m_unk40;
+    side.m_unk16C = texture.m_speed;
     side.m_depth = m_position.m_z;
     side.m_unk248.m_x = config->m_unk218;
     side.m_unk248.m_y = config->m_unk21C;
@@ -237,7 +237,7 @@ static inline bbool IsNearBy(const Vec2& a, const Vec2& b)
 }
 
 // Those of the first part depend on whether there is a gap next to the side
-void Frise::SetFluidColors(const FriseConfig::Texture& texture, Vector<FluidSide>& sides) const
+void Frise::SetFluidColors(FriseConfig::Texture& texture, Vector<FluidSide>& sides)
 {
     u32 startLow, startHigh, endHigh, endLow;
     Unk28FB64(texture, startHigh, startLow, endHigh, endLow, 1);

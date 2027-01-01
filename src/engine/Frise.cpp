@@ -36,24 +36,6 @@ void FriseCollision::SerializeMembers(Serializer& serializer, u32 flags)
     SerializePointers(serializer, m_lines, flags);
 }
 
-void FriseOverlayMesh::Serialize(Serializer& serializer, u32 flags)
-{
-    serializer.Unk14(NULL, 0);
-    serializer.BeginClass(sizeof(*this), 4);
-    if (serializer.BeginItem(NULL, 0))
-    {
-        SerializeMembers(serializer, flags);
-        serializer.EndObject();
-    }
-    serializer.Unk18(NULL, 0);
-}
-
-void FriseOverlayMesh::SerializeMembers(Serializer& serializer, u32 flags)
-{
-    SerializeMember(serializer, m_bounds, flags);
-    SerializeMember(serializer, m_localBounds, flags);
-}
-
 void FriseStillMesh::Serialize(Serializer& serializer, u32 flags)
 {
     serializer.Unk14(NULL, 0);
@@ -85,6 +67,24 @@ void FriseMovingMesh::Serialize(Serializer& serializer, u32 flags)
 }
 
 void FriseMovingMesh::SerializeMembers(Serializer& serializer, u32 flags)
+{
+    SerializeMember(serializer, m_bounds, flags);
+    SerializeMember(serializer, m_localBounds, flags);
+}
+
+void FriseOverlayMesh::Serialize(Serializer& serializer, u32 flags)
+{
+    serializer.Unk14(NULL, 0);
+    serializer.BeginClass(sizeof(*this), 4);
+    if (serializer.BeginItem(NULL, 0))
+    {
+        SerializeMembers(serializer, flags);
+        serializer.EndObject();
+    }
+    serializer.Unk18(NULL, 0);
+}
+
+void FriseOverlayMesh::SerializeMembers(Serializer& serializer, u32 flags)
 {
     SerializeMember(serializer, m_bounds, flags);
     SerializeMember(serializer, m_localBounds, flags);
@@ -132,9 +132,9 @@ void Frise::SerializeMembers(Serializer& serializer, u32 flags)
     if (serializer.BeginCondition(flags, Serializer::Condition_Unk400))
     {
         SerializeOptional(serializer, m_collision, flags);
-        SerializeOptional(serializer, m_overlayMesh, flags);
         SerializeOptional(serializer, m_stillMesh, flags);
         SerializeOptional(serializer, m_movingMesh, flags);
+        SerializeOptional(serializer, m_overlayMesh, flags);
         SerializeMember(serializer, m_line, flags);
         SerializeMember(serializer, m_unk208, flags);
         SerializeMember(serializer, m_geometry, flags);
@@ -209,7 +209,7 @@ Frise::Frise()
     : m_unkA0(0.0f), m_unkBC(0), m_unkC0(1), m_unk10C(0.0f), m_unk110(0.0f), m_unk114(0), m_unk115(0), m_unk118(1.0f), m_unk11C(Vec2::c_zero),
       m_unk124(Vec2::c_zero), m_unk130(0), m_unk134(0), m_unk138(1.0f), m_unk13C(0), m_mode(Mode_Unk4), m_unk144(0), m_unk148(0), m_shader(NULL), m_unk168(0),
       m_unk184(0.0f), m_unk188(0.0f), m_unk18C(0.0f), m_builder(0), m_unk194(0), m_unk198(0), m_unk19C_0(1), m_unk19C_1(0), m_unk19C_2(0), m_isLineAdded(0),
-      m_unk1A4(0.0f), m_fluid(NULL), m_movingMesh(NULL), m_stillMesh(NULL), m_overlayMesh(NULL), m_collision(NULL), m_unk284(0.0f, 0.0f, 0.0f, 0.0f),
+      m_unk1A4(0.0f), m_fluid(NULL), m_overlayMesh(NULL), m_movingMesh(NULL), m_stillMesh(NULL), m_collision(NULL), m_unk284(0.0f, 0.0f, 0.0f, 0.0f),
       m_unk294(0.0f, 0.0f, 0.0f, 0.0f), m_unk2A4(1.0f), m_unk2A8(1.0f), m_unk2AC(0), m_unk2B0(0)
 {
     m_templatePath = Path::c_empty;
@@ -290,7 +290,7 @@ void Frise::Load(u32 mode)
     }
     if (m_fluid)
         m_fluid->m_surface.Unk802A2730();
-    else if (!m_movingMesh && !m_stillMesh)
+    else if (!m_overlayMesh && !m_movingMesh)
     {
         m_unk194 = 1;
         m_unk198 = 1;
@@ -393,18 +393,18 @@ void Frise::Update(f32 time)
             }
         }
     }
-    if (m_overlayMesh)
+    if (m_stillMesh)
         return;
-    if (m_stillMesh || m_movingMesh)
+    if (m_movingMesh || m_overlayMesh)
     {
         m_unk1A4 += config->m_wave.m_unk4;
         if (m_unk1A4 < 0.0f)
             m_unk1A4 = 6.2831855f + Modulo(m_unk1A4, 6.2831855f);
         else if (m_unk1A4 >= 6.2831855f)
             m_unk1A4 = Modulo(m_unk1A4, 6.2831855f);
-        if (m_stillMesh)
+        if (m_movingMesh)
         {
-            Mesh& mesh = m_stillMesh->m_mesh;
+            Mesh& mesh = m_movingMesh->m_mesh;
             Material& material = mesh.GetMaterial(mesh.GetPart(0).m_unk0);
             Vec4 unk;
             SetVec4(unk, m_unkA0, m_unk12C, config->m_wave.m_unk0, m_unk1A4);
@@ -415,7 +415,7 @@ void Frise::Update(f32 time)
             parameters.m_unk14[3] = unk.m_w;
         }
         else
-            Unk294890(config->m_wave.m_unk0);
+            Unk294890(config->m_wave);
     }
     if (m_fluid)
         m_fluid->m_surface.Unk802A61AC();
@@ -858,7 +858,7 @@ void Frise::UpdateColliders()
     }
 }
 
-void Frise::AddLine(const FriseConfig* config)
+void Frise::AddLine(FriseConfig* config)
 {
     if (!m_isLineAdded)
     {
@@ -896,7 +896,7 @@ void Frise::Resume()
     }
 }
 
-void Frise::GetTransform(Matrix44& transform) const
+void Frise::GetTransform(Matrix44& transform)
 {
     transform.SetRotationZ(m_angle);
     transform.SetPosition(m_position);

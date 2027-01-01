@@ -70,7 +70,7 @@ inline u32 Frise::FindFirstWideSide(const FriseEdges& edges) const
 
 bbool Frise::MakeWideSideRuns(const FriseEdges& edges, FriseEdgeRuns& runs)
 {
-    const FriseConfig* config = GetConfig();
+    FriseConfig* config = GetConfig();
     if (!config)
         return 0;
     runs.Reserve(m_builder->m_edgeCount);
@@ -130,7 +130,7 @@ bbool Frise::MakeWideSideRuns(const FriseEdges& edges, FriseEdgeRuns& runs)
 void Frise::AddWideSides(const FriseEdges& edges, const FriseEdgeRuns& runs)
 {
     u32 runLow, runHigh;
-    const FriseConfig* config = GetConfig();
+    FriseConfig* config = GetConfig();
     u32 count = runs.size();
     u16 firstHigh = 0, firstLow = 0;
     u32 low, high;

@@ -14,7 +14,7 @@ void Frise::Unk28846C(FriseEdges& edges, FriseEdgeRuns& runs)
         MakeFillBorder(edges);
         return;
     }
-    const FriseConfig* config = GetConfig();
+    FriseConfig* config = GetConfig();
     if (m_points.IsLoop())
         Unk29B434(config, edges, runs[0]);
     else
@@ -36,9 +36,9 @@ bbool Frise::Unk28853C(const FriseEdges& edges, FriseEdgeRuns& runs)
     return 1;
 }
 
-void Frise::AddSingle(const FriseEdges& edges, const FriseEdgeRuns& runs)
+void Frise::AddSingle(const FriseEdges& edges, FriseEdgeRuns& runs)
 {
-    const FriseConfig* config = GetConfig();
+    FriseConfig* config = GetConfig();
     if (!config)
         return;
     u16 firstHigh = 0, firstLow = 0;

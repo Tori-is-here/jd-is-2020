@@ -80,6 +80,16 @@ struct FriseGeometry {
 };
 
 // The part that doesn't move
+struct FriseMovingMesh {
+    static const char* GetTypeName() { return MakeTypeName<FriseMovingMesh>(); }
+    void Serialize(Serializer& serializer, u32 flags);
+    void SerializeMembers(Serializer& serializer, u32 flags);
+
+    Mesh m_mesh;
+    Aabb m_bounds;
+    Aabb m_localBounds;
+};
+
 struct FriseStillMesh {
     static const char* GetTypeName() { return MakeTypeName<FriseStillMesh>(); }
     void Serialize(Serializer& serializer, u32 flags);
@@ -90,19 +100,9 @@ struct FriseStillMesh {
     Aabb m_localBounds;
 };
 
+// The part that is moved by the shader
 struct FriseOverlayMesh {
     static const char* GetTypeName() { return MakeTypeName<FriseOverlayMesh>(); }
-    void Serialize(Serializer& serializer, u32 flags);
-    void SerializeMembers(Serializer& serializer, u32 flags);
-
-    Mesh m_mesh;
-    Aabb m_bounds;
-    Aabb m_localBounds;
-};
-
-// The part that is moved by the shader
-struct FriseMovingMesh {
-    static const char* GetTypeName() { return MakeTypeName<FriseMovingMesh>(); }
     void Serialize(Serializer& serializer, u32 flags);
     void SerializeMembers(Serializer& serializer, u32 flags);
 
@@ -242,6 +242,41 @@ struct FriseEdgeRun {
 };
 typedef Vector<FriseEdgeRun> FriseEdgeRuns;
 
+// For the triangles between two edges. The corner is at the inner side of the
+// bend, and the other vertices are at the outer side
+struct FriseBend {
+    FriseBend()
+        : m_next(NULL), m_edge(NULL), m_run(NULL), m_config(NULL), m_high(NULL), m_low(NULL), m_direction(NULL),
+          m_lowTexture(NULL), m_highTexture(NULL), m_highRest(NULL), m_lowRest(NULL), m_corner(NULL), m_outer(NULL),
+          m_texture(NULL), m_rest(NULL), m_depth(0.0f), m_color(0), m_from(Vec2::c_zero), m_to(Vec2::c_zero),
+          m_center(Vec2::c_zero), m_tip(Vec2::c_zero), m_index(NULL)
+    {
+    }
+
+    const FriseEdge* m_next;
+    const FriseEdge* m_edge;
+    const FriseEdgeRun* m_run;
+    FriseConfig* m_config;
+    u16* m_high;  // the last vertices of both sides
+    u16* m_low;
+    f32* m_direction;
+    Vec2* m_lowTexture;
+    Vec2* m_highTexture;
+    f32* m_highRest;
+    f32* m_lowRest;
+    u16* m_corner;  // these are one of those
+    u16* m_outer;
+    Vec2* m_texture;
+    f32* m_rest;
+    f32 m_depth;
+    u32 m_color;
+    Vec2 m_from;
+    Vec2 m_to;
+    Vec2 m_center;
+    Vec2 m_tip;  // where both sides would meet
+    u32* m_index;  // of the next edge in the run
+};
+
 // For friezes that look different at each side of a shape
 enum { FriseSide_Count = 4 };
 
@@ -353,6 +388,58 @@ struct FriseFullSideTexture {
     Vec2 m_ownEnd[4];
 };
 
+// One with a picture that lies over a joint
+struct FriseJointTexture {
+    FriseJointTexture(f32 start, f32 end, f32 direction,
+        const Vec2& joint0, const Vec2& joint1, const Vec2& joint2, const Vec2& joint3,
+        const Vec2& lineStart0, const Vec2& lineStart1, const Vec2& lineStart2, const Vec2& lineStart3,
+        const Vec2& lineEnd0, const Vec2& lineEnd1, const Vec2& lineEnd2, const Vec2& lineEnd3,
+        const Vec2& jointStart0, const Vec2& jointStart1, const Vec2& jointStart2, const Vec2& jointStart3,
+        const Vec2& jointEnd0, const Vec2& jointEnd1, const Vec2& jointEnd2, const Vec2& jointEnd3)
+        : m_start(start), m_end(end), m_direction(direction)
+    {
+        m_joint[0] = joint0;
+        m_joint[1] = joint1;
+        m_joint[2] = joint2;
+        m_joint[3] = joint3;
+        m_lineStart[0] = lineStart0;
+        m_lineStart[1] = lineStart1;
+        m_lineStart[2] = lineStart2;
+        m_lineStart[3] = lineStart3;
+        m_lineEnd[0] = lineEnd0;
+        m_lineEnd[1] = lineEnd1;
+        m_lineEnd[2] = lineEnd2;
+        m_lineEnd[3] = lineEnd3;
+        m_jointStart[0] = jointStart0;
+        m_jointStart[1] = jointStart1;
+        m_jointStart[2] = jointStart2;
+        m_jointStart[3] = jointStart3;
+        m_jointEnd[0] = jointEnd0;
+        m_jointEnd[1] = jointEnd1;
+        m_jointEnd[2] = jointEnd2;
+        m_jointEnd[3] = jointEnd3;
+    }
+
+    f32 m_start;
+    f32 m_end;
+    f32 m_direction;
+    Vec2 m_joint[4];
+    Vec2 m_lineStart[4];
+    Vec2 m_lineEnd[4];
+    // Beside the joint
+    Vec2 m_jointStart[4];
+    Vec2 m_jointEnd[4];
+};
+
+// Where the triangles at a corner are in the texture
+struct FriseCornerTexture {
+    FriseCornerTexture(const Vec2& corner, const Vec2& from, const Vec2& to) : m_corner(corner), m_from(from), m_to(to) {}
+
+    Vec2 m_corner;
+    Vec2 m_from;
+    Vec2 m_to;
+};
+
 // Edges after each other that are in one collision line
 struct FriseCollisionRun {
     enum Side {
@@ -430,7 +517,7 @@ struct FluidSide {
         m_lines.resize(2);
     }
 
-    void Unk802A11A0(const FriseConfig* config, u32 flags);
+    void Unk802A11A0(FriseConfig* config, u32 flags);
     void AddPoints(PointList& points, u32 unk, u32 line);
 
     FixedArray<Vec2, 4> m_corners;

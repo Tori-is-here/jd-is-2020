@@ -94,6 +94,39 @@ struct MaterialParameters {
     u32 m_unk13C;
 };
 
+// How a texture moves on the surface
+struct TextureMovement {
+    enum Flag {
+        Flag_Speed = 1,
+        Flag_AngularSpeed = 2,
+        Flag_Scale = 4
+    };
+
+    void SetSpeed(const Vec2& x)
+    {
+        m_flags |= Flag_Speed;
+        m_speed.m_x = x.m_x;
+        m_speed.m_y = x.m_y;
+    }
+    void SetAngularSpeed(const f32& x)
+    {
+        m_flags |= Flag_AngularSpeed;
+        m_angularSpeed = x;
+    }
+    void SetScale(const Vec2& x)
+    {
+        m_flags |= Flag_Scale;
+        m_scale = x;
+    }
+
+    u32 m_flags;
+    Vec2 m_speed;
+    f32 m_angularSpeed;
+    u8 m_unk10[4];
+    Vec2 m_scale;
+    u8 m_unk1C[0x14];
+};
+
 // How the graphics code draws the surface of something
 class Material {
 public:
@@ -133,6 +166,9 @@ public:
     const Vec3& GetWaveSize() const { return m_waveSize; }
     f32 GetWaveSpeed() const { return m_waveSpeed; }
     void EnableWave(bbool x) { m_hasWave = x; }
+    TextureMovement& GetMovement(u32 i) { return m_movements[i]; }
+    void SetUnkA8(u32 x) { m_unkA8 = x; }
+    void SetUnkAC(u32 x) { m_unkAC = x; }
     void SetWaveSize(Vec3 x) { m_waveSize = x; }
     void SetWaveSpeed(f32 x) { m_waveSpeed = x; }
     void SetWave(Vec3 size, f32 speed)
@@ -149,9 +185,13 @@ private:
     u32 m_unk20;
     MaterialShader* m_shader;
     MaterialParameters* m_parameters;  // if they aren't the shader's
-    u8 m_unk2C[0x78];
+    u8 m_unk2C[0x14];
+    TextureMovement m_movements[2];
+    u8 m_unkA0[4];
     u32 m_unkA4;
-    u8 m_unkA8[0x14];
+    u32 m_unkA8;
+    u32 m_unkAC;
+    u8 m_unkB0[0xC];
     bbool m_hasWave;  // of the points, see ShapeDetail
     Vec3 m_waveSize;
     f32 m_waveSpeed;

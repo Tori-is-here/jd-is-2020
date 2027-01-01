@@ -419,6 +419,28 @@ inline Vec2 RotateAround(const Vec2& x, const Vec2& center, const Vec2& directio
     return sum;
 }
 
+// The same with the cosine and sine of the angle
+inline Vec2 RotateAround(const Vec2& x, const Vec2& center, f32 cos, f32 sin)
+{
+    Vec2 sines(-sin, sin);
+    register const f32* by = &sines.m_x;
+    register const f32* from = &x.m_x;
+    register f32 cosine = cos;
+    register const f32* origin = &center.m_x;
+    register FloatPair a, d, s, m, o;
+    asm
+    {
+        psq_l o, 0(origin), 0, 0
+        psq_l a, 0(from), 0, 0
+        ps_sub d, a, o
+        psq_l s, 0(by), 0, 0
+        ps_merge10 m, d, d
+        ps_madd m, m, s, o
+        ps_madds0 m, d, cosine, m
+    }
+    return m;
+}
+
 // x turned by 90 degrees to the left
 inline Vec2 GetNormal(const Vec2& x) { return Vec2(-x.m_y, x.m_x); }
 

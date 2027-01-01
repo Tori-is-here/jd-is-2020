@@ -2468,6 +2468,57 @@ engine/FriseFullSides.cpp:
 	.sdata2     start:0x8072EC00 end:0x8072EC38
 	.bss        start:0x807A6578 end:0x807A6CF8
 
+engine/FriseJoints.cpp:
+	.text       start:0x8028BBAC end:0x8028E5C8
+	.ctors      start:0x806A3C1C end:0x806A3C20
+	.sdata      start:0x8072B350 end:0x8072B358
+	.sbss       start:0x8072CEA0 end:0x8072CEA8
+	.sdata2     start:0x8072EC38 end:0x8072EC78
+	.bss        start:0x807A6CF8 end:0x807A6FE8
+
+engine/FriseDirections.cpp:
+	.text       start:0x8028E5C8 end:0x8028FB44
+	.ctors      start:0x806A3C20 end:0x806A3C24
+	.data       start:0x80700038 end:0x80700060
+	.sdata      start:0x8072B358 end:0x8072B368
+	.sbss       start:0x8072CEA8 end:0x8072CEB0
+	.sdata2     start:0x8072EC78 end:0x8072ECB0
+	.bss        start:0x807A6FE8 end:0x807A7198
+
+engine/FriseTools.cpp:
+	.text       start:0x8028FB44 end:0x80290B90
+	.sdata      start:0x8072B368 end:0x8072B370
+	.sdata2     start:0x8072ECB0 end:0x8072ECE0
+
+engine/FriseMovingMesh.cpp:
+	.text       start:0x80290B90 end:0x80293FD4
+	.sdata      start:0x8072B370 end:0x8072B378
+	.sdata2     start:0x8072ECE0 end:0x8072ED20
+
+engine/FriseOverlayMesh.cpp:
+	.text       start:0x80293FD4 end:0x80294A5C
+	.sdata2     start:0x8072ED20 end:0x8072ED28
+
+engine/FriseStillMesh.cpp:
+	.text       start:0x80294A5C end:0x80297A18
+	.sdata      start:0x8072B378 end:0x8072B380
+	.sdata2     start:0x8072ED28 end:0x8072ED50
+
+engine/FriseLines.cpp:
+	.text       start:0x80297A18 end:0x80299D88
+	.sdata      start:0x8072B380 end:0x8072B388
+	.sdata2     start:0x8072ED50 end:0x8072ED80
+
+engine/FriseOverlay.cpp:
+	.text       start:0x80299D88 end:0x8029A9F4
+	.sdata      start:0x8072B388 end:0x8072B390
+	.sdata2     start:0x8072ED80 end:0x8072EDB8
+
+engine/FriseLengths.cpp:
+	.text       start:0x8029A9F4 end:0x8029BCD4
+	.sdata      start:0x8072B390 end:0x8072B398
+	.sdata2     start:0x8072EDB8 end:0x8072EDE0
+
 engine/Mesh3DResource.cpp:
 	.text       start:0x802B7704 end:0x802BCB00
 	.data       start:0x80700158 end:0x80700198

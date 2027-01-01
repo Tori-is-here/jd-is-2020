@@ -40,7 +40,7 @@ void Frise::Unk2819F8(FriseEdges& edges, FriseEdgeRuns& runs, u32& unk)
 
 // How far from the line a position in the shape is. Its sides are at the
 // depths of the config
-inline f32 GetShapeDepth(const FriseConfig* config, const Vec2& depths, const Vec2& position, const Vec2& min, const Vec2& scale)
+inline f32 GetShapeDepth(FriseConfig* config, const Vec2& depths, const Vec2& position, const Vec2& min, const Vec2& scale)
 {
     Vec2 size = depths;
     Vec2 offset = position - min;
@@ -67,7 +67,7 @@ void Frise::AddShape(const TextureShape* shape, const ShapeDetail* detail, s32 t
             bounds.Add(position);
     }
 
-    const FriseConfig* config = GetConfig();
+    FriseConfig* config = GetConfig();
     u32 color = config->m_textures[texture].m_color;
     Vec2 depths(config->m_unkE8 - config->m_unkE4, config->m_unkDC - config->m_unkE0);
     Vec2 scale(Vec2::c_zero);
@@ -241,7 +241,7 @@ void Frise::AddPolygon(const TextureShape* shape, const ShapeDetail* detail, s32
     ::operator delete(triangles);
 }
 
-void Frise::MakeStrip(const FriseConfig* config, const TextureShape* shape, FriseEdges& edges, FriseEdgeRuns& runs)
+void Frise::MakeStrip(FriseConfig* config, const TextureShape* shape, FriseEdges& edges, FriseEdgeRuns& runs)
 {
     Vec2 high = (*shape)[0];
     Vec2 low(high.m_x, (*shape)[1].m_y);
@@ -295,7 +295,7 @@ void Frise::StretchEdges(FriseEdges& edges, f32 length)
 
 // Makes the strip as high as it has to be for the length of the line. Returns
 // the length, or 0
-f32 Frise::FitHeight(const FriseConfig* config, const FriseEdges& edges, const Vec2& high, const Vec2& low)
+f32 Frise::FitHeight(FriseConfig* config, const FriseEdges& edges, const Vec2& high, const Vec2& low)
 {
     u32 count = m_points.GetSize();
     f32 length = 0.0f;
@@ -374,7 +374,7 @@ void Frise::AddStrip(const FriseEdges& edges, const FriseEdgeRun& run, Vec2& hig
         Unk296C28(config, edges, run, m_geometry.m_stillIndices[run.m_texture].m_indices, startHigh, startLow, endHigh, endLow, firstHigh, firstLow, high, low, m_builder->m_unkC);
 }
 
-f32 Frise::GetWaveAngle(const FriseConfig* config) const
+f32 Frise::GetWaveAngle(FriseConfig* config) const
 {
     f32 angle = 0.0f;
     if (config->m_wave.m_hasAngle)

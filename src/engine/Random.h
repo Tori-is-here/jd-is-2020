@@ -37,12 +37,17 @@ public:
         m_z = m_y ^ (x ^ m_x);
         return m_z;
     }
+    u32 GetBits()
+    {
+        u32 x = GetNext();
+        return x >> 1 | (x >> 7 & 1) << 31;
+    }
+    // From 0 to max
+    u32 GetInteger(u32 max) { return max == 0 ? 0 : GetBits() % (max + 1); }
     // From 0 to 1
     f32 GetFloat()
     {
-        u32 x = GetNext();
-        x = x >> 1 | (x >> 7 & 1) << 31;
-        u32 bits = x >> 9 | 0x3F800000;
+        u32 bits = GetBits() >> 9 | 0x3F800000;
         return reinterpret_cast<const f32&>(bits) - 1.0f;
     }
     f32 GetFloat(f32 min, f32 max) { return min + (max - min) * GetFloat(); }
