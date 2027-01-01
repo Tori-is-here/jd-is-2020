@@ -2449,6 +2449,25 @@ engine/FriseFluid.cpp:
 	.text       start:0x80284354 end:0x8028783C
 	.sdata2     start:0x8072EB90 end:0x8072EBB8
 
+engine/FriseWideSides.cpp:
+	.text       start:0x8028783C end:0x8028846C
+	.ctors      start:0x806A3C14 end:0x806A3C18
+	.sbss       start:0x8072CE90 end:0x8072CE98
+	.sdata2     start:0x8072EBB8 end:0x8072EBF8
+	.bss        start:0x807A6478 end:0x807A6578
+
+engine/FriseSingle.cpp:
+	.text       start:0x8028846C end:0x802887F8
+	.sdata2     start:0x8072EBF8 end:0x8072EC00
+
+engine/FriseFullSides.cpp:
+	.text       start:0x802887F8 end:0x8028BBAC
+	.ctors      start:0x806A3C18 end:0x806A3C1C
+	.data       start:0x806FFFF8 end:0x80700038
+	.sbss       start:0x8072CE98 end:0x8072CEA0
+	.sdata2     start:0x8072EC00 end:0x8072EC38
+	.bss        start:0x807A6578 end:0x807A6CF8
+
 engine/Mesh3DResource.cpp:
 	.text       start:0x802B7704 end:0x802BCB00
 	.data       start:0x80700158 end:0x80700198

@@ -247,6 +247,19 @@ private:
     bbool MakeSideRuns(const FriseEdges& edges, FriseEdgeRuns& runs);
     void AddSides(const FriseEdges& edges, const FriseEdgeRuns& runs, FriseSideTexture* textures);
     void AddBend(const FriseConfig* config, Vector<u16>& indices, const FriseEdge& edge, const FriseEdge& previous, FriseBendTexture& texture, u32 high, u32 low, f32 position, bbool isLeft);
+    u32 FindFirstWideSide(const FriseEdges& edges) const;
+    bbool MakeWideSideRuns(const FriseEdges& edges, FriseEdgeRuns& runs);
+    void AddWideSides(const FriseEdges& edges, const FriseEdgeRuns& runs);
+    u32 GetFullSide(const Vec2& direction) const;
+    u32 FindFirstFullSide(const FriseEdges& edges, f32 length) const;
+    bbool MakeFullSideRuns(const FriseEdges& edges, FriseEdgeRuns& runs);
+    void AddFullSides(const FriseEdges& edges, const FriseEdgeRuns& runs);
+    void AddFullBend(const FriseConfig* config, Vector<u16>& indices, const FriseEdge& edge, const FriseEdge& previous, const Vec2* texturePositions, u32 high, u32 low, bbool isLeft);
+    bbool HasOwnEnds(const FriseConfig* config) const;
+    void MakeFullSideLines(const FriseEdges& edges, const FriseEdgeRuns& runs, const FriseCollisionRuns& lines);
+    void Unk298010(FrisePoints& points, const FriseEdge& previous, const FriseEdge& edge, u32 unk, const Vec2& between, f32 previousHeight, f32 height, f32 unk2) const;
+    void AddSingle(const FriseEdges& edges, const FriseEdgeRuns& runs);
+    void Unk29B754(FriseEdges& edges, FriseEdgeRuns& runs);
     void AddQuad(Vector<u16>& indices, const u16& first, const u16& second, bbool isLeft);
     void MakeSideLines(const FriseEdges& edges, const FriseEdgeRuns& runs, const FriseCollisionRuns& lines);
     bbool Unk29B6CC(FriseEdges& edges, FriseEdgeRuns& runs);
@@ -308,7 +321,6 @@ private:
         }
         return -1;
     }
-    f32 GetPictureLength(const FriseEdge& edge, const FriseEdgeRun& run) const { return m_builder->m_unkC * (edge.m_unk44 * run.m_unk10); }
     void AddFluid(const FriseEdges& edges, const FriseEdgeRuns& runs);
     void SetFluidColors(const FriseConfig::Texture& texture, Vector<FluidSide>& sides) const;
     void AddFluidLines(FriseConfig* config, u32 line);

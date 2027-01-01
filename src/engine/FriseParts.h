@@ -286,6 +286,73 @@ struct FriseSideTexture {
     FriseBendTexture m_right;
 };
 
+// One whose bends look the same in both directions
+struct FriseWideSideTexture {
+    FriseWideSideTexture(f32 start, f32 end, const Vec2& corner0, const Vec2& corner1, const Vec2& corner2, const Vec2& corner3, const Vec2& repeat)
+        : m_start(start), m_end(end)
+    {
+        m_bend.m_corner0 = corner0;
+        m_bend.m_corner1 = corner1;
+        m_bend.m_corner2 = corner2;
+        m_bend.m_corner3 = corner3;
+        m_bend.m_repeat = repeat;
+    }
+
+    f32 m_start;
+    f32 m_end;
+    FriseBendTexture m_bend;
+};
+
+// One that also has pictures for the ends of a line. In each, the corners are
+// those of a quad
+struct FriseFullSideTexture {
+    FriseFullSideTexture(f32 start, f32 end, f32 direction,
+        const Vec2& left0, const Vec2& left1, const Vec2& left2, const Vec2& left3,
+        const Vec2& right0, const Vec2& right1, const Vec2& right2, const Vec2& right3,
+        const Vec2& start0, const Vec2& start1, const Vec2& start2, const Vec2& start3,
+        const Vec2& end0, const Vec2& end1, const Vec2& end2, const Vec2& end3,
+        const Vec2& ownStart0, const Vec2& ownStart1, const Vec2& ownStart2, const Vec2& ownStart3,
+        const Vec2& ownEnd0, const Vec2& ownEnd1, const Vec2& ownEnd2, const Vec2& ownEnd3)
+        : m_start(start), m_end(end), m_direction(direction)
+    {
+        m_left[0] = left0;
+        m_left[1] = left1;
+        m_left[2] = left2;
+        m_left[3] = left3;
+        m_right[0] = right0;
+        m_right[1] = right1;
+        m_right[2] = right2;
+        m_right[3] = right3;
+        m_startPositions[0] = start0;
+        m_startPositions[1] = start1;
+        m_startPositions[2] = start2;
+        m_startPositions[3] = start3;
+        m_endPositions[0] = end0;
+        m_endPositions[1] = end1;
+        m_endPositions[2] = end2;
+        m_endPositions[3] = end3;
+        m_ownStart[0] = ownStart0;
+        m_ownStart[1] = ownStart1;
+        m_ownStart[2] = ownStart2;
+        m_ownStart[3] = ownStart3;
+        m_ownEnd[0] = ownEnd0;
+        m_ownEnd[1] = ownEnd1;
+        m_ownEnd[2] = ownEnd2;
+        m_ownEnd[3] = ownEnd3;
+    }
+
+    f32 m_start;
+    f32 m_end;
+    f32 m_direction;
+    Vec2 m_left[4];
+    Vec2 m_right[4];
+    Vec2 m_startPositions[4];
+    Vec2 m_endPositions[4];
+    // For the texture that only the ends have
+    Vec2 m_ownStart[4];
+    Vec2 m_ownEnd[4];
+};
+
 // Edges after each other that are in one collision line
 struct FriseCollisionRun {
     enum Side {
