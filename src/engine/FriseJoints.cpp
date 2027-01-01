@@ -232,7 +232,7 @@ bbool Frise::MakeJointRuns(const FriseEdges& edges, FriseEdgeRuns& runs)
             index %= m_builder->m_edgeCount;
             const FriseEdge& edge = edges[index];
             side = GetJointSide(edge.m_direction);
-            f32 angle = config->m_jointAngle;
+            f32 angle = config->m_jointAngle.m_radians;
             if (angle > 0.0f)
             {
                 if (AbsSingle(edge.m_angle) > angle)
@@ -473,8 +473,8 @@ void Frise::MakeJointLines(const FriseEdges& edges, FriseEdgeRuns& runs, FriseCo
             u32 rest = 0;
             if (j == line.m_runCount - 1)
                 rest = line.m_rest;
-            if (config->m_unk174)
-                Unk297A64(config, points, edges, run, offset, rest, 1, height, config->m_unk178);
+            if (config->m_collision.m_unk24)
+                Unk297A64(config, points, edges, run, offset, rest, 1, height, config->m_collision.m_unk28);
             else
                 Unk297C28(config, points, edges, run, offset, rest, 1, height);
             previousHeight = height;

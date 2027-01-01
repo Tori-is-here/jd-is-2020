@@ -438,6 +438,26 @@ public:
         }
     }
 
+    // New elements are copies of x
+    void resize(u32 count, const T& x)
+    {
+        if (count != size())
+        {
+            if (size() < count)
+            {
+                reserve(count, 1);
+                for (u32 i = m_size; i < count; ++i)
+                {
+                    T* p = &m_data.Get()[i];
+                    Construct(p, x);
+                }
+            }
+            else
+                Shrink(count);
+            m_size = count;
+        }
+    }
+
     void resize(u32 count)
     {
         if (count == 0)

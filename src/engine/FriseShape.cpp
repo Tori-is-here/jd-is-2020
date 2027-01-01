@@ -378,7 +378,7 @@ f32 Frise::GetWaveAngle(FriseConfig* config) const
 {
     f32 angle = 0.0f;
     if (config->m_wave.m_hasAngle)
-        angle = config->m_wave.m_angle;
+        angle = config->m_wave.m_angle.m_radians;
     else if (m_points.GetSize() > 1)
     {
         const Vec2& direction = m_points.GetPoints()[0].m_direction;

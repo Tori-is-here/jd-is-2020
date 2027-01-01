@@ -2529,6 +2529,12 @@ engine/FluidSurface.cpp:
 	.sdata2     start:0x8072EDE0 end:0x8072EE58
 	.bss        start:0x807A7198 end:0x807A75B8
 
+engine/FriseConfig.cpp:
+	.text       start:0x802A6B90 end:0x802AC134
+	.data       start:0x807000B0 end:0x807000E0
+	.sdata      start:0x8072B3C8 end:0x8072B450
+	.sdata2     start:0x8072EE58 end:0x8072EEC0
+
 engine/Mesh3DResource.cpp:
 	.text       start:0x802B7704 end:0x802BCB00
 	.data       start:0x80700158 end:0x80700198

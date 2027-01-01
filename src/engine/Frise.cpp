@@ -6,6 +6,7 @@
 #include "Actor.h"
 #include "Engine.h"
 #include "FriseConfig.h"
+#include "GameMaterial.h"
 #include "GameEvent.h"
 #include "GfxAdapter.h"
 #include "ObjectStates.h"
@@ -397,7 +398,7 @@ void Frise::Update(f32 time)
         return;
     if (m_movingMesh || m_overlayMesh)
     {
-        m_unk1A4 += config->m_wave.m_unk4;
+        m_unk1A4 += config->m_wave.m_unk4.m_radians;
         if (m_unk1A4 < 0.0f)
             m_unk1A4 = 6.2831855f + Modulo(m_unk1A4, 6.2831855f);
         else if (m_unk1A4 >= 6.2831855f)
@@ -610,10 +611,10 @@ void Frise::Start(bbool unk)
             resources->AddChild(config->m_unkC8->GetResourceSet());
         if (config->m_unkCC)
             resources->AddChild(config->m_unkCC->GetResourceSet());
-        u32 count = config->m_fluidParts.size();
+        u32 count = config->m_fluid.m_fluidParts.size();
         for (u32 i = 0; i < count; ++i)
         {
-            FluidPartConfig& x = config->m_fluidParts[i];
+            FluidPartConfig& x = config->m_fluid.m_fluidParts[i];
             if (x.m_unk44)
                 resources->AddChild(x.m_unk44->GetResourceSet());
             if (x.m_unk48)
@@ -622,12 +623,12 @@ void Frise::Start(bbool unk)
         u32 count2 = config->m_textures.size();
         for (u32 i = 0; i < count2; ++i)
         {
-            if (config->m_textures[i].m_shader)
-                resources->AddChild(config->m_textures[i].m_shader->GetResourceSet());
+            if (config->m_textures[i].m_collisionObject)
+                resources->AddChild(config->m_textures[i].m_collisionObject->GetResourceSet());
         }
     }
     if (m_fluid && config)
-        m_fluid->m_surface.SpawnObject(config->m_objectPath);
+        m_fluid->m_surface.SpawnObject(config->m_fluid.m_objectPath);
 }
 
 void Frise::Unk26F6E0()

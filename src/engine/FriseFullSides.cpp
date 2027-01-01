@@ -479,12 +479,12 @@ void Frise::MakeFullSideLines(const FriseEdges& edges, const FriseEdgeRuns& runs
         u32 offset = line.m_offset;
         if (firstRun.m_texture != -1 && -1.0f != line.m_previousHeight)
         {
-            if (config->m_unk174)
+            if (config->m_collision.m_unk24)
             {
                 const FriseEdge& edge = edges[firstRun.m_first];
                 const FriseEdge& previous = edges[(firstRun.m_first + m_builder->m_edgeCount - 1) % m_builder->m_edgeCount];
                 Vec2 between = GetPointBetween(config->m_textures[firstRun.m_texture], line, edge, previous, height, previousHeight);
-                Unk298010(points, previous, edge, 1, &between, line.m_previousHeight, height, config->m_unk178);
+                Unk298010(points, previous, edge, 1, &between, line.m_previousHeight, height, config->m_collision.m_unk28);
             }
             else
             {
@@ -501,12 +501,12 @@ void Frise::MakeFullSideLines(const FriseEdges& edges, const FriseEdgeRuns& runs
             height = GetCollisionHeight(config, run, line);
             if (previousRun)
             {
-                if (config->m_unk174)
+                if (config->m_collision.m_unk24)
                 {
                     const FriseEdge& edge = edges[run.m_first];
                     const FriseEdge& previous = edges[(run.m_first + m_builder->m_edgeCount - 1) % m_builder->m_edgeCount];
                     Vec2 between = GetPointBetween(config->m_textures[run.m_texture], line, edge, previous, height, previousHeight);
-                    Unk298010(points, previous, edge, 0, &between, previousHeight, height, config->m_unk178);
+                    Unk298010(points, previous, edge, 0, &between, previousHeight, height, config->m_collision.m_unk28);
                 }
                 else
                 {
@@ -516,8 +516,8 @@ void Frise::MakeFullSideLines(const FriseEdges& edges, const FriseEdgeRuns& runs
             u32 rest = 0;
             if (j == line.m_runCount - 1)
                 rest = line.m_rest;
-            if (config->m_unk174)
-                Unk297A64(config, points, edges, run, offset, rest, 1, height, config->m_unk178);
+            if (config->m_collision.m_unk24)
+                Unk297A64(config, points, edges, run, offset, rest, 1, height, config->m_collision.m_unk28);
             else
                 Unk297C28(config, points, edges, run, offset, rest, 1, height);
             previousHeight = height;
@@ -527,12 +527,12 @@ void Frise::MakeFullSideLines(const FriseEdges& edges, const FriseEdgeRuns& runs
         const FriseEdgeRun& nextRun = runs[(line.m_run + line.m_runCount) % runCount];
         if (nextRun.m_texture != -1 && -1.0f != line.m_nextHeight)
         {
-            if (config->m_unk174)
+            if (config->m_collision.m_unk24)
             {
                 const FriseEdge& edge = edges[nextRun.m_first];
                 const FriseEdge& previous = edges[(m_builder->m_edgeCount + nextRun.m_first - 1) % m_builder->m_edgeCount];
                 Vec2 between = GetPointBetween(config->m_textures[nextRun.m_texture], line, edge, previous, height, previousHeight);
-                Unk298010(points, previous, edge, -1, &between, height, line.m_nextHeight, config->m_unk178);
+                Unk298010(points, previous, edge, -1, &between, height, line.m_nextHeight, config->m_collision.m_unk28);
             }
             else
             {

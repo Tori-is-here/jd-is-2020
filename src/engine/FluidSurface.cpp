@@ -407,7 +407,7 @@ void FluidSide::MakePatch(const FluidLayerConfig& config, const Vector<FluidPart
 
 static inline void SetUpLine(FluidLine& line, u32 points, FriseConfig* config)
 {
-    line.m_unkC = points / config->m_wavePointsPerLine;
+    line.m_unkC = points / config->m_fluid.m_wavePointsPerLine;
     if (line.m_unkC == 0)
         line.m_unkC = 1;
     line.m_unk20 = (line.m_unk18 - line.m_unk10) * Vec2(1.0f / f32(line.m_unkC));
@@ -421,7 +421,7 @@ void FluidSide::UpdateShape(FriseConfig* config, u32 flags)
     if (flags & Flag_Unk1)
     {
         m_unk238 = Sqrt(GetSquaredLength(SubtractPairs(m_corners[2], m_corners[0])));
-        m_unk234 = u32(f32(ceil(m_unk238 / config->m_waveDistance)));
+        m_unk234 = u32(f32(ceil(m_unk238 / config->m_fluid.m_waveDistance)));
         if (m_unk234 >= 0x81)
             m_unk234 = 0x80;
         if (m_unk234 < 1)
@@ -442,7 +442,7 @@ void FluidSide::UpdateShape(FriseConfig* config, u32 flags)
         for (u32 i = 0; i < count; ++i)
         {
             FluidLine& line = m_lines[i];
-            f32 height = config->m_collisionHeight;
+            f32 height = config->m_collision.m_height;
             if (i == 0)
             {
                 line.m_unk10 = MixPairs(m_corners[0], m_corners[1], height);
@@ -540,7 +540,7 @@ void FluidSurface::AddMover(ObjectReference object, const Vec2& speed, f32 radiu
     mover.m_scale = scale;
     mover.m_direction = direction;
     mover.m_unk1C = unk1;
-    mover.m_strength = config->m_enterStrength;
+    mover.m_strength = config->m_fluid.m_enterStrength;
     if (!m_unk60)
     {
         Vec2 position = pickable->GetPosition2();
@@ -567,7 +567,7 @@ void FluidSurface::RemoveMover(ObjectReference object, const Vec2& speed, u32 is
             Pickable* pickable = static_cast<Pickable*>(object.GetValid());
             if (pickable && !m_unk60)
             {
-                mover.m_strength = config->m_leaveStrength;
+                mover.m_strength = config->m_fluid.m_leaveStrength;
                 Vec2 position = pickable->GetPosition2();
                 u32 side, point;
                 MakeWave(position, mover.m_strength, 0, side, point, mover.m_scale * Sqrt(GetSquaredLength(speed)), mover.m_radius, -1.0f, mover.m_direction);
@@ -634,10 +634,10 @@ void FluidSurface::SpreadWave(Frise* frise, FriseConfig* config, s32 side, s32 s
                 distance *= distance;
                 wave.m_y += force * (1.0f - distance);
             }
-            if (wave.m_y > config->m_highestWave)
-                wave.m_y = config->m_highestWave;
-            if (wave.m_y < config->m_lowestWave)
-                wave.m_y = config->m_lowestWave;
+            if (wave.m_y > config->m_fluid.m_highestWave)
+                wave.m_y = config->m_fluid.m_highestWave;
+            if (wave.m_y < config->m_fluid.m_lowestWave)
+                wave.m_y = config->m_fluid.m_lowestWave;
         }
     }
 }
@@ -656,7 +656,7 @@ void FluidSurface::MakeWave(Vec2& position, f32& strength, bbool isRandom, u32& 
     position -= frise->GetPosition2();
     s32 count = 0;
     if (radius > 0.0f)
-        count = s32(f32(ceil(radius * config->m_waveWidth / config->m_waveDistance)));
+        count = s32(f32(ceil(radius * config->m_fluid.m_waveWidth / config->m_fluid.m_waveDistance)));
     if (count == 0)
         count = 1;
 
@@ -733,7 +733,7 @@ void FluidSurface::MakeWave(Vec2& position, f32& strength, bbool isRandom, u32& 
     }
 
     f32 old = strength;
-    strength = (config->m_waveReach - best) / config->m_waveReach;
+    strength = (config->m_fluid.m_waveReach - best) / config->m_fluid.m_waveReach;
     f32 factor = Max(strength, old);
     if (side != u32(-1) && factor > 0.0f)
     {
@@ -753,8 +753,8 @@ void FluidSurface::MakeWave(Vec2& position, f32& strength, bbool isRandom, u32& 
         if (m_unk60)
             force = -direction * m_unk64 * factor;
         else
-            force = unk * (factor * (config->m_waveStrength * force));
-        f32 highest = LimitBelow(config->m_maxWave, 0.0f);
+            force = unk * (factor * (config->m_fluid.m_waveStrength * force));
+        f32 highest = LimitBelow(config->m_fluid.m_maxWave, 0.0f);
         if (force < -highest)
             force = -highest;
         else if (force > highest)
@@ -785,7 +785,7 @@ void FluidSurface::ApplyWaveMakers(Frise* frise, FriseConfig* config)
                 side.m_unk220[j] = 0;
         }
     }
-    for (u8 wave = 0; wave < config->m_waveCount; ++wave)
+    for (u8 wave = 0; wave < config->m_fluid.m_waveCount; ++wave)
     {
         SmallVector<FluidWaveMaker*, 1, 5>& makers = m_waveMakers[wave];
         for (u32 i = 0; i < m_sides.size(); ++i)
@@ -866,13 +866,13 @@ void FluidSurface::Update(f32 time)
 // The ones that there aren't yet
 void FluidSurface::MakeWaves(FriseConfig* config)
 {
-    for (u8 i = 0; i < config->m_waveCount; ++i)
+    for (u8 i = 0; i < config->m_fluid.m_waveCount; ++i)
     {
         if (m_sides[0].m_unk17C[i].GetSize())
             continue;
         f32 height;
         if (i == 0)
-            height = config->m_restHeight;
+            height = config->m_fluid.m_restHeight;
         else
             height = 0.0f;
         for (Vector<FluidSide>::Iterator side = m_sides.begin(); side != m_sides.end(); ++side)
@@ -892,7 +892,7 @@ void FluidSurface::MakeWaves(FriseConfig* config)
                 unk20C[j] = 0;
                 unk220[j] = 0;
             }
-            if (config->m_waveBlend)
+            if (config->m_fluid.m_waveBlend)
             {
                 side->m_unk25C = 1;
                 SmallVector<Vec2, 1, 5>& shown = side->m_unk1C4[i];
@@ -942,13 +942,13 @@ void FluidSurface::UpdateMovers()
 // The waves get lower at both ends, unless another side goes on there
 void FluidSurface::DampEnds(FriseConfig* config)
 {
-    if ((config->m_startDamping == 0.0f && config->m_endDamping == 0.0f) || config->m_dampedLength < 0.0f)
+    if ((config->m_fluid.m_startDamping == 0.0f && config->m_fluid.m_endDamping == 0.0f) || config->m_fluid.m_dampedLength < 0.0f)
         return;
-    for (u32 i = 0; i < config->m_waveCount; ++i)
+    for (u32 i = 0; i < config->m_fluid.m_waveCount; ++i)
     {
         f32 rest;
         if (i == 0)
-            rest = config->m_restHeight;
+            rest = config->m_fluid.m_restHeight;
         else
             rest = 0.0f;
         u32 count = m_sides.size();
@@ -965,11 +965,11 @@ void FluidSurface::DampEnds(FriseConfig* config)
                 f32 length = Sqrt(GetSquaredLength(side->m_corners[2] - side->m_corners[0]));
                 if (!(length < 0.00001f))
                 {
-                    u32 damped = u32(f32(side->m_unk234) * Min(config->m_dampedLength / length, 1.0f));
+                    u32 damped = u32(f32(side->m_unk234) * Min(config->m_fluid.m_dampedLength / length, 1.0f));
                     bbool isJoined = previous != NULL && IsNear(side->m_corners[0], previous->m_corners[2], 0.00001f);
                     if (!isJoined)
                     {
-                        f32 amount = config->m_startDamping;
+                        f32 amount = config->m_fluid.m_startDamping;
                         f32 step = amount / f32(damped + 1);
                         for (u32 j = 0; j <= damped; ++j, amount -= step)
                         {
@@ -980,7 +980,7 @@ void FluidSurface::DampEnds(FriseConfig* config)
                     isJoined = next != NULL && IsNear(side->m_corners[2], next->m_corners[0], 0.00001f);
                     if (!isJoined)
                     {
-                        f32 step = config->m_endDamping / f32(damped + 1);
+                        f32 step = config->m_fluid.m_endDamping / f32(damped + 1);
                         f32 amount = 0.0f;
                         u32 pointCount = side->m_unk234;
                         for (u32 j = pointCount - damped; j <= pointCount; ++j, amount += step)
@@ -998,20 +998,20 @@ void FluidSurface::DampEnds(FriseConfig* config)
 // The speed of a point depends on the one beside it, which is moved, too
 static inline void MovePoint(FriseConfig* config, Vec2& point, Vec2& neighbour, f32 rest, f32 direction)
 {
-    point.m_x = config->m_waveDamping * point.m_x + (neighbour.m_y - point.m_y) + config->m_waveReturn * (rest - point.m_y);
-    point.m_y = config->m_waveStep * point.m_x + point.m_y;
-    neighbour.m_x = direction * (config->m_waveSpread * point.m_x) + neighbour.m_x;
+    point.m_x = config->m_fluid.m_waveDamping * point.m_x + (neighbour.m_y - point.m_y) + config->m_fluid.m_waveReturn * (rest - point.m_y);
+    point.m_y = config->m_fluid.m_waveStep * point.m_x + point.m_y;
+    neighbour.m_x = direction * (config->m_fluid.m_waveSpread * point.m_x) + neighbour.m_x;
 }
 
 // Once in each direction
 void FluidSurface::MoveWaves(Frise* frise, FriseConfig* config)
 {
     bbool isLoop = frise->GetPoints().IsLoop();
-    for (u32 i = 0; i < config->m_waveCount; ++i)
+    for (u32 i = 0; i < config->m_fluid.m_waveCount; ++i)
     {
         f32 rest;
         if (i == 0)
-            rest = config->m_restHeight;
+            rest = config->m_fluid.m_restHeight;
         else
             rest = 0.0f;
         for (Vector<FluidSide>::Iterator side = m_sides.begin(); side < m_sides.end(); ++side)
@@ -1038,11 +1038,11 @@ void FluidSurface::MoveWaves(Frise* frise, FriseConfig* config)
                 MovePoint(config, wave[side->m_unk234], wave[side->m_unk234 - 1], rest, -1.0f);
         }
     }
-    for (u32 i = 0; i < config->m_waveCount; ++i)
+    for (u32 i = 0; i < config->m_fluid.m_waveCount; ++i)
     {
         f32 rest;
         if (i == 0)
-            rest = config->m_restHeight;
+            rest = config->m_fluid.m_restHeight;
         else
             rest = 0.0f;
         s32 last = m_sides.size() - 1;
@@ -1097,7 +1097,7 @@ inline f32 FluidSurface::GetLineHeight(FriseConfig* config, FluidSide& side, u32
             bbool isNearEdge = 0;
             if (partConfig.m_unk54)
             {
-                s32 step = config->m_wavePointsPerLine;
+                s32 step = config->m_fluid.m_wavePointsPerLine;
                 s32 distance = (step >> 1) + partConfig.m_unk54 * step;
                 if (GetPart(&side, index, point - distance) != part)
                     isNearEdge = 1;
@@ -1128,7 +1128,7 @@ inline f32 FluidSurface::GetLineHeight(FriseConfig* config, FluidSide& side, u32
                 if (-1000.0f != partConfig.m_unk4C)
                     height = partConfig.m_unk4C * partConfig.m_unk50;
             }
-            else if (partConfig.m_unk5C)
+            else if (partConfig.m_hasUnk60)
                 height = partConfig.m_unk60;
             if (!isEdge && height >= partConfig.m_unk0)
             {
@@ -1137,7 +1137,7 @@ inline f32 FluidSurface::GetLineHeight(FriseConfig* config, FluidSide& side, u32
                     material = own.GetValue();
             }
         }
-        else if (partConfig.m_unk5C)
+        else if (partConfig.m_hasUnk60)
             height = partConfig.m_unk60;
         if (line == 1)
         {
@@ -1174,7 +1174,7 @@ void FluidSurface::MoveLines(Frise* frise, FriseConfig* config, const Vec2Triple
     u32 sideCount = m_sides.size();
     for (u32 i = 0; i < sideCount; ++i)
     {
-        u32 lineCount = config->m_unk264;
+        u32 lineCount = config->m_fluid.m_unk264;
         FluidSide& side = m_sides[i];
         for (u32 j = 0; j < lineCount; ++j)
         {
@@ -1194,13 +1194,13 @@ void FluidSurface::MoveLines(Frise* frise, FriseConfig* config, const Vec2Triple
             if (j == 1)
             {
                 index = 1;
-                step = -config->m_wavePointsPerLine;
-                point = (count - 1) * config->m_wavePointsPerLine;
+                step = -config->m_fluid.m_wavePointsPerLine;
+                point = (count - 1) * config->m_fluid.m_wavePointsPerLine;
                 position = line.m_unk18 - line.m_unk20 * (f32(count) - 1.0f);
             }
             else
             {
-                step = config->m_wavePointsPerLine;
+                step = config->m_fluid.m_wavePointsPerLine;
                 point = 0;
                 index = 0;
             }
@@ -1274,7 +1274,7 @@ inline u8 FluidSurface::GetPart(const FluidSide* side, u32 index, s32 point) con
 
 static inline f32 GetSimpleHeight(const FriseConfig* config, const Vector<FluidPartConfig>& parts, FluidSide& side, u32 point, u32 count, u32& material)
 {
-    f32 height = config->m_collisionHeight;
+    f32 height = config->m_collision.m_height;
     for (u32 j = 0; j < count; ++j)
     {
         f32 y = side.GetWave(j)[point].m_y;
@@ -1315,7 +1315,7 @@ void FluidSurface::MoveSimpleLines(Frise* frise, FriseConfig* config, const Vec2
         f32 scale = 1.0f / f32(count);
         Vec2 lowStep = (side->m_corners[2] - side->m_corners[0]) * scale;
         Vec2 highStep = (side->m_corners[3] - side->m_corners[1]) * scale;
-        u32 waveCount = config->m_waveCount;
+        u32 waveCount = config->m_fluid.m_waveCount;
         for (u32 i = 0; i < count; ++i)
         {
             u32 material = config->m_path.GetId();
@@ -1324,9 +1324,9 @@ void FluidSurface::MoveSimpleLines(Frise* frise, FriseConfig* config, const Vec2
             polyLine->SetMaterial(material, i);
             low += lowStep;
             high += highStep;
-            point += config->m_wavePointsPerLine;
+            point += config->m_fluid.m_wavePointsPerLine;
         }
-        f32 height = config->m_collisionHeight;
+        f32 height = config->m_collision.m_height;
         for (u32 j = 0; j < waveCount; ++j)
             height += side->GetWave(j)[side->m_unk234].m_y;
         Vec2 position = MixPairs(side->m_corners[2], side->m_corners[3], height);
@@ -1343,12 +1343,12 @@ void FluidSurface::MoveOutline(Frise* frise, FriseConfig* config, const Vec2Trip
     for (Vector<FluidSide>::Iterator side = m_sides.begin(); side < m_sides.end(); ++side)
     {
         Vec2 position = side->m_outline.m_unk10;
-        u32 waveCount = config->m_waveCount;
+        u32 waveCount = config->m_fluid.m_waveCount;
         for (s32 i = side->m_outline.m_first; i <= side->m_outline.m_last; ++i)
         {
             f32 height = 0.0f;
             for (u32 j = 0; j < waveCount; ++j)
-                height += side->GetWave(j)[config->m_wavePointsPerLine * (i - side->m_outline.m_first)].m_y;
+                height += side->GetWave(j)[config->m_fluid.m_wavePointsPerLine * (i - side->m_outline.m_first)].m_y;
             outline.SetPosition(position + side->m_outline.m_unk28 * height, i);
             position += side->m_outline.m_unk20;
         }
@@ -1415,11 +1415,11 @@ void FluidSurface::SendEvent(u32 side, u32 point, s32 kind)
 
 void FluidSurface::BlendWaves(FriseConfig* config)
 {
-    f32 blend = config->m_waveBlend;
+    f32 blend = config->m_fluid.m_waveBlend;
     if (blend == 0.0f)
         return;
     f32 rest = 1.0f - blend;
-    for (u8 i = 0; i < config->m_waveCount; ++i)
+    for (u8 i = 0; i < config->m_fluid.m_waveCount; ++i)
     {
         for (Vector<FluidSide>::Iterator side = m_sides.begin(); side != m_sides.end(); ++side)
         {
@@ -1542,11 +1542,11 @@ void FluidSurface::UpdateBounds(Aabb& bounds)
             side->m_localBounds.Add(side->m_corners[i]);
         bounds.Add(side->m_localBounds);
         Vec2 edge = side->m_corners[1] - side->m_corners[0];
-        side->m_localBounds.Add(side->m_corners[0] + edge * config->m_lowestWave);
-        side->m_localBounds.Add(side->m_corners[1] + edge * config->m_highestWave);
+        side->m_localBounds.Add(side->m_corners[0] + edge * config->m_fluid.m_lowestWave);
+        side->m_localBounds.Add(side->m_corners[1] + edge * config->m_fluid.m_highestWave);
         edge = side->m_corners[3] - side->m_corners[2];
-        side->m_localBounds.Add(side->m_corners[2] + edge * config->m_lowestWave);
-        side->m_localBounds.Add(side->m_corners[3] + edge * config->m_highestWave);
+        side->m_localBounds.Add(side->m_corners[2] + edge * config->m_fluid.m_lowestWave);
+        side->m_localBounds.Add(side->m_corners[3] + edge * config->m_fluid.m_highestWave);
     }
 }
 

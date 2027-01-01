@@ -3,6 +3,7 @@
 
 #include "Engine.h"
 #include "FriseConfig.h"
+#include "GameMaterial.h"
 #include "HandleTable.h"
 #include "PhysShape.h"
 
@@ -35,7 +36,7 @@ void Frise::StartBuild(FriseConfig* config, s32 textureCount, bbool isLoading)
     for (s32 i = 0; i < textureCount; ++i)
     {
         FriseConfig::Texture& texture = config->m_textures[i];
-        if (texture.m_colorParts[3] != texture.m_unk68 && i != config->m_unk198)
+        if (texture.m_colorParts[3] != texture.m_unk68 && i != config->m_fill.m_texture)
         {
             m_builder->m_unk34_4 = 1;
             break;
@@ -166,7 +167,7 @@ void Frise::Build(bbool isLoading)
         Unk299C4C(edges);
         DestroyCollision();
         if (m_overlayMesh)
-            SinCos(m_overlayMesh->m_unkA8, m_overlayMesh->m_unkAC, config->m_wave.m_angle);
+            SinCos(m_overlayMesh->m_unkA8, m_overlayMesh->m_unkAC, config->m_wave.m_angle.m_radians);
         break;
     case 12:
         Unk28BBAC(edges, runs);
@@ -190,7 +191,7 @@ s32 Frise::FindTexture(FriseConfig* config) const
 {
     for (s32 i = 0, count = config->m_textures.size(); i < count; ++i)
     {
-        if (i == config->m_unk290 || i == config->m_unk198)
+        if (i == config->m_unk290 || i == config->m_fill.m_texture)
             continue;
         if (!config->m_textures[i].GetPath().IsDefault())
             return i;
@@ -209,7 +210,7 @@ void Frise::SetUpBuilder(FriseConfig* config)
         m_builder->m_unk10 = 0.0f;
         m_builder->m_unk14 = 0.0f;
         m_builder->m_unk18 = 0.0f;
-        if (!config->m_wave.m_unk4)
+        if (!config->m_wave.m_unk4.m_radians)
             m_unk1A4 = 0.0f;
     }
 }
@@ -296,18 +297,6 @@ void Frise::MakeLine(FriseConfig* config)
     if (m_unk8_8)
         AddLine(config);
 }
-
-// What is known about a kind of ground
-struct GameMaterial {
-    u8 m_unk0[0x64];
-    u32 m_group;
-};
-
-class GameMaterialList {
-public:
-    const GameMaterial* Find(const StringId& id);
-};
-extern GameMaterialList* g_gameMaterials;
 
 // What a shape touches
 struct LineContact {
@@ -501,7 +490,7 @@ void Frise::FillLine(FriseConfig* config, FrisePoints& points, FriseMaterialRang
             secondLast = line.GetPoints()[count - 2].m_position;
         SetFirstMaterial(run, line);
     }
-    if (run.m_side ? !config->m_isReversed : config->m_isReversed)
+    if (run.m_side ? !config->m_collision.m_isReversed : config->m_collision.m_isReversed)
     {
         for (s32 i = rangeCount - 1; i >= 0; --i)
         {
@@ -580,7 +569,7 @@ inline bbool Frise::MoveLastPoint(FriseConfig* config, PointList& line, const Ve
     u32 size = count;
     if (size < 2)
         return 0;
-    if (!IsOnLine(position, last, secondLast, config->m_unk170))
+    if (!IsOnLine(position, last, secondLast, config->m_collision.m_unk20))
         return 0;
     line.SetPosition(position, size - 1);
     line.SetMaterial(material.GetId(), size - 1);
@@ -641,10 +630,10 @@ void Frise::CloseLines()
 inline bbool Frise::IsSolid(FriseConfig* config, const FriseEdge& edge, s32 texture) const
 {
     if (texture == -1)
-        return config->m_isSolid;
+        return config->m_collision.m_isSolid;
     if (config->m_kind == FriseConfig::Kind_Fluid || config->m_kind == FriseConfig::Kind_Unk7)
-        return config->m_textures[texture].m_isSolid && Unk27BF78(edge);
-    return config->m_textures[texture].m_isSolid;
+        return config->m_textures[texture].m_collision.m_isSolid && Unk27BF78(edge);
+    return config->m_textures[texture].m_collision.m_isSolid;
 }
 
 void Frise::FindFirstEdge(FriseConfig* config, const FriseEdges& edges, const FriseEdgeRuns& runs, u32& run, u32& edge) const
@@ -738,7 +727,7 @@ bbool Frise::FindLines(const FriseEdges& edges, const FriseEdgeRuns& runs, Frise
 {
     u32 count = runs.size();
     FriseConfig* config = GetConfig();
-    if (!config->m_isSolid || !count)
+    if (!config->m_collision.m_isSolid || !count)
     {
         DestroyCollision();
         return 0;
@@ -798,7 +787,7 @@ bbool Frise::FindLines(const FriseEdges& edges, const FriseEdgeRuns& runs, Frise
         DestroyCollision();
         return 0;
     }
-    if (config->m_secondSide)
+    if (config->m_collision.m_secondSide)
         lineCount = AddSecondSide(lines, config);
     CreateCollision(lineCount);
     TurnRuns(const_cast<FriseEdgeRuns&>(runs), lines);
@@ -847,8 +836,8 @@ const Path* Frise::GetCollisionMaterial(FriseConfig* config, s32 texture) const
 inline f32 GetRawCollisionHeight(FriseConfig* config, s32 texture)
 {
     if (texture == -1)
-        return config->m_collisionHeight;
-    return config->m_textures[texture].m_collisionHeight;
+        return config->m_collision.m_height;
+    return config->m_textures[texture].m_collision.m_height;
 }
 f32 Frise::GetCollisionHeight(FriseConfig* config, const FriseEdgeRun& run, const FriseCollisionRun& line) const
 {
@@ -905,8 +894,8 @@ void Frise::MakeLines(const FriseEdges& edges, const FriseEdgeRuns& runs, const 
             u32 rest = 0;
             if (j == line.m_runCount - 1)
                 rest = line.m_rest;
-            if (config->m_unk174)
-                Unk297A64(config, points, edges, run, offset, rest, 1, height, config->m_unk178);
+            if (config->m_collision.m_unk24)
+                Unk297A64(config, points, edges, run, offset, rest, 1, height, config->m_collision.m_unk28);
             else
                 Unk297C28(config, points, edges, run, offset, rest, 1, height);
             previousHeight = height;
@@ -962,26 +951,26 @@ Vec2 Frise::GetPointBetween(const FriseConfig::Texture& texture, const FriseColl
 {
     if (edge.m_angle > 0.0f)
     {
-        if (FLT_MAX != texture.m_unk38.m_x)
+        if (FLT_MAX != texture.m_collision.m_unk18.m_x)
         {
-            Vec2 offset = texture.m_unk38;
+            Vec2 offset = texture.m_collision.m_unk18;
             if (line.m_side)
                 offset.m_y = 1.0f - offset.m_y;
             Vec2 corner = GetCorner(edge, offset.m_y);
-            if (texture.m_unk2C)
+            if (texture.m_collision.m_unkC)
                 corner += edge.m_normal * offset.m_x * edge.m_startSize;
             else
                 corner += previous.m_normal * offset.m_x * previous.m_endSize;
             return corner;
         }
     }
-    else if (FLT_MAX != texture.m_unk30.m_x)
+    else if (FLT_MAX != texture.m_collision.m_unk10.m_x)
     {
-        Vec2 offset = texture.m_unk30;
+        Vec2 offset = texture.m_collision.m_unk10;
         if (line.m_side)
             offset.m_y = 1.0f - offset.m_y;
         Vec2 corner = GetCorner(edge, 1.0f - offset.m_y);
-        if (texture.m_unk28)
+        if (texture.m_collision.m_unk8)
             corner -= edge.m_normal * offset.m_x * edge.m_startSize;
         else
             corner -= previous.m_normal * offset.m_x * previous.m_endSize;
@@ -1026,16 +1015,16 @@ void Frise::AddFirstPoints(FriseConfig* config, const FriseEdges& edges, FrisePo
         Unk299A74(config, points, edge, height);
     else if (0.0f == edge.m_angle)
     {
-        if (FLT_MAX != config->m_unk158.m_x)
+        if (FLT_MAX != config->m_collision.m_unk8.m_x)
         {
-            Vec2 offset = config->m_unk158;
+            Vec2 offset = config->m_collision.m_unk8;
             if (line.m_side)
                 offset.m_y = 1.0f - offset.m_y;
             points.Add(edge.m_startLow - edge.m_direction * offset.m_x * edge.m_startSize + edge.m_normal * offset.m_y * edge.m_startSize);
         }
-        if (FLT_MAX != config->m_unk160.m_x)
+        if (FLT_MAX != config->m_collision.m_unk10.m_x)
         {
-            Vec2 offset = config->m_unk160;
+            Vec2 offset = config->m_collision.m_unk10;
             if (line.m_side)
                 offset.m_y = 1.0f - offset.m_y;
             points.Add(edge.m_startLow - edge.m_direction * offset.m_x * edge.m_startSize + edge.m_normal * offset.m_y * edge.m_startSize);
@@ -1058,16 +1047,16 @@ void Frise::AddLastPoints(FriseConfig* config, FrisePoints& points, const FriseE
     else if (index == m_builder->m_edgeCount - 1)
     {
         points.Add(GetEnd(edge, height));
-        if (FLT_MAX != config->m_unk160.m_x)
+        if (FLT_MAX != config->m_collision.m_unk10.m_x)
         {
-            Vec2 offset = config->m_unk160;
+            Vec2 offset = config->m_collision.m_unk10;
             if (line.m_side)
                 offset.m_y = 1.0f - offset.m_y;
             points.Add(edge.m_endLow + edge.m_direction * offset.m_x * edge.m_endSize + edge.m_normal * offset.m_y * edge.m_endSize);
         }
-        if (FLT_MAX != config->m_unk158.m_x)
+        if (FLT_MAX != config->m_collision.m_unk8.m_x)
         {
-            Vec2 offset = config->m_unk158;
+            Vec2 offset = config->m_collision.m_unk8;
             if (line.m_side)
                 offset.m_y = 1.0f - offset.m_y;
             points.Add(edge.m_endLow + edge.m_direction * offset.m_x * edge.m_endSize + edge.m_normal * offset.m_y * edge.m_endSize);
@@ -1101,7 +1090,7 @@ u32 Frise::AddSecondSide(FriseCollisionRuns& lines, FriseConfig* config) const
         lines.push_back(line);
         return 2;
     }
-    if (config->m_secondSide == 1)
+    if (config->m_collision.m_secondSide == 1)
     {
         for (u32 i = 0; i < count; ++i)
         {

@@ -11,13 +11,13 @@ static f32 s_lineDistance = 0.01f;
 void Frise::Unk27D388(FriseEdges& edges, FriseEdgeRuns& runs)
 {
     FriseConfig* config = GetConfig();
-    if (!config || config->m_unk198 == -1)
+    if (!config || config->m_fill.m_texture == -1)
         return;
     if (!runs.size())
         return;
     FrisePoints points;
     FindOutline(config, points, edges, runs);
-    MakeFill(config, points, m_geometry.m_stillIndices[config->m_unk198].m_indices);
+    MakeFill(config, points, m_geometry.m_stillIndices[config->m_fill.m_texture].m_indices);
 }
 
 // Leaves out the points that are on a straight line
@@ -28,7 +28,7 @@ void Frise::SimplifyOutline(FriseConfig* config, FrisePoints& points, FrisePoint
     if (size > result.GetCapacity())
         result.SetCapacity(size);
     bbool hasHeight = 1;
-    if (0.0f == config->m_fillHeight)
+    if (0.0f == config->m_fill.m_height)
         hasHeight = 0;
     for (u32 i = 0; i < size; ++i)
     {
@@ -65,15 +65,15 @@ void Frise::MakeFill(FriseConfig* config, FrisePoints& points, Vector<u16>& indi
         u32 first = vertices.size();
         vertices.resize(first + count);
         FillTransform transform;
-        transform.Set(config->m_fillAngle, config->m_fillSize);
-        u32 color = config->m_textures[config->m_unk198].m_color;
+        transform.Set(config->m_fill.m_angle.m_radians, config->m_fill.m_size);
+        u32 color = config->m_textures[config->m_fill.m_texture].m_color;
         for (u32 i = 0; i < count; ++i)
         {
             SerializedVertex& vertex = vertices[first + i];
             const Vec2& position = outline[i];
             vertex.m_position.m_x = position.m_x;
             vertex.m_position.m_y = position.m_y;
-            vertex.m_position.m_z = config->m_fillDepth;
+            vertex.m_position.m_z = config->m_fill.m_depth;
             vertex.m_color = ColorInteger(color);
             transform.Apply(vertex.m_texturePosition, AddPairs(position, m_unk124), m_unk11C);
         }
@@ -86,9 +86,9 @@ void Frise::MakeFill(FriseConfig* config, FrisePoints& points, Vector<u16>& indi
 
 void Frise::FindOutline(FriseConfig* config, FrisePoints& points, const FriseEdges& edges, const FriseEdgeRuns& runs) const
 {
-    if (config->m_isFillSmooth)
+    if (config->m_fill.m_isSmooth)
     {
-        u32 count = u32(config->m_fillSmoothness) + 2;
+        u32 count = u32(config->m_fill.m_smoothness) + 2;
         points.Reserve(m_builder->m_edgeCount * count);
     }
     else
@@ -118,10 +118,10 @@ void Frise::FindOutline(FriseConfig* config, FrisePoints& points, const FriseEdg
     {
         const FriseEdgeRun& run = runs[i];
         f32 height = GetFillHeight(config, run);
-        if (config->m_isFillSmooth)
+        if (config->m_fill.m_isSmooth)
         {
-            Unk2985FC(config, points, edges, previous, run, 0, previousHeight, height, config->m_fillSmoothness);
-            Unk297A64(config, points, edges, run, 0, 0, 0, height, config->m_fillSmoothness);
+            Unk2985FC(config, points, edges, previous, run, 0, previousHeight, height, config->m_fill.m_smoothness);
+            Unk297A64(config, points, edges, run, 0, 0, 0, height, config->m_fill.m_smoothness);
         }
         else
         {
@@ -139,7 +139,7 @@ f32 Frise::GetFillHeight(FriseConfig* config, const FriseEdgeRun& run) const
         return 0.0f;
     f32 height;
     if (run.m_texture == -1)
-        height = config->m_fillHeight;
+        height = config->m_fill.m_height;
     else
         height = config->m_textures[run.m_texture].m_fillHeight;
     return Clamp(height, 0.0f, 1.0f);
@@ -151,17 +151,17 @@ void Frise::MakeFillBorder(FriseEdges& edges)
     FriseConfig* config = GetConfig();
     if (!config)
         return;
-    if (config->m_unk198 == -1)
+    if (config->m_fill.m_texture == -1)
         return;
     m_builder->m_unk34_7 = 1;
     FillTransform transform;
-    transform.Set(config->m_fillAngle, config->m_fillSize);
+    transform.Set(config->m_fill.m_angle.m_radians, config->m_fill.m_size);
     u32 colors[4];
-    GetColors(config->m_textures[config->m_unk198], colors[1], colors[0]);
+    GetColors(config->m_textures[config->m_fill.m_texture], colors[1], colors[0]);
     colors[1] &= 0xFFFFFF00;
     colors[3] = colors[1];
     colors[2] = colors[0];
-    Vector<u16>& indices = m_geometry.m_stillIndices[config->m_unk198].m_indices;
+    Vector<u16>& indices = m_geometry.m_stillIndices[config->m_fill.m_texture].m_indices;
     s32 i = 0;
     for (; i < s32(m_builder->m_edgeCount - 1); ++i)
     {

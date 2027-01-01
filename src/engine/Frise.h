@@ -366,7 +366,7 @@ private:
     static void SetWaveAngle(const FriseConfig::Wave& wave, const Vec2& direction, SerializedVertexDetail& vertex)
     {
         if (wave.m_hasAngle)
-            vertex.m_unk28.m_w = wave.m_angle;
+            vertex.m_unk28.m_w = wave.m_angle.m_radians;
         else
             vertex.m_unk28.m_w = atan2(direction.m_y, direction.m_x);
     }

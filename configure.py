@@ -1342,6 +1342,7 @@ config.libs = [
             Object(NonMatching, "engine/FriseOverlay.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FriseLengths.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FluidSurface.cpp", cflags=cflags_engine_core),
+            Object(NonMatching, "engine/FriseConfig.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/FxBankComponent.cpp", cflags=cflags_engine_core),
             Object(NonMatching, "engine/GraphicComponent.cpp", cflags=cflags_engine_core),
             Object(Matching, "engine/AnimationTask.cpp", cflags=cflags_engine_core),

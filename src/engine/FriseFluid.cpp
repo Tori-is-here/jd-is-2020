@@ -17,18 +17,18 @@ void Frise::CreateFluid()
     FriseConfig* config = GetConfig();
     m_fluid = new (MemoryId_Frise) FriseFluid;
     m_fluid->m_surface.SetFrise(this);
-    m_fluid->m_surface.m_unk60 = config->m_isSolid;
-    m_fluid->m_surface.SetParts(config->m_fluidParts);
-    m_fluid->m_surface.m_unk64 = config->m_unk254;
-    if (config->m_front.m_isUsed)
+    m_fluid->m_surface.m_unk60 = config->m_collision.m_isSolid;
+    m_fluid->m_surface.SetParts(config->m_fluid.m_fluidParts);
+    m_fluid->m_surface.m_unk64 = config->m_fluid.m_unk254;
+    if (config->m_fluid.m_front.m_isUsed)
     {
-        f32 depth = config->m_front.m_unk10 - config->m_front.m_unk8;
+        f32 depth = config->m_fluid.m_front.m_unk10 - config->m_fluid.m_front.m_unk8;
         m_unk188 = Min(m_unk188, depth);
         m_unk18C = Max(m_unk18C, depth);
     }
-    if (config->m_back.m_isUsed)
+    if (config->m_fluid.m_back.m_isUsed)
     {
-        f32 depth = config->m_back.m_unk10 + config->m_back.m_unk8;
+        f32 depth = config->m_fluid.m_back.m_unk10 + config->m_fluid.m_back.m_unk8;
         m_unk188 = Min(m_unk188, depth);
         m_unk18C = Max(m_unk18C, depth);
     }
@@ -120,10 +120,10 @@ void Frise::AddFluid(const FriseEdges& edges, const FriseEdgeRuns& runs)
         side.m_material.SetShader(m_shader);
     side.m_unk16C = texture.m_speed;
     side.m_depth = m_position.m_z;
-    side.m_unk248.m_x = config->m_unk218;
-    side.m_unk248.m_y = config->m_unk21C;
-    side.m_unk248.m_z = config->m_unk220;
-    side.m_unk254 = config->m_unk224;
+    side.m_unk248.m_x = config->m_fluid.m_unk218.m_x;
+    side.m_unk248.m_y = config->m_fluid.m_unk218.m_y;
+    side.m_unk248.m_z = config->m_fluid.m_unk218.m_z;
+    side.m_unk254 = config->m_fluid.m_unk224;
     side.m_outline.m_index = first;
     side.m_corners[0] = edge.m_low;
     side.m_corners[1] = edge.m_high;
@@ -135,7 +135,7 @@ void Frise::AddFluid(const FriseEdges& edges, const FriseEdgeRuns& runs)
     side.m_texturePositions[1] = textureHigh;
     side.m_texturePositions[2].m_y = low;
     side.m_texturePositions[3].m_y = high;
-    if (config->m_isSolid && !IsHole(edge))
+    if (config->m_collision.m_isSolid && !IsHole(edge))
     {
         flags |= FluidSide::Flag_Solid;
         side.m_lines[0].m_index = 0;
@@ -177,7 +177,7 @@ void Frise::AddFluid(const FriseEdges& edges, const FriseEdgeRuns& runs)
             side.m_texturePositions[0].m_x = position;
             side.m_texturePositions[1].m_x = position;
             side.m_outline.m_index = i;
-            if (config->m_isSolid && !IsHole(edge))
+            if (config->m_collision.m_isSolid && !IsHole(edge))
             {
                 flags |= FluidSide::Flag_Solid;
                 side.m_lines[0].m_index = 0;
@@ -213,16 +213,16 @@ void Frise::AddFluid(const FriseEdges& edges, const FriseEdgeRuns& runs)
         sides.push_back(side);
     }
     SetFluidColors(texture, sides);
-    m_fluid->m_surface.MakeLayers(config->m_unk210, config->m_unk214, config->m_front.m_isUsed || config->m_back.m_isUsed);
+    m_fluid->m_surface.MakeLayers(config->m_fluid.m_unk210, config->m_fluid.m_unk214, config->m_fluid.m_front.m_isUsed || config->m_fluid.m_back.m_isUsed);
     f32 depth = 0.0f;
-    if (config->m_front.m_isUsed)
-        depth += config->m_front.m_unk8;
-    if (config->m_back.m_isUsed)
-        depth += config->m_back.m_unk8;
-    if (config->m_front.m_isUsed)
-        m_fluid->m_surface.AddLayers(-1, config->m_front.m_unk8, depth, config->m_front.m_unkC, config->m_front.m_unk10, config->m_front.m_unk4);
-    if (config->m_back.m_isUsed)
-        m_fluid->m_surface.AddLayers(1, config->m_back.m_unk8, depth, config->m_back.m_unkC, config->m_back.m_unk10, config->m_back.m_unk4);
+    if (config->m_fluid.m_front.m_isUsed)
+        depth += config->m_fluid.m_front.m_unk8;
+    if (config->m_fluid.m_back.m_isUsed)
+        depth += config->m_fluid.m_back.m_unk8;
+    if (config->m_fluid.m_front.m_isUsed)
+        m_fluid->m_surface.AddLayers(-1, config->m_fluid.m_front.m_unk8, depth, config->m_fluid.m_front.m_unkC, config->m_fluid.m_front.m_unk10, config->m_fluid.m_front.m_unk4);
+    if (config->m_fluid.m_back.m_isUsed)
+        m_fluid->m_surface.AddLayers(1, config->m_fluid.m_back.m_unk8, depth, config->m_fluid.m_back.m_unkC, config->m_fluid.m_back.m_unk10, config->m_fluid.m_back.m_unk4);
     m_fluid->m_surface.UpdateBounds(m_fluid->m_localBounds);
 }
 
@@ -259,10 +259,10 @@ void Frise::SetFluidColors(FriseConfig::Texture& texture, Vector<FluidSide>& sid
             side.m_colors[0] = ColorInteger(endLow);
             side.m_colors[1] = ColorInteger(endHigh);
         }
-        for (u32 j = 1; j < config->m_fluidParts.size(); ++j)
+        for (u32 j = 1; j < config->m_fluid.m_fluidParts.size(); ++j)
         {
             u32 color = j * 4;
-            side.m_colors[color] = side.m_colors[color + 1] = side.m_colors[color + 2] = side.m_colors[color + 3] = ColorInteger(config->m_fluidParts[j].m_color);
+            side.m_colors[color] = side.m_colors[color + 1] = side.m_colors[color + 2] = side.m_colors[color + 3] = ColorInteger(config->m_fluid.m_fluidParts[j].m_color);
         }
         last.m_colors[2] = side.m_colors[0];
         last.m_colors[3] = side.m_colors[1];
@@ -284,9 +284,9 @@ void Frise::Unk286568(FriseEdges& edges, FriseEdgeRuns& runs, FriseCollisionRuns
     if (FindLines(edges, runs, lines))
         MakeLines(edges, runs, lines);
     FriseConfig* config = GetConfig();
-    if (!config || !config->m_isSolid)
+    if (!config || !config->m_collision.m_isSolid)
         return;
-    for (u32 i = 0; i < config->m_unk264; ++i)
+    for (u32 i = 0; i < config->m_fluid.m_unk264; ++i)
         AddFluidLines(config, i);
     CloseLines();
 }
@@ -296,7 +296,7 @@ void Frise::Unk286620(FriseEdges& edges, FriseEdgeRuns& runs, FriseCollisionRuns
     if (FindLines(edges, runs, lines))
         MakeLines(edges, runs, lines);
     FriseConfig* config = GetConfig();
-    if (!config || !config->m_isSolid)
+    if (!config || !config->m_collision.m_isSolid)
         return;
     AddFluidLines(config, 0);
     CloseLines();

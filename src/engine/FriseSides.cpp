@@ -60,7 +60,7 @@ static u32 s_rightSides[FriseSide_Count] = {2, 0, 3, 1};
 
 void Frise::UpdateSides() const
 {
-    f32 angle = GetConfig()->m_unk104;
+    f32 angle = GetConfig()->m_unk104.m_radians;
     if (angle == s_sideRanges[0].m_to)
         return;
     f32 rest = 1.5707964f - angle;
@@ -496,8 +496,8 @@ void Frise::MakeSideLines(const FriseEdges& edges, const FriseEdgeRuns& runs, co
             u32 rest = 0;
             if (j == line.m_runCount - 1)
                 rest = line.m_rest;
-            if (config->m_unk174)
-                Unk297A64(config, points, edges, run, offset, rest, 1, height, config->m_unk178);
+            if (config->m_collision.m_unk24)
+                Unk297A64(config, points, edges, run, offset, rest, 1, height, config->m_collision.m_unk28);
             else
                 Unk297C28(config, points, edges, run, offset, rest, 1, height);
             previousHeight = height;
