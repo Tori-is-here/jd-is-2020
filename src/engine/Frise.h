@@ -220,6 +220,19 @@ private:
     u32 GetPrevious(u32 index) const;
     void InsertEdge(FriseEdges& edges, const FriseEdge& edge, u32 index);
     u32 FindPreviousInLoop(const FriseEdges& edges, u32 index) const;
+    // Bends the edges and removes or joins those that are too short
+    void FitEdges(FriseEdges& edges, bbool canCutLast);
+    bbool UseOneNormal(FriseConfig* config, FriseEdges& edges) const;
+
+    // The area at the low side of the line, which has its own picture
+    void MakeFill(const FriseConfig* config, FrisePoints& points, Vector<u16>& indices);
+    void SimplifyOutline(const FriseConfig* config, FrisePoints& points, FrisePoints& result) const;
+    void FindOutline(const FriseConfig* config, FrisePoints& points, const FriseEdges& edges, const FriseEdgeRuns& runs) const;
+    f32 GetFillHeight(const FriseConfig* config, const FriseEdgeRun& run) const;
+    void MakeFillBorder(FriseEdges& edges);
+    void GetColors(const FriseConfig::Texture& texture, u32& high, u32& low) const;
+    void AddStillQuad(Vector<u16>& indices, const Vec2* positions, const Vec2* texturePositions, const u32* colors, bbool unk1, bbool unk2);
+    void Unk2985FC(const FriseConfig* config, FrisePoints& points, const FriseEdges& edges, const FriseEdgeRun* previous, const FriseEdgeRun& run, bbool unk, f32 previousHeight, f32 height, f32 unk2) const;
 
     // For the kinds of friezes
     bbool Unk27E7E0(FriseEdges& edges, const FriseConfig* config, u32 index, u32 previous);

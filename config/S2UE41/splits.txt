@@ -2412,6 +2412,12 @@ engine/FriseBuild.cpp:
 engine/FriseEdges.cpp:
 	.text       start:0x80279568 end:0x8027C8B4
 
+engine/FriseEdgesFit.cpp:
+	.text       start:0x8027C8B4 end:0x8027D388
+
+engine/FriseFill.cpp:
+	.text       start:0x8027D388 end:0x8027E3FC
+
 engine/Mesh3DResource.cpp:
 	.text       start:0x802B7704 end:0x802BCB00
 	.data       start:0x80700158 end:0x80700198

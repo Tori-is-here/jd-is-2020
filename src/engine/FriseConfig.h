@@ -23,17 +23,21 @@ public:
 
         u8 m_unk0[4];
         Path m_collisionMaterial;
-        u8 m_unk1C[3];
-        u8 m_unk1F;
+        union {
+            u32 m_color;
+            u8 m_colorParts[4];
+        };
         f32 m_collisionHeight;
         bbool m_isSolid;
         bbool m_unk28;
         bbool m_unk2C;
         Vec2 m_unk30;
         Vec2 m_unk38;
-        u8 m_unk40[0x28];
+        u8 m_unk40[0x24];
+        f32 m_fillHeight;
         u8 m_unk68;
-        u8 m_unk69[0xF3];
+        u8 m_unk69;
+        u8 m_unk6A[0xF2];
         Path* m_path;
         u8 m_unk160[0x38];
         SharedTemplate* m_shader;
@@ -88,9 +92,14 @@ public:
     f32 m_unk170;
     bbool m_unk174;
     f32 m_unk178;
-    u8 m_unk17C[0x1C];
+    bbool m_isFillSmooth;
+    f32 m_fillSmoothness;
+    f32 m_fillHeight;
+    f32 m_fillAngle;
+    Vec2 m_fillSize;
+    u8 m_unk194[4];
     s32 m_unk198;
-    u8 m_unk19C[4];
+    f32 m_fillDepth;
     f32 m_unk1A0;
     f32 m_unk1A4;
     u8 m_unk1A8[0x10];

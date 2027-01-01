@@ -186,6 +186,36 @@ struct FriseEdge {
 };
 typedef Vector<FriseEdge> FriseEdges;
 
+// Where a position is in a picture that fills an area
+struct FillTransform {
+    FillTransform() : m_cos(0.0f), m_sin(0.0f), m_scale(0.0f, 0.0f) {}
+
+    void Set(f32 angle, const Vec2& size)
+    {
+        SinCos(m_cos, m_sin, angle);
+        m_scale.m_x = size.m_x;
+        m_scale.m_y = size.m_y;
+        if (0.0f != m_scale.m_x)
+            m_scale.m_x = 1.0f / m_scale.m_x;
+        if (0.0f != m_scale.m_y)
+            m_scale.m_y = 1.0f / m_scale.m_y;
+    }
+
+    void Apply(Vec2& result, const Vec2& position, const Vec2& offset) const
+    {
+        result.m_x = m_cos * position.m_x - m_sin * position.m_y;
+        result.m_y = -m_sin * position.m_x - m_cos * position.m_y;
+        result.m_x += offset.m_x;
+        result.m_y -= offset.m_y;
+        result.m_x *= m_scale.m_x;
+        result.m_y *= m_scale.m_y;
+    }
+
+    f32 m_cos;
+    f32 m_sin;
+    Vec2 m_scale;
+};
+
 // Edges after each other with the same texture
 struct FriseEdgeRun {
     u32 m_first;

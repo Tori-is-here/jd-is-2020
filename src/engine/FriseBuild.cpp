@@ -35,7 +35,7 @@ void Frise::StartBuild(FriseConfig* config, s32 textureCount, bbool isLoading)
     for (s32 i = 0; i < textureCount; ++i)
     {
         const FriseConfig::Texture& texture = config->m_textures[i];
-        if (texture.m_unk1F != texture.m_unk68 && i != config->m_unk198)
+        if (texture.m_colorParts[3] != texture.m_unk68 && i != config->m_unk198)
         {
             m_builder->m_unk34_4 = 1;
             break;
