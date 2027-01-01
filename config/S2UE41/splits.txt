@@ -2404,7 +2404,10 @@ engine/QuadList.cpp:
 	.sdata2     start:0x8072E8B8 end:0x8072E8C8
 
 engine/Frise.cpp:
-	.text       start:0x80267D64 end:0x80277F48
+	.text       start:0x80267D64 end:0x80272990
+
+engine/FriseBuild.cpp:
+	.text       start:0x80272990 end:0x80279568
 
 engine/Mesh3DResource.cpp:
 	.text       start:0x802B7704 end:0x802BCB00

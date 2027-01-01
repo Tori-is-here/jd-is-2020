@@ -9,6 +9,24 @@ namespace engine {
 class Serializer;
 
 // The real names of these are not known
+// The same as Combine, but compiled in another way
+inline Vec2 CombineAxes(const Vec2& xAxis, const Vec2& yAxis, const Vec2& x)
+{
+    register const f32* from = &x.m_x;
+    register const f32* px = &xAxis.m_x;
+    register const f32* py = &yAxis.m_x;
+    register FloatPair v, a, result, b;
+    asm
+    {
+        psq_l v, 0(from), 0, 0
+        psq_l a, 0(px), 0, 0
+        psq_l b, 0(py), 0, 0
+        ps_muls0 result, a, v
+        ps_madds1 result, b, v, result
+    }
+    return result;
+}
+
 // Scales and rotates. The same as Axes2, but it can be saved
 struct Vec2Pair {
     static const char* GetTypeName() { return NULL; }
@@ -54,26 +72,11 @@ struct Vec2Triple {
             m_axes.m_xAxis = m_axes.m_xAxis * -1.0f;
     }
 
+    Vec2 Transform(const Vec2& x) const { return m_position + CombineAxes(m_axes.m_xAxis, m_axes.m_yAxis, x); }
+
     Vec2Pair m_axes;
     Vec2 m_position;
 };
-
-inline Vec2 CombineAxes(const Vec2& xAxis, const Vec2& yAxis, const Vec2& x)
-{
-    register const f32* from = &x.m_x;
-    register const f32* px = &xAxis.m_x;
-    register const f32* py = &yAxis.m_x;
-    register FloatPair v, a, result, b;
-    asm
-    {
-        psq_l v, 0(from), 0, 0
-        psq_l a, 0(px), 0, 0
-        psq_l b, 0(py), 0, 0
-        ps_muls0 result, a, v
-        ps_madds1 result, b, v, result
-    }
-    return result;
-}
 
 inline Vec2 Vec2Pair::Transform(const Vec2& x) const { return CombineAxes(m_xAxis, m_yAxis, x); }
 

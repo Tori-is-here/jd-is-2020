@@ -66,6 +66,7 @@ struct Vec2 {
     }
 
     inline Vec2& operator+=(const Vec2& x);
+    inline Vec2& operator-=(const Vec2& x);
     inline Vec2& operator*=(f32 x);
     inline Vec2& operator*=(const Vec2& x);
     inline Vec2& operator/=(const Vec2& x);
@@ -121,6 +122,11 @@ inline FloatPair Swap(register FloatPair x)
 inline Vec2& Vec2::operator+=(const Vec2& x)
 {
     Store(Add(Load(), x.Load()));
+    return *this;
+}
+inline Vec2& Vec2::operator-=(const Vec2& x)
+{
+    Store(Subtract(Load(), x.Load()));
     return *this;
 }
 inline Vec2& Vec2::operator*=(f32 x)
@@ -367,6 +373,7 @@ inline FloatPair Negate(register FloatPair x)
     asm { ps_neg result, x }
     return result;
 }
+inline Vec2 operator-(const Vec2& x) { return Negate(x.Load()); }
 
 inline f32 GetSum(register FloatPair x)
 {

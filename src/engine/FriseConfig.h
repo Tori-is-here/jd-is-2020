@@ -19,7 +19,23 @@ public:
 
     // A picture and the numbers that belong to it
     struct Texture {
-        u8 m_unk0[0x198];
+        const Path& GetPath() const { return m_path ? *m_path : Path::c_empty; }
+
+        u8 m_unk0[4];
+        Path m_collisionMaterial;
+        u8 m_unk1C[3];
+        u8 m_unk1F;
+        f32 m_collisionHeight;
+        bbool m_isSolid;
+        bbool m_unk28;
+        bbool m_unk2C;
+        Vec2 m_unk30;
+        Vec2 m_unk38;
+        u8 m_unk40[0x28];
+        u8 m_unk68;
+        u8 m_unk69[0xF3];
+        Path* m_path;
+        u8 m_unk160[0x38];
         SharedTemplate* m_shader;
     };
 
@@ -35,22 +51,55 @@ public:
     u8 m_unk48[0x24];
     Vector<Texture> m_textures;
     StringId m_unk78;
-    u8 m_unk7C[0x48];
+    Path m_path;
+    Path m_lastMaterial;
+    Path m_firstMaterial;
     SharedTemplate* m_unkC4;
     SharedTemplate* m_unkC8;
     SharedTemplate* m_unkCC;
     u8 m_unkD0[4];
     bbool m_unkD4;
-    u8 m_unkD8[0x54];
+    u8 m_unkD8[4];
+    f32 m_unkDC;
+    f32 m_unkE0;
+    f32 m_unkE4;
+    f32 m_unkE8;
+    f32 m_unkEC;
+    f32 m_unkF0;
+    u8 m_unkF4[0xC];
+    f32 m_unk100;
+    u8 m_unk104[4];
+    bbool m_unk108;
+    bbool m_unk10C;
+    u8 m_unk110[0x14];
+    Vec2 m_unk124;
     u32 m_kind;
-    u8 m_unk130[0x70];
+    u8 m_unk130[0x20];
+    f32 m_collisionHeight;
+    bbool m_isSolid;
+    Vec2 m_unk158;
+    Vec2 m_unk160;
+    bbool m_isReversed;
+    u32 m_secondSide;
+    f32 m_unk170;
+    bbool m_unk174;
+    f32 m_unk178;
+    u8 m_unk17C[0x1C];
+    s32 m_unk198;
+    u8 m_unk19C[4];
     f32 m_unk1A0;
     f32 m_unk1A4;
-    u8 m_unk1A8[0xC4];
+    u8 m_unk1A8[0x10];
+    f32 m_unk1B8;
+    f32 m_unk1BC;
+    u8 m_unk1C0[8];
+    f32 m_unk1C8;
+    u8 m_unk1CC[0xA0];
     u32 m_unk26C;
     u8 m_unk270[0x14];
     Vector<Unk284> m_unk284;
-    u8 m_unk290[0x10];
+    s32 m_unk290;
+    u8 m_unk294[0xC];
     PrimitiveParameters m_parameters;
 };
 

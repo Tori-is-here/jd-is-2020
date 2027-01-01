@@ -37,6 +37,7 @@ public:
     }
 
     PhysShapeCircle() : m_radius(0.0f) {}
+    explicit PhysShapeCircle(f32 radius) : m_radius(radius) {}
 
     virtual u32 GetClassId() const { return c_id; }
     virtual bbool IsClass(u32 id) const { return IsClassId(id); }
@@ -145,6 +146,14 @@ private:
     u32 m_unk60_0 : 1;
     u32 m_changed : 1;
 };
+
+inline void PolyLine::Destroy()
+{
+    m_collider = NULL;
+    delete m_shape;
+    m_shape = NULL;
+    delete this;
+}
 
 }  // namespace engine
 

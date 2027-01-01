@@ -70,9 +70,12 @@ public:
 
     u32 GetSize() const { return m_points.size(); }
     const Vec2& GetPosition(u32 i) const { return m_points[i].m_position; }
+    const StringId& GetMaterial(u32 i) const { return m_points[i].m_material; }
+    u32 GetEdgeCount() const { return m_points.size() == 0 ? 0 : m_points.size() - 1; }
 
     Vector<Point>& GetPoints() { return m_points; }
     bbool& GetLoop() { return m_isLoop; }
+    bbool IsLoop() const { return m_isLoop; }
 
     // Puts a point before the one with the index, or at the end if there is none
     void Add(const Vec2& position, s32 index);
@@ -166,8 +169,28 @@ public:
     void SetOwner(Pickable* x) { m_owner = x; }
     void SetDepth(f32 x) { m_depth = x; }
     PhysCollider* GetCollider() const { return m_collider; }
+    void SetCollider(PhysCollider* x) { m_collider = x; }
     PhysShapePolyline* GetShape() const { return m_shape; }
+    void SetShape(PhysShapePolyline* x) { m_shape = x; }
     PolyLineConnection& GetConnection() { return m_connection; }
+    const PointList& GetPoints() const { return m_points; }
+    void SetPoints(const PointList& x) { m_points = x; }
+    Pickable* GetOwner() const { return m_owner; }
+    void Add(const Vec2& position, s32 index = -1)
+    {
+        m_points.Add(position, index);
+        SetChanged();
+    }
+    void ChangeLoop(bbool isLoop) { m_points.ChangeLoop(isLoop); }
+    void SetMaterial(const StringId& material) { m_points.SetMaterial(material); }
+    // With its collider and shape
+    void Destroy();
+    void SetPosition(const Vec2& position, u32 index)
+    {
+        m_points.SetPosition(position, index);
+        SetChanged();
+    }
+    void SetChanged() { m_changed = 1; }
 
 private:
     friend struct PolyLineConnection;

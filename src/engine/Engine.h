@@ -1233,10 +1233,25 @@ public:
     u8 m_unk0[0xC];
 };
 
+// A number for things that have about the same depth
+struct RoundedDepth {
+    RoundedDepth(f32 depth);
+
+    f32 m_value;
+};
+
+// Lines by their depth
 class Object94 {
 public:
     Object94();
     ~Object94();
+
+    void Add(const ObjectReference& line, const StringId& name, const RoundedDepth& depth);
+    void Add(const ObjectReference& line, const StringId& name, f32 depth)
+    {
+        Add(line, name, RoundedDepth(depth));
+    }
+    void Remove(const ObjectReference& line);
 
     u8 m_unk0[0xC];
 };

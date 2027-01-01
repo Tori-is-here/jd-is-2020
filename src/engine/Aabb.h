@@ -9,7 +9,6 @@ namespace engine {
 
 class Serializer;
 
-// A rectangle whose sides are parallel to the axes
 // The same as !=, but compiled in another way
 inline bbool Differ(const Vec2& a, const Vec2& b)
 {
@@ -19,6 +18,7 @@ inline bbool Differ(const Vec2& a, const Vec2& b)
     return changed;
 }
 
+// A rectangle whose sides are parallel to the axes
 class Aabb {
 public:
     Aabb() : m_min(Vec2::c_zero), m_max(Vec2::c_zero) {}
@@ -143,6 +143,16 @@ public:
         FloatPair s = d.Load();
         m_min.Store(Select(Subtract(s, low), low, s));
         m_max.Store(Select(Subtract(s, high), s, high));
+    }
+    // The same, from points that are in registers
+    void SetPoints(FloatPair a, FloatPair b, FloatPair c, FloatPair d)
+    {
+        FloatPair low = Select(Subtract(b, a), a, b);
+        FloatPair high = Select(Subtract(b, a), b, a);
+        low = Select(Subtract(c, low), low, c);
+        high = Select(Subtract(c, high), c, high);
+        m_min.Store(Select(Subtract(d, low), low, d));
+        m_max.Store(Select(Subtract(d, high), d, high));
     }
     Vec2 GetCenter() const { return Multiply(engine::Add(m_min.Load(), m_max.Load()), 0.5f); }
     // Swaps the sides that are in the wrong order

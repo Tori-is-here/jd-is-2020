@@ -17,8 +17,6 @@
 
 namespace engine {
 
-inline FriseConfig* Frise::GetConfig() const { return reinterpret_cast<FriseConfig*>(m_template); }
-
 void FriseCollision::Serialize(Serializer& serializer, u32 flags)
 {
     serializer.Unk14(NULL, 0);
@@ -51,8 +49,8 @@ void FriseOverlayMesh::Serialize(Serializer& serializer, u32 flags)
 
 void FriseOverlayMesh::SerializeMembers(Serializer& serializer, u32 flags)
 {
-    SerializeMember(serializer, m_localBounds, flags);
     SerializeMember(serializer, m_bounds, flags);
+    SerializeMember(serializer, m_localBounds, flags);
 }
 
 void FriseStillMesh::Serialize(Serializer& serializer, u32 flags)
@@ -69,8 +67,8 @@ void FriseStillMesh::Serialize(Serializer& serializer, u32 flags)
 
 void FriseStillMesh::SerializeMembers(Serializer& serializer, u32 flags)
 {
-    SerializeMember(serializer, m_localBounds, flags);
     SerializeMember(serializer, m_bounds, flags);
+    SerializeMember(serializer, m_localBounds, flags);
 }
 
 void FriseMovingMesh::Serialize(Serializer& serializer, u32 flags)
@@ -87,8 +85,8 @@ void FriseMovingMesh::Serialize(Serializer& serializer, u32 flags)
 
 void FriseMovingMesh::SerializeMembers(Serializer& serializer, u32 flags)
 {
-    SerializeMember(serializer, m_localBounds, flags);
     SerializeMember(serializer, m_bounds, flags);
+    SerializeMember(serializer, m_localBounds, flags);
     serializer.SerializeF32(NULL, m_unkA8);
     serializer.SerializeF32(NULL, m_unkAC);
 }
@@ -209,7 +207,7 @@ void Frise::SerializeMembers(Serializer& serializer, u32 flags)
 Frise::Frise()
     : m_unkA0(0.0f), m_unkBC(0), m_unkC0(1), m_unk10C(0.0f), m_unk110(0.0f), m_unk114(0), m_unk115(0), m_unk118(1.0f), m_unk11C(Vec2::c_zero),
       m_unk124(Vec2::c_zero), m_unk130(0), m_unk134(0), m_unk138(1.0f), m_unk13C(0), m_mode(Mode_Unk4), m_unk144(0), m_unk148(0), m_shader(NULL), m_unk168(0),
-      m_unk184(0.0f), m_unk188(0.0f), m_unk18C(0.0f), m_unk190(0), m_unk194(0), m_unk198(0), m_unk19C_0(1), m_unk19C_1(0), m_unk19C_2(0), m_unk1A0(0),
+      m_unk184(0.0f), m_unk188(0.0f), m_unk18C(0.0f), m_builder(0), m_unk194(0), m_unk198(0), m_unk19C_0(1), m_unk19C_1(0), m_unk19C_2(0), m_isLineAdded(0),
       m_unk1A4(0.0f), m_fluid(NULL), m_movingMesh(NULL), m_stillMesh(NULL), m_overlayMesh(NULL), m_collision(NULL), m_unk284(0.0f, 0.0f, 0.0f, 0.0f),
       m_unk294(0.0f, 0.0f, 0.0f, 0.0f), m_unk2A4(1.0f), m_unk2A8(1.0f), m_unk2AC(0), m_unk2B0(0)
 {
@@ -230,7 +228,7 @@ void Frise::Unk26CF04()
     m_geometry.Clear();
     Unk290CC0();
     Unk294A5C();
-    Unk274808();
+    DestroyCollision();
     Unk26E194();
     Unk284354();
     Unk293FD4();
@@ -283,7 +281,7 @@ void Frise::Load(u32 mode)
     {
         if (m_unk168)
         {
-            Unk272C98();
+            FinishBuild();
             CheckTransform();
         }
         else
@@ -356,7 +354,7 @@ void Frise::UpdateShape()
         m_unk198 = 1;
     UpdateLastCollision();
     MoveParts();
-    Unk273EA4();
+    ConnectLines();
     UpdateCollision();
 }
 
@@ -378,7 +376,7 @@ void Frise::Update(f32 time)
         m_unkA0 += time;
         m_unk198 = 0;
         if (m_unk19C_0)
-            Unk2730A4(0);
+            Build(0);
         UpdateColor(time);
         UpdateLastCollision();
         if ((config->m_kind == FriseConfig::Kind_Fluid || config->m_kind == FriseConfig::Kind_Unk7) && m_fluid)
@@ -580,9 +578,9 @@ void Frise::OnDepthChanged(f32 from)
             EnableCollision();
     }
     m_line.SetDepth(m_position.m_z);
-    Unk2706F4();
+    RemoveLine();
     if (m_unk8_8 && config && config->m_unk78.IsValid())
-        Unk270670(config);
+        AddLine(config);
     UpdateShape();
 }
 
@@ -676,7 +674,7 @@ void Frise::EnableCollision()
         {
             for (u32 i = 0, count = m_collision->m_lines.size(); i < count; ++i)
                 f32 depth = m_position.m_z;
-            Unk273EA4();
+            ConnectLines();
         }
     }
 }
@@ -694,30 +692,217 @@ void Frise::Unk60()
         EnableCollision();
     FriseConfig* config = GetConfig();
     if (config && config->m_unk78.IsValid())
-        Unk270670(config);
+        AddLine(config);
 }
 
 void Frise::Unk64()
 {
     Pickable::Unk64();
     DisableCollision();
-    Unk2706F4();
+    RemoveLine();
 }
 
 void Frise::Unk26FBA0(bbool unk)
 {
     m_unk19C_0 = 1;
-    Unk2730A4(unk);
+    Build(unk);
 }
 
 void Frise::MoveParts()
 {
     Vec2Triple transform(GetPosition2(), m_angle, m_scale, m_flip);
-    Unk290060(transform);
-    Unk270264(transform);
-    Unk270494(transform);
+    MoveMeshes(transform);
+    MoveCollision(transform);
+    MoveLine(transform);
     UpdateFluid(transform);
-    Unk2738D4(transform);
+    UpdateBounds(transform);
+}
+
+void Frise::UpdateFluid(const Vec2Triple& transform)
+{
+    FriseFluid* fluid = m_fluid;
+    if (!fluid)
+        return;
+    u32 count = fluid->m_layers.size();
+    for (u32 i = 0; i < count; ++i)
+    {
+        FluidLayer& layer = fluid->m_layers[i];
+        layer.m_transform = transform;
+        layer.m_scale = m_scale.m_y;
+        FluidSide* side = layer.m_side;
+        Vec2 a = transform.Transform(side->m_corners[0]);
+        Vec2 b = transform.Transform(side->m_corners[2]);
+        Vec2 top = transform.Transform(side->m_corners[1]);
+        Vec2 direction = b - a;
+        side->m_length = Sqrt(GetSquaredLength(direction));
+        side->m_angle = atan2(direction.m_y, direction.m_x);
+        if (side->m_length != 0.0f)
+        {
+            f32 scale = 1.0f / side->m_length;
+            side->m_height = Dot(top - a, GetNormal(direction) * scale);
+        }
+        else
+            side->m_height = 0.0f;
+        MoveBounds(side->m_localBounds, side->m_bounds, transform);
+    }
+    MoveBounds(m_fluid->m_localBounds, m_fluid->m_bounds, transform);
+}
+
+void Frise::MoveCollision(const Vec2Triple& transform)
+{
+    if (!m_collision)
+        return;
+    u32 count = m_collision->m_lines.size();
+    for (u32 i = 0; i < count; ++i)
+    {
+        PolyLine* line = m_collision->m_lines[i];
+        const PointList& points = m_collision->m_points[i];
+        line->GetConnection().Clear();
+        u32 size = line->GetPoints().GetSize();
+        if (m_flip)
+        {
+            u32 last = size - 1;
+            for (u32 j = 0; j < size; ++j)
+                line->SetPosition(transform.Transform(points.GetPosition(last - j)), j);
+        }
+        else
+        {
+            for (u32 j = 0; j < size; ++j)
+                line->SetPosition(transform.Transform(points.GetPosition(j)), j);
+        }
+        line->SetChanged();
+        line->Update();
+        if (line->GetCollider())
+        {
+            line->GetCollider()->SetChanged();
+            line->GetCollider()->UpdateBounds();
+        }
+    }
+}
+
+static inline Vec2 LowOf(const Vec2& x, const Vec2& y)
+{
+    register FloatPair a = x.Load(), b = y.Load();
+    register FloatPair result;
+    asm
+    {
+        ps_sub result, a, b
+        ps_sel result, result, b, a
+    }
+    return result;
+}
+static inline Vec2 HighOf(const Vec2& x, const Vec2& y)
+{
+    register FloatPair a = x.Load(), b = y.Load();
+    register FloatPair result;
+    asm
+    {
+        ps_sub result, a, b
+        ps_sel result, result, a, b
+    }
+    return result;
+}
+
+void Frise::MoveBounds(const Aabb& local, Aabb& bounds, const Vec2Triple& transform) const
+{
+    Vec2 a = transform.Transform(local.GetMin());
+    Vec2 c = transform.Transform(local.GetMax());
+    Vec2 b = transform.Transform(Merge(local.GetMin(), local.GetMax()));
+    Vec2 low = LowOf(b, a), high = HighOf(b, a);
+    low = LowOf(c, low);
+    high = HighOf(c, high);
+    Vec2 d = transform.Transform(Merge(local.GetMax(), local.GetMin()));
+    bounds.SetMin(LowOf(d, low));
+    bounds.SetMax(HighOf(d, high));
+}
+
+void Frise::MoveLine(const Vec2Triple& transform)
+{
+    u32 size = m_unk208.GetSize();
+    if (!size)
+        return;
+    if (m_flip)
+    {
+        for (u32 i = 0; i < size; ++i)
+            m_line.SetPosition(transform.Transform(m_unk208.GetPosition(size - 1 - i)), i);
+    }
+    else
+    {
+        for (u32 i = 0; i < size; ++i)
+            m_line.SetPosition(transform.Transform(m_unk208.GetPosition(i)), i);
+    }
+    m_line.SetChanged();
+    m_line.Update();
+}
+
+void Frise::UpdateColliders()
+{
+    if (m_collision)
+    {
+    u32 count = m_collision->m_lines.size();
+    for (u32 i = 0; i < count; ++i)
+    {
+        PolyLine* line = m_collision->m_lines[i];
+        if (m_unk13C)
+        {
+            if (PhysShapePolyline* shape = line->GetShape())
+            {
+                static_cast<PhysShapeMovingPolyline*>(shape)->SetMoved();
+                static_cast<PhysShapeMovingPolyline*>(shape)->Update();
+            }
+        }
+        if (line->GetCollider())
+            line->GetCollider()->UpdateBounds();
+    }
+    }
+}
+
+void Frise::AddLine(const FriseConfig* config)
+{
+    if (!m_isLineAdded)
+    {
+        g_engine.m_unk94->Add(m_line.GetHandle(), config->m_unk78, m_position.m_z);
+        m_isLineAdded = 1;
+    }
+}
+
+void Frise::RemoveLine()
+{
+    if (m_isLineAdded)
+    {
+        g_engine.m_unk94->Remove(m_line.GetHandle());
+        m_isLineAdded = 0;
+    }
+}
+
+void Frise::Pause()
+{
+    m_enabled = 0;
+    DisableCollision();
+    RemoveLine();
+}
+
+void Frise::Resume()
+{
+    m_enabled = 1;
+    if (m_unk8_8)
+    {
+        if (!m_unk19C_1)
+            EnableCollision();
+        FriseConfig* config = GetConfig();
+        if (config && config->m_unk78.IsValid())
+            AddLine(config);
+    }
+}
+
+void Frise::GetTransform(Matrix44& transform) const
+{
+    transform.SetRotationZ(m_angle);
+    transform.SetPosition(m_position);
+    Vec3 scale(m_scale.m_x, m_scale.m_y, 0.5f * (m_scale.m_x + m_scale.m_y));
+    if (m_flip)
+        scale.m_x = m_scale.m_x * -1.0f;
+    transform.Scale(scale);
 }
 
 }  // namespace engine
