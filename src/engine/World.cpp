@@ -178,7 +178,7 @@ void World::Reset(bbool reload)
                 m_savedActors[i].m_actor->Reload();
             u32 friseCount = m_savedFrises.size();
             for (u32 i = 0; i < friseCount; ++i)
-                m_savedFrises[i]->Unk26F754();
+                m_savedFrises[i]->Reload();
         }
 
         for (u32 i = 0; i < sceneCount; ++i)

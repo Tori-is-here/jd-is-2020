@@ -33,6 +33,15 @@ public:
     void* GetValid() const { return GetHandles()->Get(GetIndex(), GetThread(), GetGeneration()); }
 };
 
+// The same as GetAs, but compiled in another way
+template <class T>
+inline T* GetObjectAs(const ObjectReference& x)
+{
+    if (T* object = static_cast<T*>(HandleTable::Get(x)))
+        return object;
+    return NULL;
+}
+
 }  // namespace engine
 
 #endif  // ENGINE_OBJECT_REFERENCE_H

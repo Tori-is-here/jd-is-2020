@@ -1,0 +1,723 @@
+#pragma inline_depth(7)
+#pragma inline_max_size(450)
+#include "Frise.h"
+
+#include "Actor.h"
+#include "Engine.h"
+#include "FriseConfig.h"
+#include "GameEvent.h"
+#include "GfxAdapter.h"
+#include "ObjectStates.h"
+#include "PhysShape.h"
+#include "ResourceManager.h"
+#include "Serializer.h"
+#include "World.h"
+
+#include <float.h>
+
+namespace engine {
+
+inline FriseConfig* Frise::GetConfig() const { return reinterpret_cast<FriseConfig*>(m_template); }
+
+void FriseCollision::Serialize(Serializer& serializer, u32 flags)
+{
+    serializer.Unk14(NULL, 0);
+    serializer.BeginClass(sizeof(*this), 4);
+    if (serializer.BeginItem(NULL, 0))
+    {
+        SerializeMembers(serializer, flags);
+        serializer.EndObject();
+    }
+    serializer.Unk18(NULL, 0);
+}
+
+void FriseCollision::SerializeMembers(Serializer& serializer, u32 flags)
+{
+    SerializeVector(serializer, m_points, flags);
+    SerializePointers(serializer, m_lines, flags);
+}
+
+void FriseOverlayMesh::Serialize(Serializer& serializer, u32 flags)
+{
+    serializer.Unk14(NULL, 0);
+    serializer.BeginClass(sizeof(*this), 4);
+    if (serializer.BeginItem(NULL, 0))
+    {
+        SerializeMembers(serializer, flags);
+        serializer.EndObject();
+    }
+    serializer.Unk18(NULL, 0);
+}
+
+void FriseOverlayMesh::SerializeMembers(Serializer& serializer, u32 flags)
+{
+    SerializeMember(serializer, m_localBounds, flags);
+    SerializeMember(serializer, m_bounds, flags);
+}
+
+void FriseStillMesh::Serialize(Serializer& serializer, u32 flags)
+{
+    serializer.Unk14(NULL, 0);
+    serializer.BeginClass(sizeof(*this), 4);
+    if (serializer.BeginItem(NULL, 0))
+    {
+        SerializeMembers(serializer, flags);
+        serializer.EndObject();
+    }
+    serializer.Unk18(NULL, 0);
+}
+
+void FriseStillMesh::SerializeMembers(Serializer& serializer, u32 flags)
+{
+    SerializeMember(serializer, m_localBounds, flags);
+    SerializeMember(serializer, m_bounds, flags);
+}
+
+void FriseMovingMesh::Serialize(Serializer& serializer, u32 flags)
+{
+    serializer.Unk14(NULL, 0);
+    serializer.BeginClass(sizeof(*this), 4);
+    if (serializer.BeginItem(NULL, 0))
+    {
+        SerializeMembers(serializer, flags);
+        serializer.EndObject();
+    }
+    serializer.Unk18(NULL, 0);
+}
+
+void FriseMovingMesh::SerializeMembers(Serializer& serializer, u32 flags)
+{
+    SerializeMember(serializer, m_localBounds, flags);
+    SerializeMember(serializer, m_bounds, flags);
+    serializer.SerializeF32(NULL, m_unkA8);
+    serializer.SerializeF32(NULL, m_unkAC);
+}
+
+void FriseFluid::Serialize(Serializer& serializer, u32 flags)
+{
+    serializer.Unk14(NULL, 0);
+    serializer.BeginClass(sizeof(*this), 4);
+    if (serializer.BeginItem(NULL, 0))
+    {
+        SerializeMembers(serializer, flags);
+        serializer.EndObject();
+    }
+    serializer.Unk18(NULL, 0);
+}
+
+void FriseFluid::SerializeMembers(Serializer& serializer, u32 flags)
+{
+    SerializeMember(serializer, static_cast<FluidSurface&>(*this), flags);
+    SerializeMember(serializer, m_bounds, flags);
+    SerializeMember(serializer, m_localBounds, flags);
+}
+
+void Frise::Serialize(Serializer& serializer, u32 flags)
+{
+    serializer.BeginClass(sizeof(*this), 4);
+    if (serializer.BeginItem(NULL, 0))
+    {
+        SerializeMembers(serializer, flags);
+        serializer.EndObject();
+    }
+}
+
+void Frise::SerializeMembers(Serializer& serializer, u32 flags)
+{
+    serializer.Unk0C(NULL);
+    Pickable::SerializeMembers(serializer, flags);
+    serializer.Unk10(NULL);
+    if (serializer.BeginCondition(flags, 0xC))
+        serializer.SerializeColor(NULL, m_unk294);
+    serializer.EndCondition();
+    if (serializer.BeginCondition(flags, Serializer::Condition_Unk400))
+    {
+        SerializeOptional(serializer, m_collision, flags);
+        SerializeOptional(serializer, m_overlayMesh, flags);
+        SerializeOptional(serializer, m_stillMesh, flags);
+        SerializeOptional(serializer, m_movingMesh, flags);
+        SerializeMember(serializer, m_line, flags);
+        SerializeMember(serializer, m_unk208, flags);
+        SerializeMember(serializer, m_geometry, flags);
+        SerializeOptional(serializer, m_fluid, flags);
+        serializer.SerializeF32(NULL, m_unk188);
+        serializer.SerializeF32(NULL, m_unk18C);
+    }
+    serializer.EndCondition();
+    if (serializer.BeginCondition(flags, Serializer::Condition_Unk100))
+    {
+        SerializeVector(serializer, m_points.GetPoints(), flags);
+        serializer.SerializeS32(NULL, m_points.GetLoop());
+    }
+    serializer.EndCondition();
+    if (serializer.BeginCondition(flags, 0xF0) && !(flags & 0x1800))
+        SerializeMember(serializer, m_points, flags);
+    serializer.EndCondition();
+    if (serializer.BeginCondition(flags, Serializer::Condition_UnkC0))
+    {
+        serializer.SerializePath(NULL, m_templatePath);
+        serializer.SerializeU32(NULL, m_unkBC);
+        serializer.SerializeS32(NULL, m_unk144);
+        serializer.SerializeS32(NULL, m_unk148);
+        serializer.SerializeVec2(NULL, m_unk124);
+        serializer.SerializeS32(NULL, m_unk168);
+        SerializeMember(serializer, m_unk16C, flags);
+        serializer.SerializeF32(NULL, m_unk184);
+    }
+    serializer.EndCondition();
+    if (serializer.BeginCondition(flags, 0xC3))
+    {
+        if (serializer.BeginCondition(flags, Serializer::Condition_Unk100))
+            serializer.SerializeColor(NULL, m_parameters.m_color);
+        serializer.EndCondition();
+    }
+    serializer.EndCondition();
+    if (serializer.BeginCondition(flags, 0xC3))
+    {
+        SerializeMember(serializer, m_parameters, flags);
+        serializer.SerializeF32(NULL, m_unk10C);
+        serializer.SerializeF32(NULL, m_unk110);
+        serializer.Unk60(NULL, m_unk114);
+        serializer.Unk60(NULL, m_unk115);
+        serializer.SerializeF32(NULL, m_unk118);
+        serializer.SerializeVec2(NULL, m_unk11C);
+        serializer.SerializeF32(NULL, m_unk12C);
+        serializer.SerializeU32(NULL, m_unk130);
+        serializer.SerializeU32(NULL, m_unk134);
+        serializer.SerializeF32(NULL, m_unk138);
+        serializer.SerializeS32(NULL, m_unk13C);
+        serializer.SerializeS32(NULL, m_unkC0);
+        serializer.BeginEnum(NULL, m_mode);
+        if (serializer.m_flags & Serializer::Flag_Unk2)
+            serializer.DescribeEnumValue(Mode_Unk4, NULL);
+        if (serializer.m_flags & Serializer::Flag_Unk2)
+            serializer.DescribeEnumValue(Mode_Unk0, NULL);
+        if (serializer.m_flags & Serializer::Flag_Unk2)
+            serializer.DescribeEnumValue(Mode_Unk1, NULL);
+        if (serializer.m_flags & Serializer::Flag_Unk2)
+            serializer.DescribeEnumValue(Mode_Unk2, NULL);
+        if (serializer.m_flags & Serializer::Flag_Unk2)
+            serializer.DescribeEnumValue(Mode_Unk3, NULL);
+        if (serializer.m_flags & Serializer::Flag_Unk2)
+            serializer.DescribeEnumValue(Mode_Unk5, NULL);
+        serializer.EndEnum();
+        serializer.SerializePath(NULL, m_unk14C);
+    }
+    serializer.EndCondition();
+}
+
+Frise::Frise()
+    : m_unkA0(0.0f), m_unkBC(0), m_unkC0(1), m_unk10C(0.0f), m_unk110(0.0f), m_unk114(0), m_unk115(0), m_unk118(1.0f), m_unk11C(Vec2::c_zero),
+      m_unk124(Vec2::c_zero), m_unk130(0), m_unk134(0), m_unk138(1.0f), m_unk13C(0), m_mode(Mode_Unk4), m_unk144(0), m_unk148(0), m_shader(NULL), m_unk168(0),
+      m_unk184(0.0f), m_unk188(0.0f), m_unk18C(0.0f), m_unk190(0), m_unk194(0), m_unk198(0), m_unk19C_0(1), m_unk19C_1(0), m_unk19C_2(0), m_unk1A0(0),
+      m_unk1A4(0.0f), m_fluid(NULL), m_movingMesh(NULL), m_stillMesh(NULL), m_overlayMesh(NULL), m_collision(NULL), m_unk284(0.0f, 0.0f, 0.0f, 0.0f),
+      m_unk294(0.0f, 0.0f, 0.0f, 0.0f), m_unk2A4(1.0f), m_unk2A8(1.0f), m_unk2AC(0), m_unk2B0(0)
+{
+    m_templatePath = Path::c_empty;
+    m_unk1A4 = 0.0f;
+    Unk293E74();
+    m_line.SetOwner(this);
+    m_unk16C.m_axes.m_xAxis.m_x = 1.0f;
+    m_unk16C.m_axes.m_xAxis.m_y = 0.0f;
+    m_unk16C.m_axes.m_yAxis.m_x = 0.0f;
+    m_unk16C.m_axes.m_yAxis.m_y = 1.0f;
+    m_unk16C.m_position.m_x = 0.0f;
+    m_unk16C.m_position.m_y = 0.0f;
+}
+
+void Frise::Unk26CF04()
+{
+    m_geometry.Clear();
+    Unk290CC0();
+    Unk294A5C();
+    Unk274808();
+    Unk26E194();
+    Unk284354();
+    Unk293FD4();
+}
+
+void Frise::Unload(bbool unk)
+{
+    Unk26CF04();
+    UnloadShader();
+    Pickable::Unload(unk);
+}
+
+void Frise::Stop(bbool unk)
+{
+    if (m_collision)
+    {
+        for (u32 i = 0, count = m_collision->m_lines.size(); i < count; ++i)
+        {
+            if (PolyLine* line = m_collision->m_lines[i])
+                line->RemoveHandle();
+        }
+    }
+    Pickable::Stop(unk);
+}
+
+void Frise::Remove()
+{
+    if (!m_isRemoving)
+    {
+        Pickable::Remove();
+        m_unk19C_0 = 0;
+    }
+}
+
+void Frise::LoadTemplate()
+{
+    m_template = reinterpret_cast<ActorTemplate*>(g_engine.m_resources->GetTemplate<FriseConfig>(m_templatePath, GetHandle()));
+}
+
+void Frise::Load(u32 mode)
+{
+    Pickable::Load(mode);
+    m_unk19C_1 = 0;
+    m_unk2A4 = 1.0f;
+    ResetParameters();
+    ResetColors();
+    LoadShader();
+    SetUpdateMode(0);
+    if (s32(mode) != 2)
+    {
+        if (m_unk168)
+        {
+            Unk272C98();
+            CheckTransform();
+        }
+        else
+            Unk26FBA0(0);
+    }
+    if (m_fluid)
+        m_fluid->Unk802A2730();
+    else if (!m_movingMesh && !m_stillMesh)
+    {
+        m_unk194 = 1;
+        m_unk198 = 1;
+    }
+}
+
+void Frise::CheckTransform()
+{
+    if (Abs(m_unk184 - m_position.m_z) > 0.00001f)
+    {
+        OnDepthChanged(m_unk184);
+        UpdateShape();
+        return;
+    }
+    Vec2Triple transform(GetPosition2(), m_angle, m_scale, m_flip);
+    if (IsNearlyEqual(transform.m_position, m_unk16C.m_position, 0.00001f))
+    {
+        Vec2 last = m_unk16C.m_axes.GetScale();
+        Vec2 scale = transform.m_axes.GetScale();
+        if (IsNearlyEqual(scale, last, 0.00001f))
+        {
+            f32 angle = transform.m_axes.GetAngle();
+            if (!(Abs(GetAngleDifference(angle, m_unk16C.m_axes.GetAngle())) > 0.00001f))
+                return;
+        }
+    }
+    UpdateShape();
+}
+
+// Keeps where the lines are before they move
+inline void Frise::UpdateLastCollision()
+{
+    if (!m_unk13C)
+        return;
+    u32 count = m_collision ? m_collision->m_lines.size() : 0;
+    for (u32 i = 0; i < count; ++i)
+    {
+        if (PhysShapePolyline* shape = m_collision->m_lines[i]->GetShape())
+            static_cast<PhysShapeMovingPolyline*>(shape)->Update();
+    }
+}
+
+inline void Frise::UpdateCollision()
+{
+    if (!m_unk13C)
+        return;
+    u32 count = m_collision ? m_collision->m_lines.size() : 0;
+    for (u32 i = 0; i < count; ++i)
+    {
+        PolyLine* line = m_collision->m_lines[i];
+        if (PhysShapePolyline* shape = line->GetShape())
+        {
+            static_cast<PhysShapeMovingPolyline*>(shape)->SetMoved();
+            line->GetCollider()->UpdateBounds();
+        }
+    }
+}
+
+void Frise::UpdateShape()
+{
+    if (m_cell)
+        m_unk198 = 1;
+    UpdateLastCollision();
+    MoveParts();
+    Unk273EA4();
+    UpdateCollision();
+}
+
+inline void SetVec4(Vec4& to, f32 x, f32 y, f32 z, f32 w)
+{
+    to.m_x = x;
+    to.m_y = y;
+    to.m_z = z;
+    to.m_w = w;
+}
+
+void Frise::Update(f32 time)
+{
+    FriseConfig* config = GetConfig();
+    if (!config)
+        return;
+    if (!m_unk194 || m_unk198)
+    {
+        m_unkA0 += time;
+        m_unk198 = 0;
+        if (m_unk19C_0)
+            Unk2730A4(0);
+        UpdateColor(time);
+        UpdateLastCollision();
+        if ((config->m_kind == FriseConfig::Kind_Fluid || config->m_kind == FriseConfig::Kind_Unk7) && m_fluid)
+        {
+            switch (config->m_kind)
+            {
+            case FriseConfig::Kind_Fluid:
+                m_fluid->Unk802A5558(time);
+                break;
+            case FriseConfig::Kind_Unk7:
+                m_fluid->Unk802A2C54(time);
+                break;
+            }
+        }
+    }
+    if (m_overlayMesh)
+        return;
+    if (m_stillMesh || m_movingMesh)
+    {
+        m_unk1A4 += config->m_unk1A4;
+        if (m_unk1A4 < 0.0f)
+            m_unk1A4 = 6.2831855f + Modulo(m_unk1A4, 6.2831855f);
+        else if (m_unk1A4 >= 6.2831855f)
+            m_unk1A4 = Modulo(m_unk1A4, 6.2831855f);
+        if (m_stillMesh)
+        {
+            Mesh& mesh = m_stillMesh->m_mesh;
+            Material& material = mesh.GetMaterial(mesh.GetPart(0).m_unk0);
+            Vec4 unk;
+            SetVec4(unk, m_unkA0, m_unk12C, config->m_unk1A0, m_unk1A4);
+            MaterialParameters& parameters = material.GetParameters();
+            parameters.m_unk14[0] = unk.m_x;
+            parameters.m_unk14[1] = unk.m_y;
+            parameters.m_unk14[2] = unk.m_z;
+            parameters.m_unk14[3] = unk.m_w;
+        }
+        else
+            Unk294890(config->m_unk1A0);
+    }
+    if (m_fluid)
+        m_fluid->Unk802A61AC();
+}
+
+void Frise::UpdateColor(f32 time)
+{
+    if (m_unk2A4 < 1.0f)
+    {
+        m_unk198 = 1;
+        m_unk2A4 += time * m_unk2A8;
+        m_drawnParameters.m_color = Mix(m_unk284, m_unk294, m_unk2A4);
+        if (m_unk2A4 >= 1.0f)
+        {
+            if (m_unk2AC)
+                Pause();
+            else if (m_unk2B0)
+                Remove();
+        }
+    }
+}
+
+void Frise::OnEvent(GameEvent* event)
+{
+    u32 i = 0;
+    if (m_unk2B4.size())
+    {
+        for (; i < m_unk2B4.size(); ++i)
+        {
+            if (Actor* actor = GetObjectAs<Actor>(m_unk2B4[i]))
+                actor->Send(event);
+        }
+    }
+
+    if (EventDisableCollision* disable = DynamicCast<EventDisableCollision>(event, EventDisableCollision::c_id))
+    {
+        m_unk198 = 1;
+        if (disable->IsDisabled())
+        {
+            m_unk19C_1 = 1;
+            DisableCollision();
+        }
+        else
+        {
+            m_unk19C_1 = 0;
+            if (m_unk8_8)
+                EnableCollision();
+        }
+        return;
+    }
+    if (EventPause* pause = DynamicCast<EventPause>(event, EventPause::c_id))
+    {
+        m_unk198 = 1;
+        if (pause->IsPaused())
+            Pause();
+        else
+            Resume();
+    }
+    else if (EventShow* show = DynamicCast<EventShow>(event, EventShow::c_id))
+    {
+        m_unk198 = 1;
+        m_unk2A4 = 0.0f;
+        m_unk284 = m_drawnParameters.m_color;
+        m_unk2AC = show->IsDisabledAfter();
+        m_unk2B0 = show->IsRemovedAfter();
+        if (show->HasColor())
+            m_unk294 = show->GetColor();
+        else
+            m_unk294 = m_drawnParameters.m_color;
+        if (show->HasAlpha())
+        {
+            f32 alpha = show->GetAlpha();
+            f32 full = m_parameters.m_color.m_a;
+            m_unk294.m_a = full * alpha;
+        }
+        if (show->GetDuration() > 0.0f)
+            m_unk2A8 = 1.0f / show->GetDuration();
+        else
+            m_unk2A8 = FLT_MAX;
+    }
+    else if (EventTeleport* teleport = DynamicCast<EventTeleport>(event, EventTeleport::c_id))
+    {
+        if (teleport->HasTransform())
+        {
+            MoveTo(teleport->GetPosition());
+            TurnTo(teleport->GetAngle());
+        }
+    }
+
+    if (GetConfig() && (GetConfig()->m_kind == FriseConfig::Kind_Fluid || GetConfig()->m_kind == FriseConfig::Kind_Unk7) && m_fluid)
+    {
+        if (EventMoveFluid* move = DynamicCast<EventMoveFluid>(event, EventMoveFluid::c_id))
+        {
+            if (move->IsStart())
+            {
+                if (Actor* actor = static_cast<Actor*>(move->GetObject().Get()))
+                    m_fluid->Unk802A1908(move->GetObject(), Vec2::c_zero, actor->GetRadius(), 1.0f, move->GetUnk1C(), 0, 0);
+            }
+            else
+                m_fluid->Unk802A1BE8(move->GetObject(), Vec2::c_zero, 0);
+        }
+        else if (EventPushFluid* push = DynamicCast<EventPushFluid>(event, EventPushFluid::c_id))
+        {
+            if (push->IsStart())
+                m_fluid->Unk802A1908(push->GetObject(), push->GetPosition(), push->GetUnk20(), push->GetUnk24(), push->GetUnk28(), push->GetUnk2C(), push->GetUnk30());
+            else
+                m_fluid->Unk802A1BE8(push->GetObject(), push->GetPosition(), push->GetUnk30());
+        }
+        else if (EventHitFluid* hit = DynamicCast<EventHitFluid>(event, EventHitFluid::c_id))
+            m_fluid->Unk802A1DDC(hit->GetPosition(), hit->GetUnk20(), hit->GetUnk18(), hit->GetUnk1C(), 1.0f);
+        else if (EventEnterFluid* enter = DynamicCast<EventEnterFluid>(event, EventEnterFluid::c_id))
+        {
+            if (enter->IsEntering())
+                m_fluid->AddObject(enter->GetObject());
+            else
+                m_fluid->RemoveObject(enter->GetObject());
+        }
+    }
+}
+
+void Frise::Unk26E194()
+{
+    m_line.Clear();
+    m_unk208.Clear();
+}
+
+void Frise::Draw(void* unk) { DrawParts(unk); }
+
+void Frise::SetColor(const Color& color) { m_drawnParameters.m_color = color; }
+
+void Frise::SetAlpha(f32 alpha) { m_drawnParameters.m_color.m_a = alpha; }
+
+void Frise::ResetColors()
+{
+    m_unk284 = m_parameters.m_color;
+    m_unk294 = m_parameters.m_color;
+}
+
+void Frise::ResetParameters()
+{
+    m_drawnParameters.m_color = m_parameters.m_color;
+    m_drawnParameters.m_unk10 = m_parameters.m_unk10;
+    m_drawnParameters.m_area = GetFlatBounds();
+}
+
+void Frise::OnDepthChanged(f32 from)
+{
+    Vector<PolyLine*>* lines = m_collision ? &m_collision->m_lines : NULL;
+    FriseConfig* config = GetConfig();
+    if (lines)
+    {
+        DisableCollision();
+        u32 count = lines->size();
+        for (u32 i = 0; i < count; ++i)
+        {
+            PolyLine* line = (*lines)[i];
+            line->SetDepth(m_position.m_z);
+            line->GetConnection().Clear();
+        }
+        if (m_unk8_8 && !m_unk19C_1)
+            EnableCollision();
+    }
+    m_line.SetDepth(m_position.m_z);
+    Unk2706F4();
+    if (m_unk8_8 && config && config->m_unk78.IsValid())
+        Unk270670(config);
+    UpdateShape();
+}
+
+void Frise::Unk84()
+{
+    if (GetConfig() && !GetConfig()->m_unkD4)
+        Unk26FBA0(0);
+    else
+        UpdateShape();
+}
+
+void Frise::Start(bbool unk)
+{
+    Pickable::Start(unk);
+    FriseConfig* config = GetConfig();
+    if (!m_unkC0)
+        m_unkC0 = m_parameters == PrimitiveParameters::c_default;
+    if (config)
+    {
+        ResourceSet* resources = GetResources();
+        if (m_unkC0 && !(config->m_parameters == PrimitiveParameters::c_default))
+            m_parameters = config->m_parameters;
+        if (config->m_unkC4)
+            resources->AddChild(config->m_unkC4->GetResourceSet());
+        if (config->m_unkC8)
+            resources->AddChild(config->m_unkC8->GetResourceSet());
+        if (config->m_unkCC)
+            resources->AddChild(config->m_unkCC->GetResourceSet());
+        u32 count = config->m_unk284.size();
+        for (u32 i = 0; i < count; ++i)
+        {
+            FriseConfig::Unk284& x = config->m_unk284[i];
+            if (x.m_unk44)
+                resources->AddChild(x.m_unk44->GetResourceSet());
+            if (x.m_unk48)
+                resources->AddChild(x.m_unk48->GetResourceSet());
+        }
+        u32 count2 = config->m_textures.size();
+        for (u32 i = 0; i < count2; ++i)
+        {
+            if (config->m_textures[i].m_shader)
+                resources->AddChild(config->m_textures[i].m_shader->GetResourceSet());
+        }
+    }
+    if (m_fluid && config)
+        m_fluid->Unk802A602C(&config->m_unk26C);
+}
+
+void Frise::Unk26F6E0()
+{
+    Unk3182B0();
+    ResetParameters();
+}
+
+void Frise::Reload()
+{
+    ObjectStates::SingleState* state = g_engine.m_states->FindSingle(this);
+    if (state && state->m_saved)
+    {
+        state->m_saved->StartReading();
+        BinarySerializer serializer;
+        serializer.Init(state->m_saved, 0, NULL);
+        Serialize(serializer, 0x4);
+        m_drawnParameters.m_color = m_unk294;
+        m_unk284 = m_unk294;
+    }
+}
+
+void Frise::LoadShader()
+{
+    UnloadShader();
+    if (!m_unk14C.IsDefault())
+        m_shader = MaterialShaderList::GetInstance().Load(m_unk14C);
+}
+
+void Frise::UnloadShader()
+{
+    if (m_shader)
+    {
+        MaterialShaderList::GetInstance().Unload(m_shader);
+        m_shader = NULL;
+    }
+}
+
+void Frise::EnableCollision()
+{
+    if (!m_unk19C_2)
+    {
+        m_unk19C_2 = 1;
+        if (m_collision)
+        {
+            for (u32 i = 0, count = m_collision->m_lines.size(); i < count; ++i)
+                f32 depth = m_position.m_z;
+            Unk273EA4();
+        }
+    }
+}
+
+void Frise::DisableCollision()
+{
+    if (m_unk19C_2)
+        m_unk19C_2 = 0;
+}
+
+void Frise::Unk60()
+{
+    Pickable::Unk60();
+    if (!m_unk19C_1)
+        EnableCollision();
+    FriseConfig* config = GetConfig();
+    if (config && config->m_unk78.IsValid())
+        Unk270670(config);
+}
+
+void Frise::Unk64()
+{
+    Pickable::Unk64();
+    DisableCollision();
+    Unk2706F4();
+}
+
+void Frise::Unk26FBA0(bbool unk)
+{
+    m_unk19C_0 = 1;
+    Unk2730A4(unk);
+}
+
+void Frise::MoveParts()
+{
+    Vec2Triple transform(GetPosition2(), m_angle, m_scale, m_flip);
+    Unk290060(transform);
+    Unk270264(transform);
+    Unk270494(transform);
+    UpdateFluid(transform);
+    Unk2738D4(transform);
+}
+
+}  // namespace engine

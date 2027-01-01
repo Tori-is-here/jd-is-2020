@@ -222,6 +222,8 @@ public:
     // another object
     void BeginClass(u32 size, u32 alignment);
 
+    u32 GetFlags() const { return m_flags; }
+
     bbool m_reading;
     ObjectFactory* m_factory;
     u32 m_flags;
@@ -725,7 +727,7 @@ inline void SerializeOptional(Serializer& serializer, T*& x, u32 flags)
     else if (serializer.m_reading)
     {
         bbool exists = 0;
-        if (serializer.m_flags & Serializer::Flag_Unk1)
+        if (serializer.GetFlags() & Serializer::Flag_Unk1)
             serializer.SerializeS32("read", exists);
         else
             exists = serializer.BeginObject(NULL);
@@ -748,7 +750,7 @@ inline void SerializeOptional(Serializer& serializer, T*& x, u32 flags)
         if (x)
         {
             exists = 1;
-            if (serializer.m_flags & Serializer::Flag_Unk1)
+            if (serializer.GetFlags() & Serializer::Flag_Unk1)
                 serializer.SerializeS32("read", exists);
             if (serializer.BeginObject(NULL))
             {
@@ -760,7 +762,7 @@ inline void SerializeOptional(Serializer& serializer, T*& x, u32 flags)
         else
         {
             exists = 0;
-            if (serializer.m_flags & Serializer::Flag_Unk1)
+            if (serializer.GetFlags() & Serializer::Flag_Unk1)
                 serializer.SerializeS32("read", exists);
         }
     }

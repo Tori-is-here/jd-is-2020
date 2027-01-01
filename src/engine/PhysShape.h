@@ -120,6 +120,7 @@ public:
 
     // Keeps the points before they move again
     void Update();
+    void SetMoved() { m_moved = 1; }
 
 private:
     PolyLine m_previous;

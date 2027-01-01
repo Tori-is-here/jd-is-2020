@@ -88,17 +88,14 @@ public:
     explicit ColorInteger(u32 value) : m_value(value) {}
     explicit ColorInteger(const Color& x)
     {
-        f32 r = 256.0f * x.m_r, a = 256.0f * x.m_a, g = 256.0f * x.m_g, b = 256.0f * x.m_b;
-        b = Max(b, 0.0f);
-        g = Max(g, 0.0f);
-        r = Max(r, 0.0f);
-        a = Max(a, 0.0f);
-        b = Min(255.0f, b);
-        g = Min(255.0f, g);
-        r = Min(255.0f, r);
-        a = Min(255.0f, a);
+        f32 b = Min(255.0f, Max(256.0f * x.m_b, 0.0f));
+        f32 g = Min(255.0f, Max(256.0f * x.m_g, 0.0f));
+        f32 a = Min(255.0f, Max(256.0f * x.m_a, 0.0f));
+        f32 r = Min(255.0f, Max(256.0f * x.m_r, 0.0f));
         m_value = (s32(a) & 0xFF) | (s32(r) & 0xFF) << 24 | (s32(g) & 0xFF) << 16 | (s32(b) & 0xFF) << 8;
     }
+
+    u32 GetValue() const { return m_value; }
 
     // The alpha value is in the highest byte of the archive's number
     void Serialize(Archive& archive);

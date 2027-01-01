@@ -6,8 +6,8 @@ namespace engine {
 
 inline void Vec2Pair::SerializeMembers(Serializer& serializer, u32 flags)
 {
-    serializer.SerializeVec2(NULL, m_unk0);
-    serializer.SerializeVec2(NULL, m_unk8);
+    serializer.SerializeVec2(NULL, m_xAxis);
+    serializer.SerializeVec2(NULL, m_yAxis);
 }
 
 inline void Vec2Pair::Serialize(Serializer& serializer, u32 flags)
@@ -19,6 +19,8 @@ inline void Vec2Pair::Serialize(Serializer& serializer, u32 flags)
         serializer.EndObject();
     }
 }
+
+const char* Vec2Triple::GetTypeName() { return NULL; }
 
 void Vec2Triple::Serialize(Serializer& serializer, u32 flags)
 {
@@ -32,8 +34,8 @@ void Vec2Triple::Serialize(Serializer& serializer, u32 flags)
 
 void Vec2Triple::SerializeMembers(Serializer& serializer, u32 flags)
 {
-    SerializeMember(serializer, m_unk0, flags);
-    serializer.SerializeVec2(NULL, m_unk10);
+    SerializeMember(serializer, m_axes, flags);
+    serializer.SerializeVec2(NULL, m_position);
 }
 
 }  // namespace engine

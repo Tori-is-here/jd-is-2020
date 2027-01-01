@@ -715,6 +715,86 @@ private:
     bbool m_disableAfter;
 };
 
+// Something moves a fluid
+class EventMoveFluid : public GameEvent {
+public:
+    static const u32 c_id = 0x1C166A64;
+
+    const ObjectReference& GetObject() const { return m_object; }
+    f32 GetUnk1C() const { return m_unk1C; }
+    bbool IsStart() const { return m_isStart; }
+
+private:
+    u32 m_unk10;
+    ObjectReference m_object;
+    u32 m_unk18;
+    f32 m_unk1C;
+    u8 m_unk20[0x10];
+    bbool m_isStart;
+};
+
+class EventPushFluid : public GameEvent {
+public:
+    static const u32 c_id = 0x932E5C13;
+
+    const ObjectReference& GetObject() const { return m_object; }
+    bbool IsStart() const { return m_isStart; }
+    Vec2 GetPosition() const { return m_position; }
+    f32 GetUnk20() const { return m_unk20; }
+    f32 GetUnk24() const { return m_unk24; }
+    f32 GetUnk28() const { return m_unk28; }
+    u32 GetUnk2C() const { return m_unk2C; }
+    u32 GetUnk30() const { return m_unk30; }
+
+private:
+    ObjectReference m_object;
+    bbool m_isStart;
+    Vec2 m_position;
+    f32 m_unk20;
+    f32 m_unk24;
+    f32 m_unk28;
+    u32 m_unk2C;
+    u32 m_unk30;
+};
+
+class EventHitFluid : public GameEvent {
+public:
+    static const u32 c_id = 0xE76B0BD4;
+
+    Vec2 GetPosition() const { return m_position; }
+    f32 GetUnk18() const { return m_unk18; }
+    f32 GetUnk1C() const { return m_unk1C; }
+    u32 GetUnk20() const { return m_unk20; }
+
+private:
+    Vec2 m_position;
+    f32 m_unk18;
+    f32 m_unk1C;
+    u32 m_unk20;
+};
+
+class EventEnterFluid : public GameEvent {
+public:
+    static const u32 c_id = 0xE4DC7879;
+
+    bbool IsEntering() const { return m_isEntering; }
+    const ObjectReference& GetObject() const { return m_object; }
+
+private:
+    bbool m_isEntering;
+    ObjectReference m_object;
+};
+
+class EventDisableCollision : public GameEvent {
+public:
+    static const u32 c_id = 0xE02F4F4A;
+
+    bbool IsDisabled() const { return m_disabled; }
+
+private:
+    bbool m_disabled;
+};
+
 }  // namespace engine
 
 #endif  // ENGINE_GAME_EVENT_H

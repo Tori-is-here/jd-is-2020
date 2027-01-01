@@ -35,18 +35,15 @@ public:
             m_scale = 1.0f;
             m_unk18 = 0;
         }
-        Point(const Vec2& position)
+        Point(const Vec2& position) : m_edge(Vec2::c_zero), m_direction(Vec2::c_zero), m_position(position)
         {
-            m_edge = Vec2::c_zero;
-            m_direction = Vec2::c_zero;
-            m_position = position;
             m_length = 0.0f;
             m_type = Type_Unk0;
             m_scale = 1.0f;
             m_unk18 = 0;
         }
 
-        static const char* GetTypeName() { return NULL; }
+        static const char* GetTypeName();
         void Serialize(Serializer& serializer, u32 flags);
         void SerializeMembers(Serializer& serializer, u32 flags);
 
@@ -65,7 +62,7 @@ public:
     };
 
     PointList() : m_loopChanged(0), m_length(0.0f) { m_isLoop = 0; }
-    ~PointList() NEVER_INLINE { m_points.clear(); }
+    ~PointList();
 
     static const char* GetTypeName();
     void Serialize(Serializer& serializer, u32 flags);
@@ -73,6 +70,9 @@ public:
 
     u32 GetSize() const { return m_points.size(); }
     const Vec2& GetPosition(u32 i) const { return m_points[i].m_position; }
+
+    Vector<Point>& GetPoints() { return m_points; }
+    bbool& GetLoop() { return m_isLoop; }
 
     // Puts a point before the one with the index, or at the end if there is none
     void Add(const Vec2& position, s32 index);
@@ -144,20 +144,14 @@ public:
         return id == BaseObject::c_id;
     }
 
+    static const char* GetTypeName();
+
     PolyLine();
     virtual ~PolyLine();
 
     virtual u32 GetClassId() const { return c_id; }
     virtual bbool IsClass(u32 id) const { return IsClassId(id); }
-    virtual void Serialize(Serializer& serializer, u32 flags)
-    {
-        serializer.BeginClass(sizeof(*this), 4);
-        if (serializer.BeginItem(NULL, 0))
-        {
-            SerializeMembers(serializer, flags);
-            serializer.EndObject();
-        }
-    }
+    virtual void Serialize(Serializer& serializer, u32 flags);
     virtual void* Create() const { return NewObject<PolyLine>(); }
     virtual void SerializeMembers(Serializer& serializer, u32 flags);
 
@@ -169,11 +163,16 @@ public:
     void CopyPoints(const PolyLine& x);
 
     const Aabb& GetBounds() const { return m_bounds; }
+    void SetOwner(Pickable* x) { m_owner = x; }
+    void SetDepth(f32 x) { m_depth = x; }
+    PhysCollider* GetCollider() const { return m_collider; }
+    PhysShapePolyline* GetShape() const { return m_shape; }
+    PolyLineConnection& GetConnection() { return m_connection; }
 
 private:
     friend struct PolyLineConnection;
 
-    u32 m_unk8;
+    Pickable* m_owner;
     PhysCollider* m_collider;
     PhysShapePolyline* m_shape;
     f32 m_unk14;

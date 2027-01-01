@@ -10,6 +10,15 @@ namespace engine {
 class Serializer;
 
 // A rectangle whose sides are parallel to the axes
+// The same as !=, but compiled in another way
+inline bbool Differ(const Vec2& a, const Vec2& b)
+{
+    bbool changed = 1;
+    if (a.m_x == b.m_x && a.m_y == b.m_y)
+        changed = 0;
+    return changed;
+}
+
 class Aabb {
 public:
     Aabb() : m_min(Vec2::c_zero), m_max(Vec2::c_zero) {}
@@ -52,6 +61,14 @@ public:
     f32 GetWidth() const { return m_max.m_x - m_min.m_x; }
     f32 GetHeight() const { return m_max.m_y - m_min.m_y; }
     bbool IsValid() const { return m_min.m_x <= m_max.m_x && m_min.m_y <= m_max.m_y; }
+    bbool operator!=(const Aabb& x) const
+    {
+        bbool result = 1;
+        if (!Differ(m_min, x.m_min) && !Differ(m_max, x.m_max))
+            result = 0;
+        return result;
+    }
+    bbool operator==(const Aabb& x) const { return !(*this != x); }
     bbool IsEmpty() const { return m_min == Vec2::c_zero && m_max == Vec2::c_zero; }
     // The same as IsEmpty, but compiled in another way
     bbool IsZero() const

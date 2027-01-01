@@ -26,8 +26,19 @@ public:
 
     void Serialize(Serializer& serializer, u32 flags);
 
+    bbool operator==(const PrimitiveParameters& x) const
+    {
+        if (ColorInteger(m_color).GetValue() != ColorInteger(x.m_color).GetValue())
+            return 0;
+        if (m_unk10 != x.m_unk10)
+            return 0;
+        return m_area == x.m_area;
+    }
+
+    static const PrimitiveParameters c_default;
+
     Color m_color;
-    u32 m_unk10;
+    s32 m_unk10;
     Aabb m_area;
 };
 

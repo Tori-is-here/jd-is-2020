@@ -85,7 +85,8 @@ struct MaterialParameters {
     static const u32 c_layerCount = 4;
 
     DistanceFog m_fog;
-    u8 m_unk14[0x50];
+    f32 m_unk14[4];
+    u8 m_unk24[0x40];
     TextureLayer m_layers[c_layerCount];
     u32 m_unk134;
     u32 m_unk138;

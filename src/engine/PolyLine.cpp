@@ -23,6 +23,8 @@ inline void PointList::UpdateEdge(u32 i)
         point.m_direction = Vec2(0.0f, 0.0f);
 }
 
+const char* PointList::Point::GetTypeName() { return NULL; }
+
 void PointList::Point::Serialize(Serializer& serializer, u32 flags)
 {
     serializer.BeginClass(sizeof(*this), 4);
@@ -84,6 +86,16 @@ const char* PolyLineConnection::GetTypeName()
     return s_name;
 }
 
+void PolyLine::Serialize(Serializer& serializer, u32 flags)
+{
+    serializer.BeginClass(sizeof(*this), 4);
+    if (serializer.BeginItem(NULL, 0))
+    {
+        SerializeMembers(serializer, flags);
+        serializer.EndObject();
+    }
+}
+
 void PolyLine::SerializeMembers(Serializer& serializer, u32 flags)
 {
     SerializeMember(serializer, m_points, flags);
@@ -93,7 +105,7 @@ void PolyLine::SerializeMembers(Serializer& serializer, u32 flags)
     serializer.EndCondition();
 }
 
-PolyLine::PolyLine() : m_unk8(0), m_collider(NULL), m_shape(NULL), m_unk14(0.0f), m_object(NULL), m_depth(0.0f), m_changed(1), m_isHandleRemoved(0)
+PolyLine::PolyLine() : m_owner(NULL), m_collider(NULL), m_shape(NULL), m_unk14(0.0f), m_object(NULL), m_depth(0.0f), m_changed(1), m_isHandleRemoved(0)
 {
     m_connection.m_owner = this;
 }
@@ -114,6 +126,8 @@ void PolyLine::RemoveHandle()
         m_isHandleRemoved = 1;
     }
 }
+
+PointList::~PointList() { m_points.clear(); }
 
 void PointList::Add(const Vec2& position, s32 index)
 {
