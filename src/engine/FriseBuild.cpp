@@ -166,7 +166,7 @@ void Frise::Build(bbool isLoading)
         Unk299C4C(edges);
         DestroyCollision();
         if (m_movingMesh)
-            SinCos(m_movingMesh->m_unkA8, m_movingMesh->m_unkAC, config->m_unk1C8);
+            SinCos(m_movingMesh->m_unkA8, m_movingMesh->m_unkAC, config->m_wave.m_angle);
         break;
     case 12:
         Unk28BBAC(edges, runs);
@@ -203,13 +203,13 @@ void Frise::SetUpBuilder(FriseConfig* config)
     m_builder->m_unk1C.m_x = LimitBelow(AbsSingle(m_builder->m_unk1C.m_x), 0.01f);
     m_builder->m_unk1C.m_y = LimitBelow(AbsSingle(m_builder->m_unk1C.m_y), 0.01f);
     m_builder->m_unk30 = 1.0f / m_builder->m_unk1C.m_x;
-    if (0.0f != config->m_unk1A0 && (0.0f != config->m_unk1B8 || 0.0f != config->m_unk1BC))
+    if (0.0f != config->m_wave.m_unk0 && (0.0f != config->m_wave.m_unk18 || 0.0f != config->m_wave.m_unk1C))
     {
         m_builder->m_unk34_5 = 1;
         m_builder->m_unk10 = 0.0f;
         m_builder->m_unk14 = 0.0f;
         m_builder->m_unk18 = 0.0f;
-        if (!config->m_unk1A4)
+        if (!config->m_wave.m_unk4)
             m_unk1A4 = 0.0f;
     }
 }

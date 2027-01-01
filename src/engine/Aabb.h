@@ -41,6 +41,12 @@ public:
     const Vec2& GetMax() const { return m_max; }
     void SetMin(const Vec2& x) { m_min = x; }
     void SetMax(const Vec2& x) { m_max = x; }
+    // Only this point is in it
+    void SetPoint(const Vec2& x)
+    {
+        m_min = x;
+        m_max = x;
+    }
     void SetLeft(f32 x) { m_min.m_x = x; }
     void SetRight(f32 x) { m_max.m_x = x; }
     void SetBottom(f32 x) { m_min.m_y = x; }

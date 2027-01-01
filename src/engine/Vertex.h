@@ -11,6 +11,16 @@ class Serializer;
 
 // The vertices of the files with meshes. The names are guesses
 struct SerializedVertex {
+    SerializedVertex() {}
+    SerializedVertex(const SerializedVertex& x)
+    {
+        m_position.m_x = x.m_position.m_x;
+        m_position.m_y = x.m_position.m_y;
+        m_position.m_z = x.m_position.m_z;
+        m_color = x.m_color;
+        m_texturePosition = x.m_texturePosition;
+    }
+
     void Serialize(Serializer& serializer, u32 flags);
     void SerializeMembers(Serializer& serializer, u32 flags);
 

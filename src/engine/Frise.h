@@ -154,7 +154,7 @@ private:
     void Unk286568(FriseEdges& a, FriseEdgeRuns& b, FriseCollisionRuns& c);
     void Unk2887F8(FriseEdges& a, FriseEdgeRuns& b);
     void Unk28A208(FriseEdges& a, FriseEdgeRuns& b, FriseCollisionRuns& c);
-    void Unk2819F8(FriseEdges& a, FriseEdgeRuns& b, u32& unk);
+    void Unk2819F8(FriseEdges& edges, FriseEdgeRuns& runs, u32& unk);
     void Unk28783C(FriseEdges& a, FriseEdgeRuns& b);
     void Unk299C4C(FriseEdges& a);
     void Unk28BBAC(FriseEdges& a, FriseEdgeRuns& b);
@@ -177,6 +177,7 @@ private:
     void SetEdgeStart(FriseEdge& edge, const Vec2& position) const;
     // Returns whether it has a length
     bbool SetEdgeVector(FriseEdge& edge, const Vec2& vector) const;
+    u32 GetEdgeCount() const { return m_builder->m_edgeCount; }
     bbool HasOneEdge() const { return m_builder->m_edgeCount <= 1; }
     void FinishEdges(const FriseConfig* config, FriseEdges& edges);
     void SetCorners(FriseConfig* config, FriseEdge& edge) const;
@@ -250,6 +251,22 @@ private:
     bbool Unk29B6CC(FriseEdges& edges, FriseEdgeRuns& runs);
     f32 Unk29B348();
     void Unk296C28(const FriseConfig* config, const FriseEdges& edges, const FriseEdgeRun& run, Vector<u16>& indices, u32 startHigh, u32 startLow, u32 endHigh, u32 endLow, u16& firstHigh, u16& firstLow, const Vec2& highPosition, const Vec2& lowPosition, f32 direction);
+    // For those that are made from a part of a texture
+    void AddShape(const TextureShape* shape, const ShapeDetail* detail, s32 texture);
+    void AddPolygon(const TextureShape* shape, const ShapeDetail* detail, s32 texture);
+    void MakeStrip(const FriseConfig* config, const TextureShape* shape, FriseEdges& edges, FriseEdgeRuns& runs);
+    void StretchEdges(FriseEdges& edges, f32 length);
+    f32 FitHeight(const FriseConfig* config, const FriseEdges& edges, const Vec2& high, const Vec2& low);
+    void FindShape(const FriseConfig::Texture& texture, const TextureShape*& shape, const ShapeDetail*& detail);
+    void FitRun(const FriseEdges& edges, FriseEdgeRun& run);
+    void AddStrip(const FriseEdges& edges, const FriseEdgeRun& run, Vec2& high, Vec2& low);
+    f32 GetWaveAngle(const FriseConfig* config) const;
+    void SetWave(const FriseConfig::Wave& wave, SerializedVertexDetail& vertex);
+    bbool Unk28853C(const FriseEdges& edges, FriseEdgeRuns& runs);
+    void Unk29ADDC(const FriseConfig* config, const FriseEdges& edges, FriseEdgeRun& run);
+    void Unk28FB64(const FriseConfig::Texture& texture, u32& startHigh, u32& startLow, u32& endHigh, u32& endLow, bbool unk) const;
+    void Unk292E14(const FriseConfig* config, const FriseEdges& edges, const FriseEdgeRun& run, Vector<u16>& indices, u32 startHigh, u32 startLow, u32 endHigh, u32 endLow, u16& firstHigh, u16& firstLow, const Vec2& highPosition, const Vec2& lowPosition, f32 direction);
+
     bbool Unk28A96C(const FriseEdges& edges, u32 index, u32 previous, u32 before) const;
     bbool Unk28F4D8(const FriseEdges& edges, const FriseConfig* config, u32 index, u32 previous, u32 before) const;
     bbool IsSolid(const FriseConfig* config, const FriseEdge& edge, s32 texture) const;

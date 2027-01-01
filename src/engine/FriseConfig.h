@@ -3,6 +3,7 @@
 
 #include "Mesh.h"
 #include "Template.h"
+#include "Texture.h"
 
 namespace engine {
 
@@ -37,10 +38,27 @@ public:
         f32 m_fillHeight;
         u8 m_unk68;
         u8 m_unk69;
-        u8 m_unk6A[0xF2];
+        u8 m_unk6A[2];
+        engine::Texture* m_texture;
+        u8 m_unk70[0xEC];
         Path* m_path;
         u8 m_unk160[0x38];
         SharedTemplate* m_shader;
+    };
+
+    // How the moving part moves
+    struct Wave {
+        f32 m_unk0;
+        f32 m_unk4;
+        f32 m_unk8;
+        f32 m_unkC;
+        f32 m_unk10;  // these are added for each vertex
+        f32 m_unk14;
+        f32 m_unk18;
+        f32 m_unk1C;
+        f32 m_unk20;
+        bbool m_hasAngle;  // or it is that of the line
+        f32 m_angle;
     };
 
     struct Unk284 {
@@ -76,7 +94,8 @@ public:
     f32 m_unk104;
     bbool m_unk108;
     bbool m_unk10C;
-    u8 m_unk110[0x10];
+    bbool m_unk110;
+    u8 m_unk114[0xC];
     f32 m_unk120;
     Vec2 m_unk124;
     u32 m_kind;
@@ -101,13 +120,7 @@ public:
     u8 m_unk194[4];
     s32 m_unk198;
     f32 m_fillDepth;
-    f32 m_unk1A0;
-    f32 m_unk1A4;
-    u8 m_unk1A8[0x10];
-    f32 m_unk1B8;
-    f32 m_unk1BC;
-    u8 m_unk1C0[8];
-    f32 m_unk1C8;
+    Wave m_wave;
     u8 m_unk1CC[0xA0];
     u32 m_unk26C;
     u8 m_unk270[0x14];

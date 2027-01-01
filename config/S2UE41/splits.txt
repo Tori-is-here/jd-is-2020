@@ -2427,6 +2427,16 @@ engine/FriseSides.cpp:
 	.sdata2     start:0x8072EAC8 end:0x8072EB28
 	.bss        start:0x807A5D78 end:0x807A60B8
 
+engine/FriseNarrowSides.cpp:
+	.text       start:0x802811F0 end:0x802819F8
+	.ctors      start:0x806A3C10 end:0x806A3C14
+	.sdata2     start:0x8072EB28 end:0x8072EB50
+	.bss        start:0x807A6198 end:0x807A6478
+
+engine/FriseShape.cpp:
+	.text       start:0x802819F8 end:0x802836BC
+	.sdata2     start:0x8072EB50 end:0x8072EB68
+
 engine/Mesh3DResource.cpp:
 	.text       start:0x802B7704 end:0x802BCB00
 	.data       start:0x80700158 end:0x80700198

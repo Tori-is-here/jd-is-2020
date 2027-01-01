@@ -170,14 +170,6 @@ inline bbool Frise::FindHighCorner(FriseEdge& edge, const FriseEdge& previous) c
     return 1;
 }
 
-inline bbool IsNear(f32 a, f32 b, f32 tolerance)
-{
-    f32 difference = a - b;
-    return AbsSingle(difference) <= tolerance;
-}
-
-inline bbool IsUnit(const Vec2& x) { return IsNear(GetSquaredLength(x), 1.0f, 0.00001f); }
-
 inline f64 ArcCos(f32 x)
 {
     f32 result;
@@ -789,7 +781,7 @@ u32 Frise::CountCutEdges(const FriseEdges& edges) const
 // The game compares the scale with itself
 bbool Frise::HasSameScale(const FriseEdge& edge, const FriseEdge& previous) const
 {
-    return IsNear(edge.m_scale, edge.m_scale, 0.00001f);
+    return IsNearTo(edge.m_scale, edge.m_scale, 0.00001f);
 }
 
 void Frise::GetStartCorners(const FriseConfig* config, const FriseEdge& edge, Vec2& low, Vec2& high) const

@@ -397,7 +397,7 @@ void Frise::Update(f32 time)
         return;
     if (m_stillMesh || m_movingMesh)
     {
-        m_unk1A4 += config->m_unk1A4;
+        m_unk1A4 += config->m_wave.m_unk4;
         if (m_unk1A4 < 0.0f)
             m_unk1A4 = 6.2831855f + Modulo(m_unk1A4, 6.2831855f);
         else if (m_unk1A4 >= 6.2831855f)
@@ -407,7 +407,7 @@ void Frise::Update(f32 time)
             Mesh& mesh = m_stillMesh->m_mesh;
             Material& material = mesh.GetMaterial(mesh.GetPart(0).m_unk0);
             Vec4 unk;
-            SetVec4(unk, m_unkA0, m_unk12C, config->m_unk1A0, m_unk1A4);
+            SetVec4(unk, m_unkA0, m_unk12C, config->m_wave.m_unk0, m_unk1A4);
             MaterialParameters& parameters = material.GetParameters();
             parameters.m_unk14[0] = unk.m_x;
             parameters.m_unk14[1] = unk.m_y;
@@ -415,7 +415,7 @@ void Frise::Update(f32 time)
             parameters.m_unk14[3] = unk.m_w;
         }
         else
-            Unk294890(config->m_unk1A0);
+            Unk294890(config->m_wave.m_unk0);
     }
     if (m_fluid)
         m_fluid->Unk802A61AC();

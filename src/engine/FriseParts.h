@@ -187,6 +187,15 @@ struct FriseEdge {
 };
 typedef Vector<FriseEdge> FriseEdges;
 
+inline bbool IsNearTo(f32 a, f32 b, f32 tolerance)
+{
+    f32 difference = a - b;
+    return AbsSingle(difference) <= tolerance;
+}
+
+// If the length is 1
+inline bbool IsUnit(const Vec2& x) { return IsNearTo(GetSquaredLength(x), 1.0f, 0.00001f); }
+
 // Where a position is in a picture that fills an area
 struct FillTransform {
     FillTransform() : m_cos(0.0f), m_sin(0.0f), m_scale(0.0f, 0.0f) {}
@@ -241,15 +250,6 @@ struct FriseSideRange {
 };
 
 struct FriseBendTexture {
-    FriseBendTexture(const Vec2& corner0, const Vec2& corner1, const Vec2& corner2, const Vec2& corner3, const Vec2& repeat)
-    {
-        m_corner0 = corner0;
-        m_corner1 = corner1;
-        m_corner2 = corner2;
-        m_corner3 = corner3;
-        m_repeat = repeat;
-    }
-
     Vec2 m_corner0;
     Vec2 m_corner1;
     Vec2 m_corner2;
@@ -261,9 +261,18 @@ struct FriseSideTexture {
     FriseSideTexture(f32 start, f32 end, f32 direction,
         const Vec2& left0, const Vec2& left1, const Vec2& left2, const Vec2& left3, const Vec2& leftRepeat,
         const Vec2& right0, const Vec2& right1, const Vec2& right2, const Vec2& right3, const Vec2& rightRepeat)
-        : m_start(start), m_end(end), m_direction(direction), m_left(left0, left1, left2, left3, leftRepeat),
-          m_right(right0, right1, right2, right3, rightRepeat)
+        : m_start(start), m_end(end), m_direction(direction)
     {
+        m_left.m_corner0 = left0;
+        m_left.m_corner1 = left1;
+        m_left.m_corner2 = left2;
+        m_left.m_corner3 = left3;
+        m_left.m_repeat = leftRepeat;
+        m_right.m_corner0 = right0;
+        m_right.m_corner1 = right1;
+        m_right.m_corner2 = right2;
+        m_right.m_corner3 = right3;
+        m_right.m_repeat = rightRepeat;
     }
 
     f32 m_start;
