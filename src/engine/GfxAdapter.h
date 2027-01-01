@@ -41,12 +41,6 @@ struct PixelTarget {
     u32 m_targetHeight;
 };
 
-// Has a part of the screen from 0 to 1
-struct ClipArea {
-    u8 m_unk0[0x10];
-    Aabb m_area;
-};
-
 struct RenderItem {
     Primitive* m_primitive;
     f32 m_depth;
@@ -284,21 +278,56 @@ struct TextureAnimation {
     Vec2 m_scale;
 };
 
+// Four numbers that start with 0
+struct Vec4Value {
+    Vec4Value() : m_x(0.0f), m_y(0.0f), m_z(0.0f), m_w(0.0f) {}
+
+    void Set(f32 x, f32 y, f32 z, f32 w)
+    {
+        m_x = x;
+        m_y = y;
+        m_z = z;
+        m_w = w;
+    }
+
+    f32 m_x, m_y, m_z, m_w;
+};
+
+// What the shaders need to draw a fog box
+struct FogBoxVertexValues {
+    Vec4Value m_center;
+    Vec4Value m_depth;
+    Vec4Value m_density;
+};
+struct FogBoxPixelValues {
+    Vec4Value m_size;
+    Vec4Value m_color;
+};
+
+template <>
+void ConstructElements(FogBox* data, u32 first, u32 last);
+
 // The one for a view, and all that there are
 class FogBoxes {
 public:
+    static const u32 c_maxDrawnCount = 2;
+
     FogBoxes();
     ~FogBoxes() {}
 
-    void Unk25071C();
     void AddFogBox(const FogBox& x);
+    void RemoveFogBoxes();
+    void Unk25071C();
+    // For the fog boxes that have been chosen
+    void GetShaderValues(f32 density, f32 angle, f32 depth, Vector<FogBoxVertexValues>& vertexValues,
+                         Vector<FogBoxPixelValues>& pixelValues, Vector<u32>& indices) const;
 
 private:
     bbool m_unk0;
     bbool m_unk4;
     FogBox m_current;
     SmallVector<FogBox, 1, 5> m_boxes;
-    SmallVector<View*, 1, 5> m_views;
+    SmallVector<u32, 1, 5> m_indices;  // the boxes to draw
     Vector<u32> m_unk104;
 };
 
@@ -382,10 +411,12 @@ public:
     virtual ~GfxAdapter();
     virtual void Unk0C() {}
     virtual void DestroyBuffers();
-    virtual void SetClipArea(const ClipArea& area);
+    // Only the part of the screen that the camera uses is drawn to
+    virtual void SetClipArea(const Camera& camera);
     virtual void Clear(u32 flags, f32 r, f32 g, f32 b, f32 a) {}
     virtual void ClearView(View* view);
-    virtual void Unk20() {}
+    // From the screen to the world
+    virtual void Unproject2D(const Vec2& position, f32 depth, Vec2& result, bbool unk) {}
     virtual void Unk24() {}
     virtual void Unk28() {}
     virtual CameraMatrices* GetMatrices() { return NULL; }

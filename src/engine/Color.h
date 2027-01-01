@@ -67,6 +67,7 @@ public:
 };
 
 inline Color operator+(const Color& a, const Color& b) { return Color(a.m_a + b.m_a, a.m_r + b.m_r, a.m_g + b.m_g, a.m_b + b.m_b); }
+inline Color operator-(const Color& a, const Color& b) { return Color(a.m_a - b.m_a, a.m_r - b.m_r, a.m_g - b.m_g, a.m_b - b.m_b); }
 inline Color operator*(const Color& a, f32 b) { return Color(a.m_a * b, a.m_r * b, a.m_g * b, a.m_b * b); }
 
 inline Color operator*(const Color& a, const Color& b) { return Color(a.m_a * b.m_a, a.m_r * b.m_r, a.m_g * b.m_g, a.m_b * b.m_b); }

@@ -326,13 +326,22 @@ public:
     void SetDirection(const Vec3& x);
     void SetUp(const Vec3& x);
     void SetUnkE0(f32 x);
+    // Gives the area to the graphics adapter
     void Apply();
+    // Calculates everything that depends on the settings
     void Unk24F0E4();
+    void UpdateTangents();
+    // The corners of the picture at a depth
+    void GetCorners(f32 depth, Vec2* corners) const;
+    Aabb GetBounds(f32 depth) const;
+    void UpdateAspectRatio();
     Vec3 GetPosition() const { return Vec3(m_position.m_x, m_position.m_y, m_position.m_z); }
     f32 GetNear() const { return m_near; }
     f32 GetFar() const { return m_far; }
     f32 GetFieldOfView() const { return m_fieldOfView; }
     f32 GetAspectRatio() const { return m_aspectRatio; }
+    f32 GetWidth() const { return m_end.m_x - m_start.m_x; }
+    f32 GetHeight() const { return m_end.m_y - m_start.m_y; }
     const Frustum& GetFrustum() const { return m_frustum; }
 
     // Whether a part of the box may be in the picture
@@ -363,12 +372,34 @@ public:
     f32 m_far;
     f32 m_unk8;
     f32 m_unkC;  // 1 / m_unk8
-    u8 m_unk10[0x9C];
+    // The part of the screen, from 0 to 1
+    Vec2 m_start;
+    Vec2 m_end;
+    // In the middle of each side of the picture
+    Vec2 m_left;
+    Vec2 m_right;
+    Vec2 m_top;
+    Vec2 m_bottom;
+    Vec3 m_center;  // the position when the rest was calculated
+    // The directions to the middle of each side. The second number is 1 / depth
+    Vec2 m_leftDirection;
+    Vec2 m_rightDirection;
+    Vec2 m_topDirection;
+    Vec2 m_bottomDirection;
+    // The directions to the corners
+    Vec3 m_topLeft;
+    Vec3 m_topRight;
+    Vec3 m_bottomLeft;
+    Vec3 m_bottomRight;
+    f32 m_unk9C;
+    f32 m_unkA0;
+    f32 m_tangentX;  // of the field of view
+    f32 m_tangentY;
     Vec3 m_position;
-    u8 m_unkB8[4];
+    f32 m_unkB8;
     f32 m_fieldOfView;
     f32 m_aspectRatio;
-    u8 m_unkC4[4];
+    u32 m_unkC4;
     Vec3 m_direction;
     Vec3 m_up;
     f32 m_unkE0;

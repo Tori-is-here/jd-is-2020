@@ -549,7 +549,7 @@ inline f32 GetAngle(const Vec2& a, const Vec2& b)
 
 inline f32 GetAngle(const Vec2& x) { return GetAngle(Vec2::c_xAxis, x); }
 
-inline bool IsNearlyEqual(f32 a, f32 b, f32 tolerance = 0.00002f) {
+inline bool IsNearlyEqual(const f32& a, const f32& b, f32 tolerance = 0.00002f) {
     register f32 difference = a - b;
     asm { fabs difference, difference }
     return difference <= tolerance;
@@ -617,6 +617,13 @@ struct Vec3 {
         m_x += x.m_x;
         m_y += x.m_y;
         m_z += x.m_z;
+        return *this;
+    }
+    Vec3& operator-=(const Vec3& x)
+    {
+        m_x -= x.m_x;
+        m_y -= x.m_y;
+        m_z -= x.m_z;
         return *this;
     }
     Vec3& operator*=(f32 x)

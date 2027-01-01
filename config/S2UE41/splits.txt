@@ -2403,6 +2403,15 @@ engine/QuadList.cpp:
 	.text       start:0x8024E5AC end:0x8024EF30
 	.sdata2     start:0x8072E8B8 end:0x8072E8C8
 
+engine/Camera.cpp:
+	.text       start:0x8024EF30 end:0x8024FDBC
+	.sdata2     start:0x8072E8C8 end:0x8072E900
+
+engine/FogBoxes.cpp:
+	.text       start:0x8024FDBC end:0x80250FC4
+	.sdata      start:0x8072B260 end:0x8072B268
+	.sdata2     start:0x8072E900 end:0x8072E918
+
 engine/Frise.cpp:
 	.text       start:0x802661D4 end:0x80272990
 

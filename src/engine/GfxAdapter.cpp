@@ -319,10 +319,10 @@ void GfxAdapter::MakePerspective(Matrix44& result, f32 fieldOfView, f32 aspectRa
         0.0f, 0.0f, depth * near, 0.0f);
 }
 
-void GfxAdapter::SetClipArea(const ClipArea& area)
+void GfxAdapter::SetClipArea(const Camera& camera)
 {
-    Vec2 min = area.m_area.GetMin();
-    Vec2 max = area.m_area.GetMax();
+    Vec2 min = camera.m_start;
+    Vec2 max = camera.m_end;
     ScreenArea screenArea;
     screenArea.m_left = min.m_x * m_screenWidth;
     screenArea.m_top = min.m_y * m_screenHeight;

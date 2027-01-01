@@ -170,15 +170,21 @@ public:
             m_size = size;
     }
 
+    void RemoveAll() { Resize(0); }
+
+    // Makes place for more
+    void Grow()
+    {
+        u32 capacity = 8;
+        if (m_capacity * 2 > 8)
+            capacity = m_capacity * 2;
+        Reserve(capacity);
+    }
+
     void Add(const T& x)
     {
         if (m_size == m_capacity)
-        {
-            u32 capacity = 8;
-            if (m_capacity * 2 > 8)
-                capacity = m_capacity * 2;
-            Reserve(capacity);
-        }
+            Grow();
         m_data[m_size++] = x;
     }
 
